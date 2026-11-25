@@ -1,0 +1,1590 @@
+<meta charset="utf-8">
+<!-- ============================================================
+     Built-in Data Types in Python — Interactive Blog Lesson
+     Paste this whole file into a Blogger post using "HTML view".
+     Theme: NorthFall Rain Jackets
+       Storm Gray  #2c3540 | Pale Style #dce7f0 | Sun Yellow #ffd21f
+     ============================================================ -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600;700&display=swap');
+
+#pydt{
+  --storm:#2c3540; --storm2:#3a4552; --storm3:#4b5767;
+  --pale:#dce7f0; --pale2:#eef4f9; --sun:#ffd21f; --sun2:#ffe680;
+  --ink:#1f262e; --muted:#5a6776; --white:#ffffff;
+  --ok:#1d7a50; --okbg:#e2f3ea; --bad:#b3372f; --badbg:#fbe6e4;
+  --radius:16px;
+  font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color:var(--ink); background:var(--pale); line-height:1.65; font-size:17px;
+  max-width:880px; margin:0 auto; padding:0 0 32px; border-radius:20px; overflow:hidden;
+  box-sizing:border-box; text-align:left;
+}
+#pydt *,#pydt *::before,#pydt *::after{box-sizing:border-box}
+#pydt h1,#pydt h2,#pydt h3,#pydt p,#pydt ul,#pydt ol{margin:0;padding:0}
+#pydt h1,#pydt h2,#pydt h3{font-family:'Nunito',system-ui,sans-serif;font-weight:800;line-height:1.25;color:inherit;letter-spacing:-.01em;border:0;background:none;text-transform:none}
+#pydt p{margin:0 0 12px}
+#pydt ul{list-style:none}
+#pydt button{font-family:inherit;cursor:pointer;border:0;font-size:16px;line-height:1.3}
+#pydt button:focus-visible,#pydt select:focus-visible,#pydt a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#pydt code,#pydt .mono{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:.92em}
+#pydt :not(pre)>code{background:var(--pale);color:var(--storm);padding:1px 6px;border-radius:6px;white-space:nowrap}
+
+/* ---------- HERO ---------- */
+#pydt .hero{position:relative;background:var(--storm);color:var(--pale);padding:40px 32px 28px;overflow:hidden}
+#pydt .hero::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;
+  background-image:repeating-linear-gradient(105deg,transparent 0 22px,rgba(220,231,240,.55) 22px 23px,transparent 23px 46px);
+  background-size:200px 200px;animation:pydtRain 2.4s linear infinite}
+@keyframes pydtRain{to{background-position:-40px 200px}}
+#pydt .hero>*{position:relative}
+#pydt .kicker{display:inline-block;background:var(--sun);color:var(--storm);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+#pydt .hero h1{font-size:clamp(28px,5vw,42px);color:var(--white);margin-bottom:10px}
+#pydt .hero h1 span{color:var(--sun)}
+#pydt .hero .lead{color:var(--pale);font-size:18px;max-width:640px;margin-bottom:18px}
+#pydt .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+#pydt .meta span{background:var(--storm2);border:1px solid var(--storm3);padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600}
+#pydt .tools{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--storm2);border-radius:14px;padding:14px 16px}
+#pydt .prog{flex:1 1 260px}
+#pydt .prog-label{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+#pydt .bar{height:10px;background:var(--storm);border-radius:999px;overflow:hidden}
+#pydt .bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px;transition:width .5s ease}
+#pydt .audio-set{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+#pydt #pydt-voice{max-width:230px;text-overflow:ellipsis}
+#pydt .audio-set select{font-family:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--storm3);background:var(--storm);color:var(--pale)}
+
+/* ---------- STEP NAV ---------- */
+#pydt .steps{display:flex;gap:6px;overflow-x:auto;padding:14px 20px;background:var(--pale2);border-bottom:1px solid #c9d6e2;position:sticky;top:0;z-index:5}
+#pydt .steps a{flex:0 0 auto;display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--storm);background:var(--white);border:1px solid #c9d6e2;border-radius:999px;padding:5px 12px 5px 6px;font-size:14px;font-weight:700;white-space:nowrap}
+#pydt .steps a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pale);font-size:13px}
+#pydt .steps a.done b{background:var(--sun)}
+#pydt .steps a:hover{border-color:var(--storm)}
+
+/* ---------- CARDS ---------- */
+#pydt .wrap{padding:22px 20px 0}
+#pydt .card{background:var(--white);border-radius:var(--radius);padding:26px 24px;margin:0 0 22px;box-shadow:0 2px 0 #c3d1de, 0 10px 30px -18px rgba(44,53,64,.45);scroll-margin-top:70px}
+#pydt .sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+#pydt .sec-num{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--storm);color:var(--sun);display:grid;place-items:center;font-weight:800;font-size:20px}
+#pydt .sec-title{flex:1}
+#pydt .eyebrow{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 2px}
+#pydt .sec-title h2{font-size:clamp(21px,3.4vw,26px);color:var(--storm)}
+#pydt .listen{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:var(--pale);color:var(--storm);font-weight:800;font-size:14px;padding:8px 12px;border-radius:10px;transition:background .2s}
+#pydt .listen:hover{background:var(--sun2)}
+#pydt .listen.on{background:var(--sun)}
+#pydt .listen svg{width:18px;height:18px}
+#pydt .listen-wrap{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#pydt .listen.restart{background:var(--white);border:2px solid var(--pale);padding:6px 10px}
+#pydt .listen.restart:hover{border-color:var(--sun2)}
+#pydt.no-tts .audio-set{display:none}
+
+#pydt .btn{display:inline-flex;align-items:center;gap:8px;background:var(--sun);color:var(--storm);font-weight:800;padding:11px 20px;border-radius:12px;box-shadow:0 3px 0 #c9a200;transition:transform .1s,box-shadow .1s}
+#pydt .btn:hover{transform:translateY(-1px)}
+#pydt .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c9a200}
+#pydt .btn.ghost{background:var(--pale);box-shadow:0 3px 0 #b5c5d4}
+#pydt .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+#pydt .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+
+#pydt .note{background:var(--pale2);border-left:5px solid var(--sun);border-radius:10px;padding:12px 16px;margin:14px 0 0;font-size:16px}
+#pydt .note b{color:var(--storm)}
+#pydt .ask{font-size:19px;font-weight:700;color:var(--storm);margin:16px 0 4px}
+
+/* ---------- CODE ---------- */
+#pydt pre,#pydt .code{background:var(--storm);color:var(--pale);border-radius:12px;padding:16px 18px;margin:0;overflow-x:auto;font-family:'JetBrains Mono',Consolas,monospace;font-size:15px;line-height:1.8;white-space:pre;border:0}
+#pydt .code .ln{display:block;white-space:pre}
+#pydt .n{color:#9fd3ff}   /* numbers */
+#pydt .s{color:#ffe680}   /* strings */
+#pydt .k{color:#ffb38a}   /* keywords / True / None */
+#pydt .c{color:#8fa0b2}   /* comments */
+#pydt .f{color:#b9f0c9}   /* functions */
+#pydt .tag{display:inline-block;margin-left:14px;color:var(--storm);background:var(--sun);border-radius:6px;padding:0 8px;font-weight:600;font-size:13px;opacity:0;transform:translateX(-8px);transition:all .35s ease}
+#pydt .revealed .tag{opacity:1;transform:none}
+
+/* ---------- FEEDBACK ---------- */
+#pydt .fb{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:600}
+#pydt .fb.show{display:block;animation:pydtPop .3s ease}
+#pydt .fb.ok{background:var(--okbg);color:var(--ok);border:1px solid #b6e0c8}
+#pydt .fb.bad{background:var(--badbg);color:var(--bad);border:1px solid #f1c4bf}
+#pydt .fb.info{background:var(--pale2);color:var(--storm);border:1px solid #c9d6e2}
+@keyframes pydtPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---------- OBJECTIVES ---------- */
+#pydt .objs li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed #c9d6e2}
+#pydt .objs li:last-child{border:0}
+#pydt .tick{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--storm3);display:grid;place-items:center;font-size:15px;color:transparent;transition:all .3s}
+#pydt .objs li.done .tick{background:var(--sun);border-color:var(--sun);color:var(--storm)}
+#pydt .objs small{display:block;color:var(--muted);font-size:14px}
+
+/* ---------- OPTIONS (MCQ) ---------- */
+#pydt .opts{display:grid;gap:10px;margin-top:12px}
+#pydt .opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--pale2);border:2px solid transparent;color:var(--ink);padding:12px 14px;border-radius:12px;font-weight:600;transition:border-color .15s,background .15s}
+#pydt .opt:hover{border-color:var(--storm3)}
+#pydt .opt .lt{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--white);display:grid;place-items:center;font-weight:800;color:var(--storm)}
+#pydt .opt.sel{border-color:var(--storm);background:var(--white)}
+#pydt .opt.sel .lt{background:var(--storm);color:var(--sun)}
+#pydt .opt.right{border-color:var(--ok);background:var(--okbg)}
+#pydt .opt.right .lt{background:var(--ok);color:#fff}
+#pydt .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+#pydt .opt.wrong .lt{background:var(--bad);color:#fff}
+#pydt .opt[disabled]{cursor:default}
+
+/* ---------- ACCORDION ---------- */
+#pydt .acc{border:1px solid #c9d6e2;border-radius:12px;margin-bottom:10px;overflow:hidden}
+#pydt .acc-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--pale2);color:var(--storm);padding:14px 16px;font-weight:800;font-size:17px}
+#pydt .acc-btn .ico{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--storm);color:var(--sun);display:grid;place-items:center;font-size:14px;font-family:'JetBrains Mono',monospace}
+#pydt .acc-btn .types{font-weight:600;font-size:14px;color:var(--muted);display:block}
+#pydt .acc-btn .chev{margin-left:auto;transition:transform .25s;font-size:18px}
+#pydt .acc-btn[aria-expanded="true"]{background:var(--sun)}
+#pydt .acc-btn[aria-expanded="true"] .types{color:var(--storm)}
+#pydt .acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#pydt .acc-btn.seen .ico::after{content:"";}
+#pydt .acc-panel{display:none;padding:16px}
+#pydt .acc-panel.open{display:block;animation:pydtPop .25s ease}
+#pydt .acc-panel .use{margin-top:12px;font-size:16px}
+#pydt .acc-count{font-size:14px;font-weight:700;color:var(--muted);margin-top:6px}
+
+/* ---------- HOTSPOTS ---------- */
+#pydt .hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+#pydt .hs{position:relative;background:var(--storm);color:var(--pale);border-radius:14px;padding:22px 10px;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;text-align:center;transition:transform .15s}
+#pydt .hs:hover{transform:translateY(-2px)}
+#pydt .hs::after{content:"";position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 0 rgba(255,210,31,.7);animation:pydtPulse 1.8s infinite}
+#pydt .hs.seen::after{animation:none;background:#7d8a99;box-shadow:none}
+#pydt .hs.active{outline:3px solid var(--sun);outline-offset:2px}
+@keyframes pydtPulse{70%{box-shadow:0 0 0 10px rgba(255,210,31,0)}100%{box-shadow:0 0 0 0 rgba(255,210,31,0)}}
+#pydt .hs-detail{background:var(--pale2);border-radius:14px;padding:18px;min-height:120px}
+#pydt .hs-detail .empty{color:var(--muted);font-weight:600;text-align:center;padding:24px 0}
+#pydt .pill{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+#pydt .pill.mut{background:var(--sun);color:var(--storm)}
+#pydt .pill.imm{background:var(--storm);color:var(--pale)}
+#pydt .pill.typ{background:var(--white);color:var(--storm);border:1px solid #c9d6e2;text-transform:none;font-family:'JetBrains Mono',monospace}
+#pydt .hs-detail h3{font-size:19px;margin:10px 0 6px;color:var(--storm)}
+#pydt .hs-detail pre{margin-top:10px;font-size:14px}
+#pydt .err{color:#ff9d93}
+#pydt .okc{color:#b9f0c9}
+#pydt .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#pydt .box{border-radius:12px;padding:14px 16px}
+#pydt .box.m{background:#fff6cc;border:1px solid #f0d96b}
+#pydt .box.i{background:var(--pale2);border:1px solid #c9d6e2}
+#pydt .box h3{font-size:16px;margin-bottom:6px;color:var(--storm)}
+#pydt .box p{font-size:15px;margin:0}
+
+/* ---------- STEPPER (type()) ---------- */
+#pydt .stepper{background:var(--pale2);border-radius:14px;padding:18px}
+#pydt .st-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800;color:var(--muted);font-size:14px}
+#pydt .dots{display:flex;gap:6px}
+#pydt .dots i{width:10px;height:10px;border-radius:50%;background:#b9c8d6}
+#pydt .dots i.cur{background:var(--storm)}
+#pydt .dots i.ans{background:var(--sun)}
+#pydt .prompt{font-size:20px}
+#pydt .prompt .p{color:#8fa0b2}
+#pydt .chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+#pydt .chip{background:var(--white);border:2px solid #c9d6e2;color:var(--storm);border-radius:10px;padding:8px 16px;font-family:'JetBrains Mono',monospace;font-weight:600}
+#pydt .chip:hover{border-color:var(--storm)}
+#pydt .chip.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+#pydt .chip.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+#pydt .out{margin-top:12px;display:none}
+#pydt .out.show{display:block;animation:pydtPop .3s ease}
+
+/* ---------- CLASSIFY / MATCH ---------- */
+#pydt .match{display:grid;gap:10px;margin-top:14px}
+#pydt .mrow{display:grid;grid-template-columns:minmax(140px,1fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--pale2);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+#pydt .mrow .val{justify-self:start;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--storm);font-size:16px}
+#pydt .mrow select{font-family:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #c9d6e2;background:var(--white);color:var(--ink);width:100%}
+#pydt .mrow .st{font-size:20px;text-align:center;font-weight:800}
+#pydt .mrow.right{border-color:var(--ok);background:var(--okbg)}
+#pydt .mrow.right .st{color:var(--ok)}
+#pydt .mrow.wrong{border-color:var(--bad);background:var(--badbg)}
+#pydt .mrow.wrong .st{color:var(--bad)}
+#pydt .mrow .hint{grid-column:1/-1;font-size:14px;font-weight:600;display:none;color:var(--bad)}
+#pydt .mrow.wrong .hint,#pydt .mrow.right .hint{display:block}
+#pydt .mrow.right .hint{color:var(--ok)}
+#pydt .score-line{font-weight:800;color:var(--storm)}
+
+/* ---------- QUIZ ---------- */
+#pydt .q{border:1px solid #c9d6e2;border-radius:14px;padding:16px;margin-bottom:14px}
+#pydt .q-n{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#pydt .q-t{font-size:18px;font-weight:700;color:var(--storm);margin:4px 0 0}
+#pydt .result{display:none;text-align:center;border-radius:16px;padding:24px;margin-bottom:18px}
+#pydt .result.show{display:block;animation:pydtPop .35s ease}
+#pydt .result.pass{background:var(--storm);color:var(--pale)}
+#pydt .result.fail{background:#fff6cc;color:var(--storm);border:1px solid #f0d96b}
+#pydt .result .big{font-size:46px;font-weight:800;line-height:1.1}
+#pydt .result.pass .big{color:var(--sun)}
+#pydt .result p{margin:8px 0 0}
+#pydt .result a{color:inherit;font-weight:800}
+#pydt .ring{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sun) var(--pct,0%),rgba(220,231,240,.25) 0)}
+#pydt .result.fail .ring{background:conic-gradient(var(--storm) var(--pct,0%),#e9dfae 0)}
+#pydt .ring span{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800}
+#pydt .result.pass .ring span{background:var(--storm);color:var(--sun)}
+#pydt .result.fail .ring span{background:#fff6cc}
+
+/* ---------- TAKEAWAYS / FOOTER ---------- */
+#pydt .take{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+#pydt .take div{background:var(--storm);color:var(--pale);border-radius:12px;padding:14px 16px;font-size:15px}
+#pydt .take b{color:var(--sun);display:block;margin-bottom:2px;font-size:16px}
+#pydt .foot{text-align:center;color:var(--muted);font-size:14px;padding:6px 20px 0}
+
+/* ---------- SLIDE MODE ---------- */
+#pydt .card{display:none}
+#pydt .card.cur{display:block;animation:pydtSlide .35s ease}
+@keyframes pydtSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#pydt .steps a.locked{opacity:.45;cursor:not-allowed}
+#pydt .steps a.locked b::after{content:"🔒";font-size:10px;margin-left:1px}
+#pydt .steps a.locked b{font-size:0}
+#pydt .steps a.locked b::after{font-size:12px}
+#pydt .steps a.here{background:var(--storm);color:var(--pale);border-color:var(--storm)}
+#pydt .steps a.here b{background:var(--sun);color:var(--storm)}
+#pydt .slide-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--storm);color:var(--pale);border-radius:var(--radius);padding:12px 14px;margin:0 20px 10px;box-shadow:0 10px 30px -12px rgba(44,53,64,.6)}
+#pydt .slide-mid{text-align:center;flex:1}
+#pydt .slide-count{font-weight:800;font-size:15px}
+#pydt .slide-hint{font-size:13px;color:#b9c7d4;min-height:18px}
+#pydt .slide-nav .btn.ghost{background:var(--storm2);color:var(--pale);box-shadow:0 3px 0 #1d242c}
+#pydt .done-banner{display:none;margin-top:18px;text-align:center;background:var(--sun);color:var(--storm);border-radius:14px;padding:18px;font-weight:800;font-size:19px}
+#pydt .done-banner.show{display:block;animation:pydtPop .35s ease}
+
+/* ---------- TEACHER MODE: pen, sticky notes, chalkboard, captions ---------- */
+#pydt .card{position:relative}
+#pydt .hv{display:inline-block}
+#pydt .ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#pydt .ink svg{position:absolute;overflow:visible}
+#pydt .ink path{fill:none;stroke:#ff5b3a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+#pydt .ink rect.hl{fill:rgba(255,210,31,.38);transform-box:fill-box;transform-origin:left center;animation:pydtHl .45s ease-out}
+@keyframes pydtHl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#pydt .sticky{position:absolute;background:var(--sun);color:var(--storm);font-family:'Caveat','Segoe Print','Comic Sans MS',cursive;font-size:23px;font-weight:700;line-height:1.15;padding:6px 12px 8px;border-radius:3px 3px 14px 3px;box-shadow:0 8px 16px -8px rgba(0,0,0,.5);transform:rotate(-2deg);max-width:290px;white-space:pre-wrap;animation:pydtPop .25s ease}
+#pydt .sticky .r,#pydt .board .r{visibility:hidden}
+#pydt .board{background:var(--storm);color:var(--pale);border:6px solid #56636f;border-radius:12px;padding:10px 18px 12px;margin:0 0 16px;font-family:'Caveat','Segoe Print','Comic Sans MS',cursive;font-size:24px;line-height:1.35;box-shadow:inset 0 0 30px rgba(0,0,0,.35);animation:pydtPop .3s ease}
+#pydt .board .bt{color:var(--sun);font-size:27px;font-weight:700;border-bottom:2px dashed rgba(220,231,240,.25);margin-bottom:4px;padding-bottom:2px}
+#pydt .board .bl{white-space:pre-wrap}
+#pydt .dock{position:sticky;bottom:10px;z-index:6}
+#pydt .caption{display:none;align-items:flex-start;gap:10px;background:var(--white);color:var(--storm);border:2px solid var(--sun);border-radius:12px;padding:10px 14px;margin:0 20px 8px;font-weight:700;font-size:16px;box-shadow:0 10px 24px -14px rgba(44,53,64,.6)}
+#pydt .caption.show{display:flex;animation:pydtPop .25s ease}
+#pydt .cap-ico{font-size:22px;line-height:1}
+
+@media (max-width:600px){
+  #pydt .caption{margin:0 12px 8px;font-size:15px}
+  #pydt .sticky{font-size:20px;max-width:220px}
+  #pydt .board{font-size:21px;padding:8px 12px}
+  #pydt .slide-nav{margin:0 12px 10px;padding:10px}
+  #pydt .slide-nav .btn{padding:10px 14px}
+  #pydt{font-size:16px;border-radius:0}
+  #pydt .hero{padding:30px 18px 22px}
+  #pydt .wrap{padding:16px 12px 0}
+  #pydt .card{padding:20px 16px}
+  #pydt .sec-head{flex-wrap:wrap}
+  #pydt .listen-wrap{margin-left:58px;justify-content:flex-start}
+  #pydt .two{grid-template-columns:1fr}
+  #pydt .mrow{grid-template-columns:1fr 34px}
+  #pydt .mrow select{grid-column:1/2}
+  #pydt .mrow .st{grid-row:1/3;grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){
+  #pydt *{animation:none!important;transition:none!important}
+}
+</style>
+
+<div id="pydt">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <span class="kicker">Python Basics · MCA</span>
+    <h1>Built-in Data Types in <span>Python</span></h1>
+    <p class="lead">Every value in Python has a <b>type</b>. In this quick lesson you'll learn the main types, sort values into them, see which ones can change, and use <code>type()</code> to check any value.</p>
+    <div class="meta">
+      <span>⏱ About 5 minutes</span>
+      <span>🎯 Pass mark: 7 / 10</span>
+      <span>🔊 Press Listen for a teacher explanation</span>
+    </div>
+    <div class="tools">
+      <div class="prog">
+        <div class="prog-label"><span>Your progress</span><span id="pydt-prog-txt">0 of 8 activities</span></div>
+        <div class="bar"><i id="pydt-bar"></i></div>
+      </div>
+      <label class="audio-set" id="pydt-voice-wrap">🎙 Voice
+        <select id="pydt-voice" aria-label="Choose a voice"><option value="">Auto (best available)</option></select>
+      </label>
+      <label class="audio-set">🔊 Speed
+        <select id="pydt-rate">
+          <option value="0.8">Slow</option>
+          <option value="1" selected>Normal</option>
+          <option value="1.2">Fast</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <!-- ================= STEP NAV ================= -->
+  <nav class="steps" aria-label="Lesson sections">
+    <a href="#pydt-s1" data-k="hook"><b>1</b>Warm-up</a>
+    <a href="#pydt-s2"><b>2</b>Goals</a>
+    <a href="#pydt-s3" data-k="recall"><b>3</b>Recall</a>
+    <a href="#pydt-s4" data-k="accordion"><b>4</b>The types</a>
+    <a href="#pydt-s5" data-k="hotspot"><b>5</b>Mutable?</a>
+    <a href="#pydt-s6" data-k="predict"><b>6</b>type()</a>
+    <a href="#pydt-s7" data-k="classify"><b>7</b>Practice</a>
+    <a href="#pydt-s8" data-k="quiz"><b>8</b>Quiz</a>
+    <a href="#pydt-s9" data-k="transfer"><b>9</b>Use it</a>
+  </nav>
+
+  <div class="wrap">
+
+    <!-- ================= 1. GAIN ATTENTION ================= -->
+    <section class="card" id="pydt-s1">
+      <div class="sec-head">
+        <div class="sec-num">1</div>
+        <div class="sec-title"><p class="eyebrow">Warm-up · 25 sec</p><h2>Six values. Six different kinds.</h2></div>
+        <button class="listen" data-say="s1" type="button"></button>
+      </div>
+      <p>Look closely at this little piece of Python code.</p>
+      <div class="code" id="pydt-hook"><span class="ln">a = <span class="hv"><span class="n">10</span></span><span class="tag">int</span></span><span class="ln">b = <span class="hv"><span class="n">10.5</span></span><span class="tag">float</span></span><span class="ln">c = <span class="hv"><span class="n">2+3j</span></span><span class="tag">complex</span></span><span class="ln">d = <span class="hv"><span class="s">'Hello'</span></span><span class="tag">str</span></span><span class="ln">e = <span class="hv">[<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]</span><span class="tag">list</span></span><span class="ln">f = <span class="hv"><span class="k">True</span></span><span class="tag">bool</span></span></div>
+      <p class="ask" id="pydt-ask1">These values look different. How does Python know what <em>kind</em> of value each one is?</p>
+      <div class="btn-row"><button class="btn" id="pydt-reveal" type="button">✨ Reveal the types</button></div>
+      <div class="fb info" id="pydt-hook-fb" aria-live="polite">
+        Every value in Python is an <b>object</b>, and every object has a <b>data type</b>. The type tells Python what the value is and what you can do with it. For example, <code>10 + 5</code> works, but <code>'Hello' + 10</code> gives an error. Python cannot add text and a number.
+      </div>
+    </section>
+
+    <!-- ================= 2. OBJECTIVES ================= -->
+    <section class="card" id="pydt-s2">
+      <div class="sec-head">
+        <div class="sec-num">2</div>
+        <div class="sec-title"><p class="eyebrow">What you'll learn · 20 sec</p><h2>By the end, you will be able to…</h2></div>
+        <button class="listen" data-say="s2" type="button"></button>
+      </div>
+      <ul class="objs">
+        <li id="pydt-o1"><span class="tick">✓</span><div>Identify the commonly used built-in data types in Python.<small>Ticks when you finish the Practice activity (Section 7).</small></div></li>
+        <li id="pydt-o2"><span class="tick">✓</span><div>Group data types into their main categories.<small>Ticks when you open all 7 type families (Section 4).</small></div></li>
+        <li id="pydt-o3"><span class="tick">✓</span><div>Tell mutable and immutable objects apart.<small>Ticks when you explore all 6 hotspots (Section 5).</small></div></li>
+        <li id="pydt-o4"><span class="tick">✓</span><div>Use <code>type()</code> to find the type of a value.<small>Ticks when you try all 5 predictions (Section 6).</small></div></li>
+      </ul>
+    </section>
+
+    <!-- ================= 3. RECALL ================= -->
+    <section class="card" id="pydt-s3">
+      <div class="sec-head">
+        <div class="sec-num">3</div>
+        <div class="sec-title"><p class="eyebrow">Quick recall · not scored · 25 sec</p><h2>What does a variable really hold?</h2></div>
+        <button class="listen" data-say="s3" type="button"></button>
+      </div>
+      <p class="ask">In Python, what does a variable name refer to?</p>
+      <div class="opts" id="pydt-recall">
+        <button class="opt" type="button" data-i="0"><span class="lt">A</span>A fixed data type only</button>
+        <button class="opt" type="button" data-i="1"><span class="lt">B</span>An object (a value)</button>
+        <button class="opt" type="button" data-i="2"><span class="lt">C</span>A Python keyword</button>
+      </div>
+      <div class="fb" id="pydt-recall-fb" aria-live="polite"></div>
+    </section>
+
+    <!-- ================= 4. CONTENT: CATEGORIES ================= -->
+    <section class="card" id="pydt-s4">
+      <div class="sec-head">
+        <div class="sec-num">4</div>
+        <div class="sec-title"><p class="eyebrow">Learn · 50 sec</p><h2>The 7 families of built-in types</h2></div>
+        <button class="listen" data-say="s4" type="button"></button>
+      </div>
+      <p>Python's built-in types fall into a few families. Tap each one to see what it means, an example, and when you would use it.</p>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">123</span><span>Numeric<span class="types">int · float · complex</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>Numbers.</b> <code>int</code> is a whole number, <code>float</code> has a decimal point, and <code>complex</code> has a real part and an imaginary part (written with <code>j</code>).</p>
+          <div class="code"><span class="ln">count = <span class="n">10</span>      <span class="c"># int</span></span><span class="ln">price = <span class="n">10.5</span>    <span class="c"># float</span></span><span class="ln">z     = <span class="n">2+3j</span>    <span class="c"># complex</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> counting, marks, prices, measurements and scientific maths.</p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">T/F</span><span>Boolean<span class="types">bool</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>Yes or no.</b> A <code>bool</code> has only two values: <code>True</code> and <code>False</code>. Always start them with a capital letter.</p>
+          <div class="code"><span class="ln">is_passed = <span class="k">True</span>    <span class="c"># bool</span></span><span class="ln">has_fees  = <span class="k">False</span>   <span class="c"># bool</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> decisions and conditions, like <code>if is_passed:</code></p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">[ ]</span><span>Sequence<span class="types">str · list · tuple · range</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>Items kept in order.</b> You can reach each item by its position (index), starting at 0.</p>
+          <div class="code"><span class="ln">lang  = <span class="s">'Python'</span>     <span class="c"># str   – text</span></span><span class="ln">nums  = [<span class="n">1</span>, <span class="n">2</span>]       <span class="c"># list  – can change</span></span><span class="ln">point = (<span class="n">1</span>, <span class="n">2</span>)       <span class="c"># tuple – fixed</span></span><span class="ln">r     = <span class="f">range</span>(<span class="n">5</span>)     <span class="c"># range – 0,1,2,3,4</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> text (<code>str</code>), a changing collection (<code>list</code>), a fixed group (<code>tuple</code>), and counting in loops (<code>range</code>).</p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">{:}</span><span>Mapping<span class="types">dict</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>Key → value pairs.</b> A <code>dict</code> works like a real dictionary: you look up a <i>key</i> to get its <i>value</i>.</p>
+          <div class="code"><span class="ln">student = {<span class="s">'name'</span>: <span class="s">'Asha'</span>, <span class="s">'age'</span>: <span class="n">22</span>}</span><span class="ln">student[<span class="s">'name'</span>]     <span class="c"># 'Asha'</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> records, settings, and fast look-ups by name.</p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">{ }</span><span>Set<span class="types">set · frozenset</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>Unique items, no order.</b> Duplicates are removed automatically. <code>frozenset</code> is the version that cannot change.</p>
+          <div class="code"><span class="ln">s  = {<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>}            <span class="c"># {1, 2, 3}</span></span><span class="ln">fs = <span class="f">frozenset</span>({<span class="n">1</span>, <span class="n">2</span>})     <span class="c"># frozenset</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> removing duplicates and quick "is it in there?" checks.<br>⚠️ <b>Watch out:</b> <code>{}</code> makes an empty <b>dict</b>. For an empty set, write <code>set()</code>.</p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">0101</span><span>Binary<span class="types">bytes · bytearray · memoryview</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>Raw bytes</b> (numbers from 0 to 255). Computers use these for files, images and network data.</p>
+          <div class="code"><span class="ln">b  = <span class="s">b'Hi'</span>                <span class="c"># bytes      – fixed</span></span><span class="ln">ba = <span class="f">bytearray</span>(<span class="s">b'Hi'</span>)     <span class="c"># bytearray  – can change</span></span><span class="ln">mv = <span class="f">memoryview</span>(<span class="s">b'Hi'</span>)    <span class="c"># memoryview – a "window" on bytes</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> reading files, images and data sent over a network.</p>
+        </div>
+      </div>
+
+      <div class="acc">
+        <button class="acc-btn" type="button" aria-expanded="false"><span class="ico">∅</span><span>None<span class="types">NoneType</span></span><span class="chev">▾</span></button>
+        <div class="acc-panel">
+          <p><b>"Nothing here yet."</b> <code>None</code> means no value. It is the only value of type <code>NoneType</code>.</p>
+          <div class="code"><span class="ln">result = <span class="k">None</span>     <span class="c"># NoneType</span></span></div>
+          <p class="use">💡 <b>Use it for:</b> empty or missing values. A function that returns nothing gives back <code>None</code>.</p>
+        </div>
+      </div>
+      <p class="acc-count" id="pydt-acc-count">Opened 0 of 7</p>
+    </section>
+
+    <!-- ================= 5. CONTENT: MUTABILITY (HOTSPOT) ================= -->
+    <section class="card" id="pydt-s5">
+      <div class="sec-head">
+        <div class="sec-num">5</div>
+        <div class="sec-title"><p class="eyebrow">Explore · 45 sec</p><h2>Can it change? Mutable vs immutable</h2></div>
+        <button class="listen" data-say="s5" type="button"></button>
+      </div>
+      <p><b>Mutable</b> means the object <i>can</i> be changed after it is made. <b>Immutable</b> means it <i>cannot</i> be changed. If you want a different value, you make a new object. Tap each value to see what happens.</p>
+      <div class="hs-grid" id="pydt-hs">
+        <button class="hs" type="button" data-h="0">[1, 2]</button>
+        <button class="hs" type="button" data-h="1">(1, 2)</button>
+        <button class="hs" type="button" data-h="2">{'id': 1}</button>
+        <button class="hs" type="button" data-h="3">{1, 2}</button>
+        <button class="hs" type="button" data-h="4">'Python'</button>
+        <button class="hs" type="button" data-h="5">([1, 2], 3)</button>
+      </div>
+      <div class="hs-detail" id="pydt-hs-detail" aria-live="polite"><p class="empty">👆 Tap a value above to see its type.</p></div>
+      <div class="two">
+        <div class="box m"><h3>✏️ Mutable (can change)</h3><p><code>list</code> · <code>dict</code> · <code>set</code> · <code>bytearray</code></p></div>
+        <div class="box i"><h3>🔒 Immutable (cannot change)</h3><p><code>int</code> · <code>float</code> · <code>complex</code> · <code>bool</code> · <code>str</code> · <code>tuple</code> · <code>bytes</code> · <code>frozenset</code> · <code>range</code></p></div>
+      </div>
+      <p class="acc-count" id="pydt-hs-count">Explored 0 of 6</p>
+    </section>
+
+    <!-- ================= 6. GUIDANCE: type() ================= -->
+    <section class="card" id="pydt-s6">
+      <div class="sec-head">
+        <div class="sec-num">6</div>
+        <div class="sec-title"><p class="eyebrow">Try it · 40 sec</p><h2>Ask Python with <code>type()</code></h2></div>
+        <button class="listen" data-say="s6" type="button"></button>
+      </div>
+      <p>The <code>type()</code> function tells you the type (also called the <b>class</b>) of any object. <b>Guess the answer first</b>, then see what Python says.</p>
+      <div class="stepper">
+        <div class="st-top"><span id="pydt-st-label">Step 1 of 5</span><span class="dots" id="pydt-dots"></span></div>
+        <div class="code prompt"><span class="p">&gt;&gt;&gt; </span><span id="pydt-st-expr"></span></div>
+        <p style="margin:12px 0 0;font-weight:700;color:var(--storm)">What will Python print?</p>
+        <div class="chips" id="pydt-st-chips"></div>
+        <div class="out" id="pydt-st-out">
+          <div class="code"><span id="pydt-st-print"></span></div>
+          <div class="fb show" id="pydt-st-fb"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost" id="pydt-st-prev" type="button">← Back</button>
+          <button class="btn" id="pydt-st-next" type="button">Next →</button>
+        </div>
+      </div>
+      <div class="note"><b>Remember:</b> <code>type(x)</code> returns the class of <code>x</code>, such as <code>&lt;class 'int'&gt;</code>. If you only want the name, use <code>type(x).__name__</code>, which gives <code>'int'</code>.</div>
+    </section>
+
+    <!-- ================= 7. ELICIT PERFORMANCE ================= -->
+    <section class="card" id="pydt-s7">
+      <div class="sec-head">
+        <div class="sec-num">7</div>
+        <div class="sec-title"><p class="eyebrow">Practice · 35 sec</p><h2>Match each value to its type</h2></div>
+        <button class="listen" data-say="s7" type="button"></button>
+      </div>
+      <p>Pick a type for each value. You'll see straight away if you're right, with a hint if you're not.</p>
+      <div class="match" id="pydt-match"></div>
+      <div class="btn-row">
+        <span class="score-line" id="pydt-match-score" aria-live="polite">0 of 8 correct</span>
+        <button class="btn ghost" id="pydt-match-reset" type="button">↺ Start again</button>
+      </div>
+      <div class="fb" id="pydt-match-fb" aria-live="polite"></div>
+    </section>
+
+    <!-- ================= 8. ASSESS PERFORMANCE ================= -->
+    <section class="card" id="pydt-s8">
+      <div class="sec-head">
+        <div class="sec-num">8</div>
+        <div class="sec-title"><p class="eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you've learned</h2></div>
+        <button class="listen" data-say="s8" type="button"></button>
+      </div>
+      <div class="result" id="pydt-result" aria-live="polite"></div>
+      <div id="pydt-quiz"></div>
+      <div class="fb bad" id="pydt-quiz-warn" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn" id="pydt-quiz-submit" type="button">Submit answers</button>
+        <button class="btn ghost" id="pydt-quiz-retry" type="button" style="display:none">↺ Try the quiz again</button>
+      </div>
+    </section>
+
+    <!-- ================= 9. ENHANCE TRANSFER ================= -->
+    <section class="card" id="pydt-s9">
+      <div class="sec-head">
+        <div class="sec-num">9</div>
+        <div class="sec-title"><p class="eyebrow">Use it · 20 sec</p><h2>Real life: a student record</h2></div>
+        <button class="listen" data-say="s9" type="button"></button>
+      </div>
+      <p>Here is how a real program might store one student's details. Each piece of data uses the type that fits it best.</p>
+      <div class="code"><span class="ln">name        = <span class="s">'Asha'</span>                <span class="c"># str   – text</span></span><span class="ln">age         = <span class="n">22</span>                    <span class="c"># int   – whole number</span></span><span class="ln">percentage  = <span class="n">86.5</span>                  <span class="c"># float – has decimals</span></span><span class="ln">subjects    = [<span class="s">'Python'</span>, <span class="s">'DBMS'</span>]    <span class="c"># list  – can add more later</span></span><span class="ln">is_enrolled = <span class="k">True</span>                  <span class="c"># bool  – yes / no</span></span></div>
+
+      <p class="ask">🧑‍🎓 Your turn: choose the best type for each part of Ravi's record.</p>
+      <div class="match" id="pydt-ravi"></div>
+      <div class="btn-row">
+        <button class="btn" id="pydt-ravi-check" type="button">Check my record</button>
+        <span class="score-line" id="pydt-ravi-score" aria-live="polite"></span>
+      </div>
+      <div class="fb" id="pydt-ravi-fb" aria-live="polite"></div>
+
+      <div class="note"><b>Big idea:</b> choosing the right data type makes your program's data easier to store, check and work with.</div>
+
+      <h3 style="margin:22px 0 0;color:var(--storm);font-size:20px">📌 Key takeaways</h3>
+      <div class="take">
+        <div><b>Every value has a type</b>Variables are just names. The <i>object</i> they point to has the type.</div>
+        <div><b>7 families</b>Numeric, Boolean, Sequence, Mapping, Set, Binary and None.</div>
+        <div><b>Mutable vs immutable</b>list, dict, set and bytearray can change. Most others can't.</div>
+        <div><b>Ask with type()</b><code style="background:var(--storm2);color:var(--sun)">type(x)</code> tells you the class of any object.</div>
+      </div>
+      <div class="done-banner" id="pydt-done">🏁 Course complete! Well done. You've finished every activity.</div>
+    </section>
+
+  </div>
+
+  <!-- ================= SLIDE CONTROLS ================= -->
+  <div class="dock">
+  <div class="caption" id="pydt-cap" aria-live="polite"><span class="cap-ico">👩‍🏫</span><span id="pydt-cap-text"></span></div>
+  <div class="slide-nav">
+    <button class="btn ghost" id="pydt-prev" type="button">← Back</button>
+    <div class="slide-mid">
+      <div class="slide-count" id="pydt-count">Slide 1 of 9</div>
+      <div class="slide-hint" id="pydt-hint" aria-live="polite"></div>
+    </div>
+    <button class="btn" id="pydt-next" type="button">Next →</button>
+  </div>
+  </div>
+  <p class="foot">Built-in Data Types in Python · Interactive lesson for MCA students</p>
+</div>
+
+<script>
+//<![CDATA[
+(function () {
+  var root = document.getElementById('pydt');
+  if (!root) return;
+  function $(s) { return root.querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || root).querySelectorAll(s)); }
+
+  /* ======================================================
+     PROGRESS TRACKING
+     ====================================================== */
+  var TASKS = ['hook', 'recall', 'accordion', 'hotspot', 'predict', 'classify', 'quiz', 'transfer'];
+  var done = {};
+  var OBJ = { classify: 'pydt-o1', accordion: 'pydt-o2', hotspot: 'pydt-o3', predict: 'pydt-o4' };
+  function markDone(k) {
+    if (done[k]) return;
+    done[k] = true;
+    var n = 0;
+    TASKS.forEach(function (t) { if (done[t]) n++; });
+    $('#pydt-bar').style.width = (n / TASKS.length * 100) + '%';
+    $('#pydt-prog-txt').textContent = n + ' of ' + TASKS.length + ' activities';
+    var pill = root.querySelector('.steps a[data-k="' + k + '"]');
+    if (pill) pill.classList.add('done');
+    if (OBJ[k]) document.getElementById(OBJ[k]).classList.add('done');
+    if (k === 'transfer') $('#pydt-done').classList.add('show');
+    updateSlideNav();
+  }
+
+  /* ======================================================
+     SLIDE ENGINE — one slide at a time, no skipping ahead
+     Set LOCK_NEXT to false if learners may move on without
+     finishing each activity.
+     ====================================================== */
+  var LOCK_NEXT = false;
+  var slides = $$('.card');
+  // activity that must be finished before leaving each slide (null = none)
+  var GATE = ['hook', null, 'recall', 'accordion', 'hotspot', 'predict', 'classify', 'quiz', 'transfer'];
+  var GATE_MSG = {
+    hook: 'Press “Reveal the types” to continue',
+    recall: 'Find the correct answer to continue',
+    accordion: 'Open all 7 families to continue',
+    hotspot: 'Tap all 6 values to continue',
+    predict: 'Make all 5 predictions to continue',
+    classify: 'Get all 8 matches right to continue',
+    quiz: 'Submit the quiz to continue',
+    transfer: 'Complete Ravi’s record to finish'
+  };
+  var cur = 0, maxReached = LOCK_NEXT ? 0 : slides.length - 1;
+  var pills = $$('.steps a');
+  var stopSpeech = function () {};
+
+  function canLeave(i) { return !LOCK_NEXT || !GATE[i] || done[GATE[i]]; }
+  function updateSlideNav() {
+    var last = cur === slides.length - 1;
+    $('#pydt-count').textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length;
+    $('#pydt-prev').disabled = cur === 0;
+    var nx = $('#pydt-next');
+    nx.style.visibility = last ? 'hidden' : 'visible';
+    nx.disabled = !canLeave(cur);
+    $('#pydt-hint').textContent = canLeave(cur)
+      ? (last ? (done.transfer ? 'All done! 🎉' : '') : 'Ready! Press Next')
+      : (GATE_MSG[GATE[cur]] || '');
+    pills.forEach(function (p, i) {
+      p.classList.toggle('here', i === cur);
+      p.classList.toggle('locked', i > maxReached);
+      p.setAttribute('aria-disabled', i > maxReached ? 'true' : 'false');
+    });
+  }
+  function goTo(i) {
+    if (i < 0 || i >= slides.length || i > maxReached) return;
+    stopSpeech();
+    slides[cur].classList.remove('cur');
+    cur = i;
+    slides[cur].classList.add('cur');
+    updateSlideNav();
+    var top = root.getBoundingClientRect().top + window.pageYOffset - 10;
+    if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: 'smooth' });
+    pills[cur].scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  $('#pydt-next').addEventListener('click', function () {
+    if (!canLeave(cur)) return;
+    if (cur + 1 > maxReached) maxReached = cur + 1;
+    goTo(cur + 1);
+  });
+  $('#pydt-prev').addEventListener('click', function () { goTo(cur - 1); });
+  pills.forEach(function (p, i) {
+    p.addEventListener('click', function (e) { e.preventDefault(); goTo(i); });
+  });
+  // review links inside the quiz result (e.g. "#pydt-s4") jump back to that slide
+  root.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.result a') : null;
+    if (!a) return;
+    e.preventDefault();
+    goTo(parseInt(a.getAttribute('href').replace('#pydt-s', ''), 10) - 1);
+  });
+  slides[0].classList.add('cur');
+  updateSlideNav();
+
+  /* ======================================================
+     TEACHER MODE — spoken explanation + on-screen annotation
+     ------------------------------------------------------
+     Each slide is a list of sentences. A sentence is either
+     a plain string, or [ "sentence", action, action, ... ].
+     Actions run the moment that sentence starts:
+       {c:'selector'}  red-pen circle   {u:'selector'} underline
+       {b:'selector'}  rough box        {h:'selector'} highlighter
+       {n:'text', at:'selector', p:'right|below|above|tr|br'}  sticky note
+       {wt:'title'} / {w:'text'}  write on the chalkboard
+       {acc:n}  open accordion card n   {hs:n}  open hotspot n
+       {keep:1} keep the previous marks on screen
+     ====================================================== */
+  var EXPLAIN = {
+    s1: [
+      "Hello, and welcome to this lesson on built-in data types in Python.",
+      "Let me start with an everyday example.",
+      ["Think about your kitchen at home.", {wt: "In the kitchen 🍳"}],
+      ["Sugar goes in a jar, oil goes in a bottle, and milk goes in a packet.", {w: "Sugar → jar ·  Oil → bottle ·  Milk → packet"}],
+      "Each kind of thing is stored in its own way, because each one is used differently.",
+      ["Python does the same thing with data.", {w: "Python: every value has its own TYPE"}],
+      ["Look at the six values on this slide.", {b: "#pydt-hook"}],
+      ["Ten is a whole number.", {c: "#pydt-hook .ln:nth-child(1) .hv"}, {n: "whole number", at: "#pydt-hook .ln:nth-child(1) .hv", p: "right"}],
+      ["Ten point five is a number with a decimal point.", {c: "#pydt-hook .ln:nth-child(2) .hv"}, {n: "has a decimal point", at: "#pydt-hook .ln:nth-child(2) .hv", p: "right"}],
+      ["Two plus three j is a special number used in maths and engineering.", {c: "#pydt-hook .ln:nth-child(3) .hv"}, {n: "j = imaginary part", at: "#pydt-hook .ln:nth-child(3) .hv", p: "right"}],
+      ["Hello, written inside quotes, is text.", {c: "#pydt-hook .ln:nth-child(4) .hv"}, {n: "quotes = text", at: "#pydt-hook .ln:nth-child(4) .hv", p: "right"}],
+      ["One, two, three, inside square brackets, is a collection of items.", {c: "#pydt-hook .ln:nth-child(5) .hv"}, {n: "[ ] = a collection", at: "#pydt-hook .ln:nth-child(5) .hv", p: "right"}],
+      ["And True is a simple yes or no answer.", {c: "#pydt-hook .ln:nth-child(6) .hv"}, {n: "yes / no", at: "#pydt-hook .ln:nth-child(6) .hv", p: "right"}],
+      ["Python looks at how each value is written, and from that it decides what kind of value it is.", {u: "#pydt-ask1"}],
+      ["This kind is called the data type.", {w: "Kind of value = DATA TYPE"}],
+      "The data type is important, because it decides what you are allowed to do with the value.",
+      ["For example, you can add ten and five to get fifteen.", {w: "10 + 5  →  15  ✓"}],
+      ["But if you try to add the word Hello and the number ten, Python gives an error, because it cannot add text and a number.", {w: "'Hello' + 10  →  Error ✗"}],
+      ["Now press the button, Reveal the types, and see the name of each type.", {c: "#pydt-reveal"}]
+    ],
+    s2: [
+      "Before we begin, let us see what you will be able to do at the end of this lesson.",
+      ["First, you will know the common data types that come built into Python.", {h: "#pydt-o1"}],
+      ["Built-in simply means they are ready to use. You do not need to install anything.", {keep: 1}, {n: "built-in = ready to use", at: "#pydt-o1", p: "tr"}],
+      ["Second, you will be able to put these types into groups, or families, such as numbers, text, and collections.", {h: "#pydt-o2"}],
+      ["Third, you will learn the difference between mutable and immutable.", {h: "#pydt-o3"}],
+      ["Do not worry about these big words. Mutable just means it can change, and immutable means it cannot change.", {keep: 1}, {n: "mutable = can change\nimmutable = cannot change", at: "#pydt-o3", p: "tr"}],
+      ["Fourth, you will learn to use the type function, which tells you the type of any value.", {h: "#pydt-o4"}],
+      "These are basic skills, but they are used in every Python program you will ever write.",
+      ["As you finish each activity, the goals on this slide will get a yellow tick. Let us begin.", {c: "#pydt-o1 .tick"}, {n: "turns yellow ✓", at: "#pydt-o1 .tick", p: "right"}]
+    ],
+    s3: [
+      "Let us quickly remember what a variable is.",
+      ["When you write age equals twenty two, many students think that age is a box, and that the box is of type number.", {wt: "What is a variable? 🏷️"}, {w: "✗  age = a box of type number"}],
+      "But in Python, it works a little differently.",
+      ["Think of a variable as a name tag, or a sticky label.", {w: "✓  age  ──▶  22      (name tag → object)"}],
+      "The value twenty two is the real thing. Python calls it an object.",
+      "The name age is just a label stuck on that object, so you can find it again.",
+      "Here is the important part.",
+      ["The type belongs to the object, not to the name.", {w: "The TYPE belongs to the OBJECT, not the name"}],
+      ["That is why you can write age equals twenty two, and later write age equals the text twenty two in quotes.", {w: "age = 22  → int        age = '22'  → str"}],
+      "The label is the same, but now it is stuck on a different object, with a different type.",
+      "Also remember, a variable name is not a keyword.",
+      ["Keywords are special words that Python has reserved for itself, like if, for, and def.", {w: "Keywords (reserved): if, for, def …"}],
+      ["So, keeping all this in mind, choose the option that describes what a variable name refers to.", {b: "#pydt-recall"}],
+      "This question is only for practice, so do not worry about getting it wrong."
+    ],
+    s4: [
+      ["Python has many built-in types, but they fit into seven easy families. Let me explain each one.", {wt: "7 families of built-in types"}],
+      ["Family one is numbers.", {acc: 0}, {c: "#pydt-acc0 .ico"}],
+      ["int means integer, which is a whole number, like the number of students in your class.", {h: "#pydt-acc0 .ln:nth-child(1)"}],
+      ["float is a number with a decimal point, like a price of ten rupees fifty paise, or a percentage like eighty six point five.", {h: "#pydt-acc0 .ln:nth-child(2)"}],
+      ["complex is a number with a real part and an imaginary part, written with the letter j. You will mostly see it in engineering and science.", {h: "#pydt-acc0 .ln:nth-child(3)"}],
+      ["Family two is Boolean, written as b o o l.", {acc: 1}, {c: "#pydt-acc1 .ico"}],
+      ["A bool is like a light switch. It can only be on or off, which in Python is True or False.", {n: "True = ON 💡   False = OFF", at: "#pydt-acc1 .code", p: "tr"}],
+      ["Always write True and False with a capital first letter, and without quotes.", {c: "#pydt-acc1 .k"}],
+      ["Family three is sequences. A sequence keeps items in order, like the coaches of a train.", {acc: 2}, {c: "#pydt-acc2 .ico"}, {n: "in order, like train coaches 🚃", at: "#pydt-acc2 .code", p: "tr"}],
+      ["Each item has a position number, called an index, and counting starts from zero, not one.", {w: "index starts at 0  →  [0] [1] [2] …"}],
+      ["A string, written s t r, is text, like your name. It is always written inside quotes.", {h: "#pydt-acc2 .ln:nth-child(1)"}],
+      ["A list is written with square brackets. It is like a shopping list. You can add, remove, or change items later.", {h: "#pydt-acc2 .ln:nth-child(2)"}],
+      ["A tuple is written with round brackets. It is like your date of birth. Once it is set, it stays fixed.", {h: "#pydt-acc2 .ln:nth-child(3)"}],
+      ["A range is a series of numbers. range of five gives zero, one, two, three and four. It is very useful in loops.", {h: "#pydt-acc2 .ln:nth-child(4)"}],
+      ["Family four is mapping, and its type is dict, which is short for dictionary.", {acc: 3}, {c: "#pydt-acc3 .ico"}],
+      ["Think of the contacts app on your phone. You search a name, and you get the phone number.", {n: "Contacts: Name → Number 📱", at: "#pydt-acc3 .code", p: "below"}],
+      ["In a dict, the name is called the key, and the phone number is called the value.", {h: "#pydt-acc3 .ln:nth-child(1)"}, {w: "dict  →  key : value"}],
+      ["Family five is sets. A set is like an attendance register of roll numbers. Each roll number appears only once.", {acc: 4}, {c: "#pydt-acc4 .ico"}, {h: "#pydt-acc4 .ln:nth-child(1)"}],
+      ["A set removes duplicates automatically, and it does not keep any order.", {keep: 1}, {n: "the extra 2 is removed!", at: "#pydt-acc4 .ln:nth-child(1)", p: "tr"}],
+      ["frozen set is the same idea, but it cannot be changed after you create it.", {h: "#pydt-acc4 .ln:nth-child(2)"}],
+      ["Here is a common trap. Empty curly braces do not make a set. They make an empty dictionary. To make an empty set, write set with empty round brackets.", {h: "#pydt-acc4 .use"}, {w: "⚠  {}  → empty dict        set()  → empty set"}],
+      ["Family six is binary data: bytes, byte array, and memory view.", {acc: 5}, {c: "#pydt-acc5 .ico"}],
+      ["These hold raw data, which is numbers from zero to two hundred and fifty five. Computers use them for images, files, and data sent over the internet.", {n: "each byte: 0 – 255", at: "#pydt-acc5 .code", p: "below"}],
+      ["Family seven is None, and its type is called None type.", {acc: 6}, {c: "#pydt-acc6 .ico"}, {h: "#pydt-acc6 .ln:nth-child(1)"}],
+      ["None means nothing here yet. Think of a form where one box has not been filled.", {keep: 1}, {n: "☐ empty box = None", at: "#pydt-acc6 .code", p: "tr"}],
+      "Now open each card on the slide and read the examples. Try to remember one example from each family."
+    ],
+    s5: [
+      "Now let us understand mutable and immutable, with a simple example from the classroom.",
+      ["A whiteboard is mutable. You can write on it, erase it, and write again. It is the same board, just with new content.", {wt: "Mutable vs Immutable"}, {w: "Whiteboard ✏️  →  MUTABLE (can change)"}],
+      ["A printed certificate is immutable. If there is a mistake, you cannot change it. You must print a new certificate.", {w: "Certificate 📜  →  IMMUTABLE (cannot change)"}],
+      "Python objects work the same way.",
+      ["A list, a dictionary, a set and a byte array are like whiteboards. You can change them after they are created.", {b: "#pydt-s5 .box.m"}],
+      ["For example, if you have a list of one and two, you can append three, and the same list now holds one, two and three.", {hs: 0}, {h: "#pydt-hs-detail .ln:nth-child(2)"}, {h: "#pydt-hs-detail .ln:nth-child(4)"}],
+      ["Numbers, strings, tuples, bytes, frozen sets and ranges are like certificates. They cannot be changed.", {b: "#pydt-s5 .box.i"}],
+      ["If you try to change the first letter of the word Python, you get an error.", {hs: 4}, {h: "#pydt-hs-detail .ln:nth-child(2)"}, {h: "#pydt-hs-detail .ln:nth-child(3)"}],
+      ["Instead, you make a brand new string, for example by joining the letter J with the rest of the word.", {h: "#pydt-hs-detail .ln:nth-child(5)"}, {h: "#pydt-hs-detail .ln:nth-child(6)"}],
+      ["Now here is the tricky case. Imagine a sealed tray with a notebook inside.", {hs: 5}, {n: "📦 tuple = sealed tray\n📓 list = notebook inside", at: "#pydt-hs-detail .code", p: "tr"}],
+      ["You cannot remove the notebook or replace it with another one, because the tray is sealed.", {h: "#pydt-hs-detail .ln:nth-child(6)"}, {h: "#pydt-hs-detail .ln:nth-child(7)"}],
+      ["But you can still open the notebook and write in it.", {h: "#pydt-hs-detail .ln:nth-child(2)"}, {h: "#pydt-hs-detail .ln:nth-child(4)"}],
+      "A tuple that holds a list is just like that.",
+      "The tuple is immutable, so you cannot replace the list with something else.",
+      "But the list inside is mutable, so you can still add items to that list.",
+      "Why does this matter? Because when you pass data around in a program, you need to know whether it can be changed by mistake.",
+      ["Tap each of the six values on the slide to see this in action.", {b: "#pydt-hs"}]
+    ],
+    s6: [
+      "So far, you have been guessing types by looking at values. But what if you are not sure?",
+      ["You can simply ask Python, using the type function.", {c: "#pydt-st-expr"}],
+      ["It is like asking a value: tell me, what are you?", {keep: 1}, {n: "\"What are you?\" 🤔", at: "#pydt-st-expr", p: "right"}],
+      "You write the word type, then put the value inside round brackets.",
+      ["For example, type of ten gives back the answer, class int.", {wt: "type() in action"}, {w: "type(10)  →  <class 'int'>"}],
+      ["The word class here means the category, or blueprint, that the object belongs to. For now, you can read it as the type.", {h: "#pydt-s6 .note"}],
+      "Here is a tip that will help you in real programs.",
+      ["When you take input from the user with the input function, the answer is always a string, even if the user types a number.", {w: "input() always gives a str  →  use int( ) or float( )"}],
+      "So if your program behaves strangely, check with the type function. You may need to convert the value using int or float.",
+      ["Another tip. Python has no separate type for a single character. Even one letter in quotes is a string.", {w: "'H'  is a str   (Python has no char type)"}],
+      ["On this slide, look at each example, make your guess first, and only then check the answer. Guessing first helps you remember much better.", {b: "#pydt-st-chips"}]
+    ],
+    s7: [
+      "Now it is your turn to practise.",
+      "You do not need to remember everything. You only need to look for clues in how the value is written.",
+      ["Here are the clues.", {wt: "Clues 🔍"}],
+      ["If it is a whole number with no quotes, it is an int.", {w: "whole number, no quotes  →  int"}],
+      ["If it has a decimal point, it is a float.", {w: "decimal point  →  float"}],
+      ["If it is inside quotes, it is a string, no matter what is inside the quotes.", {w: "' '  quotes  →  str"}],
+      ["If it uses square brackets, it is a list.", {w: "[ ]  →  list"}],
+      ["If it uses round brackets with commas, it is a tuple.", {w: "( , )  →  tuple"}],
+      ["If it uses curly braces with a colon between pairs, it is a dictionary.", {w: "{ key : value }  →  dict"}],
+      ["If it uses curly braces with no colon, it is a set.", {w: "{ a, b }  →  set"}],
+      ["And the word None, with a capital N, is of type None type.", {w: "None  →  NoneType"}],
+      ["Choose a type for each value from the drop-down list.", {c: "#pydt-match .mrow:nth-child(1) select"}],
+      "If a row turns red, read the hint, think again, and change your answer. Mistakes are part of learning."
+    ],
+    s8: [
+      ["Welcome to the final quiz. There are ten questions, and you need seven correct answers to pass.", {u: "#pydt-s8 .eyebrow"}],
+      ["Before you start, let us quickly revise the main points.", {wt: "Quick revision 📝"}],
+      ["A dictionary stores key and value pairs.", {w: "dict  →  key : value pairs"}],
+      ["A list can change, but a tuple cannot.", {w: "list ✏️ can change      tuple 🔒 cannot"}],
+      ["Anything inside quotes is a string, even if it looks like a number.", {w: "'25'  →  str (quotes!)"}],
+      ["A decimal point makes a number a float.", {w: "3.0  →  float"}],
+      ["Empty curly braces make a dictionary, not a set.", {w: "{}  →  dict        set()  →  set"}],
+      ["And None belongs to its own type, called None type.", {w: "None  →  NoneType"}],
+      ["Read each question slowly, and pay attention to brackets and quotes.", {u: "#pydt-quiz .q:nth-child(1) .q-t"}],
+      ["Choose one answer for every question, then press Submit answers.", {c: "#pydt-quiz-submit"}],
+      "After you submit, you will see the correct answer and a short explanation for each question.",
+      "If you do not pass the first time, do not worry. Review the slides it suggests, and try again. All the best."
+    ],
+    s9: [
+      "Let us finish by seeing how data types are used in a real program.",
+      ["Imagine your college keeps a record for every student. Look at Asha's record on the slide.", {b: "#pydt-s9 > .code"}],
+      ["Her name is text, so it is stored as a string.", {h: "#pydt-s9 > .code .ln:nth-child(1)"}],
+      ["Her age is a whole number, so it is an int.", {h: "#pydt-s9 > .code .ln:nth-child(2)"}],
+      ["Her percentage has decimals, so it is a float.", {h: "#pydt-s9 > .code .ln:nth-child(3)"}],
+      ["Her subjects are a group of items that may grow later, so they are stored in a list.", {h: "#pydt-s9 > .code .ln:nth-child(4)"}],
+      ["And whether she is enrolled is a simple yes or no, so it is a bool.", {h: "#pydt-s9 > .code .ln:nth-child(5)"}],
+      ["Now try Ravi's record yourself. Here are some things to think about.", {u: "#pydt-s9 .ask"}],
+      ["A roll number is a whole number.", {c: "#pydt-ravi .mrow:nth-child(1) .val"}],
+      ["A phone number is interesting. It looks like a number, but you will never add or multiply phone numbers. It may also start with zero, or plus nine one. So it is better to store it as text.", {c: "#pydt-ravi .mrow:nth-child(3) .val"}, {n: "no maths on phone numbers!", at: "#pydt-ravi .mrow:nth-child(3) .val", p: "above"}],
+      ["Marks for each subject are pairs, such as Python and eighty eight. Pairs of key and value mean a dictionary.", {c: "#pydt-ravi .mrow:nth-child(6) .val"}, {n: "subject : mark pairs", at: "#pydt-ravi .mrow:nth-child(6) .val", p: "above"}],
+      "Remember the big idea of this lesson.",
+      ["Choosing the right data type makes your data easier to store, check, and use.", {h: "#pydt-s9 .note"}],
+      "Well done for completing this lesson. Keep practising in Python, and use the type function whenever you are not sure."
+    ]
+  };
+
+  // give the accordion cards ids so the teacher can point at them
+  $$('#pydt-s4 .acc').forEach(function (a, k) { a.id = 'pydt-acc' + k; });
+
+  /* ---------- buttons & voice ---------- */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  var tts = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var LABEL = tts ? 'Listen' : 'Explain';
+  var voice = null, rate = 1;
+
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICON_RESTART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+  // mode: 'idle' | 'playing' | 'paused'
+  function setBtn(b, mode) {
+    b.classList.toggle('on', mode === 'playing');
+    if (mode === 'playing') { b.innerHTML = ICON_PAUSE + 'Pause'; b.title = 'Pause the explanation'; }
+    else if (mode === 'paused') { b.innerHTML = ICON_PLAY + 'Resume'; b.title = 'Continue from where you stopped'; }
+    else { b.innerHTML = ICON_PLAY + LABEL; b.title = 'Hear this slide explained'; }
+    b.setAttribute('aria-label', b.title);
+    var rs = b.parentNode.querySelector('.restart');
+    if (rs) rs.style.display = mode === 'idle' ? 'none' : '';
+  }
+  // put each Listen button in a small group with a "Start over" button
+  $$('.listen').forEach(function (b) {
+    var wrap = document.createElement('span');
+    wrap.className = 'listen-wrap';
+    b.parentNode.insertBefore(wrap, b);
+    wrap.appendChild(b);
+    var rs = document.createElement('button');
+    rs.type = 'button';
+    rs.className = 'listen restart';
+    rs.innerHTML = ICON_RESTART + 'Start over';
+    rs.title = 'Play the explanation from the beginning';
+    rs.setAttribute('aria-label', rs.title);
+    wrap.appendChild(rs);
+    setBtn(b, 'idle');
+  });
+
+  if (!tts) {
+    root.classList.add('no-tts');   // no voices: explanation still plays as captions + annotations
+  } else {
+    /* Natural / neural voices first (e.g. Edge's "Microsoft Neerja Online (Natural)"),
+       Indian English preferred. Students can pick a voice; the choice is remembered. */
+    var VOICE_KEY = 'pydt-voice';
+    var voiceSel = $('#pydt-voice');
+    var savedVoice = '';
+    try { savedVoice = window.localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+    var isNatural = function (v) { return /natural|neural|online|premium|enhanced|google/i.test(v.name); };
+    var scoreVoice = function (v) {
+      var lang = (v.lang || '').replace('_', '-').toLowerCase(), s = 0;
+      if (/natural|neural/i.test(v.name)) s += 100;
+      else if (/online|premium|enhanced/i.test(v.name)) s += 70;
+      else if (/google/i.test(v.name)) s += 50;
+      if (lang.indexOf('en-in') === 0) s += 30;
+      else if (lang.indexOf('en-gb') === 0) s += 15;
+      else if (lang.indexOf('en-us') === 0) s += 10;
+      return s;
+    };
+    var englishVoices = function () {
+      return (window.speechSynthesis.getVoices() || []).filter(function (v) {
+        return (v.lang || '').toLowerCase().indexOf('en') === 0;
+      }).sort(function (a, b) { return scoreVoice(b) - scoreVoice(a); });
+    };
+    var pickVoice = function () {
+      var vs = englishVoices();
+      if (!vs.length) { $('#pydt-voice-wrap').style.display = 'none'; return; }
+      $('#pydt-voice-wrap').style.display = '';
+      var html = '<option value="">Auto (best available)</option>';
+      vs.forEach(function (v) {
+        html += '<option value="' + esc(v.name) + '">' + (isNatural(v) ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+      });
+      voiceSel.innerHTML = html;
+      var chosen = null;
+      if (savedVoice) {
+        vs.forEach(function (v) { if (v.name === savedVoice) chosen = v; });
+        if (chosen) voiceSel.value = savedVoice;
+      }
+      voice = chosen || vs[0];
+    };
+    voiceSel.addEventListener('change', function () {
+      savedVoice = voiceSel.value;
+      try { window.localStorage.setItem(VOICE_KEY, savedVoice); } catch (e) {}
+      pickVoice();
+      stopSpeech();
+    });
+    pickVoice();
+    if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+    window.addEventListener('beforeunload', function () { window.speechSynthesis.cancel(); });
+  }
+  $('#pydt-rate').addEventListener('change', function (e) { rate = parseFloat(e.target.value) || 1; });
+
+  /* ---------- the pen: circles, underlines, boxes, highlights, notes ---------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var inkItems = [], inkTimers = [];
+
+  function cardOf(el) {
+    while (el && !(el.classList && el.classList.contains('card'))) el = el.parentNode;
+    return el;
+  }
+  function layerOf(card) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('ink')) return card.children[i];
+    var l = document.createElement('div');
+    l.className = 'ink';
+    card.appendChild(l);
+    return l;
+  }
+  function relRect(el, card) {
+    var r = el.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+  }
+  function ensureVisible(el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight - 190) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function typeInto(node, text, timers) {
+    var t = node.querySelector('.t'), r = node.querySelector('.r'), i = 0;
+    var iv = setInterval(function () {
+      i += 1;
+      t.textContent = text.slice(0, i);
+      r.textContent = text.slice(i);
+      if (i >= text.length) clearInterval(iv);
+    }, 28);
+    if (timers) timers.push(iv);
+  }
+  // hand-drawn shapes (slightly wobbly, ends overlap like a real pen)
+  function circlePath(W, H) {
+    var cx = W / 2, cy = H / 2, rx = W / 2 - 3, ry = H / 2 - 3, d = '', n = 60, a0 = -2.3, a1 = a0 + Math.PI * 2 + 0.45;
+    for (var i = 0; i <= n; i++) {
+      var t = a0 + (a1 - a0) * i / n, k = 1 + 0.03 * Math.sin(3 * t) + 0.06 * i / n;
+      d += (i ? 'L' : 'M') + (cx + rx * k * Math.cos(t)).toFixed(1) + ',' + (cy + ry * k * Math.sin(t)).toFixed(1);
+    }
+    return d;
+  }
+  function boxPath(W, H) {
+    return 'M3,5 L' + (W - 4) + ',2 L' + (W - 1) + ',' + (H - 4) + ' L4,' + (H - 1) + ' L1,6 L' + Math.min(30, W / 3) + ',3';
+  }
+  function underPath(W) { return 'M2,6 Q' + (W * 0.45) + ',11 ' + (W - 2) + ',3'; }
+
+  function place(item) {
+    var r = relRect(item.el, item.card);
+    if (!r.w || !r.h) { item.node.style.display = 'none'; return; }
+    item.node.style.display = '';
+    if (item.kind === 'n') { placeNote(item, r); return; }
+    var px = { c: 12, b: 7, u: 2, h: 3 }[item.kind], py = { c: 9, b: 6, u: 0, h: 1 }[item.kind];
+    var W = r.w + 2 * px, H = r.h + 2 * py, top = r.y - py;
+    if (item.kind === 'u') { H = 12; top = r.y + r.h - 3; }
+    var svg = item.node, sh = item.shape;
+    svg.style.left = (r.x - px) + 'px';
+    svg.style.top = top + 'px';
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    if (item.kind === 'h') {
+      sh.setAttribute('width', W); sh.setAttribute('height', H); sh.setAttribute('rx', 3);
+    } else {
+      sh.setAttribute('d', item.kind === 'c' ? circlePath(W, H) : item.kind === 'b' ? boxPath(W, H) : underPath(W));
+    }
+    if (!item.drawn && item.kind !== 'h') {
+      var len = sh.getTotalLength ? sh.getTotalLength() : 0;
+      if (len) {
+        sh.style.strokeDasharray = len;
+        sh.style.strokeDashoffset = len;
+        sh.getBoundingClientRect();
+        sh.style.transition = 'stroke-dashoffset .7s ease';
+        sh.style.strokeDashoffset = '0';
+        setTimeout(function () { sh.style.strokeDasharray = 'none'; sh.style.transition = ''; }, 800);
+      }
+    }
+    item.drawn = true;
+  }
+  function placeNote(item, r) {
+    var n = item.node, nw = n.offsetWidth, nh = n.offsetHeight, cw = item.card.clientWidth, pos = item.pos, L, T;
+    if (pos === 'right' && r.x + r.w + 14 + nw > cw - 6) pos = 'below';
+    if (pos === 'right') { L = r.x + r.w + 14; T = r.y + r.h / 2 - nh / 2; }
+    else if (pos === 'above') { L = r.x; T = r.y - nh - 10; }
+    else if (pos === 'tr') { L = r.x + r.w - nw - 10; T = r.y + 8; }
+    else if (pos === 'br') { L = r.x + r.w - nw - 10; T = r.y + r.h - nh - 8; }
+    else { L = r.x; T = r.y + r.h + 10; }
+    L = Math.max(6, Math.min(L, cw - nw - 6));
+    n.style.left = L + 'px';
+    n.style.top = T + 'px';
+  }
+  function addMark(kind, sel) {
+    var el = root.querySelector(sel);
+    if (!el || !el.getBoundingClientRect().width) { if (window.console) console.warn('pydt: nothing to mark at', sel); return; }
+    var card = cardOf(el); if (!card) return;
+    ensureVisible(el);
+    var svg = document.createElementNS(SVGNS, 'svg');
+    var sh = document.createElementNS(SVGNS, kind === 'h' ? 'rect' : 'path');
+    if (kind === 'h') sh.setAttribute('class', 'hl');
+    svg.appendChild(sh);
+    layerOf(card).appendChild(svg);
+    var item = { el: el, node: svg, shape: sh, kind: kind, card: card, drawn: false };
+    inkItems.push(item);
+    place(item);
+  }
+  function addNote(text, sel, pos) {
+    var el = root.querySelector(sel);
+    if (!el || !el.getBoundingClientRect().width) { if (window.console) console.warn('pydt: nothing to note at', sel); return; }
+    var card = cardOf(el); if (!card) return;
+    ensureVisible(el);
+    var n = document.createElement('div');
+    n.className = 'sticky';
+    n.innerHTML = '<span class="t"></span><span class="r"></span>';
+    n.querySelector('.r').textContent = text;
+    layerOf(card).appendChild(n);
+    var item = { el: el, node: n, kind: 'n', card: card, pos: pos || 'below' };
+    inkItems.push(item);
+    place(item);
+    typeInto(n, text, inkTimers);
+  }
+  function clearInk(card) {
+    inkTimers.forEach(clearInterval); inkTimers = [];
+    inkItems = inkItems.filter(function (it) {
+      if (card && it.card !== card) return true;
+      if (it.node.parentNode) it.node.parentNode.removeChild(it.node);
+      return false;
+    });
+  }
+  function reposition() { inkItems.forEach(place); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { reposition(); });
+    $$('.card').forEach(function (c) { ro.observe(c); });
+  }
+  window.addEventListener('resize', reposition);
+
+  /* ---------- the chalkboard ---------- */
+  function boardOf(card, create) {
+    var b = null;
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('board')) b = card.children[i];
+    if (!b && create) {
+      b = document.createElement('div');
+      b.className = 'board';
+      b.setAttribute('aria-label', 'Teacher notes');
+      var head = card.querySelector('.sec-head');
+      head.parentNode.insertBefore(b, head.nextSibling);
+    }
+    return b;
+  }
+  function boardWrite(card, text, title) {
+    var b = boardOf(card, true);
+    var line = document.createElement('div');
+    line.className = title ? 'bt' : 'bl';
+    line.innerHTML = '<span class="t"></span><span class="r"></span>';
+    line.querySelector('.r').textContent = text;
+    b.appendChild(line);
+    ensureVisible(b);
+    typeInto(line, text, null);
+  }
+
+  /* ---------- teacher actions ---------- */
+  function openAcc(i) {
+    $$('#pydt-s4 .acc-btn').forEach(function (b, k) {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      if ((k === i && !open) || (k !== i && open)) b.click();
+    });
+  }
+  function openHs(i) {
+    var b = root.querySelector('#pydt-hs .hs[data-h="' + i + '"]');
+    if (b) b.click();
+  }
+  function runActs(acts, card) {
+    var marks = false, keep = false, i, a;
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.c || a.u || a.b || a.h || a.n) marks = true;
+      if (a.keep) keep = true;
+    }
+    if (marks && !keep) clearInk(card);
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if ('acc' in a) openAcc(a.acc);
+      if ('hs' in a) openHs(a.hs);
+    }
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.wt) boardWrite(card, a.wt, true);
+      if (a.w) boardWrite(card, a.w, false);
+      if (a.c) addMark('c', a.c);
+      if (a.u) addMark('u', a.u);
+      if (a.b) addMark('b', a.b);
+      if (a.h) addMark('h', a.h);
+      if (a.n) addNote(a.n, a.at, a.p);
+    }
+  }
+
+  /* ---------- the player: speaks one sentence at a time, in sync with the pen ---------- */
+  var play = { token: 0, key: null, btn: null, timer: null, u: null };
+  var progress = {};   // per slide: { i: sentence to continue from }
+  var cap = $('#pydt-cap'), capText = $('#pydt-cap-text');
+
+  function halt() {
+    play.token++;
+    if (tts) window.speechSynthesis.cancel();
+    clearTimeout(play.timer);
+  }
+  // Pause keeps the place, the pen marks and the chalkboard.
+  function pausePlayer() {
+    if (!play.key) return;
+    halt();
+    setBtn(play.btn, 'paused');
+    capText.textContent = '⏸ Paused. Press Resume to continue, or Start over to begin again.';
+    play.key = null;
+    play.btn = null;
+  }
+  // Leaving the slide pauses it (the place is remembered for when the student comes back).
+  stopSpeech = function () { pausePlayer(); cap.classList.remove('show'); };
+
+  function say(text, cb) {
+    var fired = false, wd = null;
+    function done() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    var est = text.length * 70 / rate;
+    if (!tts) { wd = setTimeout(done, Math.max(1800, est)); return; }   // silent mode: captions only
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-IN'; }
+    u.rate = rate;
+    u.onend = done;
+    u.onerror = done;
+    play.u = u;                         // keep a reference so the browser doesn't drop it
+    window.speechSynthesis.speak(u);
+    wd = setTimeout(done, est * 2.5 + 6000);   // safety net if a browser never fires "end"
+  }
+
+  // resuming = true: the current sentence's marks are already on screen, so don't draw them twice
+  function runFrom(key, btn, resuming) {
+    halt();
+    var my = play.token, items = EXPLAIN[key] || [], card = cardOf(btn), st = progress[key], first = true;
+    play.key = key;
+    play.btn = btn;
+    setBtn(btn, 'playing');
+    cap.classList.add('show');
+    function next() {
+      if (my !== play.token) return;
+      if (st.i >= items.length) { finish(); return; }
+      var it = items[st.i];
+      var text = typeof it === 'string' ? it : it[0];
+      var acts = typeof it === 'string' ? [] : it.slice(1);
+      capText.textContent = text;
+      if (!(resuming && first)) runActs(acts, card);
+      first = false;
+      say(text, function () {
+        if (my !== play.token) return;
+        st.i++;
+        play.timer = setTimeout(next, 250);
+      });
+    }
+    function finish() {
+      delete progress[key];
+      setBtn(btn, 'idle');
+      play.key = null;
+      play.btn = null;
+      capText.textContent = '✓ That’s the end of this explanation. Press ' + LABEL + ' to hear it again.';
+      play.timer = setTimeout(function () {
+        if (my === play.token) { cap.classList.remove('show'); clearInk(card); }
+      }, 4000);
+    }
+    next();
+  }
+  function startOver(key, btn) {
+    pausePlayer();
+    var card = cardOf(btn), old = boardOf(card, false);
+    clearInk(card);
+    if (old) old.parentNode.removeChild(old);
+    progress[key] = { i: 0 };
+    runFrom(key, btn, false);
+  }
+
+  $$('.listen-wrap').forEach(function (wrap) {
+    var b = wrap.querySelector('.listen:not(.restart)'), rs = wrap.querySelector('.restart');
+    var key = b.getAttribute('data-say');
+    b.addEventListener('click', function () {
+      if (play.btn === b) { pausePlayer(); return; }           // playing  → pause
+      if (progress[key]) { pausePlayer(); runFrom(key, b, true); return; }   // paused → resume
+      startOver(key, b);                                        // idle → start
+    });
+    rs.addEventListener('click', function () { startOver(key, b); });
+  });
+
+  /* ======================================================
+     1. HOOK — reveal types
+     ====================================================== */
+  $('#pydt-reveal').addEventListener('click', function () {
+    $('#pydt-hook').classList.add('revealed');
+    $('#pydt-hook-fb').classList.add('show');
+    this.disabled = true;
+    this.textContent = '✓ Types revealed';
+    markDone('hook');
+  });
+
+  /* ======================================================
+     3. RECALL — unscored MCQ
+     ====================================================== */
+  var RECALL_FB = [
+    { ok: false, t: "✗ Not quite. In Python, a variable does not lock in one type. The same name can point to <code>10</code> now and <code>'ten'</code> later. Try again!" },
+    { ok: true,  t: "✓ Correct! A variable is like a <b>name tag</b> stuck on an object. The <b>object</b> has the data type. That's exactly what this lesson is about." },
+    { ok: false, t: "✗ Not quite. Keywords are reserved words like <code>if</code>, <code>for</code> and <code>def</code>. A variable name is your own label that points to something. Try again!" }
+  ];
+  $$('#pydt-recall .opt').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = +b.getAttribute('data-i'), f = RECALL_FB[i], fb = $('#pydt-recall-fb');
+      b.classList.add(f.ok ? 'right' : 'wrong');
+      fb.className = 'fb show ' + (f.ok ? 'ok' : 'bad');
+      fb.innerHTML = f.t;
+      if (f.ok) {
+        $$('#pydt-recall .opt').forEach(function (o) { o.disabled = true; });
+        markDone('recall');
+      }
+    });
+  });
+
+  /* ======================================================
+     4. ACCORDION
+     ====================================================== */
+  var accSeen = 0;
+  $$('.acc-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var panel = b.nextElementSibling, open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      panel.classList.toggle('open', !open);
+      if (!open && !b.classList.contains('seen')) {
+        b.classList.add('seen');
+        accSeen++;
+        $('#pydt-acc-count').textContent = 'Opened ' + accSeen + ' of 7' + (accSeen === 7 ? ' ✓ Great, you have seen every family!' : '');
+        if (accSeen === 7) markDone('accordion');
+      }
+    });
+  });
+
+  /* ======================================================
+     5. HOTSPOTS — mutable vs immutable
+     ====================================================== */
+  var HS = [
+    { type: 'list', mut: true, title: 'A list can change',
+      text: 'You can add, remove or replace items in a list after you create it.',
+      code: [['nums = [1, 2]', ''], ['nums.append(3)', ''], ['print(nums)', ''], ['[1, 2, 3]', 'okc']] },
+    { type: 'tuple', mut: false, title: 'A tuple is locked',
+      text: 'Once a tuple is made, you cannot change its items. Use a tuple for data that should stay fixed, like (x, y) points.',
+      code: [['t = (1, 2)', ''], ['t[0] = 9', ''], ["TypeError: 'tuple' object does not support item assignment", 'err']] },
+    { type: 'dict', mut: true, title: 'A dict can change',
+      text: 'You can add new keys or update values in a dict at any time.',
+      code: [["d = {'id': 1}", ''], ["d['name'] = 'Asha'", ''], ['print(d)', ''], ["{'id': 1, 'name': 'Asha'}", 'okc']] },
+    { type: 'set', mut: true, title: 'A set can change',
+      text: 'You can add or remove items from a set. Duplicates are ignored. (Its locked cousin is frozenset.)',
+      code: [['s = {1, 2}', ''], ['s.add(3)', ''], ['s.add(2)   # already there, ignored', ''], ['print(s)', ''], ['{1, 2, 3}', 'okc']] },
+    { type: 'str', mut: false, title: 'A string is locked',
+      text: "You can't change a letter inside a string. Instead, you build a new string.",
+      code: [["w = 'Python'", ''], ["w[0] = 'J'", ''], ["TypeError: 'str' object does not support item assignment", 'err'], ['', ''], ["w2 = 'J' + w[1:]   # make a new one", ''], ["'Jython'", 'okc']] },
+    { type: 'tuple (holding a list)', mut: false, title: 'Tricky one: a tuple with a list inside',
+      text: 'The tuple is still immutable. It always holds the same objects. But the list inside it is mutable, so the list itself can still change.',
+      code: [['t = ([1, 2], 3)', ''], ['t[0].append(9)    # change the list inside', ''], ['print(t)', ''], ['([1, 2, 9], 3)', 'okc'], ['', ''], ['t[0] = [5]        # replace the item in the tuple', ''], ["TypeError: 'tuple' object does not support item assignment", 'err']] }
+  ];
+  var hsSeen = {}, hsCount = 0;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  $$('#pydt-hs .hs').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = +b.getAttribute('data-h'), h = HS[i];
+      $$('#pydt-hs .hs').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      b.classList.add('seen');
+      var lines = h.code.map(function (l) {
+        return '<span class="ln' + (l[1] ? ' ' + l[1] : '') + '">' + (l[0] ? esc(l[0]) : ' ') + '</span>';
+      }).join('');
+      $('#pydt-hs-detail').innerHTML =
+        '<span class="pill typ">' + esc(h.type) + '</span>' +
+        '<span class="pill ' + (h.mut ? 'mut">✏️ Mutable' : 'imm">🔒 Immutable') + '</span>' +
+        '<h3>' + h.title + '</h3><p>' + h.text + '</p>' +
+        '<div class="code">' + lines + '</div>';
+      if (!hsSeen[i]) {
+        hsSeen[i] = true; hsCount++;
+        $('#pydt-hs-count').textContent = 'Explored ' + hsCount + ' of 6' + (hsCount === 6 ? ' ✓ Nice work!' : '');
+        if (hsCount === 6) markDone('hotspot');
+      }
+    });
+  });
+
+  /* ======================================================
+     6. type() STEPPER — predict, then reveal
+     ====================================================== */
+  var ST = [
+    { e: 'type(10)', o: ['int', 'float', 'str'], a: 'int', why: 'A whole number with no decimal point is an int.' },
+    { e: 'type(10.5)', o: ['int', 'float', 'complex'], a: 'float', why: 'The decimal point makes it a float.' },
+    { e: "type('Hello')", o: ['char', 'list', 'str'], a: 'str', why: "Anything inside quotes is a str. Python has no separate 'char' type. Even a single letter like 'H' is a str." },
+    { e: 'type([1, 2])', o: ['tuple', 'list', 'dict'], a: 'list', why: 'Square brackets [ ] create a list. Round brackets ( ) would make a tuple.' },
+    { e: 'type(True)', o: ['str', 'int', 'bool'], a: 'bool', why: 'True and False (no quotes, capital first letter) are the two bool values.' }
+  ];
+  var stI = 0, stAns = {};
+  var dots = $('#pydt-dots');
+  ST.forEach(function () { dots.appendChild(document.createElement('i')); });
+
+  function renderStep() {
+    var s = ST[stI];
+    $('#pydt-st-label').textContent = 'Step ' + (stI + 1) + ' of ' + ST.length;
+    $('#pydt-st-expr').innerHTML = '<span class="f">type</span>' + esc(s.e.slice(4));
+    $$('i', dots).forEach(function (d, k) {
+      d.className = (k === stI ? 'cur' : (stAns[k] ? 'ans' : ''));
+    });
+    var chips = $('#pydt-st-chips');
+    chips.innerHTML = '';
+    s.o.forEach(function (opt) {
+      var c = document.createElement('button');
+      c.type = 'button'; c.className = 'chip'; c.textContent = opt;
+      if (stAns[stI]) {
+        c.disabled = true;
+        if (opt === s.a) c.classList.add('right');
+        else if (opt === stAns[stI]) c.classList.add('wrong');
+      }
+      c.addEventListener('click', function () { answerStep(opt); });
+      chips.appendChild(c);
+    });
+    showOut();
+    $('#pydt-st-prev').disabled = stI === 0;
+    $('#pydt-st-next').textContent = stI === ST.length - 1 ? 'Back to start ↺' : 'Next →';
+  }
+  function showOut() {
+    var s = ST[stI], out = $('#pydt-st-out'), pick = stAns[stI];
+    if (!pick) { out.classList.remove('show'); return; }
+    $('#pydt-st-print').textContent = "<class '" + s.a + "'>";
+    var fb = $('#pydt-st-fb'), ok = pick === s.a;
+    fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '✓ Spot on! ' : '✗ You guessed <code>' + esc(pick) + '</code>. ') + s.why;
+    out.classList.add('show');
+  }
+  function answerStep(opt) {
+    if (stAns[stI]) return;
+    stAns[stI] = opt;
+    renderStep();
+    var n = 0; for (var k in stAns) if (stAns.hasOwnProperty(k)) n++;
+    if (n === ST.length) markDone('predict');
+  }
+  $('#pydt-st-prev').addEventListener('click', function () { if (stI > 0) { stI--; renderStep(); } });
+  $('#pydt-st-next').addEventListener('click', function () { stI = (stI + 1) % ST.length; renderStep(); });
+  renderStep();
+
+  /* ======================================================
+     MATCHING HELPER (used by Practice and Ravi's record)
+     ====================================================== */
+  function buildMatch(container, items, options) {
+    container.innerHTML = '';
+    items.forEach(function (it, i) {
+      var row = document.createElement('div');
+      row.className = 'mrow';
+      var sel = '<select aria-label="Type for ' + esc(it.v) + '"><option value="">Choose a type…</option>' +
+        options.map(function (o) { return '<option value="' + o + '">' + o + '</option>'; }).join('') + '</select>';
+      row.innerHTML = '<span class="val">' + esc(it.v) + '</span>' + sel + '<span class="st" aria-hidden="true"></span><span class="hint"></span>';
+      row.setAttribute('data-i', i);
+      container.appendChild(row);
+    });
+  }
+  function judgeRow(row, it) {
+    var v = row.querySelector('select').value, st = row.querySelector('.st'), hint = row.querySelector('.hint');
+    row.classList.remove('right', 'wrong');
+    if (!v) { st.textContent = ''; hint.textContent = ''; return null; }
+    var ok = v === it.a;
+    row.classList.add(ok ? 'right' : 'wrong');
+    st.textContent = ok ? '✓' : '✗';
+    hint.innerHTML = ok ? ('Correct! ' + it.why) : ('Hint: ' + it.hint);
+    return ok;
+  }
+
+  /* ======================================================
+     7. PRACTICE — classify values (instant feedback)
+     ====================================================== */
+  var M = [
+    { v: '25', a: 'int', why: 'A whole number is an int.', hint: 'No quotes and no decimal point. What kind of number is that?' },
+    { v: '3.14', a: 'float', why: 'The decimal point makes it a float.', hint: 'Look at the decimal point.' },
+    { v: "'MCA'", a: 'str', why: 'Anything inside quotes is a str.', hint: 'It is inside quotes.' },
+    { v: '[10, 20]', a: 'list', why: 'Square brackets make a list.', hint: 'Look at the bracket shape: [ ].' },
+    { v: '(10, 20)', a: 'tuple', why: 'Round brackets with commas make a tuple.', hint: 'Round brackets ( ) with commas…' },
+    { v: "{'name': 'Ravi'}", a: 'dict', why: 'Curly braces with key: value pairs make a dict.', hint: 'Notice the colon. It pairs a key with a value.' },
+    { v: '{1, 2}', a: 'set', why: 'Curly braces with plain values (no colons) make a set.', hint: 'Curly braces, but no colon. So it is not a dict.' },
+    { v: 'None', a: 'NoneType', why: 'None is the only value of type NoneType.', hint: 'None means "no value". Its type name ends in "Type".' }
+  ];
+  var M_OPTS = ['int', 'float', 'str', 'bool', 'list', 'tuple', 'dict', 'set', 'NoneType'];
+  var matchBox = $('#pydt-match');
+  function setupMatch() {
+    buildMatch(matchBox, M, M_OPTS);
+    $('#pydt-match-score').textContent = '0 of ' + M.length + ' correct';
+    $('#pydt-match-fb').className = 'fb';
+    $$('.mrow', matchBox).forEach(function (row) {
+      row.querySelector('select').addEventListener('change', updateMatch);
+    });
+  }
+  function updateMatch() {
+    var right = 0, answered = 0;
+    $$('.mrow', matchBox).forEach(function (row) {
+      var r = judgeRow(row, M[+row.getAttribute('data-i')]);
+      if (r !== null) answered++;
+      if (r) right++;
+    });
+    $('#pydt-match-score').textContent = right + ' of ' + M.length + ' correct';
+    var fb = $('#pydt-match-fb');
+    if (right === M.length) {
+      fb.className = 'fb show ok';
+      fb.innerHTML = '🎉 All 8 correct! You can now recognise Python\'s common built-in types just by looking at them.';
+      markDone('classify');
+    } else if (answered === M.length) {
+      fb.className = 'fb show info';
+      fb.innerHTML = 'Almost there. Read the hints on the red rows and change your choice.';
+    } else {
+      fb.className = 'fb';
+    }
+  }
+  $('#pydt-match-reset').addEventListener('click', setupMatch);
+  setupMatch();
+
+  /* ======================================================
+     8. FINAL QUIZ — scored, pass 7/10
+     ====================================================== */
+  var Q = [
+    { q: 'Which type stores data as <b>key–value pairs</b>?', o: ['list', 'dict', 'tuple', 'set'], a: 1, sec: 4,
+      why: "A <code>dict</code> maps keys to values, like <code>{'name': 'Asha'}</code>. You get a value by using its key." },
+    { q: 'Which of these is <b>immutable</b> (cannot be changed)?', o: ['list', 'dict', 'tuple', 'set'], a: 2, sec: 5,
+      why: 'A <code>tuple</code> cannot be changed after it is created. list, dict and set can all be changed.' },
+    { q: 'What is the type of <code>None</code>?', o: ['None', 'NoneType', 'null', 'bool'], a: 1, sec: 4,
+      why: "<code>type(None)</code> gives <code>&lt;class 'NoneType'&gt;</code>. None is the only value of this type." },
+    { q: 'What does <code>type(3.0)</code> return?', o: ["&lt;class 'int'&gt;", "&lt;class 'float'&gt;", "&lt;class 'str'&gt;", "&lt;class 'complex'&gt;"], a: 1, sec: 6,
+      why: 'The decimal point makes it a <code>float</code>, even though the value is a whole number.' },
+    { q: 'What is the type of <code>2+3j</code>?', o: ['int', 'float', 'complex', 'str'], a: 2, sec: 4,
+      why: 'The <code>j</code> marks the imaginary part, so this is a <code>complex</code> number.' },
+    { q: 'What does <code>x = {}</code> create?', o: ['An empty set', 'An empty dict', 'An empty list', 'An error'], a: 1, sec: 4,
+      why: 'Empty curly braces make an empty <code>dict</code>. To make an empty set, write <code>set()</code>.' },
+    { q: "What does <code>type('25')</code> return?", o: ["&lt;class 'int'&gt;", "&lt;class 'str'&gt;", "&lt;class 'float'&gt;", "&lt;class 'list'&gt;"], a: 1, sec: 6,
+      why: "The quotes make it text, so it's a <code>str</code>, even though it looks like a number." },
+    { q: 'Which category does <code>range(5)</code> belong to?', o: ['Numeric', 'Sequence', 'Mapping', 'Set'], a: 1, sec: 4,
+      why: '<code>range</code> is a sequence. It is an ordered series of numbers (0, 1, 2, 3, 4) that you can loop through.' },
+    { q: 'Given <code>t = ([1, 2], 3)</code>, which line runs <b>without</b> an error?', o: ['<code>t[0] = [5]</code>', '<code>t[0].append(5)</code>', '<code>t[1] = 4</code>', '<code>t.append(5)</code>'], a: 1, sec: 5,
+      why: 'The tuple cannot be changed, but the list inside it can. So <code>t[0].append(5)</code> works. The other lines try to change the tuple itself.' },
+    { q: 'You need to store roll numbers with <b>no duplicates</b>. Which type fits best?', o: ['list', 'tuple', 'set', 'str'], a: 2, sec: 4,
+      why: 'A <code>set</code> keeps only unique items, so duplicate roll numbers are removed automatically.' }
+  ];
+  var PASS = 7, picks = {}, submitted = false;
+  var quizBox = $('#pydt-quiz');
+  var LETTERS = ['A', 'B', 'C', 'D'];
+
+  function renderQuiz() {
+    quizBox.innerHTML = '';
+    Q.forEach(function (item, qi) {
+      var d = document.createElement('div');
+      d.className = 'q';
+      d.innerHTML = '<p class="q-n">Question ' + (qi + 1) + ' of ' + Q.length + '</p><p class="q-t">' + item.q + '</p>' +
+        '<div class="opts">' + item.o.map(function (o, oi) {
+          return '<button type="button" class="opt" data-q="' + qi + '" data-o="' + oi + '"><span class="lt">' + LETTERS[oi] + '</span><span class="mono">' + o + '</span></button>';
+        }).join('') + '</div><div class="fb"></div>';
+      quizBox.appendChild(d);
+    });
+    $$('.opt', quizBox).forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (submitted) return;
+        var qi = +b.getAttribute('data-q');
+        picks[qi] = +b.getAttribute('data-o');
+        $$('.opt[data-q="' + qi + '"]', quizBox).forEach(function (x) { x.classList.remove('sel'); });
+        b.classList.add('sel');
+        $('#pydt-quiz-warn').className = 'fb bad';
+      });
+    });
+  }
+
+  $('#pydt-quiz-submit').addEventListener('click', function () {
+    var missing = [];
+    Q.forEach(function (_, i) { if (!(i in picks)) missing.push(i + 1); });
+    var warn = $('#pydt-quiz-warn');
+    if (missing.length) {
+      warn.className = 'fb bad show';
+      warn.innerHTML = 'Please answer every question first. Still unanswered: <b>' + missing.join(', ') + '</b>.';
+      return;
+    }
+    submitted = true;
+    var score = 0, reviewSecs = {};
+    $$('.q', quizBox).forEach(function (qd, qi) {
+      var item = Q[qi], pick = picks[qi], ok = pick === item.a;
+      if (ok) score++; else reviewSecs[item.sec] = true;
+      $$('.opt', qd).forEach(function (b) {
+        var oi = +b.getAttribute('data-o');
+        b.disabled = true;
+        b.classList.remove('sel');
+        if (oi === item.a) b.classList.add('right');
+        else if (oi === pick) b.classList.add('wrong');
+      });
+      var fb = qd.querySelector('.fb');
+      fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. The right answer is <b>' + LETTERS[item.a] + '</b>. ') + item.why;
+    });
+
+    var pass = score >= PASS, res = $('#pydt-result'), pct = Math.round(score / Q.length * 100);
+    var names = { 4: 'Section 4 (the 7 families)', 5: 'Section 5 (mutable vs immutable)', 6: 'Section 6 (type())' };
+    var links = Object.keys(reviewSecs).map(function (s) { return '<a href="#pydt-s' + s + '">' + names[s] + '</a>'; });
+    res.className = 'result show ' + (pass ? 'pass' : 'fail');
+    res.innerHTML = '<div class="ring" style="--pct:' + pct + '%"><span>' + score + '/' + Q.length + '</span></div>' +
+      '<div class="big">' + (pass ? 'You passed! 🎉' : 'Not yet. Keep going! 💪') + '</div>' +
+      '<p>' + (pass
+        ? (score === Q.length ? 'A perfect score! You really know Python\'s built-in types.' : 'Great job. You scored ' + pct + '%. Check the feedback below to learn from any mistakes.')
+        : 'You scored ' + score + ' out of ' + Q.length + '. You need ' + PASS + ' to pass. Read the feedback under each question, then try again.') + '</p>' +
+      (links.length ? '<p>📖 Worth a quick review: ' + links.join(', ') + '</p>' : '');
+    markDone('quiz');
+    this.style.display = 'none';
+    $('#pydt-quiz-retry').style.display = '';
+    res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  $('#pydt-quiz-retry').addEventListener('click', function () {
+    picks = {}; submitted = false;
+    $('#pydt-result').className = 'result';
+    this.style.display = 'none';
+    $('#pydt-quiz-submit').style.display = '';
+    renderQuiz();
+    document.getElementById('pydt-s8').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  renderQuiz();
+
+  /* ======================================================
+     9. TRANSFER — build Ravi's record
+     ====================================================== */
+  var R = [
+    { v: 'roll_no = 101', a: 'int', why: 'A roll number is a whole number.', hint: 'It is a whole number with no quotes.' },
+    { v: 'cgpa = 8.4', a: 'float', why: 'A CGPA has decimals, so float is right.', hint: 'It has a decimal point.' },
+    { v: "phone = '9876543210'", a: 'str', why: 'You never do maths on a phone number, and it may start with 0 or +91. So keeping it as text (str) is safer.', hint: 'Look at the quotes. Would you ever add two phone numbers together?' },
+    { v: "skills = ['C', 'Java']", a: 'list', why: 'A list lets Ravi add new skills later.', hint: 'Square brackets, and he may learn more skills later.' },
+    { v: 'has_laptop = False', a: 'bool', why: 'A yes/no fact is a bool.', hint: 'False is one of only two possible values.' },
+    { v: "marks = {'Python': 88, 'DBMS': 79}", a: 'dict', why: 'Each subject (key) is linked to its mark (value). That is a dict.', hint: 'Subject: mark pairs with a colon.' }
+  ];
+  var R_OPTS = ['int', 'float', 'str', 'bool', 'list', 'tuple', 'dict', 'set'];
+  var raviBox = $('#pydt-ravi');
+  buildMatch(raviBox, R, R_OPTS);
+  $('#pydt-ravi-check').addEventListener('click', function () {
+    var right = 0, answered = 0;
+    $$('.mrow', raviBox).forEach(function (row) {
+      var r = judgeRow(row, R[+row.getAttribute('data-i')]);
+      if (r !== null) answered++;
+      if (r) right++;
+    });
+    var fb = $('#pydt-ravi-fb');
+    $('#pydt-ravi-score').textContent = right + ' of ' + R.length + ' correct';
+    if (answered < R.length) {
+      fb.className = 'fb show info';
+      fb.innerHTML = 'Choose a type for every line, then check again.';
+    } else if (right === R.length) {
+      fb.className = 'fb show ok';
+      fb.innerHTML = '🎉 Perfect record! You picked the best type for every piece of data. That\'s exactly how real programs are designed.';
+      markDone('transfer');
+    } else {
+      fb.className = 'fb show bad';
+      fb.innerHTML = 'Good try! Read the hints on the red rows, change your choices and check again.';
+    }
+  });
+})();
+//]]>
+</script>
