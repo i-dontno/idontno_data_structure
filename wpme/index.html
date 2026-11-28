@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Power Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient study companion, calm and encouraging, precise like a good dictionary.
+   IDEA: a library index card drawer; each word is a ruled card filed under its root.
+   PICTURE: the big flip card itself, ruled lines and a root tab, is the hero of each view.
+   COLOUR and TYPE: deep teal field, paper white, coral accent; Literata headwords, Inter UI.
+   LAYOUT: sticky tab bar, then one main working area; stacks to one column under 600px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f8f8,#0b1a1e);--paper:light-dark(#ffffff,#132a30);--ink:light-dark(#14262b,#e6f0f1);
+--mute:light-dark(#5a6f74,#93abb0);--teal:light-dark(#0f4c5c,#5fb3c4);--teal-bg:light-dark(#0f4c5c,#0f3b46);
+--line:light-dark(#d9e4e6,#24434a);--rule:light-dark(#e3eef0,#1c3940);--coral:light-dark(#e0533a,#ff8a70);
+--good:light-dark(#1d7a4f,#5fd39b);--bad:light-dark(#b3362a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hw{font-family:Literata,Georgia,serif;text-wrap:balance;line-height:1.1;margin:0}
+header{background:var(--teal-bg);color:#fff;padding:22px max(5vw,16px) 0}
+header h1{font-size:clamp(26px,4vw,38px);font-weight:700}
+header p{margin:4px 0 14px;color:#cfe6ea;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#cfe6ea;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 60px}
+.chap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:18px}
+.chap h2{font-size:clamp(24px,3vw,32px)}.chap span{color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:0 0 20px}
+button{font:inherit;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#08181c);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.roots{display:grid;gap:18px}
+.root{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.root>summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;padding:16px 20px;min-height:44px}
+.root>summary::-webkit-details-marker{display:none}
+.tab{font-family:Literata,serif;font-weight:700;font-size:20px;background:var(--teal);color:light-dark(#fff,#08181c);padding:4px 12px;border-radius:8px;white-space:nowrap}
+.root summary b{font-weight:600}.root summary small{color:var(--mute);display:block;font-size:13px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;padding:0 20px 20px}
+.w{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:repeating-linear-gradient(var(--paper) 0 27px,var(--rule) 27px 28px)}
+.w .hw{font-size:21px;font-weight:600}.w .pos{color:var(--mute);font-size:13px;font-style:italic}
+.w p{margin:6px 0 0;font-size:15px}.pr{font-style:normal}.core{color:var(--coral);font-style:normal;font-weight:600}.w .ex{color:var(--mute);font-style:italic}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;vertical-align:middle;background:var(--line)}
+.dot.l{background:var(--coral)}.dot.m{background:var(--good)}
+.stage{display:grid;place-items:center;gap:18px}
+.card{width:min(100%,560px);min-height:320px;perspective:1200px;cursor:pointer}
+.inner{position:relative;width:100%;min-height:320px;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);padding:28px;
+background:repeating-linear-gradient(var(--paper) 0 35px,var(--rule) 35px 36px);box-shadow:0 14px 30px -18px rgba(0,0,0,.4);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.face::before{content:"";position:absolute;left:0;right:0;top:56px;border-top:2px solid var(--coral);opacity:.5}
+.back{transform:rotateY(180deg)}
+.face .hw{font-size:clamp(32px,6vw,46px);font-weight:700}
+.face .tag{position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)}
+.face .def{font-size:18px}.face .ex{color:var(--mute);font-style:italic;font-size:15px}
+.hint{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.again{border-color:var(--bad);color:var(--bad)}.ok{border-color:var(--good);color:var(--good)}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px);max-width:680px;margin:0 auto}
+.q .prompt{font-size:clamp(20px,2.6vw,26px);font-family:Literata,serif;margin:6px 0 18px}
+.opts{display:grid;gap:10px}.opts button{text-align:left;width:100%}
+.opts button.right{border-color:var(--good);background:light-dark(#e6f5ed,#123a2a)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fbe9e6,#3a1814)}
+.bar{height:8px;background:var(--rule);border-radius:9px;overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font:700 clamp(28px,4vw,40px)/1 Literata,serif;color:var(--teal)}.stat span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}th{color:var(--mute);font-weight:500;font-size:13px}
+td.n{text-align:right;white-space:nowrap}
+.sync{font-size:13px;color:#cfe6ea}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.pick button{min-height:40px;padding:8px 14px;font-size:15px}.pick button.on{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#08181c);font-weight:600}.parts{font-size:13px;color:var(--teal);margin-top:2px}.crows{display:grid;gap:8px;margin:0 0 14px}.crow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}.crow .bar{margin:0}.crow .n{color:var(--mute);white-space:nowrap}
+@media(max-width:600px){.face{padding:22px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:2px 12px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}}
+</style>
+<!-- CHAPTER DATA: one file per chapter, kept in the same folder as this page.
+     To add a chapter, copy chapter-4.js to chapter-5.js, change its contents,
+     and add a matching <script src="chapter-5.js"></script> line below. -->
+<script src="chapter-3.js"></script>
+<script src="chapter-4.js"></script>
+</head>
+<body>
+<header>
+  <h1>Word Power Trainer</h1>
+  <p>Learn words through their roots, review them on a schedule, and test yourself. <span class="sync" id="sync"></span></p>
+  <nav id="nav">
+    <a href="#learn">Learn</a><a href="#review">Review</a><a href="#quiz">Quiz</a><a href="#progress">Progress</a>
+  </nav>
+</header>
+<main id="main"></main>
+<script>
+{
+const CHAPTERS = (window.WPT_CHAPTERS || []).slice().sort((a, b) => a.chapter - b.chapter);
+if (!CHAPTERS.length) {
+  document.getElementById("main").innerHTML = '<p class="note">No chapter files were found. Keep chapter-3.js and chapter-4.js in the same folder as this page.</p>';
+  throw new Error("Word Power Trainer: no chapter data loaded");
+}
+CHAPTERS.forEach(c => c.words.forEach(w => { w.R = c.roots.find(r => r.id === w.r); w.ch = c.chapter; }));
+const ALL = [], seenW = new Set();
+CHAPTERS.forEach(c => c.words.forEach(w => { if (!seenW.has(w.w)) { seenW.add(w.w); ALL.push(w); } }));
+const DAY = 864e5, GAPS = [0, 1, 3, 7, 16, 35]; // days until next review for each box
+const KEY = "wpt-state-v1";
+let S = {srs:{}, quiz:[], updated:0};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.srs) S = s; } catch(e){}
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const main = $("main"), sync = $("sync");
+const box = w => (S.srs[w] ? S.srs[w].b : -1);
+const status = w => box(w) >= 4 ? "m" : box(w) >= 0 ? "l" : "";
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sel = () => (S.ch === "all" || CHAPTERS.some(c => c.chapter === S.ch)) ? S.ch : CHAPTERS.at(-1).chapter;
+const chaps = () => sel() === "all" ? CHAPTERS : CHAPTERS.filter(c => c.chapter === sel());
+const words = () => sel() === "all" ? ALL : chaps()[0].words;
+const selName = () => sel() === "all" ? "All chapters" : chaps()[0].title;
+const simpleRoot = r => !/[·+]/.test(r.mean);
+function picker(){
+  const opts = CHAPTERS.map(c => [c.chapter, "Chapter " + c.chapter]).concat([["all", "All chapters"]]);
+  return `<div class="pick" role="group" aria-label="Choose chapter">${opts.map(([v, l]) => `<button data-ch="${v}" class="${sel() === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+}
+
+/* saving: local copy always, cloud copy when available */
+let db = null, ref = null, saving = false, dirty = false, timer = null;
+function save(){
+  S.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+  dirty = true; clearTimeout(timer); timer = setTimeout(flush, 1200);
+}
+async function flush(){
+  if (!ref || saving || !dirty) return;
+  saving = true; dirty = false;
+  try { await ref.set(JSON.parse(JSON.stringify(S))); sync.textContent = "Progress saved to your account."; }
+  catch(e){ sync.textContent = "Saved on this device only."; }
+  saving = false; if (dirty) flush();
+}
+(async () => {
+  try {
+    const [d, u] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+    const id = u && await u.id();
+    if (!d || !id) { sync.textContent = "Progress is saved on this device."; return; }
+    db = d; ref = db.doc("data/users/" + id + "/progress");
+    const snap = await ref.get();
+    const remote = snap.exists ? snap.data() : null;
+    if (remote && remote.srs && (remote.updated || 0) > (S.updated || 0)) { S = JSON.parse(JSON.stringify(remote)); render(); }
+    else if (S.updated) { dirty = true; flush(); }
+    sync.textContent = "Progress syncs to your account.";
+  } catch(e){ sync.textContent = "Progress is saved on this device."; }
+})();
+
+/* LEARN */
+const wordCard = w => `<div class="w"><div><span class="hw">${esc(w.w)}</span><span class="dot ${status(w.w)}"></span></div><div class="pos">${esc(w.pos)} · <span class="pr">${esc(w.p)}</span>${w.core ? " · <b class=core>key word</b>" : ""}${w.teaser ? " · <b class=core>bonus word</b>" : ""}</div>${w.parts ? `<div class="parts">${esc(w.parts)}</div>` : ""}<p>${esc(w.d)}</p><p class="ex">${esc(w.x)}</p></div>`;
+function learn(){
+  return picker() + chaps().map((c, ci) => {
+    const n = c.words.length, seen = c.words.filter(w => box(w.w) >= 0).length;
+    return `<div class="chap"><h2>${esc(c.title)}</h2><span>${esc(c.sessions)} · ${seen} of ${n} words started</span></div>
+  <p class="note">${esc(c.note)} Open a root to see its words. Dots: coral means learning, green means mastered.</p>
+  <div class="roots" style="margin-bottom:36px">${c.roots.map((r, i) => `<details class="root" ${ci === 0 && i < 1 ? "open" : ""}><summary><span class="tab">${esc(r.root)}</span><span><b>${esc(r.mean)}</b><small>${esc(r.lang)} · ${c.words.filter(w => w.r === r.id).length} words${r.extra ? " · " + esc(r.extra) : ""}</small></span></summary>
+  <div class="words">${c.words.filter(w => w.r === r.id).map(wordCard).join("")}</div></details>`).join("")}</div>`;
+  }).join("") + `<p style="text-align:center;margin-top:8px"><button class="pri" data-go="review">Start reviewing</button></p>`;
+}
+
+/* REVIEW (spaced repetition, Leitner boxes); due cards come from every chapter, new ones from the chosen chapter */
+let queue = [], cur = null, flipped = false, done = 0;
+function buildQueue(){
+  const now = Date.now();
+  const due = ALL.filter(w => S.srs[w.w] && S.srs[w.w].due <= now);
+  const fresh = words().filter(w => !S.srs[w.w]).sort((a, b) => (b.core || 0) - (a.core || 0)).slice(0, 10);
+  queue = shuffle(due).concat(fresh); done = 0; cur = queue.shift() || null; flipped = false;
+}
+function review(){
+  if (!cur) {
+    const next = Object.values(S.srs).map(s => s.due).filter(t => t > Date.now()).sort((a,b) => a-b)[0];
+    const when = next ? new Date(next).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}) : null;
+    const left = words().filter(w => !S.srs[w.w]).length;
+    return `<div class="chap"><h2>Review</h2></div>${picker()}<div class="q" style="text-align:center"><h3 style="font-size:26px">Nothing due right now</h3>
+    <p class="note" style="margin-top:10px">${done ? `You reviewed ${done} cards this round. ` : ""}${when ? `Your next card is due on ${esc(when)}. ` : ""}${left ? `${left} new words are waiting in ${esc(selName())}.` : ""}</p>
+    <div class="row">${left ? `<button class="pri" data-act="fresh">Learn 10 new words</button>` : ""}<button class="${left ? "" : "pri"}" data-act="newround">Practise anyway</button><button data-go="quiz">Take a quiz</button></div></div>`;
+  }
+  const r = cur.R, left = queue.length + 1;
+  return `<div class="chap"><h2>Review</h2><span>${left} card${left > 1 ? "s" : ""} left</span></div>
+  <div class="stage"><div class="card ${flipped ? "flip" : ""}" id="card" role="button" tabindex="0" aria-label="Flip card">
+   <div class="inner"><div class="face"><span class="tag">Ch ${cur.ch} · ${esc(r.root)}: ${esc(r.mean)}</span><div class="hw">${esc(cur.w)}</div><div class="hint">Say the meaning to yourself, then tap to check</div></div>
+   <div class="face back"><span class="tag">${esc(cur.pos)}${cur.parts ? " · " + esc(cur.parts) : ""}</span><div class="hw" style="font-size:28px">${esc(cur.w)}</div><div class="hint">${esc(cur.p)}</div><div class="def">${esc(cur.d)}</div><div class="ex">${esc(cur.x)}</div></div></div></div>
+  <div class="row">${flipped ? `<button class="again" data-grade="0">Didn't know</button><button data-grade="1">Almost</button><button class="ok" data-grade="2">Knew it</button>` : `<button class="pri" data-act="flip">Show meaning</button>`}</div>
+  <p class="hint">Keys: space flips, 1 2 3 grade.</p></div>`;
+}
+function grade(g){
+  const s = S.srs[cur.w] || {b:0, due:0, seen:0, miss:0};
+  s.seen++; if (g === 0) { s.miss++; s.b = 0; } else if (g === 1) { s.b = Math.max(1, s.b); } else { s.b = Math.min(5, s.b + 1); }
+  s.due = g === 0 ? Date.now() + 6e4 : Date.now() + GAPS[s.b] * DAY;
+  S.srs[cur.w] = s; save();
+  if (g === 0) queue.push(cur);
+  done++; cur = queue.shift() || null; flipped = false; render();
+}
+
+/* QUIZ: meaning to word, word to meaning, root meaning, and confusable sets */
+let Q = null;
+function makeQuiz(){
+  const pool = words(), roots = chaps().flatMap(c => c.roots).filter(simpleRoot), confs = shuffle(chaps().flatMap(c => c.confusables || []));
+  const byW = Object.fromEntries(pool.map(w => [w.w, w]));
+  const items = shuffle(pool).slice(0, 10).map((w, i) => {
+    let type = i % 4;
+    if (type === 3 && confs.length) { const g = confs.pop(), t = byW[shuffle(g)[0]] || ALL.find(x => x.w === g[0]);
+      return {p:`Don't mix them up. Which word means: ${t.d}`, a:t.w, o:shuffle(g)}; }
+    if (type === 3) type = 0;
+    if (type === 2 && simpleRoot(w.R)) { const r = w.R, others = shuffle(roots.filter(x => x.mean !== r.mean).map(x => x.mean).filter((m, k, a) => a.indexOf(m) === k)).slice(0, 3);
+      return {p:`In "${w.w}", what does the root ${r.root} mean?`, a:r.mean, o:shuffle([r.mean, ...others])}; }
+    if (type === 2) type = 1;
+    const others = shuffle(pool.filter(x => x.w !== w.w)).slice(0, 3);
+    return type === 0 ? {p:`Which word means: ${w.d}`, a:w.w, o:shuffle([w.w, ...others.map(x => x.w)])}
+                      : {p:`What does "${w.w}" mean?`, a:w.d, o:shuffle([w.d, ...others.map(x => x.d)])};
+  });
+  Q = {items, i:0, score:0, picked:null};
+}
+function quiz(){
+  if (!Q) return `<div class="chap"><h2>Quiz</h2><span>${esc(selName())}</span></div>${picker()}<div class="q"><h3 style="font-size:26px">Ten questions on ${esc(selName())}</h3>
+  <p class="note" style="margin-top:10px">A mix of four kinds: pick the word for a meaning, pick the meaning for a word, name what a root means, and tell easily confused words apart. Your scores are kept on the Progress tab.</p><button class="pri" data-act="startquiz">Start quiz</button></div>`;
+  if (Q.i >= Q.items.length) { const pct = Math.round(Q.score / Q.items.length * 100);
+    return `<div class="chap"><h2>Quiz</h2><span>${esc(selName())}</span></div><div class="q" style="text-align:center"><div class="stat" style="border:0"><b>${Q.score} / ${Q.items.length}</b><span>${pct >= 80 ? "Excellent work." : pct >= 50 ? "Good. Review the misses and try again." : "Spend a round on Review, then retry."}</span></div>
+    <div class="row"><button class="pri" data-act="startquiz">Try another quiz</button><button data-go="review">Review cards</button></div></div>`; }
+  const it = Q.items[Q.i];
+  return `<div class="chap"><h2>Quiz</h2><span>Question ${Q.i + 1} of ${Q.items.length} · score ${Q.score}</span></div>
+  <div class="q"><div class="bar"><i style="width:${Q.i / Q.items.length * 100}%"></i></div><div class="prompt">${esc(it.p)}</div>
+  <div class="opts">${it.o.map((o, k) => `<button data-opt="${k}" ${Q.picked !== null ? "disabled" : ""} class="${Q.picked === null ? "" : o === it.a ? "right" : k === Q.picked ? "wrong" : ""}">${esc(o)}</button>`).join("")}</div>
+  ${Q.picked !== null ? `<p class="row" style="margin-top:18px"><button class="pri" data-act="nextq">${Q.i + 1 < Q.items.length ? "Next question" : "See score"}</button></p>` : ""}</div>`;
+}
+
+/* PROGRESS */
+function progress(){
+  const W = words(), n = W.length, started = W.filter(w => box(w.w) >= 0).length, mastered = W.filter(w => box(w.w) >= 4).length;
+  const due = ALL.filter(w => S.srs[w.w] && S.srs[w.w].due <= Date.now()).length;
+  const qs = S.quiz.filter(q => (q.ch ?? 3) === sel());
+  const best = qs.length ? Math.max(...qs.map(q => q.s / q.t)) : null;
+  const bars = CHAPTERS.map(c => { const m = c.words.filter(w => box(w.w) >= 4).length, s = c.words.filter(w => box(w.w) >= 0).length;
+    return `<div class="crow"><span>Chapter ${c.chapter}</span><div class="bar"><i style="width:${s / c.words.length * 100}%;background:var(--coral);opacity:.45"></i></div><span class="n">${m} / ${c.words.length} mastered</span></div>`; }).join("");
+  return `<div class="chap"><h2>Progress</h2><span>${esc(selName())}</span></div>${picker()}
+  <div class="stats"><div class="stat"><b>${mastered}</b><span>of ${n} words mastered</span></div><div class="stat"><b>${started}</b><span>words started</span></div>
+  <div class="stat"><b>${due}</b><span>cards due now, all chapters</span></div><div class="stat"><b>${best === null ? "–" : Math.round(best * 100) + "%"}</b><span>best quiz score here</span></div></div>
+  <div class="crows">${bars}</div>
+  <p class="note">Bars show words started in each chapter. A word counts as mastered once you've recalled it correctly four rounds in a row, with gaps growing from 1 day to 7 and 16 days.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Word</th><th>Ch</th><th>Root</th><th>Stage</th><th class="n">Reviews</th><th class="n">Misses</th></tr></thead><tbody>
+  ${W.map(w => { const s = S.srs[w.w]; return `<tr><td><b>${esc(w.w)}</b></td><td>${w.ch}</td><td>${esc(w.R.root)}</td><td>${s ? (s.b >= 4 ? "Mastered" : "Learning, stage " + s.b) : "New"}</td><td class="n">${s ? s.seen : 0}</td><td class="n">${s ? s.miss : 0}</td></tr>`; }).join("")}
+  </tbody></table></div>
+  ${qs.length ? `<p class="note" style="margin-top:18px">Recent quizzes: ${qs.slice(-5).reverse().map(q => `${q.s}/${q.t} on ${esc(new Date(q.at).toLocaleDateString())}`).join(", ")}</p>` : ""}
+  <p style="margin-top:24px"><button id="reset" data-act="reset">Reset all progress</button></p>`;
+}
+
+/* ROUTER */
+const VIEWS = {learn, review, quiz, progress};
+let confirmReset = false;
+function view(){ const h = location.hash.slice(1); return VIEWS[h] ? h : "learn"; }
+function render(){
+  const v = view();
+  document.querySelectorAll("#nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  main.innerHTML = VIEWS[v]();
+}
+window.addEventListener("hashchange", () => { if (view() === "review" && !cur) buildQueue(); render(); });
+main.addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-act],[data-grade],[data-opt],[data-ch],#card"); if (!t) return;
+  if (t.dataset.go) { location.hash = t.dataset.go; return; }
+  if (t.dataset.ch) { S.ch = t.dataset.ch === "all" ? "all" : +t.dataset.ch; save(); Q = null; render(); return; }
+  if (t.id === "card" || t.dataset.act === "flip") { if (cur) { flipped = !flipped; render(); } return; }
+  if (t.dataset.grade) { grade(+t.dataset.grade); return; }
+  const a = t.dataset.act;
+  if (a === "fresh") { buildQueue(); render(); }
+  else if (a === "newround") { queue = shuffle(words().filter(w => S.srs[w.w])).slice(0, 10); if (!queue.length) queue = shuffle(words()).slice(0, 10); done = 0; cur = queue.shift(); flipped = false; render(); }
+  else if (a === "startquiz") { makeQuiz(); render(); }
+  else if (a === "nextq") { Q.i++; Q.picked = null; if (Q.i >= Q.items.length) { S.quiz.push({s:Q.score, t:Q.items.length, at:Date.now(), ch:sel()}); S.quiz = S.quiz.slice(-50); save(); } render(); }
+  else if (a === "reset") { if (!confirmReset) { confirmReset = true; t.textContent = "Tap again to confirm reset"; t.classList.add("again"); return; }
+    S = {srs:{}, quiz:[], updated:0}; save(); confirmReset = false; cur = null; render(); }
+  else if (t.dataset.opt !== undefined && Q && Q.picked === null) { const k = +t.dataset.opt; Q.picked = k; if (Q.items[Q.i].o[k] === Q.items[Q.i].a) Q.score++; render(); }
+});
+document.addEventListener("keydown", e => {
+  if (view() !== "review" || !cur || e.target.tagName === "INPUT") return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipped = !flipped; render(); }
+  else if (flipped && ["1","2","3"].includes(e.key)) grade(+e.key - 1);
+});
+buildQueue(); render();
+
+}
+</script>
+</body>
+</html>
