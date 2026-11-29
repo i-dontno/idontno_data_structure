@@ -3,7 +3,7 @@
   "chapter": 4,
   "title": "Chapter 4: Doctors and specialists",
   "sessions": "Sessions 4 to 6",
-  "note": "Words and roots follow the book's chapter 4. Definitions, examples and pronunciation guides are written fresh for this app.",
+  "note": "Definitions, examples and pronunciation guides are written fresh for this app.",
   "roots": [
     {"id": "internus", "root": "internus", "lang": "Latin", "mean": "inside", "extra": ""},
     {"id": "gyne", "root": "gyne", "lang": "Greek", "mean": "woman", "extra": "logos = science, study"},

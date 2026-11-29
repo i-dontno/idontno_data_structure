@@ -3,7 +3,7 @@
   "chapter": 3,
   "title": "Chapter 3: Personality types",
   "sessions": "Sessions 1 to 3",
-  "note": "Words and roots follow the book's chapter 3. Definitions, examples and pronunciation guides are written fresh for this app.",
+  "note": "Definitions, examples and pronunciation guides are written fresh for this app.",
   "roots": [
     {"id": "ego", "root": "ego", "lang": "Latin", "mean": "I, self", "extra": "centrum = center · mania = madness"},
     {"id": "alter", "root": "alter", "lang": "Latin", "mean": "other", "extra": ""},
