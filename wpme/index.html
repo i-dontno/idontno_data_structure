@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Power Trainer</title>
+<script>try{const t=localStorage.getItem("wpt-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient study companion, calm and precise, like a well-edited literary journal.
+   IDEA: an independent editorial magazine; roots read as an index, words as typeset entries.
+   COLOUR: warm paper field, ink black type, tobacco brown accents, muted olive for success.
+   TYPE: Cormorant Garamond for headings and headwords, Inter for body and nav, IBM Plex Mono for labels.
+   LAYOUT: 1180px column, thin 1px rules, flat surfaces, asymmetric index rows; single column under 700px. */
+:root{color-scheme:light;
+--bg:#F5F1E9;--section:#EFE9DE;--surface:#FFFFFF;--ink:#252820;--text:#252820;--mute:#77766F;
+--accent:#9C7654;--olive:#657064;--line:#D8D0C3;--strong:#252820;--tint:#EFE9DE;
+--right-bg:#EBEEE8;--wrong-bg:#F4EADF;--on-accent:#FFFFFF;
+--uline:#252820;--link-hover:#252820;--audio:#77766F;
+--btn-border:#252820;--btn-hover-bg:#252820;--btn-hover-fg:#F5F1E9;
+--pri-bg:#252820;--pri-fg:#F5F1E9;--pri-hover-bg:#9C7654;--pri-hover-fg:#FFFFFF;
+--input:transparent;--input-border:#252820;--input-pad:0px;--placeholder:#77766F;
+--footer-bg:#252820;--footer-line:rgba(245,241,233,.16);
+--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+/* dark theme: a literary journal in a dimly lit reading room */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#1C1D1A;--section:#242520;--surface:#2B2C26;--ink:#F0E9DC;--text:#C5BDAF;--mute:#C5BDAF;
+--accent:#B89568;--olive:#858B77;--line:#414139;--strong:#5E5D53;--tint:#242520;
+--right-bg:#2A2D25;--wrong-bg:#332A20;--on-accent:#1C1D1A;
+--uline:#B89568;--link-hover:#B89568;--audio:#B89568;
+--btn-border:rgba(240,233,220,.32);--btn-hover-bg:#2B2C26;--btn-hover-fg:#F0E9DC;
+--pri-bg:#B89568;--pri-fg:#1C1D1A;--pri-hover-bg:#C7A679;--pri-hover-fg:#1C1D1A;
+--input:#242520;--input-border:#414139;--input-pad:14px;--placeholder:#858278;
+--footer-bg:#242520;--footer-line:#414139}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#1C1D1A;--section:#242520;--surface:#2B2C26;--ink:#F0E9DC;--text:#C5BDAF;--mute:#C5BDAF;
+--accent:#B89568;--olive:#858B77;--line:#414139;--strong:#5E5D53;--tint:#242520;
+--right-bg:#2A2D25;--wrong-bg:#332A20;--on-accent:#1C1D1A;
+--uline:#B89568;--link-hover:#B89568;--audio:#B89568;
+--btn-border:rgba(240,233,220,.32);--btn-hover-bg:#2B2C26;--btn-hover-fg:#F0E9DC;
+--pri-bg:#B89568;--pri-fg:#1C1D1A;--pri-hover-bg:#C7A679;--pri-hover-fg:#1C1D1A;
+--input:#242520;--input-border:#414139;--input-pad:14px;--placeholder:#858278;
+--footer-bg:#242520;--footer-line:#414139}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);transition:background-color .3s ease,color .3s ease;font:16px/1.7 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.hw,b,strong{color:var(--ink)}
+h1,h2,h3,.hw{font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+a,button{-webkit-tap-highlight-color:transparent}
+.lbl,.chap span,.eyebrow,.sync,.face .tag,.stat span,th,.crow span,.root summary small,.kbd{font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+
+/* header */
+header{border-bottom:1px solid var(--line)}
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 48px;padding-top:32px}
+.brand{padding-bottom:18px}
+.brand h1{font-size:clamp(30px,3.6vw,42px);font-weight:600;letter-spacing:0}
+.brand p{margin:6px 0 0;color:var(--mute);font-size:14px;max-width:48ch;line-height:1.6}
+.sync{display:block;margin-top:8px;font-size:10.5px}
+nav{display:flex;gap:32px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;position:relative;color:var(--mute);text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.02em;padding:14px 0 18px;min-height:44px;transition:color .25s ease}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--uline);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+nav a[aria-current=page]{color:var(--ink)}nav a:hover{color:var(--link-hover)}
+nav a:hover::after,nav a[aria-current=page]::after{transform:scaleX(1)}
+.tools{display:flex;align-items:center;gap:32px}
+.themebtn{border:0;border-radius:0;background:none;padding:14px 0 18px;min-height:44px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.themebtn:hover:not(:disabled){background:none;color:var(--link-hover)}
+.themebtn b{font-weight:500;color:var(--ink);margin-left:6px}
+a:focus-visible,button:focus-visible,.card:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* main column */
+main{max-width:1180px;margin:0 auto;padding:clamp(36px,5vw,72px) max(4vw,16px) 104px}
+main.fade{animation:fade .45s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.eyebrow{margin:0 0 14px;color:var(--accent)}
+.chap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 40px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.chap h2{font-size:clamp(38px,5.4vw,64px)}
+.note{color:var(--mute);font-size:15px;max-width:62ch;margin:0 0 36px}
+
+/* buttons */
+button{font:500 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;min-height:44px;padding:12px 22px;border-radius:4px;border:1px solid var(--btn-border);background:transparent;color:var(--ink);cursor:pointer;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+button:hover:not(:disabled){background:var(--btn-hover-bg);color:var(--btn-hover-fg);border-color:var(--btn-hover-bg)}
+:root[data-theme=dark] button:hover:not(:disabled){border-color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button:hover:not(:disabled){border-color:var(--ink)}}
+button.pri{background:var(--pri-bg);border-color:var(--pri-bg);color:var(--pri-fg)}
+button.pri:hover:not(:disabled){background:var(--pri-hover-bg);border-color:var(--pri-hover-bg);color:var(--pri-hover-fg)}
+button:disabled{opacity:.5;cursor:default}
+.again{border-color:var(--accent);color:var(--accent)}.again:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ok{border-color:var(--olive);color:var(--olive)}.ok:hover:not(:disabled){background:var(--olive);border-color:var(--olive);color:var(--on-accent)}
+
+/* chapter picker: text filter links */
+.pick{display:flex;flex-wrap:wrap;gap:0 28px;margin:0 0 40px}
+.pick button{position:relative;border:0;border-radius:0;background:none;padding:10px 0;color:var(--mute);font-weight:500}
+.pick button::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:var(--uline);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.pick button:hover:not(:disabled){background:none;color:var(--link-hover)}
+.pick button.on{color:var(--ink)}.pick button.on::after,.pick button:hover::after{transform:scaleX(1)}
+
+/* learn: roots as an editorial index */
+.roots{border-top:1px solid var(--strong);margin-bottom:72px}
+.root{border-bottom:1px solid var(--line)}
+.root>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr) 24px;gap:6px 32px;align-items:baseline;padding:24px 0;min-height:44px}
+.root>summary::-webkit-details-marker{display:none}
+.root>summary::after{content:"+";font:300 22px/1 Inter,sans-serif;color:var(--mute);justify-self:end;transition:transform .3s ease,color .25s ease}
+.root[open]>summary::after{transform:rotate(45deg);color:var(--ink)}
+.tab{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(26px,2.8vw,34px);line-height:1.1;transition:color .25s ease}
+.root summary:hover .tab{color:var(--accent)}
+.root summary b{display:block;font-weight:500;font-size:17px}
+.root summary small{display:block;margin-top:6px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 40px;padding:0 0 36px;margin-left:calc((100% - 88px) * 5 / 12 + 32px)}
+.w{padding:22px 0 6px;border-top:1px solid var(--line)}
+.w .hw{font-size:30px;font-weight:600}
+.w .pos{margin-top:6px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pr{font-family:Inter,sans-serif;font-size:13px;letter-spacing:0;text-transform:none}
+.core{color:var(--accent);font-weight:500}
+.parts{margin-top:6px;font-size:13px;color:var(--olive)}
+.w p{margin:10px 0 0;font-size:15px;line-height:1.65}
+.w .ex,.face .ex{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.45;color:var(--mute)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:10px;vertical-align:middle;border:1px solid var(--line)}
+.dot.l{background:var(--accent);border-color:var(--accent)}.dot.m{background:var(--olive);border-color:var(--olive)}
+
+/* review: flip card */
+.stage{display:grid;justify-items:center;gap:22px}
+.card{width:min(100%,640px);min-height:380px;perspective:1400px;cursor:pointer}
+.inner{position:relative;width:100%;min-height:380px;transition:transform .6s ease;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:6px;border:1px solid var(--line);background:var(--surface);padding:72px 44px 40px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:left}
+.face::before{content:"";position:absolute;left:44px;right:44px;top:54px;border-top:1px solid var(--line)}
+.back{transform:rotateY(180deg)}
+.face .hw{font-size:clamp(46px,8vw,76px);font-weight:600}
+.face .back-hw{font-size:clamp(34px,5vw,44px)}
+.face .tag{position:absolute;top:22px;left:44px;right:44px}
+.face .def{font-size:18px;line-height:1.6}
+.hint{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* quiz */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:clamp(24px,4vw,52px);max-width:780px}
+.q h3{font-size:clamp(30px,3.4vw,42px)}
+.q .row{justify-content:flex-start}
+.q .prompt{font-family:var(--serif);font-weight:500;font-size:clamp(24px,2.8vw,32px);line-height:1.25;margin:8px 0 28px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;width:100%;border-color:var(--line);background:transparent;font-weight:400;font-size:15px;line-height:1.5;padding:14px 18px}
+.opts button:hover:not(:disabled){background:var(--tint);color:var(--ink);border-color:var(--ink)}
+.opts button:disabled{opacity:1}.opts button:disabled:not(.right):not(.wrong){color:var(--mute)}
+.opts button.right{border-color:var(--olive);background:var(--right-bg);color:var(--ink)}
+.opts button.wrong{border-color:var(--accent);background:var(--wrong-bg);color:var(--ink)}
+.bar{height:2px;background:var(--line);overflow:hidden;margin:6px 0 20px}.bar i{display:block;height:100%;background:var(--ink);transition:width .4s ease}
+
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--strong);border-bottom:1px solid var(--line);margin-bottom:40px}
+.stat{padding:22px 24px 22px 0}
+.stat+.stat{border-left:1px solid var(--line);padding-left:24px}
+.stat b{display:block;font:500 clamp(36px,4vw,48px)/1 var(--serif);color:var(--ink);margin-bottom:8px}
+.q .stat{padding:0;border:0}.q .stat b{font-size:clamp(48px,7vw,72px)}
+.q .stat span{display:block;margin:4px 0 28px;font:15px/1.6 Inter,sans-serif;letter-spacing:0;text-transform:none}
+.crows{display:grid;gap:12px;margin:0 0 16px}
+.crow{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:16px;align-items:center}
+.crow .bar{margin:0;height:3px}.crow .n{white-space:nowrap}
+table{width:100%;border-collapse:collapse;border-top:1px solid var(--strong)}
+th,td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:11px}
+td b{font-family:var(--serif);font-size:21px;font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+
+/* footer */
+footer{background:var(--footer-bg);color:#F0E9DC;border-top:1px solid var(--footer-line)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 48px;padding-block:56px 32px;border-bottom:1px solid var(--footer-line)}
+.fbrand{font:600 30px/1.1 var(--serif);margin:0}
+.foot p{margin:8px 0 0;color:#D8D0C3;font-size:14px}
+.foot nav{gap:28px}
+.foot nav a{color:#D8D0C3;padding:8px 0}
+.foot nav a::after{background:#B89568}
+.foot nav a:hover{color:#F0E9DC}
+.fsmall{padding-block:20px 28px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8a59b}
+
+/* icon controls: audio + bookmark */
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:4px;background:none;color:var(--mute)}
+.ib[data-say]{color:var(--audio)}
+.ib:hover:not(:disabled){background:none;color:var(--ink)}
+.ib svg path{transition:fill .25s ease}
+.ib[aria-pressed=true],.ib.on{color:var(--accent)}.ib[aria-pressed=true] .bmf{fill:currentColor}
+.acts{display:inline-flex;margin-left:auto;margin-right:-12px}
+.w .top{display:flex;align-items:center}
+.face .acts{position:absolute;top:6px;right:30px}.back .tag{right:140px}
+
+/* word of the day */
+.wotd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;padding:0 0 48px;margin-bottom:56px;border-bottom:1px solid var(--line)}
+.wotd .hw{font-size:clamp(56px,9vw,112px);font-weight:600;line-height:.95;overflow-wrap:anywhere}
+.wpr{display:flex;align-items:center;gap:4px;margin-top:14px;color:var(--mute)}.wpr .acts{margin-left:4px}
+.wotd>div:last-child{align-self:end}
+.wotd .def{font-family:var(--serif);font-size:clamp(22px,2.4vw,28px);line-height:1.35;margin:10px 0 14px}
+.wotd .ex{margin:0;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.45;color:var(--mute)}
+.wroot{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.wroot .lbl{margin-right:10px}
+
+/* word archive */
+.asearch{display:grid;gap:6px;margin:0 0 32px;max-width:560px}
+.asearch input{font:400 18px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--input);border:0;border-bottom:1px solid var(--input-border);border-radius:0;padding:10px var(--input-pad);min-height:44px;outline:none;transition:border-color .25s ease,box-shadow .25s ease}
+.asearch input::placeholder{color:var(--placeholder)}
+.asearch input:focus{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+.filters{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:0 16px;margin-bottom:32px}.filters .pick{margin:0}
+.az{display:flex;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:8px;font-family:var(--mono);font-size:13px}
+.az button,.az span{display:inline-grid;place-items:center;min-width:34px;min-height:44px;padding:0;border:0;border-radius:0;background:none;font:inherit}
+.az button{color:var(--ink);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:color .25s ease,text-decoration-color .25s ease}
+.az button:hover:not(:disabled){background:none;color:var(--accent);text-decoration-color:currentColor}
+.az span{color:var(--line)}
+.agroup{display:grid;grid-template-columns:96px minmax(0,1fr);border-bottom:1px solid var(--strong);scroll-margin-top:24px}
+.agroup h3{font-size:46px;font-style:italic;color:var(--accent);padding-top:14px}
+.arow{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr) auto;gap:6px 32px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow .hw{font-size:27px;font-weight:600}.arow .lbl{margin-top:4px}
+.arow p{margin:2px 0 0;font-size:15px}.arow .pr{color:var(--mute)}
+
+@media(max-width:700px){
+  .wotd{grid-template-columns:1fr}
+  .filters{grid-template-columns:1fr}.filters .lbl{margin-top:8px}
+  .agroup{grid-template-columns:1fr}.agroup h3{padding:16px 0 0}
+  .arow{grid-template-columns:minmax(0,1fr) auto}.arow>div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .face .acts{right:12px}.back .tag{right:110px}
+}
+@media(max-width:900px){.words{margin-left:0}}
+@media(max-width:700px){
+  .tools{width:100%;justify-content:space-between;gap:20px}.tools nav{gap:22px}
+  .chap{grid-template-columns:1fr}
+  .root>summary{grid-template-columns:minmax(0,1fr) 24px}
+  .root>summary>span:nth-child(2){grid-column:1}
+  .root>summary::after{grid-column:2;grid-row:1}
+  .face{padding:64px 24px 28px}.face::before{left:24px;right:24px;top:50px}.face .tag{left:24px;right:24px;top:20px}
+  .stat+.stat{border-left:0;padding-left:0}.stat{border-bottom:1px solid var(--line)}.stat:last-child{border-bottom:0}
+  .crow{grid-template-columns:1fr auto}.crow .bar{grid-column:1/-1;grid-row:2}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<!-- CHAPTER DATA: one file per chapter, kept in the same folder as this page.
+     To add a chapter, copy chapter-4.js to chapter-5.js, change its contents,
+     and add a matching <script src="chapter-5.js"></script> line below. -->
+<script src="chapter-3.js"></script>
+<script src="chapter-4.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <div class="brand">
+      <p class="eyebrow" style="margin:0 0 10px">Vocabulary · Roots · Review</p>
+      <h1>Word Power Trainer</h1>
+      <p>Learn words through their roots, review them on a schedule, and test yourself.<span class="sync" id="sync"></span></p>
+    </div>
+    <div class="tools">
+    <nav id="nav" aria-label="Main">
+      <a href="#learn">Learn</a><a href="#review">Review</a><a href="#quiz">Quiz</a><a href="#archive">Archive</a><a href="#progress">Progress</a>
+    </nav>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Colour theme">Theme<b>Auto</b></button>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+<footer>
+  <div class="wrap foot">
+    <div><p class="fbrand">Word Power Trainer</p><p>Words studied through their roots.</p></div>
+    <nav aria-label="Footer"><a href="#learn">Learn</a><a href="#review">Review</a><a href="#quiz">Quiz</a><a href="#archive">Archive</a><a href="#progress">Progress</a></nav>
+  </div>
+  <div class="wrap fsmall">A vocabulary study companion</div>
+</footer>
+<script>
+{
+const CHAPTERS = (window.WPT_CHAPTERS || []).slice().sort((a, b) => a.chapter - b.chapter);
+if (!CHAPTERS.length) {
+  document.getElementById("main").innerHTML = '<p class="note">No chapter files were found. Keep chapter-3.js and chapter-4.js in the same folder as this page.</p>';
+  throw new Error("Word Power Trainer: no chapter data loaded");
+}
+CHAPTERS.forEach(c => c.words.forEach(w => { w.R = c.roots.find(r => r.id === w.r); w.ch = c.chapter; }));
+const ALL = [], seenW = new Set();
+CHAPTERS.forEach(c => c.words.forEach(w => { if (!seenW.has(w.w)) { seenW.add(w.w); ALL.push(w); } }));
+const DAY = 864e5, GAPS = [0, 1, 3, 7, 16, 35]; // days until next review for each box
+const KEY = "wpt-state-v1";
+let S = {srs:{}, quiz:[], updated:0};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.srs) S = s; } catch(e){}
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const main = $("main"), sync = $("sync");
+const box = w => (S.srs[w] ? S.srs[w].b : -1);
+const status = w => box(w) >= 4 ? "m" : box(w) >= 0 ? "l" : "";
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sel = () => (S.ch === "all" || CHAPTERS.some(c => c.chapter === S.ch)) ? S.ch : CHAPTERS.at(-1).chapter;
+const chaps = () => sel() === "all" ? CHAPTERS : CHAPTERS.filter(c => c.chapter === sel());
+const words = () => sel() === "all" ? ALL : chaps()[0].words;
+const selName = () => sel() === "all" ? "All chapters" : chaps()[0].title;
+const simpleRoot = r => !/[·+]/.test(r.mean);
+/* audio (browser speech) and bookmarks */
+const ICON_SAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ICON_BM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path class="bmf" d="M6.5 3.5h11v17L12 16l-5.5 4.5z"/></svg>';
+const CAN_SAY = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+const marks = () => (S.bm && typeof S.bm === "object") ? S.bm : (S.bm = {});
+const isBm = w => !!marks()[w];
+const acts = w => `<span class="acts">${CAN_SAY ? `<button class="ib" data-say="${esc(w)}" aria-label="Hear ${esc(w)} pronounced" title="Hear pronunciation">${ICON_SAY}</button>` : ""}<button class="ib" data-bm="${esc(w)}" aria-pressed="${isBm(w)}" aria-label="Bookmark ${esc(w)}" title="Bookmark">${ICON_BM}</button></span>`;
+function say(w, btn){
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = "en-US"; u.rate = .85;
+    if (btn) { btn.classList.add("on"); u.onend = u.onerror = () => btn.classList.remove("on"); }
+    speechSynthesis.speak(u); } catch(e){}
+}
+function toggleBm(w){
+  const m = marks(); if (m[w]) delete m[w]; else m[w] = Date.now(); save();
+  document.querySelectorAll("[data-bm]").forEach(b => { if (b.dataset.bm === w) b.setAttribute("aria-pressed", String(!!m[w])); });
+  if (view() === "archive" && A.st === "bm") renderList();
+}
+function picker(){
+  const opts = CHAPTERS.map(c => [c.chapter, "Chapter " + c.chapter]).concat([["all", "All chapters"]]);
+  return `<div class="pick" role="group" aria-label="Choose chapter">${opts.map(([v, l]) => `<button data-ch="${v}" class="${sel() === v ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+}
+
+/* saving: local copy always, cloud copy when available */
+let db = null, ref = null, saving = false, dirty = false, timer = null;
+function save(){
+  S.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+  dirty = true; clearTimeout(timer); timer = setTimeout(flush, 1200);
+}
+async function flush(){
+  if (!ref || saving || !dirty) return;
+  saving = true; dirty = false;
+  try { await ref.set(JSON.parse(JSON.stringify(S))); sync.textContent = "Progress saved to your account."; }
+  catch(e){ sync.textContent = "Saved on this device only."; }
+  saving = false; if (dirty) flush();
+}
+(async () => {
+  try {
+    const [d, u] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+    const id = u && await u.id();
+    if (!d || !id) { sync.textContent = "Progress is saved on this device."; return; }
+    db = d; ref = db.doc("data/users/" + id + "/progress");
+    const snap = await ref.get();
+    const remote = snap.exists ? snap.data() : null;
+    if (remote && remote.srs && (remote.updated || 0) > (S.updated || 0)) { S = JSON.parse(JSON.stringify(remote)); render(); }
+    else if (S.updated) { dirty = true; flush(); }
+    sync.textContent = "Progress syncs to your account.";
+  } catch(e){ sync.textContent = "Progress is saved on this device."; }
+})();
+
+/* LEARN */
+const wordCard = w => `<div class="w"><div class="top"><span class="hw">${esc(w.w)}</span><span class="dot ${status(w.w)}"></span>${acts(w.w)}</div><div class="pos">${esc(w.pos)} · <span class="pr">${esc(w.p)}</span>${w.core ? " · <b class=core>key word</b>" : ""}${w.teaser ? " · <b class=core>bonus word</b>" : ""}</div>${w.parts ? `<div class="parts">${esc(w.parts)}</div>` : ""}<p>${esc(w.d)}</p><p class="ex">${esc(w.x)}</p></div>`;
+function wotd(){
+  const d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / DAY), w = ALL[(day * 7919) % ALL.length];
+  return `<section class="wotd" aria-label="Word of the day"><div><p class="eyebrow">Word of the day · ${esc(d.toLocaleDateString(undefined, {month:"long", day:"numeric"}))}</p><div class="hw">${esc(w.w)}</div><div class="wpr"><span class="pr">${esc(w.p)}</span>${acts(w.w)}</div></div>
+  <div><p class="lbl" style="margin:0">${esc(w.pos)} · Chapter ${w.ch}</p><p class="def">${esc(w.d)}</p><p class="ex">${esc(w.x)}</p><p class="wroot"><span class="lbl">Root</span>${esc(w.R.root)} (${esc(w.R.lang)}): ${esc(w.R.mean)}${w.parts ? " · " + esc(w.parts) : ""}</p></div></section>`;
+}
+function learn(){
+  return wotd() + picker() + chaps().map((c, ci) => {
+    const n = c.words.length, seen = c.words.filter(w => box(w.w) >= 0).length;
+    const ttl = c.title.replace(/^Chapter\s+\d+:\s*/, "");
+    return `<p class="eyebrow">Chapter ${c.chapter} · ${esc(c.sessions)}</p><div class="chap"><h2>${esc(ttl)}</h2><span>${seen} of ${n} words started</span></div>
+  <p class="note">${esc(c.note)} Open a root to see its words. Dots: brown means learning, olive means mastered.</p>
+  <div class="roots">${c.roots.map((r, i) => `<details class="root" ${ci === 0 && i < 1 ? "open" : ""}><summary><span class="tab">${esc(r.root)}</span><span><b>${esc(r.mean)}</b><small>${esc(r.lang)} · ${c.words.filter(w => w.r === r.id).length} words${r.extra ? " · " + esc(r.extra) : ""}</small></span></summary>
+  <div class="words">${c.words.filter(w => w.r === r.id).map(wordCard).join("")}</div></details>`).join("")}</div>`;
+  }).join("") + `<p><button class="pri" data-go="review">Start reviewing</button></p>`;
+}
+
+/* REVIEW (spaced repetition, Leitner boxes); due cards come from every chapter, new ones from the chosen chapter */
+let queue = [], cur = null, flipped = false, done = 0;
+function buildQueue(){
+  const now = Date.now();
+  const due = ALL.filter(w => S.srs[w.w] && S.srs[w.w].due <= now);
+  const fresh = words().filter(w => !S.srs[w.w]).sort((a, b) => (b.core || 0) - (a.core || 0)).slice(0, 10);
+  queue = shuffle(due).concat(fresh); done = 0; cur = queue.shift() || null; flipped = false;
+}
+function review(){
+  if (!cur) {
+    const next = Object.values(S.srs).map(s => s.due).filter(t => t > Date.now()).sort((a,b) => a-b)[0];
+    const when = next ? new Date(next).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}) : null;
+    const left = words().filter(w => !S.srs[w.w]).length;
+    return `<div class="chap"><h2>Review</h2></div>${picker()}<div class="q"><h3>Nothing due right now</h3>
+    <p class="note" style="margin-top:10px">${done ? `You reviewed ${done} cards this round. ` : ""}${when ? `Your next card is due on ${esc(when)}. ` : ""}${left ? `${left} new words are waiting in ${esc(selName())}.` : ""}</p>
+    <div class="row">${left ? `<button class="pri" data-act="fresh">Learn 10 new words</button>` : ""}<button class="${left ? "" : "pri"}" data-act="newround">Practise anyway</button><button data-go="quiz">Take a quiz</button></div></div>`;
+  }
+  const r = cur.R, left = queue.length + 1;
+  return `<div class="chap"><h2>Review</h2><span>${left} card${left > 1 ? "s" : ""} left</span></div>
+  <div class="stage"><div class="card ${flipped ? "flip" : ""}" id="card" role="button" tabindex="0" aria-label="Flip card">
+   <div class="inner"><div class="face"><span class="tag">Ch ${cur.ch} · ${esc(r.root)}: ${esc(r.mean)}</span><div class="hw">${esc(cur.w)}</div><div class="hint">Say the meaning to yourself, then tap to check</div></div>
+   <div class="face back">${acts(cur.w)}<span class="tag">${esc(cur.pos)}${cur.parts ? " · " + esc(cur.parts) : ""}</span><div class="hw back-hw">${esc(cur.w)}</div><div class="hint">${esc(cur.p)}</div><div class="def">${esc(cur.d)}</div><div class="ex">${esc(cur.x)}</div></div></div></div>
+  <div class="row">${flipped ? `<button class="again" data-grade="0">Didn't know</button><button data-grade="1">Almost</button><button class="ok" data-grade="2">Knew it</button>` : `<button class="pri" data-act="flip">Show meaning</button>`}</div>
+  <p class="kbd">Keys: space flips · 1 2 3 grade</p></div>`;
+}
+function grade(g){
+  const s = S.srs[cur.w] || {b:0, due:0, seen:0, miss:0};
+  s.seen++; if (g === 0) { s.miss++; s.b = 0; } else if (g === 1) { s.b = Math.max(1, s.b); } else { s.b = Math.min(5, s.b + 1); }
+  s.due = g === 0 ? Date.now() + 6e4 : Date.now() + GAPS[s.b] * DAY;
+  S.srs[cur.w] = s; save();
+  if (g === 0) queue.push(cur);
+  done++; cur = queue.shift() || null; flipped = false; render();
+}
+
+/* QUIZ: meaning to word, word to meaning, root meaning, and confusable sets */
+let Q = null;
+function makeQuiz(){
+  const pool = words(), roots = chaps().flatMap(c => c.roots).filter(simpleRoot), confs = shuffle(chaps().flatMap(c => c.confusables || []));
+  const byW = Object.fromEntries(pool.map(w => [w.w, w]));
+  const items = shuffle(pool).slice(0, 10).map((w, i) => {
+    let type = i % 4;
+    if (type === 3 && confs.length) { const g = confs.pop(), t = byW[shuffle(g)[0]] || ALL.find(x => x.w === g[0]);
+      return {p:`Don't mix them up. Which word means: ${t.d}`, a:t.w, o:shuffle(g)}; }
+    if (type === 3) type = 0;
+    if (type === 2 && simpleRoot(w.R)) { const r = w.R, others = shuffle(roots.filter(x => x.mean !== r.mean).map(x => x.mean).filter((m, k, a) => a.indexOf(m) === k)).slice(0, 3);
+      return {p:`In "${w.w}", what does the root ${r.root} mean?`, a:r.mean, o:shuffle([r.mean, ...others])}; }
+    if (type === 2) type = 1;
+    const others = shuffle(pool.filter(x => x.w !== w.w)).slice(0, 3);
+    return type === 0 ? {p:`Which word means: ${w.d}`, a:w.w, o:shuffle([w.w, ...others.map(x => x.w)])}
+                      : {p:`What does "${w.w}" mean?`, a:w.d, o:shuffle([w.d, ...others.map(x => x.d)])};
+  });
+  Q = {items, i:0, score:0, picked:null};
+}
+function quiz(){
+  if (!Q) return `<div class="chap"><h2>Quiz</h2><span>${esc(selName())}</span></div>${picker()}<div class="q"><h3>Ten questions on ${esc(selName())}</h3>
+  <p class="note" style="margin-top:10px">A mix of four kinds: pick the word for a meaning, pick the meaning for a word, name what a root means, and tell easily confused words apart. Your scores are kept on the Progress tab.</p><button class="pri" data-act="startquiz">Start quiz</button></div>`;
+  if (Q.i >= Q.items.length) { const pct = Math.round(Q.score / Q.items.length * 100);
+    return `<div class="chap"><h2>Quiz</h2><span>${esc(selName())}</span></div><div class="q"><div class="stat"><b>${Q.score} / ${Q.items.length}</b><span>${pct >= 80 ? "Excellent work." : pct >= 50 ? "Good. Review the misses and try again." : "Spend a round on Review, then retry."}</span></div>
+    <div class="row"><button class="pri" data-act="startquiz">Try another quiz</button><button data-go="review">Review cards</button></div></div>`; }
+  const it = Q.items[Q.i];
+  return `<div class="chap"><h2>Quiz</h2><span>Question ${Q.i + 1} of ${Q.items.length} · score ${Q.score}</span></div>
+  <div class="q"><div class="bar"><i style="width:${Q.i / Q.items.length * 100}%"></i></div><div class="prompt">${esc(it.p)}</div>
+  <div class="opts">${it.o.map((o, k) => `<button data-opt="${k}" ${Q.picked !== null ? "disabled" : ""} class="${Q.picked === null ? "" : o === it.a ? "right" : k === Q.picked ? "wrong" : ""}">${esc(o)}</button>`).join("")}</div>
+  ${Q.picked !== null ? `<p class="row" style="margin-top:18px"><button class="pri" data-act="nextq">${Q.i + 1 < Q.items.length ? "Next question" : "See score"}</button></p>` : ""}</div>`;
+}
+
+/* ARCHIVE: A to Z listing with search and filters */
+let A = {q:"", st:"all"};
+function archiveItems(){
+  const q = A.q.trim().toLowerCase();
+  return words().filter(w => {
+    if (A.st === "bm" && !isBm(w.w)) return false;
+    if (A.st === "new" && box(w.w) >= 0) return false;
+    if ((A.st === "l" || A.st === "m") && status(w.w) !== A.st) return false;
+    return !q || [w.w, w.d, w.R.root, w.R.mean, w.parts || ""].some(f => f.toLowerCase().includes(q));
+  }).sort((a, b) => a.w.localeCompare(b.w));
+}
+const archRow = w => `<div class="arow"><div><div class="hw">${esc(w.w)}<span class="dot ${status(w.w)}"></span></div><div class="lbl">${esc(w.pos)} · Ch ${w.ch} · ${esc(w.R.root)}</div></div><div><span class="pr">${esc(w.p)}</span><p>${esc(w.d)}</p></div>${acts(w.w)}</div>`;
+function archiveBody(){
+  const items = archiveItems(), groups = {};
+  items.forEach(w => { const L = w.w[0].toUpperCase(); (groups[L] = groups[L] || []).push(w); });
+  const az = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L => groups[L] ? `<button data-az="${L}" aria-label="Jump to ${L}">${L}</button>` : `<span aria-hidden="true">${L}</span>`).join("");
+  const list = items.length ? Object.keys(groups).sort().map(L => `<section class="agroup" id="az-${L}"><h3>${L}</h3><div>${groups[L].map(archRow).join("")}</div></section>`).join("")
+    : `<p class="note" style="margin-top:24px">No words match. Try a different search or filter.</p>`;
+  return {az, list, n:items.length};
+}
+const countText = n => `${n} word${n === 1 ? "" : "s"} · ${selName()}`;
+function archive(){
+  const b = archiveBody(), sts = [["all","All words"],["new","New"],["l","Learning"],["m","Mastered"],["bm","Bookmarked"]];
+  return `<p class="eyebrow">Word archive</p><div class="chap"><h2>Every word, A to Z</h2><span id="acount">${esc(countText(b.n))}</span></div>
+  <div class="asearch"><label for="asearch" class="lbl">Search</label><input id="asearch" type="search" value="${esc(A.q)}" placeholder="Search words, meanings or roots" autocomplete="off"></div>
+  <div class="filters"><span class="lbl">Chapter</span>${picker()}<span class="lbl">Stage</span><div class="pick" role="group" aria-label="Filter by stage">${sts.map(([v, l]) => `<button data-st="${v}" class="${A.st === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
+  <div class="az" id="az" role="navigation" aria-label="Jump to letter">${b.az}</div><div id="alist">${b.list}</div>`;
+}
+function renderList(){ const b = archiveBody(); $("alist").innerHTML = b.list; $("az").innerHTML = b.az; $("acount").textContent = countText(b.n); }
+
+/* PROGRESS */
+function progress(){
+  const W = words(), n = W.length, started = W.filter(w => box(w.w) >= 0).length, mastered = W.filter(w => box(w.w) >= 4).length;
+  const due = ALL.filter(w => S.srs[w.w] && S.srs[w.w].due <= Date.now()).length;
+  const qs = S.quiz.filter(q => (q.ch ?? 3) === sel());
+  const best = qs.length ? Math.max(...qs.map(q => q.s / q.t)) : null;
+  const bars = CHAPTERS.map(c => { const m = c.words.filter(w => box(w.w) >= 4).length, s = c.words.filter(w => box(w.w) >= 0).length;
+    return `<div class="crow"><span>Chapter ${c.chapter}</span><div class="bar"><i style="width:${s / c.words.length * 100}%;background:var(--accent)"></i></div><span class="n">${m} / ${c.words.length} mastered</span></div>`; }).join("");
+  return `<div class="chap"><h2>Progress</h2><span>${esc(selName())}</span></div>${picker()}
+  <div class="stats"><div class="stat"><b>${mastered}</b><span>of ${n} words mastered</span></div><div class="stat"><b>${started}</b><span>words started</span></div>
+  <div class="stat"><b>${due}</b><span>cards due now, all chapters</span></div><div class="stat"><b>${best === null ? "–" : Math.round(best * 100) + "%"}</b><span>best quiz score here</span></div></div>
+  <div class="crows">${bars}</div>
+  <p class="note">Bars show words started in each chapter. A word counts as mastered once you've recalled it correctly four rounds in a row, with gaps growing from 1 day to 7 and 16 days.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Word</th><th>Ch</th><th>Root</th><th>Stage</th><th class="n">Reviews</th><th class="n">Misses</th></tr></thead><tbody>
+  ${W.map(w => { const s = S.srs[w.w]; return `<tr><td><b>${esc(w.w)}</b></td><td>${w.ch}</td><td>${esc(w.R.root)}</td><td>${s ? (s.b >= 4 ? "Mastered" : "Learning, stage " + s.b) : "New"}</td><td class="n">${s ? s.seen : 0}</td><td class="n">${s ? s.miss : 0}</td></tr>`; }).join("")}
+  </tbody></table></div>
+  ${qs.length ? `<p class="note" style="margin-top:18px">Recent quizzes: ${qs.slice(-5).reverse().map(q => `${q.s}/${q.t} on ${esc(new Date(q.at).toLocaleDateString())}`).join(", ")}</p>` : ""}
+  <p style="margin-top:24px"><button id="reset" data-act="reset">Reset all progress</button></p>`;
+}
+
+/* ROUTER */
+const VIEWS = {learn, review, quiz, archive, progress};
+let confirmReset = false, lastView = null;
+function view(){ const h = location.hash.slice(1); return VIEWS[h] ? h : "learn"; }
+function render(){
+  const v = view();
+  document.querySelectorAll("#nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  main.innerHTML = VIEWS[v]();
+  if (v !== lastView) { main.classList.remove("fade"); void main.offsetWidth; main.classList.add("fade"); lastView = v; }
+}
+window.addEventListener("hashchange", () => { if (view() === "review" && !cur) buildQueue(); render(); });
+main.addEventListener("input", e => { if (e.target.id === "asearch") { A.q = e.target.value; renderList(); } });
+main.addEventListener("click", e => {
+  const t = e.target.closest("[data-say],[data-bm],[data-az],[data-st],[data-go],[data-act],[data-grade],[data-opt],[data-ch],#card"); if (!t) return;
+  if (t.dataset.say !== undefined) { say(t.dataset.say, t); return; }
+  if (t.dataset.bm !== undefined) { toggleBm(t.dataset.bm); return; }
+  if (t.dataset.az) { const g = $("az-" + t.dataset.az); if (g) g.scrollIntoView({block:"start"}); return; }
+  if (t.dataset.st) { A.st = t.dataset.st; render(); return; }
+  if (t.dataset.go) { location.hash = t.dataset.go; return; }
+  if (t.dataset.ch) { S.ch = t.dataset.ch === "all" ? "all" : +t.dataset.ch; save(); Q = null; render(); return; }
+  if (t.id === "card" || t.dataset.act === "flip") { if (cur) { flipped = !flipped; render(); } return; }
+  if (t.dataset.grade) { grade(+t.dataset.grade); return; }
+  const a = t.dataset.act;
+  if (a === "fresh") { buildQueue(); render(); }
+  else if (a === "newround") { queue = shuffle(words().filter(w => S.srs[w.w])).slice(0, 10); if (!queue.length) queue = shuffle(words()).slice(0, 10); done = 0; cur = queue.shift(); flipped = false; render(); }
+  else if (a === "startquiz") { makeQuiz(); render(); }
+  else if (a === "nextq") { Q.i++; Q.picked = null; if (Q.i >= Q.items.length) { S.quiz.push({s:Q.score, t:Q.items.length, at:Date.now(), ch:sel()}); S.quiz = S.quiz.slice(-50); save(); } render(); }
+  else if (a === "reset") { if (!confirmReset) { confirmReset = true; t.textContent = "Tap again to confirm reset"; t.classList.add("again"); return; }
+    S = {srs:{}, quiz:[], updated:0}; save(); confirmReset = false; cur = null; render(); }
+  else if (t.dataset.opt !== undefined && Q && Q.picked === null) { const k = +t.dataset.opt; Q.picked = k; if (Q.items[Q.i].o[k] === Q.items[Q.i].a) Q.score++; render(); }
+});
+document.addEventListener("keydown", e => {
+  if (view() !== "review" || !cur || e.target.closest("input,button,a,textarea,select")) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipped = !flipped; render(); }
+  else if (flipped && ["1","2","3"].includes(e.key)) grade(+e.key - 1);
+});
+/* THEME: auto (follows the system), light, dark; remembered on this device */
+const THEMES = ["auto", "light", "dark"], themeBtn = $("themebtn");
+let theme = "auto";
+try { const t = localStorage.getItem("wpt-theme"); if (THEMES.includes(t)) theme = t; } catch(e){}
+function applyTheme(){
+  if (theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+  const name = theme[0].toUpperCase() + theme.slice(1);
+  themeBtn.innerHTML = `Theme<b>${name}</b>`;
+  themeBtn.setAttribute("aria-label", `Colour theme: ${name}. Activate to change.`);
+}
+themeBtn.addEventListener("click", () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  try { localStorage.setItem("wpt-theme", theme); } catch(e){}
+  applyTheme();
+});
+applyTheme();
+buildQueue(); render();
+
+}
+</script>
+</body>
+</html>
