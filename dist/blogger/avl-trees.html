@@ -1,0 +1,3016 @@
+<meta charset="utf-8">
+<!-- AVL trees · Learn Data Structures. Built by tools/build.py (theme: northfall).
+     Paste this whole file into a Blogger post, in HTML view. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap');
+/* theme: northfall */
+:root{
+  --theme-dark: #2c3540;
+  --theme-light: #dce7f0;
+  --theme-accent: #ffd21f;
+  --theme-on-accent: #2c3540;
+  --theme-on-dark: #dce7f0;
+  --theme-surface: #ffffff;
+  --theme-ink: #1f262e;
+  --theme-muted: #5a6776;
+  --theme-ok: #1d7a50;
+  --theme-ok-bg: #e2f3ea;
+  --theme-bad: #b3372f;
+  --theme-bad-bg: #fbe6e4;
+  --theme-pen: #ff5b3a;
+  --code-number: #9fd3ff;
+  --code-string: #ffe680;
+  --code-keyword: #ffb38a;
+  --code-comment: #8fa0b2;
+  --code-output: #b9f0c9;
+  --code-error: #ff9d93;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+  --radius: 16px;
+}
+:root{
+  --theme-dark-2: color-mix(in srgb, var(--theme-dark) 91%, var(--theme-surface));
+  --theme-dark-3: color-mix(in srgb, var(--theme-dark) 80%, var(--theme-surface));
+  --theme-soft: color-mix(in srgb, var(--theme-light) 50%, var(--theme-surface));
+  --theme-line: color-mix(in srgb, var(--theme-light) 86%, var(--theme-dark));
+  --theme-accent-2: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-surface));
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-surface));
+  --theme-accent-edge: color-mix(in srgb, var(--theme-accent) 76%, var(--theme-dark));
+  --theme-ok-edge: color-mix(in srgb, var(--theme-ok) 30%, var(--theme-ok-bg));
+  --theme-bad-edge: color-mix(in srgb, var(--theme-bad) 30%, var(--theme-bad-bg));
+  --theme-highlight: color-mix(in srgb, var(--theme-accent) 75%, transparent);
+  --theme-shadow: color-mix(in srgb, var(--theme-dark) 45%, transparent);
+  --theme-veil: color-mix(in srgb, var(--theme-on-dark) 14%, transparent);
+}
+
+/* ---- shared lesson styles ---- */
+/* ==========================================================================
+   SHARED LESSON STYLES: used by every lesson built from templates/lesson.html.
+   Scoped to the lesson root (#dsa-av.dsa). Colours come only from the theme
+   (assets/theme/theme.css). A lesson's own extra styles live in
+   lessons/<slug>/style.css.
+   ========================================================================== */
+#dsa-av.dsa{
+  --ink:var(--theme-dark); --ink2:var(--theme-muted); --paper:var(--theme-light); --card:var(--theme-surface); --soft:var(--theme-soft);
+  --line:var(--theme-line); --accent:var(--theme-accent); --accent-soft:var(--theme-accent-soft); --teal:var(--theme-ok); --teal-soft:var(--theme-ok-bg);
+  --red:var(--theme-bad); --red-soft:var(--theme-bad-bg);
+  --code-bg:var(--theme-dark); --code-ink:var(--theme-on-dark);
+  font-family:var(--font-body); color:var(--theme-ink); background:var(--paper);
+  line-height:1.7; font-size:17px; max-width:none; width:100%; margin:0; padding:0 0 40px; box-sizing:border-box;
+}
+#dsa-av.dsa *,#dsa-av.dsa *::before,#dsa-av.dsa *::after{box-sizing:border-box}
+#dsa-av.dsa h1,#dsa-av.dsa h2,#dsa-av.dsa h3,#dsa-av.dsa h4{font-family:var(--font-body);color:var(--ink);line-height:1.25;margin:0;border:0;padding:0;background:none;text-transform:none;letter-spacing:normal}
+#dsa-av.dsa p{margin:0 0 14px}
+#dsa-av.dsa a:not(.t-link){color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+#dsa-av.dsa code{font-family:var(--font-code);font-size:.86em;background:var(--paper);padding:1px 6px;border-radius:5px;color:var(--ink)}
+#dsa-av.dsa ul,#dsa-av.dsa ol{margin:0 0 14px;padding-left:22px}
+#dsa-av.dsa li{margin:4px 0}
+#dsa-av.dsa strong{color:var(--ink)}
+
+/* ---------- hero ---------- */
+#dsa-av.dsa .hero{background:var(--ink);color:var(--theme-on-dark);border-radius:18px;padding:40px 34px 34px;position:relative;overflow:hidden;margin-bottom:26px}
+#dsa-av.dsa .hero h1{color:var(--theme-surface);font-size:2.5em;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+#dsa-av.dsa .hero p{color:var(--theme-on-dark);max-width:640px;font-size:1.05em}
+#dsa-av.dsa .hero .tag{display:inline-block;font-family:var(--font-code);font-size:.75em;color:var(--accent);border:1px solid var(--theme-dark-3);border-radius:30px;padding:3px 12px;margin-bottom:14px}
+
+/* ---------- sections ---------- */
+#dsa-av.dsa section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 30px 18px;margin-bottom:28px}
+#dsa-av.dsa .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#dsa-av.dsa .sec-num{flex:0 0 46px;height:46px;border-radius:12px;background:var(--ink);color:var(--accent);font-weight:800;font-size:1.3em;display:flex;align-items:center;justify-content:center}
+#dsa-av.dsa .sec-head h2{font-size:1.65em;font-weight:800;letter-spacing:-.01em}
+#dsa-av.dsa h3{font-size:1.25em;font-weight:700;margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--accent)}
+#dsa-av.dsa h4{font-size:1.05em;font-weight:700;margin:18px 0 8px}
+
+/* ---------- callouts ---------- */
+#dsa-av.dsa .box{border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid}
+#dsa-av.dsa .box p:last-child,#dsa-av.dsa .box ul:last-child{margin-bottom:0}
+#dsa-av.dsa .box-title{font-weight:700;font-size:.9em;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:block}
+#dsa-av.dsa .def{background:var(--soft);border-color:var(--line);border-left:5px solid var(--ink)}
+#dsa-av.dsa .def .box-title{color:var(--ink)}
+#dsa-av.dsa .tip{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-av.dsa .tip .box-title{color:var(--teal)}
+#dsa-av.dsa .warn{background:var(--red-soft);border-color:var(--theme-bad-edge)}
+#dsa-av.dsa .warn .box-title{color:var(--red)}
+#dsa-av.dsa .exam{background:var(--accent-soft);border-color:var(--theme-accent-2);border-left:5px solid var(--accent)}
+#dsa-av.dsa .exam .box-title{color:var(--ink)}
+
+/* ---------- grids / cards ---------- */
+#dsa-av.dsa .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+#dsa-av.dsa .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+/* let grid columns shrink on phones (wide code scrolls inside its own box) */
+#dsa-av.dsa .grid2>*,#dsa-av.dsa .grid3>*{min-width:0}
+#dsa-av.dsa .mini{background:var(--soft);border-radius:12px;padding:14px 16px}
+#dsa-av.dsa .mini h4{margin:0 0 6px;font-size:1em}
+#dsa-av.dsa .mini p{margin:0;font-size:.93em;color:var(--ink2)}
+#dsa-av.dsa .mini .ico{font-size:1.5em;line-height:1;margin-bottom:6px;display:block}
+#dsa-av.dsa .pro{border-left:4px solid var(--teal)}
+#dsa-av.dsa .con{border-left:4px solid var(--red)}
+
+/* ---------- tables ---------- */
+#dsa-av.dsa .tbl-wrap{overflow-x:auto;margin:14px 0}
+#dsa-av.dsa table{border-collapse:collapse;width:100%;font-size:.93em;background:var(--card);border:0}
+#dsa-av.dsa th,#dsa-av.dsa td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+#dsa-av.dsa th{background:var(--ink);color:var(--theme-on-dark);font-weight:600}
+#dsa-av.dsa tr:nth-child(even) td{background:var(--soft)}
+#dsa-av.dsa td.o1{color:var(--teal);font-family:var(--font-code);font-weight:500}
+#dsa-av.dsa td.on{color:var(--red);font-family:var(--font-code);font-weight:500}
+#dsa-av.dsa .cap{font-size:.85em;color:var(--ink2);margin-bottom:14px}
+
+/* ---------- code ---------- */
+#dsa-av.dsa pre{font-family:var(--font-code);background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:.84em;line-height:1.6;margin:10px 0;white-space:pre;border:0;max-height:none}
+#dsa-av.dsa pre code{background:none;color:inherit;padding:0;font-size:1em}
+#dsa-av.dsa pre.pseudo{background:var(--card);color:var(--theme-ink);border:1px solid var(--line);border-left:4px solid var(--accent)}
+#dsa-av.dsa pre.out{background:var(--theme-dark-2);color:var(--code-output);font-size:.8em}
+#dsa-av.dsa .out-label{font-size:.78em;font-family:var(--font-code);color:var(--ink2);margin-top:6px}
+#dsa-av.dsa .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;border-bottom:2px solid var(--line)}
+#dsa-av.dsa .tab-btn{font-family:var(--font-body);font-size:.92em;font-weight:700;border:0;background:none;padding:9px 14px;cursor:pointer;color:var(--ink2);border-bottom:4px solid transparent;margin-bottom:-2px}
+#dsa-av.dsa .tab-btn.on{color:var(--ink);border-bottom-color:var(--accent)}
+#dsa-av.dsa .tab-pane{display:none;padding-top:10px}
+#dsa-av.dsa .tab-pane.on{display:block}
+#dsa-av.dsa .code-wrap{position:relative}
+#dsa-av.dsa .copy-btn{position:absolute;top:8px;right:8px;font-family:var(--font-code);font-size:.72em;background:var(--theme-veil);color:var(--theme-on-dark);border:1px solid var(--theme-dark-3);border-radius:6px;padding:4px 10px;cursor:pointer}
+#dsa-av.dsa .copy-btn:hover{background:var(--accent);color:var(--theme-on-accent);border-color:var(--accent)}
+
+/* ---------- buttons / inputs ---------- */
+#dsa-av.dsa .btn{font-family:var(--font-body);font-weight:700;font-size:.92em;border:0;border-radius:9px;padding:9px 15px;cursor:pointer;background:var(--ink);color:var(--theme-on-dark);transition:transform .1s,opacity .2s}
+#dsa-av.dsa .btn:hover{transform:translateY(-1px)}
+#dsa-av.dsa .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#dsa-av.dsa .btn.acc{background:var(--accent);color:var(--theme-on-accent)}
+#dsa-av.dsa .btn.tl{background:var(--teal);color:var(--theme-surface)}
+#dsa-av.dsa .btn.rd{background:var(--red);color:var(--theme-surface)}
+#dsa-av.dsa .btn.gh{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#dsa-av.dsa .btn:focus-visible,#dsa-av.dsa .tab-btn:focus-visible,#dsa-av.dsa .ov:focus-visible,#dsa-av.dsa .seg button:focus-visible,#dsa-av.dsa .copy-btn:focus-visible,#dsa-av.dsa summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#dsa-av.dsa input[type=number],#dsa-av.dsa input[type=text],#dsa-av.dsa select:not(.t-sel){font-family:var(--font-code);font-size:.9em;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;width:84px;background:var(--card);color:var(--theme-ink)}
+#dsa-av.dsa input:focus-visible,#dsa-av.dsa select:not(.t-sel):focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#dsa-av.dsa label.fld{display:inline-flex;flex-direction:column;font-size:.75em;font-weight:700;color:var(--ink2);gap:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- lab / visualizer ---------- */
+#dsa-av.dsa .lab{border:2px solid var(--ink);border-radius:16px;overflow:hidden;margin:20px 0}
+#dsa-av.dsa .lab-head{background:var(--ink);color:var(--theme-on-dark);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#dsa-av.dsa .lab-head b{font-size:1.05em}
+#dsa-av.dsa .lab-head span{font-family:var(--font-code);font-size:.75em;color:var(--accent)}
+#dsa-av.dsa .lab-body{padding:18px;background:var(--card)}
+#dsa-av.dsa .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+#dsa-av.dsa .pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--font-code);font-size:.78em;min-height:150px;overflow-x:auto}
+#dsa-av.dsa .pc div{padding:1px 14px;white-space:pre}
+#dsa-av.dsa .pc div.on{background:var(--accent-soft);color:var(--ink);font-weight:600;border-left:4px solid var(--accent)}
+#dsa-av.dsa .log{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 14px;font-family:var(--font-code);font-size:.76em;height:190px;overflow-y:auto}
+#dsa-av.dsa .log div{margin:2px 0}
+#dsa-av.dsa .log .ok{color:var(--code-output)}
+#dsa-av.dsa .log .bad{color:var(--code-error)}
+#dsa-av.dsa .log .hd{color:var(--accent)}
+#dsa-av.dsa .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#dsa-av.dsa .stat{background:var(--soft);border-radius:10px;padding:6px 14px;font-size:.85em}
+#dsa-av.dsa .stat b{font-family:var(--font-code);color:var(--ink)}
+#dsa-av.dsa .msg{margin-top:10px;font-weight:600;min-height:1.5em}
+#dsa-av.dsa .msg.bad{color:var(--red)}
+#dsa-av.dsa .msg.ok{color:var(--teal)}
+
+/* practice */
+#dsa-av.dsa details{background:var(--soft);border-radius:10px;padding:10px 16px;margin:10px 0}
+#dsa-av.dsa details summary{cursor:pointer;font-weight:600}
+#dsa-av.dsa details[open] summary{margin-bottom:8px}
+#dsa-av.dsa .footer{text-align:center;color:var(--ink2);font-size:.85em;margin-top:24px}
+#dsa-av.dsa .page{scroll-margin-top:80px}
+
+/* home overview */
+#dsa-av.dsa .overview{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:28px}
+#dsa-av.dsa .overview h4{font-size:.85em;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:0 0 12px}
+#dsa-av.dsa .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#dsa-av.dsa .ov{font-family:var(--font-body);text-align:left;background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);transition:all .15s}
+#dsa-av.dsa .ov:hover{border-color:var(--ink);background:var(--accent-soft);transform:translateY(-2px)}
+#dsa-av.dsa .ov-n{display:inline-flex;width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--theme-on-accent);font-weight:800;align-items:center;justify-content:center;font-size:.85em;margin-bottom:6px}
+#dsa-av.dsa .ov b{display:block;font-size:1.02em}
+#dsa-av.dsa .ov small{display:block;color:var(--ink2);font-size:.82em;line-height:1.4;margin-top:3px}
+#dsa-av.dsa .ov-hint{font-size:.85em;color:var(--ink2);margin:14px 0 0}
+
+@media (max-width:720px){
+  #dsa-av.dsa{font-size:16px}
+  #dsa-av.dsa section.sec{padding:22px 16px 10px}
+  #dsa-av.dsa .hero{padding:28px 20px}
+  #dsa-av.dsa .hero h1{font-size:1.9em}
+  #dsa-av.dsa .grid2,#dsa-av.dsa .grid3{grid-template-columns:1fr}
+}
+
+
+/* numbered list (used in activities) */
+#dsa-av.dsa .steps-list{counter-reset:s;list-style:none;padding:0}
+#dsa-av.dsa .steps-list li{counter-increment:s;display:flex;gap:10px;align-items:baseline}
+#dsa-av.dsa .steps-list li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--accent);font-weight:800;display:inline-grid;place-items:center;font-size:.85em}
+
+/* ---------- array & memory pictures (arrays, searching, sorting, hashing …) ---------- */
+#dsa-av.dsa .hero-strip{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+#dsa-av.dsa .hero-strip div{width:54px;height:54px;border:2px solid var(--theme-dark-3);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:1em;color:var(--theme-on-dark)}
+#dsa-av.dsa .hero-strip div small{font-size:.6em;color:var(--code-comment)}
+#dsa-av.dsa .hero-strip div.hot{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-av.dsa .hero-strip div.hot small{color:var(--theme-on-accent)}
+#dsa-av.dsa .formula{font-family:var(--font-code);background:var(--ink);color:var(--theme-on-dark);border-radius:10px;padding:14px 18px;margin:12px 0;font-size:.95em;overflow-x:auto;white-space:nowrap}
+#dsa-av.dsa .formula b{color:var(--theme-accent);font-weight:500}
+#dsa-av.dsa .mem{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 6px;font-family:var(--font-code)}
+#dsa-av.dsa .mem .c{width:64px;text-align:center}
+#dsa-av.dsa .mem .c .v{height:52px;border:2px solid var(--ink);border-right-width:0;display:flex;align-items:center;justify-content:center;font-size:1.05em;background:var(--card)}
+#dsa-av.dsa .mem .c:last-child .v{border-right-width:2px}
+#dsa-av.dsa .mem .c .i{font-size:.75em;color:var(--ink);font-weight:700;margin-top:3px}
+#dsa-av.dsa .mem .c .a{font-size:.68em;color:var(--ink2)}
+#dsa-av.dsa .mem .c.hl .v{background:var(--accent-soft);color:var(--ink);font-weight:700}
+#dsa-av.dsa .mem .c.new .v{background:var(--teal-soft);color:var(--teal);font-weight:600}
+#dsa-av.dsa .mem .c.gone .v{background:var(--red-soft);color:var(--red);text-decoration:line-through}
+#dsa-av.dsa .mem .c.empty .v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:var(--ink2)}
+#dsa-av.dsa .arrow-row{font-family:var(--font-code);font-size:.85em;color:var(--ink);font-weight:600;margin:-2px 0 8px}
+#dsa-av.dsa .stage{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:22px 6px 10px;background:var(--soft);border-radius:12px;min-height:130px;position:relative}
+#dsa-av.dsa .cell{width:62px;text-align:center;font-family:var(--font-code);position:relative}
+#dsa-av.dsa .cell .box-v{height:56px;border:2px solid var(--ink);border-right-width:0;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.1em;transition:background .25s,color .25s,transform .25s}
+#dsa-av.dsa .cell:last-child .box-v{border-right-width:2px}
+#dsa-av.dsa .cell .idx{font-size:.75em;color:var(--ink);font-weight:700;margin-top:4px}
+#dsa-av.dsa .cell .adr{font-size:.66em;color:var(--ink2)}
+#dsa-av.dsa .cell.empty .box-v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:transparent}
+#dsa-av.dsa .cell.cur .box-v{background:var(--theme-accent-2);transform:translateY(-6px)}
+#dsa-av.dsa .cell.shift .box-v{background:var(--theme-light);color:var(--ink);transform:translateY(-6px)}
+#dsa-av.dsa .cell.ins .box-v{background:var(--teal-soft);color:var(--teal);transform:translateY(-10px)}
+#dsa-av.dsa .cell.del .box-v{background:var(--red-soft);color:var(--red)}
+#dsa-av.dsa .cell.done .box-v{background:var(--teal-soft)}
+#dsa-av.dsa .cell .ptr{position:absolute;top:-22px;left:0;right:0;font-size:.7em;color:var(--ink);font-weight:700}
+#dsa-av.dsa .viz-split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+#dsa-av.dsa .viz-split>*{min-width:0}
+#dsa-av.dsa .calc-out{background:var(--soft);border-radius:10px;padding:12px 16px;font-family:var(--font-code);font-size:.85em;margin-top:12px;line-height:1.9;overflow-x:auto}
+#dsa-av.dsa .calc-out b{color:var(--ink)}
+#dsa-av.dsa .mgrid{display:inline-grid;gap:4px;margin:14px 0 4px}
+#dsa-av.dsa .mgrid div{width:74px;height:54px;border:1.5px solid var(--line);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:.72em;background:var(--card);transition:background .2s}
+#dsa-av.dsa .mgrid div small{color:var(--ink2);font-size:.85em}
+#dsa-av.dsa .mgrid.small div{width:54px;height:46px;font-size:.9em}
+#dsa-av.dsa .mgrid div.hd{background:transparent;border:0;color:var(--ink);font-weight:700}
+#dsa-av.dsa .mgrid div.tg{background:var(--accent);color:var(--theme-on-accent);border-color:var(--theme-accent-edge)}
+#dsa-av.dsa .mgrid div.tg small{color:var(--theme-on-accent)}
+#dsa-av.dsa .mgrid div.seen{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-av.dsa .mgrid div.now{background:var(--theme-accent-2)}
+#dsa-av.dsa .seq{font-family:var(--font-code);font-size:.8em;color:var(--ink2);margin-top:6px;min-height:1.4em;word-break:break-word}
+@media (max-width:720px){
+  #dsa-av.dsa .viz-split{grid-template-columns:1fr}
+  #dsa-av.dsa .cell{width:44px}
+  #dsa-av.dsa .cell .box-v{height:46px;font-size:.95em}
+  #dsa-av.dsa .cell .adr{display:none}
+  #dsa-av.dsa .mem .c{width:50px}
+  #dsa-av.dsa .mgrid div{width:56px;font-size:.62em}
+}
+
+/* ---- avl-trees styles ---- */
+/* ==========================================================================
+   AVL TREES: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   Converted from the original article page: its colour names (--a-*) map to theme roles.
+   ========================================================================== */
+#dsa-av{--a-ink:var(--theme-ink);--a-moss:var(--theme-dark);--a-navy:var(--theme-dark);--a-leaf:var(--theme-dark);--a-teal:var(--theme-dark);--a-blue:var(--theme-dark);--a-ember:var(--theme-dark);--a-paper:var(--theme-surface);--a-sand:var(--theme-surface);--a-sun:var(--theme-accent);--a-gold:var(--theme-accent);--a-sky:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));--a-mint:var(--theme-ok-bg);--a-line:var(--theme-line);--a-rose:var(--theme-bad);--a-coral:var(--theme-bad);--a-ok:var(--theme-ok);--a-amb:var(--theme-accent-soft);--a-red:var(--theme-bad-bg);--a-cream:var(--theme-accent-soft)}
+#dsa-av.dsa .b{font:inherit;font-size:14px;border:1.5px solid var(--a-teal);background:var(--theme-surface);color:var(--a-ink);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-av.dsa .b:hover{background:var(--a-mint)}
+#dsa-av.dsa .b.on{background:var(--a-teal);color:var(--theme-on-dark)}
+#dsa-av.dsa .b.pri{background:var(--a-ink);color:var(--theme-on-dark);border-color:var(--a-ink)}
+#dsa-av.dsa .b:disabled{opacity:.45;cursor:default}
+#dsa-av.dsa .b:focus-visible,#dsa-av.dsa input:focus-visible{outline:3px solid var(--a-gold)}
+#dsa-av.dsa h3{margin:16px 0 4px;font-size:18px;color:var(--a-teal)}
+#dsa-av.dsa .a-card{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:14px;padding:14px}
+#dsa-av.dsa .a-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#dsa-av.dsa .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){
+  #dsa-av.dsa .a-grid,#dsa-av.dsa .g3{grid-template-columns:1fr}
+}
+#dsa-av.dsa .card{background:var(--theme-surface);border:1px solid var(--a-line);border-top:4px solid var(--a-coral);border-radius:12px;padding:12px 14px}
+#dsa-av.dsa .card.t{border-top-color:var(--a-teal)}
+#dsa-av.dsa .card b{display:block;margin-bottom:2px}
+#dsa-av.dsa svg.t{width:100%;height:auto;max-height:330px;display:block}
+#dsa-av.dsa .nd circle{fill:var(--theme-surface);stroke:var(--a-teal);stroke-width:2.2}
+#dsa-av.dsa .nd.c0 circle{fill:var(--a-mint)}
+#dsa-av.dsa .nd.c1 circle{fill:var(--a-amb)}
+#dsa-av.dsa .nd.c2 circle{fill:var(--a-red);stroke:var(--a-coral)}
+#dsa-av.dsa .nd.new circle{stroke:var(--a-ink);stroke-width:3.5}
+#dsa-av.dsa .nd text{font:600 13px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink)}
+#dsa-av.dsa .nd .bf{font-size:10px;fill:var(--theme-muted)}
+#dsa-av.dsa .edge{stroke:var(--theme-muted);stroke-width:2}
+#dsa-av.dsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#dsa-av.dsa input[type=number]{font:inherit;width:100px;padding:6px 10px;border:1.5px solid var(--a-teal);border-radius:10px}
+#dsa-av.dsa input[type=range]{accent-color:var(--a-teal);width:220px}
+#dsa-av.dsa .chip{display:inline-block;background:var(--theme-surface);border:1px solid var(--a-line);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font:600 13px var(--font-code)}
+#dsa-av.dsa .chip.r{background:var(--a-red)}
+#dsa-av.dsa .chip.g{background:var(--a-mint)}
+#dsa-av.dsa .legend{font-size:13px;color:var(--theme-muted);margin-top:6px}
+#dsa-av.dsa .res{background:var(--a-ink);color:var(--theme-on-dark);border-radius:12px;padding:12px 16px;margin-top:10px;font-size:15px}
+#dsa-av.dsa .res b{color:var(--a-gold)}
+#dsa-av.dsa .a-msg{min-height:26px;font-weight:600}
+#dsa-av.dsa .bad{color:var(--a-coral)}
+#dsa-av.dsa ul.n{margin:14px 0 0;padding-left:20px}
+#dsa-av.dsa ul.n li{margin:4px 0}
+#dsa-av.dsa .wrap{overflow-x:auto}
+#dsa-av.dsa .stp{padding:8px 14px;border-left:4px solid var(--a-teal);background:var(--theme-surface);margin:6px 0;border-radius:0 10px 10px 0}
+#dsa-av.dsa .stp.last{border-color:var(--a-ok);background:var(--theme-on-dark)}
+#dsa-av.dsa .stp .m{display:block;text-align:center;font:600 14px var(--font-code);margin:5px 0;overflow-x:auto}
+#dsa-av.dsa .note{background:var(--theme-accent-soft);border:1px solid var(--theme-accent-edge);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+#dsa-av.dsa #s4{color: var(--a-ink);background: var(--a-paper);font-family: inherit;line-height: 1.6;padding: 24px;border-radius: 16px;box-sizing: border-box}
+#dsa-av.dsa #s4 *::before,#dsa-av.dsa #s4 *::after{box-sizing: border-box}
+#dsa-av.dsa #s4 h3{color: var(--a-moss);margin-top: 24px}
+#dsa-av.dsa #s4 .sub{color: var(--theme-muted);margin-bottom: 18px}
+#dsa-av.dsa #s4 .a-card{background: var(--theme-surface);border: 1px solid var(--a-line);border-radius: 14px;padding: 14px}
+#dsa-av.dsa #s4 svg.t{width: 100%;height: auto;min-height: 60px;max-height: 420px;display: block;overflow: visible}
+#dsa-av.dsa #s4 .edge{stroke: var(--theme-muted);stroke-width: 2}
+#dsa-av.dsa #s4 .nd{cursor: pointer}
+#dsa-av.dsa #s4 .nd circle{fill: var(--theme-surface);stroke: var(--a-leaf);stroke-width: 2.2;transition: fill .2s}
+#dsa-av.dsa #s4 .nd text{font: 600 14px monospace;text-anchor: middle;dominant-baseline: central;fill: var(--a-ink);pointer-events: none}
+#dsa-av.dsa #s4 .nd.hit circle{fill: var(--a-sun)}
+#dsa-av.dsa #s4 .nd.found circle{fill: var(--theme-ok-edge)}
+#dsa-av.dsa #s4 .nd.miss circle{fill: var(--theme-bad-bg)}
+#dsa-av.dsa #s4 .nd.done circle{fill: var(--a-mint)}
+#dsa-av.dsa #s4 .row{display: flex;gap: 8px;flex-wrap: wrap;align-items: center;margin: 12px 0}
+#dsa-av.dsa #s4 .b{font: inherit;font-size: 14px;border: 1.5px solid var(--a-leaf);background: var(--theme-surface);color: var(--a-moss);padding: 7px 13px;border-radius: 99px;cursor: pointer;transition: background .2s}
+#dsa-av.dsa #s4 .b:hover{background: var(--a-mint)}
+#dsa-av.dsa #s4 .b.pri{background: var(--a-moss);color:var(--theme-on-dark);border-color: var(--a-moss)}
+#dsa-av.dsa #s4 .b:focus-visible,#dsa-av.dsa #s4 input:focus-visible{outline: 3px solid var(--a-sun);outline-offset: 2px}
+#dsa-av.dsa #s4 .b:disabled{opacity: .55;cursor: not-allowed}
+#dsa-av.dsa #s4 input[type="number"]{font: inherit;width: 150px;max-width: 100%;padding: 7px 10px;border: 1.5px solid var(--a-leaf);border-radius: 10px}
+#dsa-av.dsa #s4 .a-msg{min-height: 28px;font-weight: 600;color: var(--a-moss);overflow-wrap: anywhere}
+#dsa-av.dsa #s4 .a-msg.a-warn{color: var(--a-rose)}
+#dsa-av.dsa #s4 .a-stats{display: flex;gap: 8px;flex-wrap: wrap;margin-top: 10px}
+#dsa-av.dsa #s4 .chip{background: var(--theme-surface);border: 1px solid var(--a-line);border-radius: 8px;padding: 4px 10px;font: 600 13px monospace;overflow-wrap: anywhere}
+#dsa-av.dsa #s4 ul.n{padding-left: 22px}
+#dsa-av.dsa #s4 ul.n li{margin: 7px 0}
+@media (max-width: 600px){
+  #dsa-av.dsa #s4{padding: 16px 12px}
+  #dsa-av.dsa #s4 .a-card{padding: 10px}
+  #dsa-av.dsa #s4 input[type="number"]{width: 100%}
+}
+@media (prefers-reduced-motion: reduce){
+  #dsa-av.dsa #s4 .nd circle{transition: none}
+}
+#dsa-av.dsa #htb{font-family:var(--font-body);color:var(--theme-dark);background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:16px;padding:18px;max-width:900px;margin:16px auto;line-height:1.6;box-sizing:border-box}
+#dsa-av.dsa #htb h3{margin:0 0 4px;font-size:22px;color:var(--theme-dark)}
+#dsa-av.dsa #htb p{margin:4px 0 10px;color:var(--theme-muted)}
+#dsa-av.dsa #htb .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#dsa-av.dsa #htb .b{font:inherit;font-size:14px;border:1.5px solid var(--theme-dark);background:var(--theme-surface);color:var(--theme-dark);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-av.dsa #htb .b:hover{background:var(--theme-ok-bg)}
+#dsa-av.dsa #htb .b.on{background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-av.dsa #htb .b:focus-visible{outline:3px solid var(--theme-accent)}
+#dsa-av.dsa #htb .a-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+@media(max-width:720px){
+  #dsa-av.dsa #htb .a-grid{grid-template-columns:1fr}
+}
+#dsa-av.dsa #htb .a-card{background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:12px;padding:12px}
+#dsa-av.dsa #htb svg{width:100%;height:auto;max-height:320px;display:block}
+#dsa-av.dsa #htb .nd{cursor:pointer}
+#dsa-av.dsa #htb .nd circle{fill:var(--theme-surface);stroke:var(--theme-dark);stroke-width:2.2;transition:fill .2s}
+#dsa-av.dsa #htb .nd text{font:600 13px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--theme-dark);pointer-events:none}
+#dsa-av.dsa #htb .nd .hb{font-size:10px;fill:var(--theme-dark)}
+#dsa-av.dsa #htb .nd.sub circle{fill:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface))}
+#dsa-av.dsa #htb .nd.pth circle{fill:var(--theme-accent);stroke:var(--theme-dark)}
+#dsa-av.dsa #htb .nd.sel circle{stroke:var(--theme-bad);stroke-width:4}
+#dsa-av.dsa #htb .nd.anc circle{fill:var(--theme-ok-bg)}
+#dsa-av.dsa #htb .edge{stroke:var(--theme-muted);stroke-width:2}
+#dsa-av.dsa #htb .edge.hot{stroke:var(--theme-bad);stroke-width:4}
+#dsa-av.dsa #htb .info{background:var(--theme-dark);color:var(--theme-on-dark);border-radius:12px;padding:12px 16px;font-size:15px}
+#dsa-av.dsa #htb .info b{color:var(--theme-accent)}
+#dsa-av.dsa #htb .info div{padding:3px 0}
+#dsa-av.dsa #htb .lg{font-size:13px;color:var(--theme-muted);margin-top:6px}
+
+/* ---- teacher engine styles ---- */
+/* ==========================================================================
+   TEACHER ENGINE STYLES: slides, progress, activities, feedback, pen marks,
+   sticky notes, chalkboard, caption bar and Listen buttons.
+   Every rule is scoped under #dsa-av.lesson and every class starts with "t-", so
+   nothing here can clash with a lesson's own styles. Colours come only
+   from assets/theme/theme.css.
+   ========================================================================== */
+
+#dsa-av.lesson .t-hide{display:none!important}
+
+/* ---------- top tools: progress, voice, speed ---------- */
+#dsa-av.lesson .t-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:14px;padding:12px 16px;margin:0 0 10px;font-family:var(--font-body)}
+#dsa-av.lesson .t-prog{flex:1 1 240px;min-width:0}
+#dsa-av.lesson .t-prog-label{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+#dsa-av.lesson .t-track{height:10px;background:var(--theme-dark-2);border-radius:999px;overflow:hidden}
+#dsa-av.lesson .t-track i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:999px;transition:width .5s ease}
+#dsa-av.lesson .t-audio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0;color:var(--theme-on-dark);text-transform:none;letter-spacing:0}
+#dsa-av.lesson .t-audio select{font-family:var(--font-body);font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);width:auto;max-width:220px;text-overflow:ellipsis}
+#dsa-av.lesson .t-tools{display:flex;gap:8px;flex-wrap:wrap}
+#dsa-av.lesson .t-tool{font-family:var(--font-body);font-size:13px;font-weight:700;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);border-radius:9px;padding:6px 11px;cursor:pointer}
+#dsa-av.lesson .t-tool:hover,#dsa-av.lesson .t-tool.on{background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
+#dsa-av.lesson.t-no-tts .t-audio{display:none}
+
+/* ---------- step buttons ---------- */
+#dsa-av.lesson .t-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:0 0 16px;background:var(--theme-light);border-bottom:1px solid var(--theme-line);position:sticky;top:0;z-index:40;scrollbar-width:thin}
+#dsa-av.lesson .t-step{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);color:var(--theme-dark);background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:999px;padding:4px 12px 4px 5px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.3}
+#dsa-av.lesson .t-step b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:999px;background:var(--theme-light);font-size:12px}
+#dsa-av.lesson .t-step:hover{border-color:var(--theme-dark)}
+#dsa-av.lesson .t-step.done b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-av.lesson .t-step.here{background:var(--theme-dark);color:var(--theme-on-dark);border-color:var(--theme-dark)}
+#dsa-av.lesson .t-step.here b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-av.lesson .t-step.locked{opacity:.45;cursor:not-allowed}
+
+/* ---------- slides ---------- */
+#dsa-av.lesson .t-slide{position:relative;scroll-margin-top:70px}
+#dsa-av.lesson:not(.t-all) .t-slide{display:none}
+#dsa-av.lesson:not(.t-all) .t-slide.t-cur{display:block;animation:tSlide .35s ease}
+@keyframes tSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#dsa-av.lesson .t-head{display:flex;justify-content:flex-end;margin:0 0 10px}
+#dsa-av.lesson .t-has-listen{flex-wrap:wrap;row-gap:10px}
+#dsa-av.lesson:fullscreen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-av.lesson:-webkit-full-screen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-av.lesson.t-pseudo-fs{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;max-width:none;margin:0;background:var(--theme-light);padding:0 12px 30px}
+#dsa-av.lesson .t-eyebrow{font-family:var(--font-body);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--theme-muted);margin:0 0 2px}
+
+/* ---------- Listen / Start over ---------- */
+#dsa-av.lesson .t-listen-wrap{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+#dsa-av.lesson .t-listen{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);background:var(--theme-light);color:var(--theme-dark);font-weight:800;font-size:14px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;transition:background .2s;line-height:1.2}
+#dsa-av.lesson .t-listen:hover{background:var(--theme-accent-2)}
+#dsa-av.lesson .t-listen.on{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-av.lesson .t-listen svg{width:18px;height:18px;flex:none}
+#dsa-av.lesson .t-listen.t-restart{background:var(--theme-surface);border:2px solid var(--theme-light);padding:6px 10px}
+#dsa-av.lesson .t-listen.t-restart:hover{border-color:var(--theme-accent-2)}
+
+/* ---------- buttons & feedback ---------- */
+#dsa-av.lesson .t-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-size:16px;line-height:1.3;background:var(--theme-accent);color:var(--theme-on-accent);font-weight:800;padding:11px 20px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 3px 0 var(--theme-accent-edge);transition:transform .1s,box-shadow .1s}
+#dsa-av.lesson .t-btn:hover{transform:translateY(-1px)}
+#dsa-av.lesson .t-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--theme-accent-edge)}
+#dsa-av.lesson .t-btn.ghost{background:var(--theme-light);color:var(--theme-dark);box-shadow:0 3px 0 var(--theme-line)}
+#dsa-av.lesson .t-btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+#dsa-av.lesson .t-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#dsa-av.lesson .t-fb{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:600;line-height:1.55}
+#dsa-av.lesson .t-fb.show{display:block;animation:tPop .3s ease}
+#dsa-av.lesson .t-fb.ok{background:var(--theme-ok-bg);color:var(--theme-ok);border:1px solid var(--theme-ok-edge)}
+#dsa-av.lesson .t-fb.bad{background:var(--theme-bad-bg);color:var(--theme-bad);border:1px solid var(--theme-bad-edge)}
+#dsa-av.lesson .t-fb.info{background:var(--theme-soft);color:var(--theme-dark);border:1px solid var(--theme-line)}
+@keyframes tPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#dsa-av.lesson .t-ask{font-family:var(--font-body);font-size:19px;font-weight:700;color:var(--theme-dark);margin:14px 0 4px}
+#dsa-av.lesson .t-count{font-size:14px;font-weight:700;color:var(--theme-muted);margin-top:8px}
+#dsa-av.lesson .t-act{margin:18px 0 6px;padding:18px;border:2px dashed var(--theme-line);border-radius:var(--radius);background:var(--theme-surface)}
+#dsa-av.lesson .t-act-title{font-family:var(--font-body);font-weight:800;font-size:17px;color:var(--theme-dark);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+#dsa-av.lesson .t-act-title span{background:var(--theme-accent);color:var(--theme-on-accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 10px}
+#dsa-av.lesson .t-act-intro{color:var(--theme-muted);font-size:15px;margin:0 0 8px}
+
+/* ---------- code inside activities ---------- */
+#dsa-av.lesson .t-code{background:var(--theme-dark);color:var(--theme-on-dark);border-radius:12px;padding:14px 16px;margin:10px 0 0;overflow-x:auto;font-family:var(--font-code);font-size:15px;line-height:1.75;white-space:pre}
+#dsa-av.lesson .t-code .ln{display:block;white-space:pre}
+#dsa-av.lesson .t-code .n{color:var(--code-number)}
+#dsa-av.lesson .t-code .s{color:var(--code-string)}
+#dsa-av.lesson .t-code .k{color:var(--code-keyword)}
+#dsa-av.lesson .t-code .c{color:var(--code-comment)}
+#dsa-av.lesson .t-code .f,#dsa-av.lesson .t-code .okc{color:var(--code-output)}
+#dsa-av.lesson .t-code .err{color:var(--theme-bad-bg)}
+
+/* ---------- learning goals ---------- */
+#dsa-av.lesson .t-goals{display:block;margin:6px 0 0;padding:0}
+#dsa-av.lesson .t-goal{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--theme-line);font-size:17px}
+#dsa-av.lesson .t-goal:last-child{border:0}
+#dsa-av.lesson .t-tick{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--theme-dark-3);display:grid;place-items:center;font-size:15px;color:transparent;transition:all .3s}
+#dsa-av.lesson .t-goal.done .t-tick{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-av.lesson .t-goal small{display:block;color:var(--theme-muted);font-size:14px}
+
+/* ---------- options (warm-up and quiz) ---------- */
+#dsa-av.lesson .t-opts{display:grid;gap:10px;margin-top:12px}
+#dsa-av.lesson .t-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font-family:var(--font-body);font-size:16px;line-height:1.35;background:var(--theme-soft);border:2px solid transparent;color:var(--theme-ink);padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer;margin:0;transition:border-color .15s,background .15s}
+#dsa-av.lesson .t-opt>span:not(.lt){min-width:0;overflow-wrap:anywhere}
+#dsa-av.lesson .t-opt:hover{border-color:var(--theme-dark-3)}
+#dsa-av.lesson .t-opt .lt{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--theme-surface);display:grid;place-items:center;font-weight:800;color:var(--theme-dark)}
+#dsa-av.lesson .t-opt.sel{border-color:var(--theme-dark);background:var(--theme-surface)}
+#dsa-av.lesson .t-opt.sel .lt{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-av.lesson .t-opt.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-av.lesson .t-opt.right .lt{background:var(--theme-ok);color:var(--theme-surface)}
+#dsa-av.lesson .t-opt.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-av.lesson .t-opt.wrong .lt{background:var(--theme-bad);color:var(--theme-surface)}
+#dsa-av.lesson .t-opt[disabled]{cursor:default}
+
+/* ---------- accordion ---------- */
+#dsa-av.lesson .t-acc{border:1px solid var(--theme-line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--theme-surface)}
+#dsa-av.lesson .t-acc-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-family:var(--font-body);background:var(--theme-soft);color:var(--theme-dark);padding:13px 16px;font-weight:800;font-size:17px;border:0;cursor:pointer;line-height:1.3}
+#dsa-av.lesson .t-acc-btn .ico{flex:0 0 auto;min-width:36px;height:36px;padding:0 4px;border-radius:10px;background:var(--theme-dark);color:var(--theme-accent);display:grid;place-items:center;font-size:14px;font-family:var(--font-code)}
+#dsa-av.lesson .t-acc-btn .sub{font-weight:600;font-size:14px;color:var(--theme-muted);display:block}
+#dsa-av.lesson .t-acc-btn .chev{margin-left:auto;transition:transform .25s;font-size:18px}
+#dsa-av.lesson .t-acc-btn[aria-expanded="true"]{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-av.lesson .t-acc-btn[aria-expanded="true"] .sub{color:var(--theme-on-accent)}
+#dsa-av.lesson .t-acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#dsa-av.lesson .t-acc-panel{display:none;padding:14px 16px;font-size:16px}
+#dsa-av.lesson .t-acc-panel.open{display:block;animation:tPop .25s ease}
+#dsa-av.lesson .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dsa-av.lesson .t-box{border-radius:12px;padding:12px 14px;background:var(--theme-soft);border:1px solid var(--theme-line);font-size:15px}
+#dsa-av.lesson .t-box b{display:block;color:var(--theme-dark);margin-bottom:2px}
+#dsa-av.lesson .t-box.alt{background:var(--theme-accent-soft);border-color:var(--theme-accent-2)}
+
+/* ---------- hotspots ---------- */
+#dsa-av.lesson .t-hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+#dsa-av.lesson .t-hs{position:relative;font-family:var(--font-body);background:var(--theme-dark);color:var(--theme-on-dark);border:0;border-radius:14px;padding:18px 10px;font-size:16px;font-weight:700;text-align:center;cursor:pointer;line-height:1.3;transition:transform .15s}
+#dsa-av.lesson .t-hs .em{display:block;font-size:26px;margin-bottom:4px}
+#dsa-av.lesson .t-hs:hover{transform:translateY(-2px)}
+#dsa-av.lesson .t-hs::after{content:"";position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--theme-accent);box-shadow:0 0 0 0 var(--theme-highlight);animation:tPulse 1.8s infinite}
+#dsa-av.lesson .t-hs.seen::after{animation:none;background:var(--theme-dark-3);box-shadow:none}
+#dsa-av.lesson .t-hs.active{outline:3px solid var(--theme-accent);outline-offset:2px}
+@keyframes tPulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+#dsa-av.lesson .t-hs-detail{background:var(--theme-soft);border-radius:14px;padding:16px 18px;min-height:110px;font-size:16px}
+#dsa-av.lesson .t-hs-detail .empty{color:var(--theme-muted);font-weight:600;text-align:center;padding:22px 0}
+#dsa-av.lesson .t-hs-detail .ttl{font-family:var(--font-body);font-size:19px;font-weight:800;color:var(--theme-dark);margin:8px 0 6px}
+#dsa-av.lesson .t-pill{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;margin:0 6px 4px 0;background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-av.lesson .t-pill.acc{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-av.lesson .t-facts{display:grid;gap:6px;margin-top:8px}
+#dsa-av.lesson .t-facts div{display:flex;gap:10px;align-items:baseline}
+#dsa-av.lesson .t-facts b{flex:0 0 64px;font-family:var(--font-code);font-size:14px;color:var(--theme-dark)}
+
+/* ---------- predict, then reveal ---------- */
+#dsa-av.lesson .t-stepper{background:var(--theme-soft);border-radius:14px;padding:16px 18px}
+#dsa-av.lesson .t-st-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800;color:var(--theme-muted);font-size:14px}
+#dsa-av.lesson .t-dots{display:flex;gap:6px}
+#dsa-av.lesson .t-dots i{width:10px;height:10px;border-radius:50%;background:var(--theme-line)}
+#dsa-av.lesson .t-dots i.cur{background:var(--theme-dark)}
+#dsa-av.lesson .t-dots i.ans{background:var(--theme-accent)}
+#dsa-av.lesson .t-st-q{font-weight:700;color:var(--theme-dark);margin:12px 0 0}
+#dsa-av.lesson .t-pchips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+#dsa-av.lesson .t-pchip{font-family:var(--font-code);font-size:15px;font-weight:600;background:var(--theme-surface);border:2px solid var(--theme-line);color:var(--theme-dark);border-radius:10px;padding:8px 14px;cursor:pointer;line-height:1.3}
+#dsa-av.lesson .t-pchip:hover{border-color:var(--theme-dark)}
+#dsa-av.lesson .t-pchip.right{border-color:var(--theme-ok);background:var(--theme-ok-bg);color:var(--theme-ok)}
+#dsa-av.lesson .t-pchip.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg);color:var(--theme-bad)}
+#dsa-av.lesson .t-out{margin-top:12px;display:none}
+#dsa-av.lesson .t-out.show{display:block;animation:tPop .3s ease}
+
+/* ---------- matching ---------- */
+#dsa-av.lesson .t-match{display:grid;gap:10px;margin-top:12px}
+#dsa-av.lesson .t-mrow{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--theme-soft);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+#dsa-av.lesson .t-mrow .val{justify-self:start;font-weight:700;color:var(--theme-dark);font-size:16px;line-height:1.4}
+#dsa-av.lesson .t-mrow .val code{white-space:normal}
+#dsa-av.lesson .t-mrow select.t-sel{font-family:var(--font-body);font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--theme-line);background:var(--theme-surface);color:var(--theme-ink);width:100%;margin:0;height:auto}
+#dsa-av.lesson .t-mrow .st{font-size:20px;text-align:center;font-weight:800}
+#dsa-av.lesson .t-mrow.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-av.lesson .t-mrow.right .st{color:var(--theme-ok)}
+#dsa-av.lesson .t-mrow.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-av.lesson .t-mrow.wrong .st{color:var(--theme-bad)}
+#dsa-av.lesson .t-mrow .hint{grid-column:1/-1;font-size:14px;font-weight:600;display:none;color:var(--theme-bad)}
+#dsa-av.lesson .t-mrow.wrong .hint,#dsa-av.lesson .t-mrow.right .hint{display:block}
+#dsa-av.lesson .t-mrow.right .hint{color:var(--theme-ok)}
+#dsa-av.lesson .t-score{font-weight:800;color:var(--theme-dark)}
+
+/* ---------- final quiz ---------- */
+#dsa-av.lesson .t-q{border:1px solid var(--theme-line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--theme-surface)}
+#dsa-av.lesson .t-q-n{font-size:13px;font-weight:800;color:var(--theme-muted);text-transform:uppercase;letter-spacing:.06em}
+#dsa-av.lesson .t-q-t{font-size:18px;font-weight:700;color:var(--theme-dark);margin:4px 0 0;line-height:1.45}
+#dsa-av.lesson .t-result{display:none;text-align:center;border-radius:16px;padding:24px;margin-bottom:18px}
+#dsa-av.lesson .t-result.show{display:block;animation:tPop .35s ease}
+#dsa-av.lesson .t-result.pass{background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-av.lesson .t-result.fail{background:var(--theme-accent-soft);color:var(--theme-dark);border:1px solid var(--theme-accent-2)}
+#dsa-av.lesson .t-result .big{font-size:40px;font-weight:800;line-height:1.15}
+#dsa-av.lesson .t-result.pass .big{color:var(--theme-accent)}
+#dsa-av.lesson .t-result .t-rp{margin:8px 0 0}
+#dsa-av.lesson .t-result a.t-link{color:inherit;font-weight:800;text-decoration:underline}
+#dsa-av.lesson .t-ring{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--theme-accent) var(--pct,0%),var(--theme-veil) 0)}
+#dsa-av.lesson .t-result.fail .t-ring{background:conic-gradient(var(--theme-dark) var(--pct,0%),var(--theme-accent-2) 0)}
+#dsa-av.lesson .t-ring span{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800}
+#dsa-av.lesson .t-result.pass .t-ring span{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-av.lesson .t-result.fail .t-ring span{background:var(--theme-accent-soft)}
+
+/* ---------- lesson-complete banner ---------- */
+#dsa-av.lesson .t-done{display:none;margin-top:18px;text-align:center;background:var(--theme-accent);color:var(--theme-on-accent);border-radius:14px;padding:16px;font-weight:800;font-size:18px}
+#dsa-av.lesson .t-done.show{display:block;animation:tPop .35s ease}
+
+/* ---------- teacher pen, sticky notes, chalkboard ---------- */
+/* no z-index: the layer must not isolate itself, so the highlighter can blend with the text below */
+#dsa-av.lesson .t-ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#dsa-av.lesson .t-ink svg{position:absolute;overflow:visible}
+#dsa-av.lesson .t-ink path{fill:none;stroke:var(--theme-pen);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 var(--theme-shadow))}
+#dsa-av.lesson .t-ink rect.hl{fill:var(--theme-highlight);transform-box:fill-box;transform-origin:left center;animation:tHl .45s ease-out}
+/* like a real highlighter: colours the paper, keeps the ink dark */
+#dsa-av.lesson .t-ink svg[data-kind="h"]{mix-blend-mode:multiply}
+/* on dark code panels multiply would vanish: use a soft tint with an outline instead */
+#dsa-av.lesson .t-ink svg.on-dark{mix-blend-mode:normal}
+#dsa-av.lesson .t-ink svg.on-dark rect.hl{fill:color-mix(in srgb, var(--theme-accent) 24%, transparent);stroke:var(--theme-accent);stroke-width:1.5}
+@keyframes tHl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#dsa-av.lesson .t-sticky{position:absolute;background:var(--theme-accent);color:var(--theme-on-accent);font-family:var(--font-hand);font-size:23px;font-weight:700;line-height:1.15;padding:6px 12px 8px;border-radius:3px 3px 14px 3px;box-shadow:0 8px 16px -8px var(--theme-shadow);transform:rotate(-2deg);max-width:290px;white-space:pre-wrap;animation:tPop .25s ease}
+#dsa-av.lesson .t-sticky .r,#dsa-av.lesson .t-board .r{visibility:hidden}
+#dsa-av.lesson .t-board{background:var(--theme-dark);color:var(--theme-on-dark);border:6px solid var(--theme-dark-3);border-radius:12px;padding:10px 18px 12px;margin:0 0 16px;font-family:var(--font-hand);font-size:24px;line-height:1.35;box-shadow:inset 0 0 30px var(--theme-shadow);animation:tPop .3s ease}
+#dsa-av.lesson .t-board .bt{color:var(--theme-accent);font-size:27px;font-weight:700;border-bottom:2px dashed var(--theme-veil);margin-bottom:4px;padding-bottom:2px}
+#dsa-av.lesson .t-board .bl{white-space:pre-wrap}
+
+/* ---------- caption + Back / Next dock ---------- */
+/* pinned to the bottom edge of the screen; teacher.js lines it up with the lesson column */
+#dsa-av.lesson .t-dock{position:fixed;bottom:0;left:0;right:0;z-index:45;margin:0}
+#dsa-av.lesson .t-dock-space{display:none}
+#dsa-av.lesson:fullscreen .t-dock-space,#dsa-av.lesson.t-pseudo-fs .t-dock-space{display:block}
+#dsa-av.lesson .t-caption{display:none;align-items:flex-start;gap:10px;background:var(--theme-surface);color:var(--theme-dark);border:2px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin:0 10px 8px;font-family:var(--font-body);font-weight:700;font-size:16px;line-height:1.45;box-shadow:0 10px 24px -14px var(--theme-shadow)}
+#dsa-av.lesson .t-caption.show{display:flex;animation:tPop .25s ease}
+#dsa-av.lesson .t-cap-ico{font-size:22px;line-height:1}
+#dsa-av.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
+#dsa-av.lesson .t-nav .t-btn.ghost{background:var(--theme-dark-2);color:var(--theme-on-dark);box-shadow:0 3px 0 var(--theme-shadow)}
+#dsa-av.lesson .t-mid{text-align:center;flex:1;min-width:0}
+#dsa-av.lesson .t-count-s{font-weight:800;font-size:15px}
+#dsa-av.lesson .t-hint{font-size:13px;opacity:.85;min-height:18px}
+#dsa-av.lesson.t-all .t-dock .t-nav{display:none}
+
+/* ---------- focus ---------- */
+#dsa-av.lesson .t-btn:focus-visible,#dsa-av.lesson .t-step:focus-visible,#dsa-av.lesson .t-listen:focus-visible,#dsa-av.lesson .t-opt:focus-visible,
+#dsa-av.lesson .t-acc-btn:focus-visible,#dsa-av.lesson .t-hs:focus-visible,#dsa-av.lesson .t-pchip:focus-visible,#dsa-av.lesson .t-tool:focus-visible,
+#dsa-av.lesson .t-sel:focus-visible,#dsa-av.lesson .t-audio select:focus-visible,#dsa-av.lesson a.t-link:focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px;box-shadow:0 0 0 6px var(--theme-dark)}
+
+/* ---------- phones ---------- */
+@media (max-width:600px){
+  #dsa-av.lesson .t-bar{padding:10px 12px;gap:10px}
+  #dsa-av.lesson .t-audio select{max-width:150px}
+  #dsa-av.lesson .t-caption{font-size:15px;padding:8px 10px}
+  #dsa-av.lesson .t-sticky{font-size:20px;max-width:200px}
+  #dsa-av.lesson .t-board{font-size:20px;padding:8px 12px;border-width:4px}
+  #dsa-av.lesson .t-board .bt{font-size:23px}
+  #dsa-av.lesson .t-nav{padding:8px;gap:8px}
+  #dsa-av.lesson .t-nav .t-btn{padding:9px 12px;font-size:15px}
+  #dsa-av.lesson .t-listen-wrap{margin-left:0;justify-content:flex-start;flex-basis:100%}
+  #dsa-av.lesson .t-two{grid-template-columns:1fr}
+  #dsa-av.lesson .t-act{padding:14px 12px}
+  #dsa-av.lesson .t-mrow{grid-template-columns:1fr 30px}
+  #dsa-av.lesson .t-mrow select.t-sel{grid-column:1/2}
+  #dsa-av.lesson .t-mrow .st{grid-row:1/3;grid-column:2}
+  #dsa-av.lesson .t-result .big{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  #dsa-av.lesson .t-slide,#dsa-av.lesson .t-slide *,#dsa-av.lesson .t-ink *,#dsa-av.lesson .t-fb,#dsa-av.lesson .t-sticky,#dsa-av.lesson .t-board,#dsa-av.lesson .t-caption{animation:none!important;transition:none!important}
+}
+</style>
+<div id="dsa-av" class="dsa">
+<!-- ======================= HOME ======================= -->
+<section class="page" id="av-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>AVL trees: a BST that Balances Itself</h1>
+  <p>A normal Binary Search Tree can become unbalanced and behave like a linked list. An AVL tree automatically balances itself after every insertion or deletion to keep searching fast.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="av-s1"><span class="ov-n">1</span><b>The problem: drawbacks of a plain BST</b><small>A Binary Search Tree (BST) allows fast searching in O(log n) time…</small></button>
+    <button class="ov" data-go="av-s2"><span class="ov-n">2</span><b>Balance factor</b><small>BF = height(left) − height(right), and heights</small></button>
+    <button class="ov" data-go="av-s3"><span class="ov-n">3</span><b>BST vs AVL lab</b><small>The same keys go into both trees.</small></button>
+    <button class="ov" data-go="av-s4"><span class="ov-n">4</span><b>The four rotation cases</b><small>A rotation re-links a few pointers in O(1).</small></button>
+    <button class="ov" data-go="av-s5"><span class="ov-n">5</span><b>Why the height is always O(log n)</b><small>Reveal the argument step by step, then use the calculator.</small></button>
+    <button class="ov" data-go="av-s6"><span class="ov-n">6</span><b>Complexity and comparison</b><small>AVL vs plain BST vs Red-Black</small></button>
+    <button class="ov" data-go="av-s7"><span class="ov-n">7</span><b>Python implementation</b><small>Insert, delete and rebalance in Python</small></button>
+    <button class="ov" data-go="av-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="av-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>A contacts app that leans to one side</h2></div></div>
+  <p>Ravi’s new contacts app files each name in a tree: smaller names to the left, bigger names to the right. He has just copied 500 contacts from an old phone, and the old phone gave them to the app <strong>in alphabetical order</strong>: Aarav, Abhishek, Aditi, … Zoya.</p>
+  <div class="grid2">
+    <div class="mini"><h4>📇 What the app built</h4><p>Every new name was bigger than all the names before it, so each one went to the right. The tree became one long line.</p></div>
+    <div class="mini"><h4>🔍 Searching for “Zoya”</h4><p>The app has to step past almost every contact before it finds her.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="av-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. THE PROBLEM: DRAWBACKS OF A PLAIN BST ======================= -->
+<section class="sec page" id="av-s1" data-label="The problem" data-sub="The problem: drawbacks of a plain BST">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>The problem: drawbacks of a plain BST</h2></div></div>
+  
+  <p class="sub">A Binary Search Tree (BST) allows fast searching in O(log n) time only when the tree is balanced. However, a normal BST does not automatically balance itself, so it can become unbalanced and make searching slower, taking O(n) time.</p>
+  <div class="g3">
+    <div class="card"><b>Sorted input makes a chain</b>Insert 1, 2, 3, 4, 5 and every key goes right. The tree becomes a linked list with height n.</div>
+    <div class="card"><b>Shape depends on insertion order</b>The same seven keys can give height 3 or height 7. You cannot control what order data arrives in.</div>
+    <div class="card"><b>No self-correction after insert or delete</b>Deleting nodes from the shorter side, or inserting into the taller side, makes the tree more unbalanced, and nothing repairs it.</div>
+    <div class="card"><b>Worst case is O(n)</b>Search, insert and delete all walk the longest path, so each can take n steps.</div>
+    <div class="card"><b>Deep recursion</b>Recursive operations on a skewed tree use n stack frames and can overflow for large n.</div>
+    <div class="card"><b>Unpredictable timing</b>Average performance is usually O(log n), but it is not guaranteed. Real-time systems and databases need a guaranteed maximum time for operations.</div>
+  </div>
+<div id="s4">
+  <h3>Hands-on: a plain Binary Search Tree lab</h3>
+  <p class="sub">
+    A Binary Search Tree (BST) is a binary tree in which all values in the left subtree are smaller than the node, and all values in the right subtree are larger.
+    Use the interactive lab to insert values, search for a number, and explore inorder traversal. Then press <b>Insert 1 to 6 in order</b> to see the skew problem for yourself.
+  </p>
+
+  <div class="a-card">
+    <svg class="t" id="bst"></svg>
+
+    <div class="row">
+      <input type="number" id="bv" placeholder="Enter number">
+      <button class="b pri" id="bins">Insert</button>
+      <button class="b" id="bsea">Search</button>
+      <button class="b" id="bino">Inorder</button>
+    </div>
+
+    <div class="row">
+      <button class="b" id="bpre">Load class example</button>
+      <button class="b" id="bskew">Insert 1 to 6 in order</button>
+      <button class="b" id="bclr">Clear tree</button>
+    </div>
+
+    <div class="a-msg" id="bmsg" aria-live="polite"></div>
+    <div class="a-stats" id="bstat"></div>
+  </div>
+
+  <h3>Time Complexity</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Operation</th>
+        <th>Balanced / Average</th>
+        <th>Skewed (Worst Case)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Search</td>
+        <td>O(log n)</td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>Insertion</td>
+        <td>O(log n)</td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>Deletion</td>
+        <td>O(log n)</td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>Inorder Traversal</td>
+        <td>O(n)</td>
+        <td>O(n)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ul class="n">
+    <li><b>Skewed BST:</b> Inserting sorted values creates a chain-like tree. Search may require O(n) time.</li>
+    <li><b>Balanced BST:</b> A tree with height proportional to log n supports efficient searching and insertion.</li>
+    <li><b>Self-balancing BSTs:</b> AVL trees and Red-Black trees use rotations to maintain balance.</li>
+    <li><b>Basic operations:</b> Insertion, searching, deletion, and traversal. (Deletion is available in the BST vs AVL lab below.)</li>
+  </ul>
+
+  <details>
+    <summary>Python: BST insertion and search</summary>
+    <pre id="bcode">class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+
+    if key &lt; root.data:
+        root.left = insert(root.left, key)
+    elif key &gt; root.data:
+        root.right = insert(root.right, key)
+
+    return root
+
+def search(root, key):
+    if root is None or root.data == key:
+        return root
+
+    if key &lt; root.data:
+        return search(root.left, key)
+
+    return search(root.right, key)
+
+def inorder(root):
+    if root:
+        inorder(root.left)
+        print(root.data, end=" ")
+        inorder(root.right)</pre>
+
+    <div class="row">
+      <button class="b" id="copy">Copy Python code</button>
+    </div>
+  </details>
+</div>
+
+
+
+  
+  
+  
+  
+  
+  <div class="note"><b>The solution:</b> keep the tree balanced automatically. An <b>AVL tree</b> (Adelson-Velsky and Landis, 1962, the first self-balancing BST) is a BST where, for <b>every</b> node, the heights of the left and right subtrees differ by at most 1. After any insert or delete that breaks this, it repairs the tree with <b>rotations</b>.</div>
+  <div class="t-act" data-act="prob"></div>
+</section>
+
+<!-- ======================= 2. BALANCE FACTOR ======================= -->
+<section class="sec page" id="av-s2" data-label="Balance factor" data-sub="Balance factor">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Balance factor</h2></div></div>
+  
+  <div class="f" style="background:var(--theme-dark);color:var(--theme-on-dark);border-radius:10px;padding:10px;text-align:center;font:600 14px var(--font-code)">BF(node) = height(left subtree) &minus; height(right subtree)</div>
+  <ul class="n">
+    <li><b>AVL rule:</b> &minus;1 &le; BF &le; +1 for <b>every</b> node, not just the root.</li>
+    <!--<li>BF = +1 means left-heavy by one, &minus;1 right-heavy by one, 0 perfectly even. An empty subtree has height 0 and a leaf has height 1. This post counts <b>nodes</b>; counting edges would shift every height by 1 and leave the balance factor unchanged.</li>
+    <li>A violation is BF = +2 (left side too tall) or &minus;2 (right side too tall). It appears at the <b>lowest ancestor</b> of the changed spot, found while walking back up.</li>
+    <li>Each node stores its height, so BF costs O(1) to compute.</li>
+    <li>In the lab, a tree is an AVL tree only if no node is red.</li> -->
+
+  <li>
+    <strong>Balance Factor (BF):</strong> It tells us whether a node is balanced or leaning to one side.
+    <ul>
+      <li><strong>BF = +1:</strong> The left subtree is taller by one.</li>
+      <li><strong>BF = -1:</strong> The right subtree is taller by one.</li>
+      <li><strong>BF = 0:</strong> Both subtrees have equal height.</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Height:</strong> Height is measured by counting edges along the longest path from a node to a leaf. An empty subtree has height -1, and a leaf node has height 0.
+  </li>
+
+  <li>
+    <strong>When is a tree unbalanced?</strong> If a node has a balance factor of +2 or -2, it is unbalanced and needs rebalancing.
+  </li>
+
+  <li>
+    <strong>Finding the problem:</strong> After inserting or deleting a node, move upward through its ancestors to find the first unbalanced node.
+  </li>
+
+  <li>
+    <strong>Fast calculation:</strong> Each node stores its height, allowing its balance factor to be calculated in O(1) time.
+  </li>
+
+  <li>
+    <strong>In the lab:</strong> A tree is an AVL tree only if every node has a balance factor of -1, 0, or +1. If any node is marked red, the tree is unbalanced.
+  </li>
+
+
+  </ul>
+  <p class="sub" style="margin-top:14px">Every balance factor depends on heights, so first make sure you know how a height is measured. Click the nodes below.</p>
+
+
+<div id="htb">
+  <h3>Height of a node and of a tree</h3>
+  <p>Click on any node. <b>Height</b> looks <i>down</i> to the deepest leaf below the selected node. <b>Depth</b> looks <i>up</i> to the root.</p>
+  <div class="row">
+    <button class="b on" data-v="h">Height (downward)</button><button class="b" data-v="d">Depth (upward)</button>
+    <span style="width:10px"></span>
+    <button class="b" data-c="e">Count edges</button><button class="b on" data-c="n">Count nodes</button>
+  </div>
+  <div class="a-grid">
+    <div class="a-card"><svg class="svg"></svg>
+      <div class="lg">Small blue-green numbers show the height of every node under the chosen counting rule. Amber nodes with a thick red path = the longest path down. Blue = the selected node's subtree.</div></div>
+    <div class="info"></div>
+  </div>
+  <table><tr><th></th><th>Count edges</th><th>Count nodes</th></tr>
+  <tr><td>Leaf</td><td>0</td><td>1</td></tr><tr><td>Empty subtree</td><td>&minus;1</td><td>0</td></tr><tr><td>Single-node tree</td><td>0</td><td>1</td></tr></table>
+</div>
+  <div class="t-act" data-act="bf"></div>
+</section>
+
+<!-- ======================= 3. BST VS AVL LAB ======================= -->
+<section class="sec page" id="av-s3" data-label="BST vs AVL" data-sub="BST vs AVL lab">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>BST vs AVL lab</h2></div></div>
+  
+  <p class="sub">The same keys go into both trees. Try the presets, then insert and delete your own. Node colour shows the balance factor: green 0, yellow &plusmn;1, red 2 or more (violation).</p>
+  <div class="row" id="pre"></div>
+  <div class="row"><input type="number" id="kv" placeholder="key"><button class="b pri" id="ki">Insert</button><button class="b" id="kd">Delete</button><button class="b" id="ks">Search</button><button class="b" id="kc">Clear</button></div>
+  <div class="a-msg" id="lmsg"></div>
+  <div class="a-grid">
+    <div class="a-card"><b>Plain BST</b><svg class="t" id="sb"></svg><div id="stb"></div></div>
+    <div class="a-card"><b>AVL tree</b><svg class="t" id="sa"></svg><div id="sta"></div></div>
+  </div>
+  <div class="legend">Thick outline = most recently inserted key. Height here counts nodes on the longest path (a single node has height 1). Maximum 20 keys.</div>
+  <ul class="n"><li><b>Try this:</b> load "Sorted 1 to 7". The BST is a chain of height 7 while the AVL tree has height 3 after a series of rotations.</li>
+  <li><b>Deletion demo:</b> load it, then delete 40. The AVL tree rotates; the BST stays lopsided with a red node.</li></ul>
+  <div class="t-act" data-act="vs"></div>
+</section>
+
+<!-- ======================= 4. THE FOUR ROTATION CASES ======================= -->
+<section class="sec page" id="av-s4" data-label="Rotations" data-sub="The four rotation cases">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>The four rotation cases</h2></div></div>
+  
+  <p class="sub">A rotation re-links a few pointers in O(1). It never breaks the BST order (inorder sequence stays sorted). Choose a case and step through it.</p>
+  <div class="row" id="rcs"></div>
+  <div class="a-card"><svg class="t" id="rsv" style="max-height:240px"></svg><div class="res" id="rinfo"></div>
+    <div class="row"><button class="b" id="rp">Back</button><button class="b pri" id="rn">Next</button></div></div>
+  <div class="wrap"><table><tr><th>Case</th><th>Where the new node went</th><th>Imbalanced node</th><th>Fix</th></tr>
+  <tr><td>LL</td><td>left subtree of left child</td><td>BF = +2, left child BF &ge; 0</td><td>one <b>right</b> rotation</td></tr>
+  <tr><td>RR</td><td>right subtree of right child</td><td>BF = &minus;2, right child BF &le; 0</td><td>one <b>left</b> rotation</td></tr>
+  <tr><td>LR</td><td>right subtree of left child</td><td>BF = +2, left child BF &lt; 0</td><td><b>left</b> on the left child, then <b>right</b> on the node</td></tr>
+  <tr><td>RL</td><td>left subtree of right child</td><td>BF = &minus;2, right child BF &gt; 0</td><td><b>right</b> on the right child, then <b>left</b> on the node</td></tr></table></div>
+  <ul class="n"><li><b>Memory trick:</b> whichever case it is, the <b>middle value</b> of the three nodes involved becomes the new subtree root (20 in every example here).</li>
+  <li><b>Insertion:</b> after at most one rotation (single or double) the whole tree is balanced again.</li>
+  <li><b>Deletion:</b> a fix can shorten the subtree and cause a new violation higher up, so up to O(log n) rotations may be needed. This is why the doc compares AVL unfavourably with Red-Black trees on updates.</li></ul>
+  <div class="t-act" data-act="rot"></div>
+</section>
+
+<!-- ======================= 5. WHY THE HEIGHT IS ALWAYS O(LOG N) ======================= -->
+<section class="sec page" id="av-s5" data-label="Height proof" data-sub="Why the height is always O(log n)">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Why the height is always O(log n)</h2></div></div>
+  
+  <p class="sub">Reveal the argument step by step, then use the calculator.</p>
+  <div class="a-card" id="dbox"></div>
+  <div class="row"><button class="b pri" id="dn">Next step</button><button class="b" id="da">Show all</button><button class="b" id="dr">Restart</button></div>
+  <div class="a-card" style="margin-top:12px"><b>Sparsest AVL tree of height h</b>
+    <div class="row"><input type="range" id="hs" min="1" max="12" value="5"><span class="chip" id="hv"></span></div>
+    <div id="hout" class="a-msg"></div>
+    <label>Number of keys n: <input type="number" id="nn" value="1000" min="1"></label>
+    <div class="res" id="nout"></div></div>
+  <div class="t-act" data-act="ht"></div>
+</section>
+
+<!-- ======================= 6. COMPLEXITY AND COMPARISON ======================= -->
+<section class="sec page" id="av-s6" data-label="Complexity" data-sub="Complexity and comparison">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Complexity and comparison</h2></div></div>
+  
+  <div class="wrap"><table><tr><th>Operation</th><th>BST average</th><th>BST worst</th><th>AVL (always)</th></tr>
+  <tr><td>Search</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  <tr><td>Insert</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  <tr><td>Delete</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  <tr><td>Inorder traversal</td><td colspan="3">O(n), sorted output, as in any BST</td></tr>
+  <tr><td>Space</td><td colspan="3">O(n), plus one height field per node in AVL</td></tr></table></div>
+  <div class="wrap"><table><tr><th></th><th>Plain BST</th><th>AVL</th><th>Red-Black</th></tr>
+  <tr><td>Balance rule</td><td>none</td><td>strict: |BF| &le; 1</td><td>looser: colour rules</td></tr>
+  <tr><td>Max height</td><td>n</td><td>about 1.44 log<sub>2</sub> n</td><td>up to 2 log<sub>2</sub> n</td></tr>
+  <tr><td>Lookups</td><td>slowest worst case</td><td>fastest (shallowest)</td><td>slightly slower</td></tr>
+  <tr><td>Insert / delete</td><td>cheapest per op but no repair</td><td>more rotations</td><td>at most 2 / 3 rotations</td></tr></table></div>
+  <h3>Drawbacks of AVL trees</h3>
+  <ul class="n"><li>More rebalancing work on updates, especially deletion, than Red-Black trees. Libraries such as Java's TreeMap and C++ std::map use Red-Black trees for that reason.</li>
+  <li>Extra memory for a height (or balance factor) in every node, and more complex code, especially deletion.</li>
+  <li>Not the choice for disk-based indexes: databases use B-trees or B+ trees, which are wide and shallow to reduce disk reads. AVL suits in-memory, lookup-heavy data.</li>
+  <li>Best when reads greatly outnumber writes (dictionaries, lookup tables, in-memory indexes).</li></ul>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 7. PYTHON IMPLEMENTATION ======================= -->
+<section class="sec page" id="av-s7" data-label="Python" data-sub="Python implementation">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Python implementation</h2></div></div>
+  
+<pre id="code">class Node:
+    def __init__(self, key):
+        self.key, self.left, self.right, self.h = key, None, None, 1
+
+def h(n):  return n.h if n else 0
+def bf(n): return h(n.left) - h(n.right) if n else 0
+def update(n): n.h = 1 + max(h(n.left), h(n.right))
+
+def rotate_right(y):
+    x = y.left
+    y.left, x.right = x.right, y
+    update(y); update(x)
+    return x                      # x is the new subtree root
+
+def rotate_left(x):
+    y = x.right
+    x.right, y.left = y.left, x
+    update(x); update(y)
+    return y
+
+def rebalance(n):
+    update(n)
+    b = bf(n)
+    if b &gt; 1:                     # left heavy
+        if bf(n.left) &lt; 0:        # LR case: first fix the child
+            n.left = rotate_left(n.left)
+        return rotate_right(n)    # LL case (or LR step 2)
+    if b &lt; -1:                    # right heavy
+        if bf(n.right) &gt; 0:       # RL case
+            n.right = rotate_right(n.right)
+        return rotate_left(n)     # RR case (or RL step 2)
+    return n
+
+def insert(n, key):
+    if n is None: return Node(key)
+    if key &lt; n.key:   n.left  = insert(n.left, key)
+    elif key &gt; n.key: n.right = insert(n.right, key)
+    else: return n
+    return rebalance(n)
+
+def delete(n, key):
+    if n is None: return None
+    if key &lt; n.key:   n.left  = delete(n.left, key)
+    elif key &gt; n.key: n.right = delete(n.right, key)
+    else:
+        if n.left is None:  return n.right
+        if n.right is None: return n.left
+        s = n.right                # inorder successor
+        while s.left: s = s.left
+        n.key = s.key
+        n.right = delete(n.right, s.key)
+    return rebalance(n)</pre>
+  <div class="row"><button class="b" id="cp">Copy code</button></div>
+  <ul class="n"><li>Insert and delete are ordinary BST operations followed by <code>rebalance</code> on the way back up the recursion.</li>
+  <li>Search is identical to BST search, so reuse it unchanged.</li></ul>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="av-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="av-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: a booking server’s index</h2></div></div>
+  <p>A ticket-booking server keeps booking numbers in a search tree. Three bookings arrive in the order <strong>40, 20, 10</strong>. Before it rebalances, the server checks the balance factors with this code (height counts nodes, so a leaf has height 1).</p>
+  <pre id="av-apply-code"><code>def height(n):
+    return 0 if n is None else 1 + max(height(n["L"]), height(n["R"]))
+
+def bf(n):
+    return height(n["L"]) - height(n["R"])
+
+leaf = lambda k: {"k": k, "L": None, "R": None}
+root = {"k": 40, "L": {"k": 20, "L": leaf(10), "R": None}, "R": None}
+print(bf(root), bf(root["L"]))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">2 1</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>An AVL tree is a BST that <strong>checks itself</strong> after every insert and delete. If any node’s balance factor reaches ±2, one or two <strong>rotations</strong> fix it, so the height, and every search, stays <strong>O(log n)</strong>.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Balance factor</h4><p>BF = height(left) − height(right). Every node must have BF −1, 0 or +1.</p></div>
+    <div class="mini"><h4>Four cases</h4><p>LL: right rotation. RR: left rotation. LR: left, then right. RL: right, then left.</p></div>
+    <div class="mini"><h4>Height</h4><p>The sparsest AVL tree grows like the Fibonacci numbers, so the height is about 1.44 log<sub>2</sub> n.</p></div>
+    <div class="mini"><h4>Trade-off</h4><p>Fastest lookups, but more rotations on updates than a Red-Black tree.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · AVL trees</div>
+</div>
+<script>
+//<![CDATA[
+/* ---- avl-trees script ---- */
+/* AVL TREES: labs, visualisers and figures for this lesson (runs before the teacher engine). */
+(function () {
+  "use strict";
+
+  var root = document.getElementById("s4");
+  if (!root || root.dataset.bstInitialized === "true") return;
+  root.dataset.bstInitialized = "true";
+
+  function $(id) {
+    return root.querySelector("#" + id);
+  }
+
+  var tree = null;
+  var marks = {};
+  var busy = false;
+  var searchTimers = [];
+  var nextId = 0;
+
+  function node(value) {
+    return {
+      v: value,
+      l: null,
+      r: null,
+      id: ++nextId
+    };
+  }
+
+  function count(n) {
+    if (!n) return 0;
+    return 1 + count(n.l) + count(n.r);
+  }
+
+  function height(n) {
+    if (!n) return 0;
+    return 1 + Math.max(height(n.l), height(n.r));
+  }
+
+  function insert(value) {
+    if (!tree) {
+      tree = node(value);
+      return true;
+    }
+
+    var current = tree;
+
+    while (true) {
+      if (value === current.v) return false;
+
+      if (value < current.v) {
+        if (!current.l) {
+          current.l = node(value);
+          return true;
+        }
+        current = current.l;
+      } else {
+        if (!current.r) {
+          current.r = node(value);
+          return true;
+        }
+        current = current.r;
+      }
+    }
+  }
+
+  function inorder(n, values) {
+    if (!n) return;
+    inorder(n.l, values);
+    values.push(n.v);
+    inorder(n.r, values);
+  }
+
+  function draw() {
+    var svg = $("bst");
+
+    if (!tree) {
+      svg.setAttribute("viewBox", "0 0 320 70");
+      svg.innerHTML =
+        '<text x="160" y="38" text-anchor="middle" ' +
+        'style="fill:var(--theme-muted)" font-size="14">' +
+        'Empty tree. Insert a number to begin.' +
+        '</text>';
+      updateStats();
+      return;
+    }
+
+    var nodes = [];
+    var edges = [];
+    var index = 0;
+    var maxDepth = 0;
+
+    function layout(n, depth) {
+      if (!n) return;
+
+      maxDepth = Math.max(maxDepth, depth);
+      layout(n.l, depth + 1);
+
+      n.x = index++;
+      n.y = depth;
+      nodes.push(n);
+
+      layout(n.r, depth + 1);
+    }
+
+    layout(tree, 0);
+
+    var width = Math.max(320, nodes.length * 58 + 30);
+    var heightPx = (maxDepth + 1) * 68 + 30;
+    var left = (width - (nodes.length - 1) * 58) / 2;
+
+    function x(n) {
+      return left + n.x * 58;
+    }
+
+    function y(n) {
+      return 28 + n.y * 68;
+    }
+
+    function collectEdges(n) {
+      if (!n) return;
+
+      if (n.l) {
+        edges.push(
+          '<line class="edge" x1="' + x(n) + '" y1="' + y(n) +
+          '" x2="' + x(n.l) + '" y2="' + y(n.l) + '"/>'
+        );
+        collectEdges(n.l);
+      }
+
+      if (n.r) {
+        edges.push(
+          '<line class="edge" x1="' + x(n) + '" y1="' + y(n) +
+          '" x2="' + x(n.r) + '" y2="' + y(n.r) + '"/>'
+        );
+        collectEdges(n.r);
+      }
+    }
+
+    collectEdges(tree);
+
+    var circles = nodes.map(function (n) {
+      var cls = marks[n.id] || "";
+
+      return '<g class="nd ' + cls + '" data-id="' + n.id + '">' +
+        '<circle cx="' + x(n) + '" cy="' + y(n) + '" r="20"/>' +
+        '<text x="' + x(n) + '" y="' + y(n) + '">' +
+        String(n.v) + '</text></g>';
+    });
+
+    svg.setAttribute("viewBox", "0 0 " + width + " " + heightPx);
+    svg.innerHTML = edges.join("") + circles.join("");
+
+    updateStats();
+  }
+
+  function updateStats() {
+    var n = count(tree);
+    var h = height(tree);
+    var skewed = n > 1 && h === n;
+
+    var items = [
+      "Nodes = " + n,
+      "Edges = " + Math.max(0, n - 1),
+      "Height = " + h
+    ];
+
+    if (skewed) {
+      items.push("Skewed tree: O(n) search");
+    } else if (n) {
+      items.push("Maximum possible comparisons = " + h);
+    }
+
+    $("bstat").innerHTML = items.map(function (value) {
+      return '<span class="chip">' + value + '</span>';
+    }).join("");
+  }
+
+  function message(text, warning) {
+    var el = $("bmsg");
+    el.textContent = text;
+    el.className = "a-msg" + (warning ? " a-warn" : "");
+  }
+
+  function getValue() {
+    var input = $("bv");
+    var raw = input.value.trim();
+
+    if (raw === "") {
+      message("Please enter a number first.", true);
+      input.focus();
+      return null;
+    }
+
+    var value = Number(raw);
+
+    if (!Number.isSafeInteger(value)) {
+      message("Enter a valid whole number within the safe integer range.", true);
+      input.focus();
+      return null;
+    }
+
+    return value;
+  }
+
+  function clearTimers() {
+    searchTimers.forEach(function (timer) {
+      clearTimeout(timer);
+    });
+
+    searchTimers = [];
+    busy = false;
+  }
+
+  function setBusy(value) {
+    busy = value;
+
+    ["bins", "bsea", "bino", "bpre", "bskew", "bclr"].forEach(function (id) {
+      $(id).disabled = value;
+    });
+  }
+
+  $("bins").addEventListener("click", function () {
+    if (busy) return;
+
+    var value = getValue();
+    if (value === null) return;
+
+    marks = {};
+
+    if (insert(value)) {
+      message(
+        "Inserted " + value +
+        ". Smaller values go left; larger values go right."
+      );
+    } else {
+      message(value + " already exists. Duplicate values are not inserted.", true);
+    }
+
+    draw();
+    $("bv").value = "";
+    $("bv").focus();
+  });
+
+  $("bv").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      $("bins").click();
+    }
+  });
+
+  $("bsea").addEventListener("click", function () {
+    if (busy) return;
+
+    var value = getValue();
+    if (value === null) return;
+
+    if (!tree) {
+      message("The tree is empty. Insert a value first.", true);
+      return;
+    }
+
+    clearTimers();
+    marks = {};
+
+    var current = tree;
+    var path = [];
+    var found = false;
+
+    while (current) {
+      path.push(current);
+
+      if (value === current.v) {
+        found = true;
+        break;
+      }
+
+      current = value < current.v ? current.l : current.r;
+    }
+
+    setBusy(true);
+
+    var index = 0;
+
+    function step() {
+      if (index < path.length) {
+        var currentNode = path[index];
+
+        marks[currentNode.id] = "hit";
+        draw();
+
+        if (value === currentNode.v) {
+          message("Comparing " + value + " with " + currentNode.v + ": match found.");
+        } else if (value < currentNode.v) {
+          message(value + " < " + currentNode.v + ": move to the left subtree.");
+        } else {
+          message(value + " > " + currentNode.v + ": move to the right subtree.");
+        }
+
+        index++;
+
+        var timer = setTimeout(step, 650);
+        searchTimers.push(timer);
+        return;
+      }
+
+      if (found) {
+        marks[path[path.length - 1].id] = "found";
+        message(
+          "Found " + value + " after " + path.length +
+          " comparison(s)."
+        );
+      } else {
+        if (path.length) {
+          marks[path[path.length - 1].id] = "miss";
+        }
+
+        message(
+          value + " was not found after " + path.length +
+          " comparison(s).", true
+        );
+      }
+
+      draw();
+      setBusy(false);
+      searchTimers = [];
+    }
+
+    step();
+  });
+
+  $("bino").addEventListener("click", function () {
+    if (busy) return;
+
+    var values = [];
+    inorder(tree, values);
+
+    marks = {};
+
+    function markDone(n) {
+      if (!n) return;
+      markDone(n.l);
+      marks[n.id] = "done";
+      markDone(n.r);
+    }
+
+    markDone(tree);
+    draw();
+
+    message(
+      "Inorder traversal (ascending order): " +
+      (values.length ? values.join(", ") : "tree is empty")
+    );
+  });
+
+  $("bpre").addEventListener("click", function () {
+    if (busy) return;
+
+    tree = null;
+    marks = {};
+
+    [20, 11, 23, 9, 13, 21, 30].forEach(insert);
+
+    draw();
+    message("Class example loaded. Try searching for 13 or 25.");
+  });
+
+  $("bskew").addEventListener("click", function () {
+    if (busy) return;
+
+    tree = null;
+    marks = {};
+
+    [1, 2, 3, 4, 5, 6].forEach(insert);
+
+    draw();
+    message(
+      "Inserted 1 through 6 in ascending order. " +
+      "The tree is right-skewed, with height 6 and O(n) search.",
+      true
+    );
+  });
+
+  $("bclr").addEventListener("click", function () {
+    if (busy) return;
+
+    tree = null;
+    marks = {};
+
+    draw();
+    message("Tree cleared. Insert a number to start again.");
+  });
+
+  $("bst").addEventListener("click", function (event) {
+    var target = event.target.closest(".nd");
+    if (!target || busy) return;
+
+    var id = Number(target.getAttribute("data-id"));
+    var current = tree;
+    var selected = null;
+
+    while (current) {
+      if (current.id === id) {
+        selected = current;
+        break;
+      }
+
+      var leftFound = findNode(current.l, id);
+
+      if (leftFound) {
+        selected = leftFound;
+        break;
+      }
+
+      current = current.r;
+    }
+
+    if (selected) {
+      marks = {};
+      marks[selected.id] = "found";
+      draw();
+      message("Selected node: " + selected.v + ".");
+    }
+  });
+
+  function findNode(n, id) {
+    if (!n) return null;
+    if (n.id === id) return n;
+    return findNode(n.l, id) || findNode(n.r, id);
+  }
+
+  $("copy").addEventListener("click", function () {
+    var code = $("bcode").textContent;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () {
+        message("Python code copied to clipboard.");
+      }).catch(function () {
+        message("Clipboard access failed. Please select and copy the code manually.", true);
+      });
+    } else {
+      message("Clipboard is not supported in this browser. Please copy the code manually.", true);
+    }
+  });
+
+  $("bpre").click();
+})();
+(function(){
+var R=document.getElementById('htb'),svg=R.querySelector('.svg'),info=R.querySelector('.info');
+function N(v,l,r){return {v:v,l:l||null,r:r||null}}
+var T=N(20,N(11,N(9,N(5)),N(13)),N(23,null,N(30)));
+var mode='h',conv='n',sel=T,cnt=0,maxd=0,all=[];
+function hh(n){return n?1+Math.max(hh(n.l),hh(n.r)):-1}                 /* height in edges, empty = -1 */
+function kids(n){return [n.l,n.r].filter(Boolean)}
+(function lay(n,p,d){if(!n)return;n.p=p;n.d=d;lay(n.l,n,d+1);n.x=cnt++;maxd=Math.max(maxd,d);all.push(n);lay(n.r,n,d+1)})(T,null,0);
+function longest(n){var k=kids(n);if(!k.length)return [n];var c=k.length===2?(hh(k[1])>hh(k[0])?k[1]:k[0]):k[0];return [n].concat(longest(c))}
+function disp(e){return conv==='e'?e:e+1}                                 /* convert edge-count to chosen rule */
+function X(n){return 30+n.x*58}function Y(n){return 40+n.d*66}
+function subtree(n,a){a.push(n);kids(n).forEach(function(k){subtree(k,a)});return a}
+function draw(){
+  var P=[],S=[],A=[],s='',hot={};
+  if(mode==='h'){P=longest(sel);S=subtree(sel,[])}
+  else{var q=sel;while(q){A.push(q);q=q.p}}
+  var onp=mode==='h'?P:A;
+  onp.forEach(function(n){hot[n.v]=1});
+  all.forEach(function(n){kids(n).forEach(function(k){var h=hot[n.v]&&hot[k.v]&&(mode==='h'?S.indexOf(n)>-1:true);
+    s+='<line class="edge'+(h?' hot':'')+'" x1="'+X(n)+'" y1="'+Y(n)+'" x2="'+X(k)+'" y2="'+Y(k)+'"/>'})});
+  all.forEach(function(n){var c='nd';
+    if(mode==='h'){if(S.indexOf(n)>-1)c+=' sub';if(P.indexOf(n)>-1)c+=' pth'}else if(A.indexOf(n)>-1)c+=' anc';
+    if(n===sel)c+=' sel';
+    var lab=mode==='h'?'h='+disp(hh(n)):'d='+(conv==='e'?n.d:n.d+1);
+    s+='<g class="'+c+'" data-v="'+n.v+'"><circle cx="'+X(n)+'" cy="'+Y(n)+'" r="18"/><text x="'+X(n)+'" y="'+Y(n)+'">'+n.v+'</text><text class="hb" x="'+(X(n)+20)+'" y="'+(Y(n)-16)+'">'+lab+'</text></g>'});
+  svg.setAttribute('viewBox','0 0 '+(cnt*58+30)+' '+((maxd+1)*66+20));svg.innerHTML=s;
+  /* info panel */
+  var e=hh(sel),pa=longest(sel).map(function(n){return n.v}).join(' &rarr; '),hl=hh(sel.l),hr=hh(sel.r),u='',i='';
+  var dp=[];var q=sel;while(q){dp.unshift(q.v);q=q.p}
+  var unit=conv==='e'?'edge(s)':'node(s)';
+  i='<div>Selected node: <b>'+sel.v+'</b>'+(sel===T?' (the root, so its height is the height of the whole tree)':sel.l||sel.r?'':' (a leaf)')+'</div>';
+  if(mode==='h'){
+    i+='<div>Longest path down: '+pa+'</div><div>That path has '+(longest(sel).length-1)+' edge(s) and '+longest(sel).length+' node(s).</div>'+
+       '<div>Height of node '+sel.v+' = <b>'+disp(e)+'</b> counting '+(conv==='e'?'edges':'nodes')+'</div>'+
+       '<div>Left subtree height = '+disp(hl)+', right = '+disp(hr)+(sel.l||sel.r?'':' (both empty)')+'</div>'+
+       '<div>Balance factor = left &minus; right = <b>'+(hl-hr>0?'+':'')+(hl-hr)+'</b> (the same under either rule)</div>';
+  }else{
+    i+='<div>Path from the root: '+dp.join(' &rarr; ')+'</div><div>Depth of node '+sel.v+' = <b>'+(conv==='e'?sel.d:sel.d+1)+'</b> counting '+(conv==='e'?'edges':'nodes')+' from the root'+(conv==='e'&&sel===T?' (the root has depth 0)':'')+'</div>'+
+       '<div>Height of the whole tree = '+disp(hh(T))+' = depth of the deepest leaf</div>';
+  }
+  info.innerHTML=i;
+}
+svg.addEventListener('click',function(e){var g=e.target.closest('.nd');if(!g)return;var v=+g.getAttribute('data-v');all.forEach(function(n){if(n.v===v)sel=n});draw()});
+Array.prototype.forEach.call(R.querySelectorAll('.b'),function(b){b.onclick=function(){
+  if(b.getAttribute('data-v')){mode=b.getAttribute('data-v');Array.prototype.forEach.call(R.querySelectorAll('[data-v].b'),function(x){x.className='b'+(x===b?' on':'')})}
+  if(b.getAttribute('data-c')){conv=b.getAttribute('data-c');Array.prototype.forEach.call(R.querySelectorAll('[data-c]'),function(x){x.className='b'+(x===b?' on':'')})}
+  draw()}});
+draw();
+})();
+(function(){
+var $=function(i){return document.getElementById(i)},uid=0;
+
+function ht(n){return n?n.h:0}
+function upd(n){n.h=1+Math.max(ht(n.l),ht(n.r))}
+function bf(n){return n?ht(n.l)-ht(n.r):0}
+function mk(v,l,r){var n={v:v,l:l||null,r:r||null};upd(n);return n}
+function cl(n){return n?{v:n.v,l:cl(n.l),r:cl(n.r),h:n.h}:null}
+function rotR(y){var x=y.l;y.l=x.r;x.r=y;upd(y);upd(x);return x}
+function rotL(x){var y=x.r;x.r=y.l;y.l=x;upd(x);upd(y);return y}
+function walk(n,f){if(n){walk(n.l,f);f(n);walk(n.r,f)}}
+function sgn(b){return b>0?'+'+b:''+b}
+function draw(svg,rt,hi){
+  var cnt=0,md=0,s='';
+  if(!rt){svg.setAttribute('viewBox','0 0 300 60');svg.innerHTML='<text x="150" y="35" text-anchor="middle" style="fill:var(--theme-muted)" font-size="14">Empty tree</text>';return}
+  (function lay(n,d){if(!n)return;lay(n.l,d+1);n.x=cnt++;n.d=d;md=Math.max(md,d);lay(n.r,d+1)})(rt,0);
+  var W=Math.max(cnt*50+20,240),Hh=(md+1)*64+30,off=(W-(cnt-1)*50)/2;
+  function X(n){return off+n.x*50}function Y(n){return 42+n.d*64}
+  walk(rt,function(n){[n.l,n.r].forEach(function(k){if(k)s+='<line class="edge" x1="'+X(n)+'" y1="'+Y(n)+'" x2="'+X(k)+'" y2="'+Y(k)+'"/>'})});
+  walk(rt,function(n){var b=bf(n);s+='<g class="nd c'+Math.min(Math.abs(b),2)+(n.v===hi?' new':'')+'"><circle cx="'+X(n)+'" cy="'+Y(n)+'" r="17"/><text x="'+X(n)+'" y="'+Y(n)+'">'+n.v+'</text><text class="bf" x="'+(X(n)+17)+'" y="'+(Y(n)-17)+'">'+sgn(b)+'</text></g>'});
+  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=s;
+}
+
+/* ---- lab ---- */
+function PL(n){upd(n);return n}
+function reb(n,lg){upd(n);var b=bf(n);
+  if(b>1){if(bf(n.l)<0){lg.push('LR at '+n.v+' (BF +2): left rotation on '+n.l.v+', then right rotation on '+n.v);n.l=rotL(n.l)}else lg.push('LL at '+n.v+' (BF +2): right rotation on '+n.v);return rotR(n)}
+  if(b<-1){if(bf(n.r)>0){lg.push('RL at '+n.v+' (BF -2): right rotation on '+n.r.v+', then left rotation on '+n.v);n.r=rotR(n.r)}else lg.push('RR at '+n.v+' (BF -2): left rotation on '+n.v);return rotL(n)}
+  return n}
+function ins(n,v,R,lg){if(!n)return mk(v);if(v<n.v)n.l=ins(n.l,v,R,lg);else if(v>n.v)n.r=ins(n.r,v,R,lg);else return n;return R(n,lg)}
+function del(n,v,R,lg){if(!n)return null;
+  if(v<n.v)n.l=del(n.l,v,R,lg);else if(v>n.v)n.r=del(n.r,v,R,lg);
+  else{if(!n.l)return n.r;if(!n.r)return n.l;var s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v,R,lg)}
+  return R(n,lg)}
+function steps(n,v){var c=0;while(n){c++;if(v===n.v)return [c,1];n=v<n.v?n.l:n.r}return [c,0]}
+var BT=null,AT=null,rot=0,cnt=0;
+function stats(el,t,isA){var n=0,mx=0;walk(t,function(x){n++;mx=Math.max(mx,Math.abs(bf(x)))});
+  $(el).innerHTML='<span class="chip">nodes '+n+'</span><span class="chip">height '+ht(t)+'</span><span class="chip '+(mx>1?'r':'g')+'">max |BF| '+mx+'</span>'+(isA?'<span class="chip">rotations '+rot+'</span>':'')}
+function show(hi){draw($('sb'),BT,hi);draw($('sa'),AT,hi);stats('stb',BT,0);stats('sta',AT,1)}
+function say(t,w){$('lmsg').className='a-msg'+(w?' bad':'');$('lmsg').innerHTML=t}
+function val(){var s=$('kv').value;if(s===''){say('Type a number first.',1);return null}return parseInt(s,10)}
+function addKey(v,lg){BT=ins(BT,v,PL,[]);AT=ins(AT,v,reb,lg);cnt++}
+$('ki').onclick=function(){var v=val();if(v===null)return;if(steps(AT,v)[1]){say(v+' is already in both trees.',1);return}
+  if(cnt>=20){say('Limit of 20 keys reached. Press Clear.',1);return}
+  var lg=[];addKey(v,lg);rot+=lg.length;show(v);$('kv').value='';
+  say('Inserted '+v+'. '+(lg.length?'<b>AVL repaired itself:</b> '+lg.join('; ')+'.':'AVL needed no rotation.'),0)};
+$('kd').onclick=function(){var v=val();if(v===null)return;if(!steps(AT,v)[1]){say(v+' is not in the tree.',1);return}
+  var lg=[];BT=del(BT,v,PL,[]);AT=del(AT,v,reb,lg);cnt--;rot+=lg.length;show();$('kv').value='';
+  say('Deleted '+v+'. '+(lg.length?'<b>AVL rotated:</b> '+lg.join('; ')+'.':'AVL needed no rotation.')+(maxbf(BT)>1?' <span class="bad">The BST now has a node with |BF| of 2 or more and nothing repairs it.</span>':''),0)};
+function maxbf(t){var m=0;walk(t,function(x){m=Math.max(m,Math.abs(bf(x)))});return m}
+$('ks').onclick=function(){var v=val();if(v===null)return;var a=steps(BT,v),b=steps(AT,v);
+  say('Search '+v+': plain BST needed <b>'+a[0]+'</b> comparison(s), AVL needed <b>'+b[0]+'</b>. '+(a[1]?'Found.':'Not found.'),0)};
+function load(a,m){BT=null;AT=null;rot=0;cnt=0;var lg=[];a.forEach(function(v){addKey(v,lg)});rot=lg.length;show();say(m+' AVL used <b>'+lg.length+'</b> rotation(s) while loading.',0)}
+$('kc').onclick=function(){BT=null;AT=null;rot=0;cnt=0;show();say('',0)};
+[['Sorted 1 to 7',[1,2,3,4,5,6,7],'Sorted input: the BST is a chain.'],['Best-case order',[4,2,6,1,3,5,7],'Same keys, a lucky order: both trees are perfect.'],['Class example',[20,11,23,9,13,21,30],'A balanced BST.'],['Random 10',[50,17,72,12,23,54,76,9,14,19],'A mixed input.'],['Deletion demo',[30,20,40,10],'Both trees are balanced. Now delete 40.'],['Skewed 8 keys',[10,20,30,40,50,60,70,80],'Increasing keys again.']].forEach(function(p){
+  var b=document.createElement('button');b.className='b';b.textContent=p[0];b.onclick=function(){load(p[1],p[2])};$('pre').appendChild(b)});
+load([1,2,3,4,5,6,7],'Sorted input: the BST is a chain.');
+
+/* ---- rotation stepper ---- */
+var RC={
+ LL:{t:function(){return mk(30,mk(20,mk(10)))},s:[['Unbalanced: 30 has BF +2 and its left child 20 is left-heavy (LL case).',0],['Right rotation on 30: 20 becomes the root, 30 its right child.',function(t){return rotR(t)}]]},
+ RR:{t:function(){return mk(10,0,mk(20,0,mk(30)))},s:[['Unbalanced: 10 has BF -2 and its right child 20 is right-heavy (RR case).',0],['Left rotation on 10: 20 becomes the root, 10 its left child.',function(t){return rotL(t)}]]},
+ LR:{t:function(){return mk(30,mk(10,0,mk(20)))},s:[['Unbalanced: 30 has BF +2 but its left child 10 leans right (LR case). A single right rotation would not fix this.',0],['Step 1: left rotation on the left child 10. This turns it into an LL shape.',function(t){t.l=rotL(t.l);return t}],['Step 2: right rotation on 30. Balanced, with 20 at the top.',function(t){return rotR(t)}]]},
+ RL:{t:function(){return mk(10,0,mk(30,mk(20)))},s:[['Unbalanced: 10 has BF -2 but its right child 30 leans left (RL case).',0],['Step 1: right rotation on the right child 30. This turns it into an RR shape.',function(t){t.r=rotR(t.r);return t}],['Step 2: left rotation on 10. Balanced, with 20 at the top.',function(t){return rotL(t)}]]}
+},rk='LL',ri=0,RS=[];
+function rbuild(){var t=RC[rk].t();RS=[];RC[rk].s.forEach(function(s){if(s[1])t=s[1](t);RS.push([s[0],cl(t)])})}
+function rview(){Array.prototype.forEach.call($('rcs').children,function(b){b.className='b'+(b.textContent===rk?' on':'')});
+  draw($('rsv'),RS[ri][1],null);$('rinfo').innerHTML='<b>Step '+(ri+1)+' of '+RS.length+':</b> '+RS[ri][0];$('rp').disabled=ri===0;$('rn').disabled=ri===RS.length-1}
+Object.keys(RC).forEach(function(k){var b=document.createElement('button');b.className='b';b.textContent=k;b.onclick=function(){rk=k;ri=0;rbuild();rview()};$('rcs').appendChild(b)});
+$('rn').onclick=function(){ri++;rview()};$('rp').onclick=function(){ri--;rview()};rbuild();rview();
+
+/* ---- height proof ---- */
+function mm(t){return '<span class="m">'+t+'</span>'}
+var DV=[
+ 'Let <b>N(h)</b> be the fewest nodes an AVL tree of height h can have (empty tree height 0, single node height 1).'+mm('N(0) = 0, &nbsp; N(1) = 1'),
+ 'To be as sparse as possible, the root has one subtree of height h &minus; 1 and, since BF may be 1, a sibling subtree of only height h &minus; 2. Both must themselves be as sparse as possible.',
+ 'Count the nodes: both subtrees plus the root.'+mm('N(h) = N(h&minus;1) + N(h&minus;2) + 1'),
+ 'This is the Fibonacci recurrence (shifted by one). The sequence runs 1, 2, 4, 7, 12, 20, 33, 54, ...'+mm('N(h) = F(h+2) &minus; 1'),
+ 'Fibonacci numbers grow like &phi;<sup>h</sup> with &phi; = 1.618..., so n &ge; N(h) is about &phi;<sup>h</sup>. Take logs.'+mm('h &le; log<sub>&phi;</sub>(n) &asymp; 1.44 &middot; log<sub>2</sub>(n)'),
+ 'So the height is O(log n) always. A plain BST has no such argument: its height can be n.'
+],dk=1;
+function drv(){var h='',i;for(i=0;i<dk;i++)h+='<div class="stp'+(i===DV.length-1?' last':'')+'">'+(i+1)+'. '+DV[i]+'</div>';$('dbox').innerHTML=h;$('dn').disabled=dk>=DV.length}
+$('dn').onclick=function(){dk++;drv()};$('da').onclick=function(){dk=DV.length;drv()};$('dr').onclick=function(){dk=1;drv()};drv();
+function N(h){var a=0,b=1,i,t;if(h===0)return 0;for(i=2;i<=h;i++){t=a+b+1;a=b;b=t}return b}
+function hcalc(){var h=+$('hs').value;$('hv').textContent='h = '+h;$('hout').textContent='Fewest nodes N('+h+') = '+N(h)+'. Most nodes (perfect tree) = '+(Math.pow(2,h)-1)+'.';
+  var n=+$('nn').value,m=0;if(n>=1){while(N(m+1)<=n)m++;
+  $('nout').innerHTML='With <b>n = '+n+'</b> keys: an AVL tree has height at most <b>'+m+'</b> (the best possible is '+Math.ceil(Math.log(n+1)/Math.LN2)+'), while a plain BST can reach height <b>'+n+'</b>.'}}
+$('hs').oninput=hcalc;$('nn').oninput=hcalc;hcalc();
+$('cp').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText($('code').textContent);$('cp').textContent='Copied'};
+
+
+})();
+/* ---- avl-trees teacher data ---- */
+/* ==========================================================================
+   LESSON DATA: AVL Trees
+   Read by assets/teacher/teacher.js. Contains this lesson's slide list,
+   learning goals, activities, final quiz and teacher explanations.
+   Format: see assets/teacher/README.md
+   ========================================================================== */
+(window.IDN_TEACH = window.IDN_TEACH || {}).lesson = {
+  root: 'dsa-av',
+
+  /* ---------- slides, in order ---------- */
+  slides: [
+    { id: 'av-home',  label: 'Home',           badge: '⌂' },
+    { id: 'av-warm',  label: 'Warm-up',        badge: '★', task: 'warm' },
+    { id: 'av-goals', label: 'Goals',          badge: '🎯' },
+    { id: 'av-s1',    label: 'The problem',    task: 'prob' },
+    { id: 'av-s2',    label: 'Balance factor', task: 'bf' },
+    { id: 'av-s3',    label: 'BST vs AVL',     task: 'vs' },
+    { id: 'av-s4',    label: 'Rotations',      task: 'rot' },
+    { id: 'av-s5',    label: 'Height proof',   task: 'ht' },
+    { id: 'av-s6',    label: 'Complexity',     task: 'cx' },
+    { id: 'av-s7',    label: 'Python' },
+    { id: 'av-quiz',  label: 'Quiz',           badge: '✓', task: 'quiz' },
+    { id: 'av-apply', label: 'Use it',         badge: '→', task: 'apply' }
+  ],
+
+  /* ---------- learning goals (tick when the matching activity is done) ---------- */
+  goals: [
+    { act: 'prob', t: 'Explain why a plain <b>BST can become slow</b>.', sub: 'Ticks when you make all 5 predictions on “The problem” slide.' },
+    { act: 'bf',   t: 'Calculate a node’s <b>balance factor</b> and spot a violation.', sub: 'Ticks when you make all 5 predictions on the “Balance factor” slide.' },
+    { act: 'vs',   t: 'Compare a <b>plain BST</b> with an <b>AVL tree</b>.', sub: 'Ticks when you sort all 6 statements on the “BST vs AVL” slide.' },
+    { act: 'rot',  t: 'Name the <b>rotation case</b> (LL, RR, LR, RL) and its fix.', sub: 'Ticks when you match all 6 situations on the “Rotations” slide.' },
+    { act: 'ht',   t: 'Explain why the height stays <b>O(log n)</b>.', sub: 'Ticks when you make all 5 predictions on the “Height proof” slide.' },
+    { act: 'cx',   t: 'State the <b>time complexity</b> of AVL operations.', sub: 'Ticks when you match all 6 operations on the “Complexity” slide.' }
+  ],
+
+  doneText: '🏁 Lesson complete! You have finished every activity on AVL trees. Well done!',
+
+  /* ---------- activities ---------- */
+  activities: {
+
+    warm: {
+      type: 'warmup', tag: 'Think', title: 'How should the app fix this?',
+      gateMsg: 'Find the best fix to continue',
+      q: 'Searching Ravi’s contacts has become slow. What should a good contacts app do?',
+      options: [
+        { t: 'Nothing: keep adding every new name to the right, as before', ok: false,
+          why: 'Then the line only gets longer, and every search gets slower as Ravi adds friends.' },
+        { t: 'Quietly rearrange a few names whenever one side gets too tall, so the tree stays bushy', ok: true,
+          why: 'Correct! A small repair after each change keeps the tree short, so every search stays fast. That is exactly what an AVL tree does with rotations.' },
+        { t: 'Ask Ravi to delete old contacts', ok: false,
+          why: 'That might help a little, but the shape problem would come back with the next sorted list.' }
+      ]
+    },
+
+    prob: {
+      type: 'predict', tag: 'Predict', title: 'Watch a BST go wrong',
+      intro: 'Use the BST lab on this slide to check your answers.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['empty BST', 'insert 10, 20, 30, 40, 50'],
+          q: 'What shape do you get?', options: ['A balanced tree', 'A chain going right', 'A chain going left'], a: 1,
+          out: ['10 → 20 → 30 → 40 → 50   (each key goes right)'],
+          why: 'Every key is bigger than all the keys before it.' },
+        { prompt: [['# the same chain', 'c'], 'search 50'],
+          q: 'How many keys are compared?', options: ['1', '3', '5'], a: 2,
+          out: ['10, 20, 30, 40, 50  →  5 comparisons'],
+          why: 'In a chain you have to walk past every node.' },
+        { prompt: [['# a chain of n keys', 'c'], 'worst-case search'],
+          q: 'What is the worst-case time?', options: ['O(1)', 'O(log n)', 'O(n)'], a: 2,
+          out: ['height ≈ n  →  O(n)'],
+          why: 'Search time depends on the height, and a chain is as tall as it can be.' },
+        { prompt: ['empty BST', 'insert 4, 2, 6, 1, 3, 5, 7'],
+          q: 'What shape do you get now?', options: ['A chain', 'A balanced tree of height 2 (edges)', 'A tree of height 6'], a: 1,
+          out: ['        4', '      /   \\', '     2     6', '    / \\   / \\', '   1   3 5   7'],
+          why: 'The same seven keys in a different order give a perfect tree.' },
+        { prompt: ['a plain BST after many inserts and deletes'],
+          q: 'What repairs its shape?', options: ['It repairs itself after every operation', 'Nothing: it stays as it is', 'An inorder traversal'], a: 1,
+          out: ['plain BST: no self-correction', 'AVL tree: rotations after insert and delete'],
+          why: 'This missing repair step is exactly what AVL trees add.' }
+      ]
+    },
+
+    bf: {
+      type: 'predict', tag: 'Predict', title: 'Balance factors',
+      intro: 'BF = height(left) − height(right). The heights are given in each step.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['height(left) = 3', 'height(right) = 2'],
+          q: 'What is the balance factor?', options: ['+1', '−1', '+5'], a: 0,
+          out: ['BF = 3 − 2 = +1   (left-heavy by one: allowed)'],
+          why: 'Subtract right from left.' },
+        { prompt: ['height(left) = 1', 'height(right) = 3'],
+          q: 'What is the balance factor, and is it allowed?', options: ['+2, allowed', '−2, not allowed', '−2, allowed'], a: 1,
+          out: [['BF = 1 − 3 = −2  →  violation (right side too tall)', 'err']],
+          why: 'AVL allows only −1, 0 and +1.' },
+        { prompt: ['a leaf: both subtrees are empty'],
+          q: 'What is the balance factor of a leaf?', options: ['0', '1', '−1'], a: 0,
+          out: ['both sides have the same height  →  BF = 0'],
+          why: 'Whatever counting rule you use, two empty subtrees have equal heights.' },
+        { prompt: ['node 20 with a left child 10 (a leaf)', 'and no right child'],
+          q: 'What is the balance factor of node 20?', options: ['0', '+1', '+2'], a: 1,
+          out: ['left subtree: one node,  right subtree: empty', 'BF = +1'],
+          why: 'The left side is taller by exactly one.' },
+        { prompt: ['the root has BF = 0', 'one node deep inside has BF = −2'],
+          q: 'Is this an AVL tree?', options: ['Yes, the root is balanced', 'No, every node must be balanced'], a: 1,
+          out: [['one violation anywhere  →  not an AVL tree', 'err']],
+          why: 'The AVL rule applies to every node, not only to the root.' }
+      ]
+    },
+
+    vs: {
+      type: 'match', tag: 'Practice', title: 'Plain BST or AVL tree?',
+      intro: 'Each statement is true for one of the two trees only.',
+      gateMsg: 'Sort all 6 statements to continue',
+      options: ['Plain BST', 'AVL tree'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! The AVL tree pays a little extra work on every update to guarantee a short tree.',
+      items: [
+        { v: 'Its height stays about log n, whatever order the keys arrive in', a: 'AVL tree',
+          why: 'Rotations keep it balanced.', hint: 'Which tree repairs itself?' },
+        { v: 'Sorted input turns it into a chain', a: 'Plain BST',
+          why: 'Nothing rebalances it.', hint: 'Remember “Sorted 1 to 7” in the lab.' },
+        { v: 'Stores a height (or balance factor) in every node', a: 'AVL tree',
+          why: 'It needs heights to compute balance factors in O(1).', hint: 'Which tree needs to know heights?' },
+        { v: 'Uses rotations after insert and delete', a: 'AVL tree',
+          why: 'Rotations are how it repairs a violation.', hint: 'Which tree changes shape after an update?' },
+        { v: 'An insert never moves existing nodes', a: 'Plain BST',
+          why: 'The new key is just attached as a leaf.', hint: 'Which tree simply hangs the new node at the bottom?' },
+        { v: 'Its worst-case search is O(n)', a: 'Plain BST',
+          why: 'Its worst case is a chain.', hint: 'Which tree can become a chain?' }
+      ]
+    },
+
+    rot: {
+      type: 'match', tag: 'Practice', title: 'Which rotation case?',
+      intro: 'Each situation leads to one of the four cases. Use the case table on this slide.',
+      gateMsg: 'Match all 6 situations to continue',
+      options: ['LL', 'RR', 'LR', 'RL'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! The two letters say where the new key went: Left or Right, then Left or Right.',
+      items: [
+        { v: 'Insert 30, 20, 10 into an empty AVL tree', a: 'LL',
+          why: '10 goes into the left subtree of 30’s left child.', hint: 'Follow 10: left of 30, then left of 20.' },
+        { v: 'Insert 10, 20, 30 into an empty AVL tree', a: 'RR',
+          why: 'Right of 10, then right of 20.', hint: 'Follow 30 down from the root.' },
+        { v: 'Insert 30, 10, 20 into an empty AVL tree', a: 'LR',
+          why: 'Left of 30, then right of 10.', hint: 'Follow 20 down from the root.' },
+        { v: 'Insert 10, 30, 20 into an empty AVL tree', a: 'RL',
+          why: 'Right of 10, then left of 30.', hint: 'Follow 20 down from the root.' },
+        { v: 'Node BF = +2, and its left child has BF = −1', a: 'LR',
+          why: 'Left-heavy at the node, right-heavy at the child.', hint: '+2 means the left side; −1 means the child leans right.' },
+        { v: 'Fixed with one single left rotation', a: 'RR',
+          why: 'The right side is too tall in a straight line.', hint: 'Which case needs only a left rotation?' }
+      ]
+    },
+
+    ht: {
+      type: 'predict', tag: 'Predict', title: 'The sparsest AVL tree',
+      intro: 'N(h) is the fewest nodes in an AVL tree of height h (heights count nodes here, as in the calculator): N(1) = 1, N(2) = 2, and N(h) = N(h − 1) + N(h − 2) + 1.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['N(1) = 1,  N(2) = 2', 'N(3) = N(2) + N(1) + 1'],
+          q: 'What is N(3)?', options: ['3', '4', '5'], a: 1,
+          out: ['N(3) = 2 + 1 + 1 = 4'],
+          why: 'The root, plus the sparsest subtrees of heights 2 and 1.' },
+        { prompt: ['N(4) = N(3) + N(2) + 1'],
+          q: 'What is N(4)?', options: ['6', '7', '8'], a: 1,
+          out: ['N(4) = 4 + 2 + 1 = 7'],
+          why: 'Keep adding the two previous values, plus one for the root.' },
+        { prompt: ['N(5) = N(4) + N(3) + 1'],
+          q: 'What is N(5)?', options: ['11', '12', '15'], a: 1,
+          out: ['N(5) = 7 + 4 + 1 = 12'],
+          why: 'The values 1, 2, 4, 7, 12, … grow like the Fibonacci numbers.' },
+        { prompt: ['you have only 7 keys'],
+          q: 'What is the tallest an AVL tree of 7 keys can be?', options: ['3', '4', '7'], a: 1,
+          out: ['N(4) = 7 ≤ 7 < N(5) = 12', 'max height = 4 (nodes)'],
+          why: 'Height 5 would need at least 12 keys.' },
+        { prompt: ['N(h) grows roughly like 1.6^h'],
+          q: 'So the height of an AVL tree with n keys is:', options: ['O(n)', 'O(log n)', 'O(√n)'], a: 1,
+          out: ['n ≥ N(h) ≈ 1.6^h  →  h ≤ about 1.44 log2 n'],
+          why: 'When the node count grows exponentially with the height, the height grows logarithmically with the node count.' }
+      ]
+    },
+
+    cx: {
+      type: 'match', tag: 'Practice', title: 'How fast is it?',
+      intro: 'n is the number of keys. Choose the time complexity.',
+      gateMsg: 'Match all 6 operations to continue',
+      options: ['O(1)', 'O(log n)', 'O(n)'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! Because the height is O(log n), every path is short; only traversal visits all n nodes.',
+      items: [
+        { v: 'AVL tree: search', a: 'O(log n)',
+          why: 'The height is O(log n).', hint: 'Search follows one path from the root.' },
+        { v: 'Plain BST: worst-case search', a: 'O(n)',
+          why: 'Its worst case is a chain.', hint: 'How tall can a plain BST get?' },
+        { v: 'AVL tree: insert, including rebalancing', a: 'O(log n)',
+          why: 'Walk down, insert, walk back up fixing heights.', hint: 'How long is the path?' },
+        { v: 'One rotation', a: 'O(1)',
+          why: 'A rotation changes a few pointers.', hint: 'Does a rotation depend on the size of the tree?' },
+        { v: 'Inorder traversal', a: 'O(n)',
+          why: 'It visits every node once.', hint: 'How many nodes are printed?' },
+        { v: 'Computing a balance factor from stored heights', a: 'O(1)',
+          why: 'It is one subtraction.', hint: 'Each node already knows its height.' }
+      ]
+    },
+
+    quiz: {
+      type: 'quiz', pass: 7,
+      gateMsg: 'Submit the quiz to continue',
+      questions: [
+        { q: 'What is the balance factor of a node?', o: ['height(left) − height(right)', 'height(right) − height(left) always', 'number of left nodes − right nodes', 'depth of the node'], a: 0, review: 'av-s2',
+          why: 'BF = left subtree height minus right subtree height. AVL needs it to be −1, 0 or +1.' },
+        { q: 'You insert 10, 20, 30 into an empty AVL tree. What happens?', o: ['LL case, right rotation', 'RR case, left rotation, 20 becomes root', 'LR case, double rotation', 'Nothing, it is already balanced'], a: 1, review: 'av-s4',
+          why: 'Each key goes right, so 10 gets BF −2. A single left rotation makes 20 the root.' },
+        { q: 'You insert 30, 10, 20 into an empty AVL tree. Which case is it?', o: ['LL', 'RR', 'LR', 'RL'], a: 2, review: 'av-s4',
+          why: '20 lands in the right subtree of 30’s left child: Left-Right. Rotate left on 10, then right on 30.' },
+        { q: 'What is the fewest nodes in an AVL tree of height 4?', o: ['5', '7', '8', '15'], a: 1, review: 'av-s5',
+          why: 'N(4) = N(3) + N(2) + 1 = 4 + 2 + 1 = 7.' },
+        { q: 'How many rotations (single or double counts as one fix) can one insertion need?', o: ['At most one fix', 'Up to log n fixes', 'Exactly two', 'As many as the height'], a: 0, review: 'av-s4',
+          why: 'After the first repair the subtree returns to its old height, so no ancestor stays unbalanced.' },
+        { q: 'Which is a real drawback of a plain BST?', o: ['It cannot be traversed inorder', 'Sorted insertions give a chain with O(n) search', 'It stores heights', 'It needs rotations'], a: 1, review: 'av-s1',
+          why: 'Nothing rebalances a BST, so ordered input degrades it into a linked list.' },
+        { q: 'Why do Java TreeMap and C++ map prefer Red-Black trees over AVL?', o: ['They search faster', 'They use less memory per node and need fewer rotations on updates', 'They are not BSTs', 'They never rebalance'], a: 1, review: 'av-s6',
+          why: 'Red-Black trees limit rebalancing work (at most 2 rotations on insert, 3 on delete). AVL has shallower height but costlier updates.' },
+        { q: 'After deleting a node from an AVL tree, how many rotations might be needed?', o: ['Never any', 'Exactly one', 'Up to O(log n)', 'O(n)'], a: 2, review: 'av-s4',
+          why: 'A fix can shorten a subtree and unbalance an ancestor, so the repair may continue up the path.' },
+        { q: 'A node’s left subtree has height 2 and its right subtree has height 4. Its balance factor is:', o: ['+2', '−2', '0', '+6'], a: 1, review: 'av-s2',
+          why: 'BF = 2 − 4 = −2: the right side is too tall, so this node must be rebalanced.' },
+        { q: 'How long does a single rotation take?', o: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], a: 0, review: 'av-s4',
+          why: 'A rotation only re-links a few pointers, whatever the size of the tree.' }
+      ]
+    },
+
+    apply: {
+      type: 'match', mode: 'check', tag: 'Your turn', title: 'Fix the booking index',
+      intro: 'Use the code and its output. The tree is 40 with left child 20, and 20 has left child 10.',
+      gateMsg: 'Answer every question correctly to finish',
+      placeholder: 'Choose…', checkLabel: 'Check my answers',
+      doneText: 'Perfect! Three keys in a straight line to the left is the LL case, and one right rotation makes the middle key the root.',
+      items: [
+        { v: 'Is the root (40) balanced?', label: 'Root balanced?',
+          options: ['Yes', 'No'], a: 'No',
+          why: 'Its BF is 2, outside −1 … +1.', hint: 'Look at the first number printed.' },
+        { v: 'Which case is this?', label: 'Case',
+          options: ['LL', 'RR', 'LR', 'RL'], a: 'LL',
+          why: '10 went into the left subtree of 40’s left child.', hint: 'Follow 10 down from the root: left, then …?' },
+        { v: 'Which rotation fixes it?', label: 'Fix',
+          options: ['One right rotation at 40', 'One left rotation at 40', 'A left rotation, then a right rotation'], a: 'One right rotation at 40',
+          why: 'LL needs a single right rotation.', hint: 'Look at the case table on the Rotations slide.' },
+        { v: 'Which key becomes the new root?', label: 'New root',
+          options: ['10', '20', '40'], a: '20',
+          why: 'The middle value of the three becomes the subtree root.', hint: 'Remember the memory trick on the Rotations slide.' },
+        { v: 'What is the balance factor of the new root?', label: 'New BF',
+          options: ['0', '+1', '−1'], a: '0',
+          why: '10 on the left and 40 on the right: equal heights.', hint: 'Draw the tree after the rotation.' },
+        { v: 'After the rotation, what is the height of the tree, counting nodes?', label: 'New height',
+          options: ['2', '3'], a: '2',
+          why: 'Root 20 with two leaf children.', hint: 'Count the nodes on the longest path.' }
+      ]
+    }
+  },
+
+  /* ---------- teacher explanations ----------
+     A sentence is a plain string, or ["sentence", action, action, …].
+     Never give away quiz or practice answers here: clues only. */
+  explain: {
+    'av-home': [
+      ['Hello, and welcome to this lesson on AVL trees.', { wt: 'Today: AVL TREES ⚖️' }],
+      'A binary search tree is fast only when it is balanced. But a plain binary search tree never checks its own shape.',
+      ['An AVL tree is a binary search tree that repairs itself after every insert and delete, so it always stays short and fast.', { w: 'a BST that balances itself' }],
+      ['In this lesson you will see the problem, learn the balance factor, compare a plain tree with an AVL tree, and step through the four rotations.', { b: '#av-home .ov-grid' }],
+      ['The BST versus AVL lab lets you insert the same keys into both trees and watch the difference.', { c: '#av-home .ov[data-go="av-s3"]' }],
+      ['At the end there is a short scored quiz. You need seven out of ten to pass.', { c: '#av-home .ov[data-go="av-quiz"]' }],
+      'On every slide, press Listen to hear me explain it, and watch the marks I draw on the screen.',
+      'Let us start with a quick warm-up. Press Next.'
+    ],
+
+    'av-warm': [
+      ['Here is a small puzzle about a contacts app.', { wt: 'Warm-up 🧠' }],
+      ['Ravi copied five hundred contacts into a new app, and they arrived in alphabetical order.', { b: '#av-warm .grid2 .mini:nth-child(1)' }],
+      ['Each new name was bigger than all the others, so the app’s tree became one long line.', { b: '#av-warm .grid2 .mini:nth-child(2)' }],
+      'Now searching is slow. What would you do if you were the app’s programmer?',
+      ['Choose your answer below. This question is not scored, so take your time, and read the feedback for every option you try.', { b: '#av-warm .t-opts' }]
+    ],
+
+    'av-goals': [
+      ['Let us see what you will be able to do by the end of this lesson.', { wt: 'Your goals 🎯' }],
+      ['First, you will explain why a plain binary search tree can become slow.', { h: '#av-goals .t-goal:nth-child(1)' }],
+      ['Second, you will calculate a balance factor and spot a violation.', { h: '#av-goals .t-goal:nth-child(2)' }],
+      ['Third, you will compare a plain tree with an AVL tree.', { h: '#av-goals .t-goal:nth-child(3)' }],
+      ['Fourth, you will name the four rotation cases and their fixes.', { h: '#av-goals .t-goal:nth-child(4)' }],
+      ['A rotation is like turning a see-saw: one side goes up, the other comes down, but nobody falls off.', { keep: 1 }, { n: 'rotation = re-link a few pointers', at: '#av-goals .t-goal:nth-child(4)', p: 'tr' }],
+      ['Fifth, you will explain why the height stays small, and sixth, you will state how fast each operation is.', { h: '#av-goals .t-goal:nth-child(5)' }, { h: '#av-goals .t-goal:nth-child(6)' }],
+      ['Each goal gets a tick when you finish its activity. Let us begin.', { c: '#av-goals .t-goal:nth-child(1) .t-tick' }, { n: 'gets a tick ✓', at: '#av-goals .t-goal:nth-child(1) .t-tick', p: 'right' }]
+    ],
+
+    'av-s1': [
+      ['A binary search tree searches in O of log n time, but only when it is balanced.', { wt: 'The problem 😟' }, { u: '#av-s1 > p.sub' }],
+      ['These cards list the drawbacks. The first is the biggest: sorted input makes a chain.', { b: '#av-s1 .g3 .card:nth-child(1)' }],
+      ['The shape depends entirely on the order in which keys arrive, and you cannot control that order.', { b: '#av-s1 .g3 .card:nth-child(2)' }],
+      ['And nothing ever repairs the tree.', { b: '#av-s1 .g3 .card:nth-child(3)' }],
+      'Think of a library shelf where new books are always placed at the right end. After a while, finding a book means walking the whole length of the room.',
+      ['Try it yourself in this lab. Press Load class example to see a healthy tree.', { c: '#bpre' }],
+      ['Then press Insert one to six in order, and watch the tree turn into a chain.', { c: '#bskew' }],
+      ['The table shows the price: every operation drops from O of log n to O of n.', { b: '#s4 table' }],
+      ['The answer is a tree that keeps itself balanced. That is the AVL tree.', { b: '#av-s1 .note' }],
+      ['Now try the prediction activity at the bottom.', { b: '#av-s1 [data-act="prob"] .t-stepper' }]
+    ],
+
+    'av-s2': [
+      ['Everything in an AVL tree depends on one number, the balance factor.', { wt: 'Balance factor ⚖️' }],
+      ['The balance factor of a node is the height of its left subtree minus the height of its right subtree.', { b: '#av-s2 .f' }, { w: 'BF = height(left) − height(right)' }],
+      ['The AVL rule: every node must have a balance factor of minus one, zero or plus one.', { h: '#av-s2 ul.n > li:nth-child(1)' }],
+      'Think of a weighing scale at a vegetable shop. A small tilt is fine, but if it tips too far, the shopkeeper must fix it.',
+      ['If any node reaches plus two or minus two, the tree is unbalanced and must be repaired.', { h: '#av-s2 ul.n > li:nth-child(4)' }],
+      ['To find the problem, walk up from the node you changed, and stop at the first unbalanced ancestor.', { h: '#av-s2 ul.n > li:nth-child(5)' }],
+      ['Each node stores its height, so its balance factor is just one subtraction.', { h: '#av-s2 ul.n > li:nth-child(6)' }],
+      ['Heights can be counted in edges or in nodes. Use this little lab to see both.', { b: '#htb' }],
+      ['Click any node, and switch between counting edges and counting nodes. Notice that the balance factor comes out the same either way.', { b: '#htb .a-grid' }],
+      ['Now try the prediction activity at the bottom. The heights are given, so just subtract carefully.', { b: '#av-s2 [data-act="bf"] .t-stepper' }]
+    ],
+
+    'av-s3': [
+      ['This lab puts the same keys into two trees side by side: a plain binary search tree, and an AVL tree.', { wt: 'BST vs AVL 🥊' }],
+      ['Start with these presets.', { b: '#pre' }],
+      ['The plain tree is on the left.', { b: '#sb' }],
+      ['The AVL tree is on the right.', { b: '#sa' }],
+      ['Node colours show the balance factor: green for zero, yellow for one, and red for a violation.', { u: '#av-s3 > p.sub' }],
+      ['Load sorted one to seven. The plain tree becomes a tall chain, while the AVL tree stays short.', { h: '#av-s3 ul.n li:nth-child(1)' }],
+      'It is like two queues at a bank. One counter makes everyone stand in a single line; the other opens more counters as soon as the line gets long.',
+      ['You can also type your own keys, then insert or delete them.', { c: '#kv' }],
+      ['Try the deletion demo too: the AVL tree rotates, while the plain tree stays lopsided.', { h: '#av-s3 ul.n li:nth-child(2)' }],
+      ['Then try the activity at the bottom: plain tree or AVL tree?', { b: '#av-s3 [data-act="vs"] .t-match' }]
+    ],
+
+    'av-s4': [
+      ['When a node becomes unbalanced, the AVL tree fixes it with a rotation.', { wt: 'Four rotations 🔄' }],
+      ['A rotation re-links just a few pointers, in constant time, and it never breaks the search tree order.', { u: '#av-s4 > p.sub' }],
+      ['Choose a case with these buttons.', { b: '#rcs' }],
+      ['Then press Next to step through the rotation.', { c: '#rn' }, { b: '#rsv' }],
+      ['The table names the four cases by where the new key went: left left, right right, left right and right left.', { b: '#av-s4 .wrap' }],
+      ['Left left needs one right rotation, and right right needs one left rotation.', { h: '#av-s4 .wrap tr:nth-child(2)' }, { h: '#av-s4 .wrap tr:nth-child(3)' }],
+      ['The mixed cases need two rotations: first on the child, then on the node.', { h: '#av-s4 .wrap tr:nth-child(4)' }, { h: '#av-s4 .wrap tr:nth-child(5)' }],
+      ['Here is a memory trick: in every case, the middle value of the three nodes becomes the new top.', { h: '#av-s4 ul.n li:nth-child(1)' }, { w: 'middle value goes on top' }],
+      'It is like three friends of different heights standing for a photo: the middle one goes in the centre.',
+      ['Notice the difference: an insertion needs at most one fix, but a deletion may need fixes all the way up.', { h: '#av-s4 ul.n li:nth-child(3)' }],
+      ['Then try the activity at the bottom. Follow the last key down from the root to find each case.', { b: '#av-s4 [data-act="rot"] .t-match' }]
+    ],
+
+    'av-s5': [
+      ['Why is an AVL tree always short? This slide gives the argument.', { wt: 'Why O(log n)? 📐' }],
+      ['Press Next step to reveal the proof one line at a time.', { c: '#dn' }, { b: '#dbox' }],
+      'The idea is to build the sparsest AVL tree possible: the one with the fewest nodes for its height.',
+      'Its two subtrees must also be sparsest trees, of heights one apart. So the counts add up like the Fibonacci numbers.',
+      ['Use this slider to see the sparsest tree of each height.', { c: '#hs' }],
+      ['And type a number of keys here, to see the tallest AVL tree they can make.', { c: '#nn' }, { b: '#nout' }],
+      'Because the node count grows exponentially with the height, the height grows only like the logarithm of the number of nodes.',
+      ['Now try the prediction activity at the bottom. Use the formula given at the top.', { b: '#av-s5 [data-act="ht"] .t-stepper' }]
+    ],
+
+    'av-s6': [
+      ['How fast is an AVL tree? Let us read the tables.', { wt: 'Complexity ⏱️' }],
+      ['Search, insert and delete are always O of log n in an AVL tree. A plain tree can drop to O of n.', { b: '#av-s6 > .wrap' }],
+      ['This table compares three trees: a plain tree, an AVL tree, and a Red-Black tree.', { b: '#av-s6 > .wrap + .wrap' }],
+      'The AVL tree is the shortest, so lookups are the fastest. But it does more rotations when data changes.',
+      ['That is why libraries like Java’s TreeMap use Red-Black trees instead.', { h: '#av-s6 ul.n li:nth-child(1)' }],
+      ['Databases on disk use B-trees, which are wide and shallow.', { h: '#av-s6 ul.n li:nth-child(3)' }],
+      ['AVL trees are best when reads greatly outnumber writes, like a dictionary that is looked up all day.', { h: '#av-s6 ul.n li:nth-child(4)' }],
+      ['Now try the matching activity at the bottom.', { b: '#av-s6 [data-act="cx"] .t-match' }]
+    ],
+
+    'av-s7': [
+      ['Here is a complete AVL tree in Python.', { wt: 'AVL in Python 🐍' }],
+      ['Each node stores its key, its two children and its height.', { h: '#code', line: [1, 3] }],
+      ['These three helper functions give the height, the balance factor, and update a node’s height.', { h: '#code', line: [5, 7] }],
+      ['The two rotations re-link three pointers and update two heights.', { h: '#code', line: [9, 19] }],
+      ['Rebalance checks the balance factor and chooses the right case.', { h: '#code', line: [21, 32] }],
+      ['Insert and delete are normal search tree operations, followed by rebalance on the way back up.', { h: '#code', line: [34, 39] }, { h: '#av-s7 ul.n li:nth-child(1)' }],
+      ['Use the copy button to paste the program into your own editor, and try the presets from the lab.', { c: '#cp' }]
+    ],
+
+    'av-quiz': [
+      ['Welcome to the final quiz. There are ten questions, and you need seven correct answers to pass.', { u: '#av-quiz .t-eyebrow' }],
+      ['Before you start, let us quickly revise the main ideas, without giving away any answers.', { wt: 'Quick revision 📝' }],
+      ['The balance factor is left height minus right height.', { w: 'BF = left − right' }],
+      ['Every node must stay between minus one and plus one.', { w: '−1 ≤ BF ≤ +1 at EVERY node' }],
+      ['To find the case, follow the new key down from the unbalanced node: two steps, left or right.', { w: 'LL · RR · LR · RL' }],
+      ['And remember the difference between insertion and deletion repairs.', { w: 'insert: one fix · delete: maybe more' }],
+      ['Read every question slowly.', { u: '#av-quiz .t-q:nth-child(1) .t-q-t' }],
+      ['Choose one answer for each question, then press Submit answers at the bottom.', { c: '#av-quiz .t-quiz-submit' }],
+      'After you submit, you will see the correct answer and a short explanation for every question.',
+      'If you do not pass the first time, do not worry. Review the slides it suggests, and try again. All the best!'
+    ],
+
+    'av-apply': [
+      ['Let us finish inside a ticket-booking server.', { wt: 'AVL in a booking server 🎫' }],
+      ['These two functions compute a height, counting nodes, and a balance factor.', { h: '#av-apply-code', line: [1, 5] }],
+      ['Three booking numbers arrived in the order forty, twenty, ten, and made this tree.', { h: '#av-apply-code', line: [7, 8] }, { n: 'draw it! ✏️', at: '#av-apply-code', p: 'tr' }],
+      ['The output shows the balance factor of the root, and of its left child.', { h: '#av-apply-code', line: 9 }, { b: '#av-apply pre.out' }],
+      ['Now answer the questions below. Draw the tree, decide the case, and then draw it again after the fix.', { b: '#av-apply .t-match' }],
+      'Choose all the answers first, then press Check my answers. If something is wrong, read the hint and try again.',
+      ['Finally, read the big idea and the key takeaways. They are a perfect summary for your revision notes.', { b: '#av-apply .box.exam' }],
+      'Well done for finishing this lesson. Next time an app searches your contacts in a flash, remember: a balanced tree is working behind it!'
+    ]
+  }
+};
+/* ---- teacher engine ---- */
+/* ==========================================================================
+   TEACHER ENGINE (shared by every lesson; contains no lesson content)
+   --------------------------------------------------------------------------
+   Reads window.IDN_TEACH.lesson (from the lesson's data file) and builds:
+   slide mode, step buttons, progress, learning goals, activities and quiz,
+   the spoken teacher explanation (Listen / Pause / Resume / Start over),
+   the caption bar and the on-screen pen annotations.
+   See assets/teacher/README.md for the lesson data format.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var NS = window.IDN_TEACH || {};
+  var L = NS.lesson;
+  if (!L) return;
+  var CFG = NS.config || {};
+  var root = document.getElementById(L.root);
+  if (!root) { if (window.console) console.warn('teacher: lesson root #' + L.root + ' not found'); return; }
+
+  /* LOCK_NEXT = true: each slide's activity must be finished before Next works. */
+  var LOCK_NEXT = ('LOCK_NEXT' in L) ? !!L.LOCK_NEXT : !!CFG.LOCK_NEXT;
+  var SENTENCE_GAP = 250;
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var P = L.root;
+
+  root.classList.add('lesson');
+
+  /* ---------- small helpers ---------- */
+  function $(s, c) { return (c || root).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || root).querySelectorAll(s)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function warn(what, sel) { if (window.console) console.warn('teacher: nothing to mark at', sel, '(' + what + ')'); }
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* ======================================================
+     SLIDES
+     ====================================================== */
+  var defs = [], slides = [];
+  (L.slides || []).forEach(function (d) {
+    var s = document.getElementById(d.id);
+    if (!s) { if (window.console) console.warn('teacher: slide #' + d.id + ' not found'); return; }
+    s.classList.add('t-slide');
+    defs.push(d); slides.push(s);
+  });
+  if (!slides.length) return;
+  function slideIndex(id) { for (var i = 0; i < defs.length; i++) if (defs[i].id === id) return i; return -1; }
+  function slideOf(node) { while (node && node !== root && !(node.classList && node.classList.contains('t-slide'))) node = node.parentNode; return node && node !== root ? node : null; }
+
+  /* ---------- activities found in the page, in slide order ---------- */
+  var mounts = $$('[data-act]');
+  var TASKS = [], taskSlide = {};
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') return;
+    if (!L.activities || !L.activities[k]) { if (window.console) console.warn('teacher: no activity data for', k); return; }
+    TASKS.push(k);
+    var s = slideOf(m); taskSlide[k] = s ? slides.indexOf(s) : -1;
+  });
+  var done = {};
+
+  /* ======================================================
+     BUILD THE CHROME: tools bar, step buttons, dock
+     ====================================================== */
+  var bar = el('div', 't-bar');
+  bar.innerHTML =
+    '<div class="t-prog"><div class="t-prog-label"><span>Your progress</span><span class="t-prog-txt" aria-live="polite"></span></div>' +
+    '<div class="t-track" role="progressbar" aria-label="Activities finished" aria-valuemin="0" aria-valuemax="' + TASKS.length + '" aria-valuenow="0"><i></i></div></div>' +
+    '<label class="t-audio t-voice-wrap">🎙 Voice <select class="t-voice t-sel" aria-label="Choose a voice"><option value="">Auto (best available)</option></select></label>' +
+    '<label class="t-audio">🔊 Speed <select class="t-rate t-sel" aria-label="Speaking speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></label>' +
+    '<div class="t-tools"><button type="button" class="t-tool t-all-btn">Show all slides</button><button type="button" class="t-tool t-fs-btn">⛶ Fullscreen</button></div>';
+  var steps = el('nav', 't-steps');
+  steps.setAttribute('aria-label', 'Lesson slides');
+  var pills = defs.map(function (d, i) {
+    var badge = d.badge;
+    if (!badge) { var n = slides[i].querySelector('.sec-num'); badge = n ? n.textContent.trim() : String(i + 1); }
+    var b = el('button', 't-step', '<b>' + esc(badge) + '</b>' + esc(d.label || ('Slide ' + (i + 1))));
+    b.type = 'button';
+    b.addEventListener('click', function () { goTo(i); });
+    steps.appendChild(b);
+    return b;
+  });
+  root.insertBefore(steps, root.firstChild);
+  root.insertBefore(bar, steps);
+
+  var dock = el('div', 't-dock');
+  dock.innerHTML =
+    '<div class="t-caption" aria-live="polite"><span class="t-cap-ico" aria-hidden="true">👩‍🏫</span><span class="t-cap-text"></span></div>' +
+    '<div class="t-nav"><button class="t-btn ghost t-prev" type="button">← Back</button>' +
+    '<div class="t-mid"><div class="t-count-s"></div><div class="t-hint" aria-live="polite"></div></div>' +
+    '<button class="t-btn t-next" type="button">Next →</button></div>';
+  var dockSpace = el('div', 't-dock-space');
+  root.appendChild(dockSpace);
+  root.appendChild(dock);
+  /* the dock is fixed to the bottom of the screen: line it up with the lesson column and
+     leave room under the page (and under the lesson in fullscreen) so nothing hides behind it */
+  // room goes on the page's <main> if there is one (so a sidebar still reaches the bottom), else on <body>
+  var padHost = (root.closest && root.closest('main')) || document.body;
+  var padBase = parseFloat(window.getComputedStyle(padHost).paddingBottom) || 0;
+  function placeDock() {
+    var r = root.getBoundingClientRect(), h = dock.offsetHeight;
+    dock.style.left = Math.max(0, r.left) + 'px';
+    dock.style.width = Math.min(r.width, window.innerWidth) + 'px';
+    dockSpace.style.height = h + 'px';
+    padHost.style.paddingBottom = (padBase + h) + 'px';
+  }
+  window.addEventListener('resize', placeDock);
+  document.addEventListener('fullscreenchange', function () { setTimeout(placeDock, 50); });
+  if (window.ResizeObserver) new ResizeObserver(placeDock).observe(dock);
+  var cap = $('.t-caption', dock), capText = $('.t-cap-text', dock);
+  var btnPrev = $('.t-prev', dock), btnNext = $('.t-next', dock);
+
+  /* ======================================================
+     PROGRESS
+     ====================================================== */
+  function updateProgress() {
+    var n = 0;
+    TASKS.forEach(function (t) { if (done[t]) n++; });
+    $('.t-track i', bar).style.width = (TASKS.length ? n / TASKS.length * 100 : 0) + '%';
+    $('.t-track', bar).setAttribute('aria-valuenow', n);
+    $('.t-prog-txt', bar).textContent = n + ' of ' + TASKS.length + ' activities';
+    pills.forEach(function (p, i) {
+      var mine = TASKS.filter(function (t) { return taskSlide[t] === i; });
+      p.classList.toggle('done', mine.length > 0 && mine.every(function (t) { return done[t]; }));
+    });
+    var banner = $('.t-done');
+    if (banner) banner.classList.toggle('show', TASKS.length > 0 && n === TASKS.length);
+  }
+  function markDone(k) {
+    if (done[k]) return;
+    done[k] = true;
+    $$('.t-goal[data-for="' + k + '"]').forEach(function (g) { g.classList.add('done'); });
+    updateProgress();
+    updateNav();
+  }
+
+  /* ======================================================
+     SLIDE NAVIGATION
+     ====================================================== */
+  var cur = 0, maxReached = LOCK_NEXT ? 0 : slides.length - 1;
+  var stopSpeech = function () {};
+  function gate(i) { return defs[i].task || null; }
+  function canLeave(i) { return !LOCK_NEXT || !gate(i) || done[gate(i)]; }
+  function slideHasOpenTask(i) { return TASKS.some(function (t) { return taskSlide[t] === i && !done[t]; }); }
+  function updateNav() {
+    var last = cur === slides.length - 1;
+    $('.t-count-s', dock).textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length;
+    btnPrev.disabled = cur === 0;
+    btnNext.style.visibility = last ? 'hidden' : 'visible';
+    btnNext.disabled = !canLeave(cur);
+    var hint;
+    if (!canLeave(cur)) hint = (L.activities[gate(cur)] && L.activities[gate(cur)].gateMsg) || 'Finish the activity on this slide to continue';
+    else if (last) hint = (TASKS.length && TASKS.every(function (t) { return done[t]; })) ? 'All done! 🎉' : '';
+    else hint = slideHasOpenTask(cur) ? 'Try the activity here, then press Next' : 'Ready! Press Next';
+    $('.t-hint', dock).textContent = hint;
+    pills.forEach(function (p, i) {
+      p.classList.toggle('here', i === cur);
+      if (i === cur) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current');
+      p.classList.toggle('locked', i > maxReached);
+      p.setAttribute('aria-disabled', i > maxReached ? 'true' : 'false');
+    });
+  }
+  function isFs() { return document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains('t-pseudo-fs'); }
+  function goTo(i) {
+    if (i < 0 || i >= slides.length || i > maxReached) return;
+    stopSpeech();
+    slides[cur].classList.remove('t-cur');
+    cur = i;
+    slides[cur].classList.add('t-cur');
+    updateNav();
+    if (root.classList.contains('t-all')) {
+      slides[cur].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (isFs()) {
+      root.scrollTop = 0;
+    } else {
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 10;
+      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    var pill = pills[cur];
+    steps.scrollLeft = pill.offsetLeft - steps.offsetLeft - 20;
+    reposition();
+  }
+  btnNext.addEventListener('click', function () {
+    if (!canLeave(cur)) return;
+    if (cur + 1 > maxReached) maxReached = cur + 1;
+    goTo(cur + 1);
+  });
+  btnPrev.addEventListener('click', function () { goTo(cur - 1); });
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-go], a.t-link') : null;
+    if (!t || !root.contains(t)) return;
+    var id = t.getAttribute('data-go') || (t.getAttribute('href') || '').replace(/^#/, '');
+    var i = slideIndex(id);
+    if (i < 0 && /^\d+$/.test(id)) i = parseInt(id, 10);
+    if (i < 0) return;
+    e.preventDefault();
+    if (i > maxReached) maxReached = i;
+    goTo(i);
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && root.classList.contains('t-pseudo-fs')) { pseudoFs(false); return; }
+    if (root.classList.contains('t-all')) return;
+    var r = root.getBoundingClientRect();
+    if (!isFs() && (r.bottom < 0 || r.top > window.innerHeight)) return;
+    if (e.key === 'ArrowRight') { if (canLeave(cur)) { if (cur + 1 > maxReached) maxReached = cur + 1; goTo(cur + 1); } }
+    else if (e.key === 'ArrowLeft') goTo(cur - 1);
+  });
+
+  /* show all / fullscreen */
+  var allBtn = $('.t-all-btn', bar), fsBtn = $('.t-fs-btn', bar);
+  allBtn.addEventListener('click', function () {
+    var on = !root.classList.contains('t-all');
+    root.classList.toggle('t-all', on);
+    allBtn.classList.toggle('on', on);
+    allBtn.textContent = on ? 'One slide at a time' : 'Show all slides';
+    goTo(cur);
+  });
+  function fsLabel() { fsBtn.textContent = isFs() ? '✕ Exit fullscreen' : '⛶ Fullscreen'; fsBtn.classList.toggle('on', isFs()); }
+  function pseudoFs(on) { root.classList.toggle('t-pseudo-fs', on); document.documentElement.style.overflow = on ? 'hidden' : ''; fsLabel(); setTimeout(placeDock, 50); }
+  fsBtn.addEventListener('click', function () {
+    if (isFs()) {
+      if (root.classList.contains('t-pseudo-fs')) pseudoFs(false);
+      else if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) { try { var r = req.call(root); if (r && r.catch) r.catch(function () { pseudoFs(true); }); } catch (err) { pseudoFs(true); } }
+      else pseudoFs(true);
+    }
+    setTimeout(fsLabel, 60);
+  });
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  /* ======================================================
+     LISTEN BUTTONS + VOICE
+     ====================================================== */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICON_RESTART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+  var tts = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var LABEL = tts ? 'Listen' : 'Explain';
+  var voice = null, rate = 1;
+
+  // mode: 'idle' | 'playing' | 'paused'
+  function setBtn(b, mode) {
+    b.classList.toggle('on', mode === 'playing');
+    if (mode === 'playing') { b.innerHTML = ICON_PAUSE + 'Pause'; b.title = 'Pause the explanation'; }
+    else if (mode === 'paused') { b.innerHTML = ICON_PLAY + 'Resume'; b.title = 'Continue from where you stopped'; }
+    else { b.innerHTML = ICON_PLAY + LABEL; b.title = 'Hear this slide explained by the teacher'; }
+    b.setAttribute('aria-label', b.title);
+    var rs = b.parentNode.querySelector('.t-restart');
+    if (rs) rs.classList.toggle('t-hide', mode === 'idle');
+  }
+  slides.forEach(function (s, i) {
+    var key = defs[i].id;
+    var head = null;
+    for (var c = 0; c < s.children.length; c++) if (s.children[c].classList.contains('sec-head')) { head = s.children[c]; break; }
+    if (!head) { head = el('div', 't-head'); s.insertBefore(head, s.firstChild); }
+    head.classList.add('t-has-listen');
+    s._tHead = head;
+    if (!L.explain || !L.explain[key]) return;
+    var wrap = el('span', 't-listen-wrap');
+    var b = el('button', 't-listen'); b.type = 'button'; b.setAttribute('data-say', key);
+    var rs = el('button', 't-listen t-restart', ICON_RESTART + 'Start over');
+    rs.type = 'button'; rs.title = 'Play the explanation from the beginning'; rs.setAttribute('aria-label', rs.title);
+    wrap.appendChild(b); wrap.appendChild(rs); head.appendChild(wrap);
+    setBtn(b, 'idle');
+  });
+
+  if (!tts) {
+    root.classList.add('t-no-tts');   // no voices: the explanation still plays as captions + annotations
+  } else {
+    /* Natural / neural voices first, then Online / Premium, then Google.
+       Inside each group: en-IN, then en-GB, then en-US. The choice is remembered. */
+    var VOICE_KEY = 'teacher-voice';
+    var voiceSel = $('.t-voice', bar), voiceWrap = $('.t-voice-wrap', bar);
+    var savedVoice = '';
+    try { savedVoice = window.localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+    var isNatural = function (v) { return /natural|neural|online|premium|enhanced|google/i.test(v.name); };
+    var scoreVoice = function (v) {
+      var lang = (v.lang || '').replace('_', '-').toLowerCase(), s = 0;
+      if (/natural|neural/i.test(v.name)) s += 100;
+      else if (/online|premium|enhanced/i.test(v.name)) s += 70;
+      else if (/google/i.test(v.name)) s += 50;
+      if (lang.indexOf('en-in') === 0) s += 30;
+      else if (lang.indexOf('en-gb') === 0) s += 15;
+      else if (lang.indexOf('en-us') === 0) s += 10;
+      return s;
+    };
+    var englishVoices = function () {
+      return (window.speechSynthesis.getVoices() || []).filter(function (v) {
+        return (v.lang || '').toLowerCase().indexOf('en') === 0;
+      }).sort(function (a, b) { return scoreVoice(b) - scoreVoice(a); });
+    };
+    var pickVoice = function () {
+      var vs = englishVoices();
+      if (!vs.length) { voiceWrap.classList.add('t-hide'); voice = null; return; }
+      voiceWrap.classList.remove('t-hide');
+      var html = '<option value="">Auto (best available)</option>';
+      vs.forEach(function (v) {
+        html += '<option value="' + esc(v.name) + '">' + (isNatural(v) ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+      });
+      voiceSel.innerHTML = html;
+      var chosen = null;
+      if (savedVoice) {
+        vs.forEach(function (v) { if (v.name === savedVoice) chosen = v; });
+        if (chosen) voiceSel.value = savedVoice;
+      }
+      voice = chosen || vs[0];
+    };
+    voiceSel.addEventListener('change', function () {
+      savedVoice = voiceSel.value;
+      try { window.localStorage.setItem(VOICE_KEY, savedVoice); } catch (e) {}
+      pickVoice();
+      stopSpeech();
+    });
+    pickVoice();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    else window.speechSynthesis.onvoiceschanged = pickVoice;
+    window.addEventListener('beforeunload', function () { window.speechSynthesis.cancel(); });
+  }
+  $('.t-rate', bar).addEventListener('change', function (e) { rate = parseFloat(e.target.value) || 1; });
+
+  /* ======================================================
+     THE PEN: circles, underlines, boxes, highlights, notes
+     ====================================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var inkItems = [], inkTimers = [];
+
+  function layerOf(card) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-ink')) return card.children[i];
+    var l = el('div', 't-ink'); l.setAttribute('aria-hidden', 'true');
+    card.appendChild(l);
+    return l;
+  }
+  function relRect(node, card) {
+    var r = node.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+  }
+  function parseLines(v) {
+    if (v === undefined || v === null) return null;
+    if (typeof v === 'number') return [v, v];
+    if (v.length === 2 && typeof v[0] === 'number') return [v[0], v[1]];
+    var m = String(v).split('-');
+    return [parseInt(m[0], 10), parseInt(m[1] || m[0], 10)];
+  }
+  /* rectangle of one line (or a range of lines) inside a <pre> */
+  function targetRect(item) {
+    var r = relRect(item.el, item.card);
+    if (!item.line) return r;
+    var cs = window.getComputedStyle(item.el);
+    var lh = parseFloat(cs.lineHeight);
+    if (isNaN(lh)) lh = parseFloat(cs.fontSize) * 1.25;
+    var pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+    var pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+    return { x: r.x + pl - 6, y: r.y + pt + (item.line[0] - 1) * lh - item.el.scrollTop, w: Math.max(40, r.w - 2 * pl + 12), h: (item.line[1] - item.line[0] + 1) * lh };
+  }
+  function topSafe() { return (isFs() ? root.getBoundingClientRect().top : 0) + steps.offsetHeight + 12; }
+  function bottomSafe() { return window.innerHeight - dock.offsetHeight - 24; }
+  function ensureVisible(card, rr) {
+    var c = card.getBoundingClientRect(), top = c.top + rr.y, bottom = top + rr.h;
+    if (top >= topSafe() && bottom <= bottomSafe()) return;
+    var target = top - (topSafe() + bottomSafe()) / 2 + Math.min(rr.h, 200) / 2;
+    if (isFs()) root.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+    else window.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function typeInto(node, text, timers) {
+    var t = node.querySelector('.t'), r = node.querySelector('.r'), i = 0;
+    if (reduced) { t.textContent = text; r.textContent = ''; return; }
+    var iv = setInterval(function () {
+      i += 1;
+      t.textContent = text.slice(0, i);
+      r.textContent = text.slice(i);
+      if (i >= text.length) clearInterval(iv);
+    }, 28);
+    if (timers) timers.push(iv);
+  }
+  // hand-drawn shapes (slightly wobbly, ends overlap like a real pen)
+  function circlePath(W, H) {
+    var cx = W / 2, cy = H / 2, rx = W / 2 - 3, ry = H / 2 - 3, d = '', n = 60, a0 = -2.3, a1 = a0 + Math.PI * 2 + 0.45;
+    for (var i = 0; i <= n; i++) {
+      var t = a0 + (a1 - a0) * i / n, k = 1 + 0.03 * Math.sin(3 * t) + 0.06 * i / n;
+      d += (i ? 'L' : 'M') + (cx + rx * k * Math.cos(t)).toFixed(1) + ',' + (cy + ry * k * Math.sin(t)).toFixed(1);
+    }
+    return d;
+  }
+  function boxPath(W, H) { return 'M3,5 L' + (W - 4) + ',2 L' + (W - 1) + ',' + (H - 4) + ' L4,' + (H - 1) + ' L1,6 L' + Math.min(30, W / 3) + ',3'; }
+  function underPath(W) { return 'M2,6 Q' + (W * 0.45) + ',11 ' + (W - 2) + ',3'; }
+
+  function place(item) {
+    if (!item.el.getBoundingClientRect().width) { item.node.style.display = 'none'; return; }
+    var r = targetRect(item);
+    item.node.style.display = '';
+    if (item.kind === 'n') { placeNote(item, r); return; }
+    var px = { c: 12, b: 7, u: 2, h: 3 }[item.kind], py = { c: 9, b: 6, u: 0, h: 1 }[item.kind];
+    var W = r.w + 2 * px, H = r.h + 2 * py, top = r.y - py;
+    if (item.kind === 'u') { H = 12; top = r.y + r.h - 3; }
+    var svg = item.node, sh = item.shape;
+    svg.style.left = (r.x - px) + 'px';
+    svg.style.top = top + 'px';
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    if (item.kind === 'h') {
+      sh.setAttribute('width', W); sh.setAttribute('height', H); sh.setAttribute('rx', 3);
+    } else {
+      sh.setAttribute('d', item.kind === 'c' ? circlePath(W, H) : item.kind === 'b' ? boxPath(W, H) : underPath(W));
+    }
+    if (!item.drawn && item.kind !== 'h' && !reduced) {
+      var len = sh.getTotalLength ? sh.getTotalLength() : 0;
+      if (len) {
+        sh.style.strokeDasharray = len;
+        sh.style.strokeDashoffset = len;
+        sh.getBoundingClientRect();
+        sh.style.transition = 'stroke-dashoffset .7s ease';
+        sh.style.strokeDashoffset = '0';
+        setTimeout(function () { sh.style.strokeDasharray = 'none'; sh.style.transition = ''; }, 800);
+      }
+    }
+    item.drawn = true;
+  }
+  function placeNote(item, r) {
+    var n = item.node, nw = n.offsetWidth, nh = n.offsetHeight, cw = item.card.clientWidth, pos = item.pos, Lx, T;
+    if (pos === 'right' && r.x + r.w + 14 + nw > cw - 6) pos = 'below';     // no room on the right
+    if (pos === 'right') { Lx = r.x + r.w + 14; T = r.y + r.h / 2 - nh / 2; }
+    else if (pos === 'above') { Lx = r.x; T = r.y - nh - 10; }
+    else if (pos === 'tr') { Lx = r.x + r.w - nw - 10; T = r.y + 8; }
+    else if (pos === 'br') { Lx = r.x + r.w - nw - 10; T = r.y + r.h - nh - 8; }
+    else { Lx = r.x; T = r.y + r.h + 10; }
+    Lx = Math.max(6, Math.min(Lx, cw - nw - 6));
+    T = Math.max(4, T);
+    n.style.left = Lx + 'px';
+    n.style.top = T + 'px';
+  }
+  function findTarget(sel, card, what) {
+    var node = null;
+    try { node = (card && card.querySelector(sel)) || root.querySelector(sel); } catch (e) { node = null; }
+    if (!node || !node.getBoundingClientRect().width) { warn(what, sel); return null; }
+    return node;
+  }
+  /* is the first solid background behind this element dark? (decides the highlighter style) */
+  function onDark(node) {
+    for (var n = node; n && n.nodeType === 1; n = n.parentNode) {
+      var c = window.getComputedStyle(n).backgroundColor || '', m, rgb = null, a = 1;
+      if ((m = c.match(/rgba?\(([^)]+)\)/))) { m = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); rgb = m.slice(0, 3); if (m.length > 3) a = m[3]; }
+      else if ((m = c.match(/color\(srgb ([^)]+)\)/))) { m = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); rgb = [m[0] * 255, m[1] * 255, m[2] * 255]; if (m.length > 3) a = m[3]; }
+      if (rgb && a > 0.5) return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.45;
+    }
+    return false;
+  }
+  /* record what each mark points at (used by the tests and handy when debugging) */
+  function tag(node, kind, sel, line) {
+    node.setAttribute('data-kind', kind);
+    node.setAttribute('data-for', sel);
+    var ln = parseLines(line);
+    if (ln) node.setAttribute('data-line', ln[0] + '-' + ln[1]);
+  }
+  function addMark(kind, sel, line, card) {
+    var node = findTarget(sel, card, kind);
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn(kind + ', outside any slide', sel); return; }
+    var svg = document.createElementNS(SVGNS, 'svg');
+    var sh = document.createElementNS(SVGNS, kind === 'h' ? 'rect' : 'path');
+    if (kind === 'h') { sh.setAttribute('class', 'hl'); if (onDark(node)) svg.setAttribute('class', 'on-dark'); }
+    tag(svg, kind, sel, line);
+    svg.appendChild(sh);
+    layerOf(c).appendChild(svg);
+    var item = { el: node, node: svg, shape: sh, kind: kind, card: c, drawn: false, line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+  }
+  function addNote(text, sel, pos, line, card) {
+    var node = findTarget(sel, card, 'note');
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn('note, outside any slide', sel); return; }
+    var n = el('div', 't-sticky', '<span class="t"></span><span class="r"></span>');
+    tag(n, 'n', sel, line);
+    n.querySelector('.r').textContent = text;
+    layerOf(c).appendChild(n);
+    var item = { el: node, node: n, kind: 'n', card: c, pos: pos || 'below', line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+    typeInto(n, text, inkTimers);
+  }
+  function clearInk(card) {
+    inkTimers.forEach(clearInterval); inkTimers = [];
+    inkItems = inkItems.filter(function (it) {
+      if (card && it.card !== card) return true;
+      if (it.node.parentNode) it.node.parentNode.removeChild(it.node);
+      return false;
+    });
+  }
+  function reposition() { inkItems.forEach(place); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { reposition(); });
+    slides.forEach(function (s) { ro.observe(s); });
+  }
+  // a scrolling box inside a slide (wide table, long code) moves its marks too
+  slides.forEach(function (s) { s.addEventListener('scroll', reposition, true); });
+  window.addEventListener('resize', reposition);
+
+  /* ---------- the chalkboard ---------- */
+  function boardOf(card, create) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-board')) return card.children[i];
+    if (!create) return null;
+    var b = el('div', 't-board');
+    b.setAttribute('role', 'note');
+    b.setAttribute('aria-label', 'Teacher notes');
+    var head = card._tHead;
+    if (head && head.parentNode === card) card.insertBefore(b, head.nextSibling); else card.insertBefore(b, card.firstChild);
+    return b;
+  }
+  function boardWrite(card, text, title) {
+    var b = boardOf(card, true);
+    var line = el('div', title ? 'bt' : 'bl', '<span class="t"></span><span class="r"></span>');
+    line.querySelector('.r').textContent = text;
+    b.appendChild(line);
+    var br = relRect(b, card);
+    ensureVisible(card, { x: br.x, y: br.y, w: br.w, h: Math.min(br.h, 160) });
+    typeInto(line, text, null);
+  }
+
+  /* ---------- teacher actions ---------- */
+  function openAcc(card, i) {
+    $$('.t-acc-btn', card).forEach(function (b, k) {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      if ((k === i && !open) || (k !== i && open)) b.click();
+    });
+  }
+  function openHs(card, i) {
+    var b = $$('.t-hs', card)[i];
+    if (b) b.click(); else warn('hotspot', i);
+  }
+  function openTab(card, sel) {
+    var b = findTarget(sel, card, 'tab');
+    if (b && !b.classList.contains('on') && b.getAttribute('aria-selected') !== 'true') b.click();
+  }
+  function runActs(acts, card) {
+    var marks = false, keep = false, i, a;
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.c || a.u || a.b || a.h || a.n) marks = true;
+      if (a.keep) keep = true;
+    }
+    if (marks && !keep) clearInk(card);
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.tab) openTab(card, a.tab);
+      if ('acc' in a) openAcc(card, a.acc);
+      if ('hs' in a) openHs(card, a.hs);
+    }
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.wt) boardWrite(card, a.wt, true);
+      if (a.w) boardWrite(card, a.w, false);
+      if (a.c) addMark('c', a.c, a.line, card);
+      if (a.u) addMark('u', a.u, a.line, card);
+      if (a.b) addMark('b', a.b, a.line, card);
+      if (a.h) addMark('h', a.h, a.line, card);
+      if (a.n) addNote(a.n, a.at, a.p, a.line, card);
+    }
+  }
+
+  /* ======================================================
+     THE PLAYER: one sentence at a time, in step with the pen
+     ====================================================== */
+  var play = { token: 0, key: null, btn: null, timer: null, u: null };
+  var placeOf = {};   // per slide: { i: sentence to continue from }
+
+  function halt() {
+    play.token++;
+    if (tts) window.speechSynthesis.cancel();
+    clearTimeout(play.timer);
+  }
+  // Pause keeps the place, the pen marks and the chalkboard.
+  function pausePlayer() {
+    if (!play.key) return;
+    halt();
+    setBtn(play.btn, 'paused');
+    capText.textContent = '⏸ Paused. Press Resume to continue, or Start over to begin again.';
+    play.key = null;
+    play.btn = null;
+  }
+  // Leaving the slide pauses it; the place is remembered for when the student comes back.
+  stopSpeech = function () { pausePlayer(); cap.classList.remove('show'); };
+
+  function say(text, cb) {
+    var fired = false, wd = null;
+    function finished() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    var est = text.length * 70 / rate;
+    if (!tts) { wd = setTimeout(finished, Math.max(1800, est)); return; }   // silent mode: captions only
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-IN'; }
+    u.rate = rate;
+    u.onend = finished;
+    u.onerror = finished;
+    play.u = u;                                // keep a reference so the browser doesn't drop it
+    window.speechSynthesis.speak(u);
+    wd = setTimeout(finished, est * 2.5 + 6000);  // watchdog in case "end" never fires
+  }
+
+  // resuming = true: the interrupted sentence's marks are already on screen, so don't draw them twice
+  function runFrom(key, btn, resuming) {
+    halt();
+    var my = play.token, items = L.explain[key] || [], card = slideOf(btn), st = placeOf[key], first = true;
+    play.key = key;
+    play.btn = btn;
+    setBtn(btn, 'playing');
+    cap.classList.add('show');
+    function next() {
+      if (my !== play.token) return;
+      if (st.i >= items.length) { finish(); return; }
+      var it = items[st.i];
+      var text = typeof it === 'string' ? it : it[0];
+      var acts = typeof it === 'string' ? [] : it.slice(1);
+      capText.textContent = text;
+      if (!(resuming && first)) runActs(acts, card);
+      first = false;
+      say(text, function () {
+        if (my !== play.token) return;
+        st.i++;
+        play.timer = setTimeout(next, SENTENCE_GAP);
+      });
+    }
+    function finish() {
+      delete placeOf[key];
+      setBtn(btn, 'idle');
+      play.key = null;
+      play.btn = null;
+      capText.textContent = '✓ That is the end of this explanation. Press ' + LABEL + ' to hear it again.';
+      play.timer = setTimeout(function () {
+        if (my === play.token) { cap.classList.remove('show'); clearInk(card); }
+      }, 4000);
+    }
+    next();
+  }
+  function startOver(key, btn) {
+    pausePlayer();
+    var card = slideOf(btn), old = boardOf(card, false);
+    clearInk(card);
+    if (old) old.parentNode.removeChild(old);
+    placeOf[key] = { i: 0 };
+    runFrom(key, btn, false);
+  }
+  $$('.t-listen-wrap').forEach(function (wrap) {
+    var b = wrap.querySelector('.t-listen:not(.t-restart)'), rs = wrap.querySelector('.t-restart');
+    var key = b.getAttribute('data-say');
+    b.addEventListener('click', function () {
+      if (play.btn === b) { pausePlayer(); return; }                          // playing → pause
+      if (placeOf[key]) { pausePlayer(); runFrom(key, b, true); return; }    // paused → resume
+      startOver(key, b);                                                      // idle → start
+    });
+    rs.addEventListener('click', function () { startOver(key, b); });
+  });
+
+  /* ======================================================
+     ACTIVITIES
+     ====================================================== */
+  function header(m, d) {
+    if (!d.title) return;
+    m.appendChild(el('div', 't-act-title', (d.tag ? '<span>' + esc(d.tag) + '</span>' : '') + d.title));
+    if (d.intro) m.appendChild(el('div', 't-act-intro', d.intro));
+  }
+  function fbBox() { var f = el('div', 't-fb'); f.setAttribute('aria-live', 'polite'); return f; }
+  function codeLines(lines) {
+    return '<div class="t-code">' + lines.map(function (l) {
+      var cls = typeof l === 'string' ? '' : (l[1] || ''), txt = typeof l === 'string' ? l : l[0];
+      return '<span class="ln' + (cls ? ' ' + cls : '') + '">' + (txt ? esc(txt) : ' ') + '</span>';
+    }).join('') + '</div>';
+  }
+
+  var BUILD = {};
+
+  /* Unscored warm-up question: feedback for each option, try again until right. */
+  BUILD.warmup = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-warm-body', d.html));
+    m.appendChild(el('div', 't-ask', d.q));
+    var opts = el('div', 't-opts'), fb = fbBox();
+    d.options.forEach(function (o, i) {
+      var b = el('button', 't-opt', '<span class="lt">' + LETTERS[i] + '</span><span>' + o.t + '</span>');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        b.classList.add(o.ok ? 'right' : 'wrong');
+        fb.className = 't-fb show ' + (o.ok ? 'ok' : 'bad');
+        fb.innerHTML = (o.ok ? '✓ ' : '✗ ') + o.why + (o.ok ? '' : ' Try again!');
+        if (o.ok) { $$('.t-opt', opts).forEach(function (x) { x.disabled = true; }); markDone(key); }
+      });
+      opts.appendChild(b);
+    });
+    m.appendChild(opts); m.appendChild(fb);
+  };
+
+  /* Accordion of concepts: counts how many cards have been opened. */
+  BUILD.accordion = function (m, d, key) {
+    header(m, d);
+    var seen = 0, n = d.cards.length, count = el('div', 't-count', 'Opened 0 of ' + n);
+    count.setAttribute('aria-live', 'polite');
+    d.cards.forEach(function (c, i) {
+      var box = el('div', 't-acc');
+      var pid = P + '-' + key + '-p' + i;
+      var b = el('button', 't-acc-btn', '<span class="ico">' + esc(c.ico || String(i + 1)) + '</span><span>' + c.title + (c.sub ? '<span class="sub">' + c.sub + '</span>' : '') + '</span><span class="chev" aria-hidden="true">▾</span>');
+      b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', pid);
+      var panel = el('div', 't-acc-panel', c.html); panel.id = pid;
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+        panel.classList.toggle('open', !open);
+        if (!open && !b.classList.contains('seen')) {
+          b.classList.add('seen'); seen++;
+          count.textContent = 'Opened ' + seen + ' of ' + n + (seen === n ? ' ✓ Great, you have opened every card!' : '');
+          if (seen === n) markDone(key);
+        }
+      });
+      box.appendChild(b); box.appendChild(panel); m.appendChild(box);
+    });
+    m.appendChild(count);
+  };
+
+  /* Hotspots: clickable items that reveal a detail panel. */
+  BUILD.hotspots = function (m, d, key) {
+    header(m, d);
+    var grid = el('div', 't-hs-grid'), detail = el('div', 't-hs-detail', '<p class="empty">' + (d.empty || '👆 Tap an item above to see the details.') + '</p>');
+    detail.setAttribute('aria-live', 'polite');
+    var seen = {}, cnt = 0, n = d.items.length, count = el('div', 't-count', 'Explored 0 of ' + n);
+    d.items.forEach(function (h, i) {
+      var b = el('button', 't-hs', (h.em ? '<span class="em" aria-hidden="true">' + h.em + '</span>' : '') + h.label);
+      b.type = 'button'; b.setAttribute('data-h', i);
+      b.addEventListener('click', function () {
+        $$('.t-hs', grid).forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active', 'seen');
+        detail.innerHTML = (h.pills || []).map(function (p, k) { return '<span class="t-pill' + (k === 0 ? ' acc' : '') + '">' + p + '</span>'; }).join('') +
+          '<div class="ttl">' + h.title + '</div>' + h.html;
+        if (!seen[i]) {
+          seen[i] = true; cnt++;
+          count.textContent = 'Explored ' + cnt + ' of ' + n + (cnt === n ? ' ✓ Nice work!' : '');
+          if (cnt === n) markDone(key);
+        }
+      });
+      grid.appendChild(b);
+    });
+    m.appendChild(grid); m.appendChild(detail); m.appendChild(count);
+  };
+
+  /* Predict, then reveal: guess first, then see the result and why. */
+  BUILD.predict = function (m, d, key) {
+    header(m, d);
+    var S = d.steps, i = 0, ans = {};
+    var box = el('div', 't-stepper');
+    box.innerHTML = '<div class="t-st-top"><span class="t-st-label"></span><span class="t-dots" aria-hidden="true"></span></div>' +
+      '<div class="t-st-prompt"></div><div class="t-st-q"></div><div class="t-pchips"></div>' +
+      '<div class="t-out"><div class="t-st-print"></div><div class="t-fb show" aria-live="polite"></div></div>' +
+      '<div class="t-row"><button class="t-btn ghost t-st-prev" type="button">← Back</button><button class="t-btn t-st-next" type="button">Next →</button></div>';
+    m.appendChild(box);
+    var dots = $('.t-dots', box);
+    S.forEach(function () { dots.appendChild(document.createElement('i')); });
+    function render() {
+      var s = S[i];
+      $('.t-st-label', box).textContent = 'Step ' + (i + 1) + ' of ' + S.length;
+      $('.t-st-prompt', box).innerHTML = codeLines(s.prompt);
+      $('.t-st-q', box).innerHTML = s.q || d.q || 'What happens?';
+      $$('i', dots).forEach(function (dt, k) { dt.className = k === i ? 'cur' : (ans[k] !== undefined ? 'ans' : ''); });
+      var chips = $('.t-pchips', box);
+      chips.innerHTML = '';
+      s.options.forEach(function (o, oi) {
+        var c = el('button', 't-pchip', esc(o)); c.type = 'button';
+        if (ans[i] !== undefined) {
+          c.disabled = true;
+          if (oi === s.a) c.classList.add('right'); else if (oi === ans[i]) c.classList.add('wrong');
+        }
+        c.addEventListener('click', function () { answer(oi); });
+        chips.appendChild(c);
+      });
+      var out = $('.t-out', box);
+      if (ans[i] === undefined) out.classList.remove('show');
+      else {
+        $('.t-st-print', box).innerHTML = codeLines(s.out);
+        var ok = ans[i] === s.a, f = $('.t-fb', out);
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Spot on! ' : '✗ You picked <b>' + esc(s.options[ans[i]]) + '</b>. ') + s.why;
+        out.classList.add('show');
+      }
+      $('.t-st-prev', box).disabled = i === 0;
+      $('.t-st-next', box).textContent = i === S.length - 1 ? 'Back to start ↺' : 'Next →';
+    }
+    function answer(oi) {
+      if (ans[i] !== undefined) return;
+      ans[i] = oi; render();
+      if (Object.keys(ans).length === S.length) markDone(key);
+    }
+    $('.t-st-prev', box).addEventListener('click', function () { if (i > 0) { i--; render(); } });
+    $('.t-st-next', box).addEventListener('click', function () { i = (i + 1) % S.length; render(); });
+    render();
+  };
+
+  /* Matching: drop-downs with right/wrong feedback, a hint for each wrong row,
+     a running score and a reset button. mode 'check' waits for a Check button. */
+  BUILD.match = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-match-body', d.html));
+    if (d.ask) m.appendChild(el('div', 't-ask', d.ask));
+    var box = el('div', 't-match'), row = el('div', 't-row'), fb = fbBox();
+    var score = el('span', 't-score'); score.setAttribute('aria-live', 'polite');
+    var check = d.mode === 'check';
+    var checkBtn = el('button', 't-btn', d.checkLabel || 'Check my answers'); checkBtn.type = 'button';
+    var reset = el('button', 't-btn ghost', '↺ Start again'); reset.type = 'button';
+    if (check) row.appendChild(checkBtn);
+    row.appendChild(score); row.appendChild(reset);
+    m.appendChild(box); m.appendChild(row); m.appendChild(fb);
+    function build() {
+      box.innerHTML = '';
+      d.items.forEach(function (it, i) {
+        var opts = it.options || d.options;
+        var r = el('div', 't-mrow');
+        r.setAttribute('data-i', i);
+        r.innerHTML = '<span class="val">' + it.v + '</span>' +
+          '<select class="t-sel" aria-label="' + esc(it.label || el('div', '', it.v).textContent) + '"><option value="">' + (d.placeholder || 'Choose…') + '</option>' +
+          opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>' +
+          '<span class="st" aria-hidden="true"></span><span class="hint"></span>';
+        if (!check) r.querySelector('select').addEventListener('change', judgeAll);
+        box.appendChild(r);
+      });
+      score.textContent = check ? '' : '0 of ' + d.items.length + ' correct';
+      fb.className = 't-fb';
+    }
+    function judge(r, it) {
+      var v = r.querySelector('select').value, st = r.querySelector('.st'), hint = r.querySelector('.hint');
+      r.classList.remove('right', 'wrong');
+      if (!v) { st.textContent = ''; hint.textContent = ''; return null; }
+      var ok = v === it.a;
+      r.classList.add(ok ? 'right' : 'wrong');
+      st.textContent = ok ? '✓' : '✗';
+      hint.innerHTML = ok ? ('Correct! ' + it.why) : ('Hint: ' + it.hint);
+      return ok;
+    }
+    function judgeAll() {
+      var right = 0, answered = 0;
+      $$('.t-mrow', box).forEach(function (r) {
+        var res = judge(r, d.items[+r.getAttribute('data-i')]);
+        if (res !== null) answered++;
+        if (res) right++;
+      });
+      score.textContent = right + ' of ' + d.items.length + ' correct';
+      if (right === d.items.length) {
+        fb.className = 't-fb show ok';
+        fb.innerHTML = '🎉 ' + (d.doneText || 'All correct!');
+        markDone(key);
+      } else if (answered === d.items.length || check) {
+        fb.className = 't-fb show ' + (check && answered < d.items.length ? 'info' : 'bad');
+        fb.innerHTML = check && answered < d.items.length ? 'Choose an answer for every row, then check again.' : 'Good try! Read the hints on the red rows, change your answers and check again.';
+      } else fb.className = 't-fb';
+    }
+    checkBtn.addEventListener('click', judgeAll);
+    reset.addEventListener('click', build);
+    build();
+  };
+
+  /* Final scored quiz: pass mark, unanswered warning, explanation for every
+     question, score ring, pass/fail message, review links and retry. */
+  BUILD.quiz = function (m, d, key) {
+    header(m, d);
+    var Q = d.questions, PASS = d.pass || Math.ceil(Q.length * 0.7), picks = {}, submitted = false;
+    var res = el('div', 't-result'); res.setAttribute('aria-live', 'polite');
+    var list = el('div', 't-quiz'), warnBox = el('div', 't-fb bad'); warnBox.setAttribute('aria-live', 'polite');
+    var row = el('div', 't-row');
+    var submit = el('button', 't-btn t-quiz-submit', 'Submit answers'); submit.type = 'button';
+    var retry = el('button', 't-btn ghost t-hide', '↺ Try the quiz again'); retry.type = 'button';
+    row.appendChild(submit); row.appendChild(retry);
+    m.appendChild(res); m.appendChild(list); m.appendChild(warnBox); m.appendChild(row);
+    function render() {
+      list.innerHTML = '';
+      Q.forEach(function (item, qi) {
+        var q = el('div', 't-q');
+        q.innerHTML = '<div class="t-q-n">Question ' + (qi + 1) + ' of ' + Q.length + '</div><div class="t-q-t">' + item.q + '</div>' +
+          '<div class="t-opts" role="group" aria-label="Question ' + (qi + 1) + '">' + item.o.map(function (o, oi) {
+            return '<button type="button" class="t-opt" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="false"><span class="lt">' + LETTERS[oi] + '</span><span>' + o + '</span></button>';
+          }).join('') + '</div><div class="t-fb" aria-live="polite"></div>';
+        list.appendChild(q);
+      });
+      $$('.t-opt', list).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (submitted) return;
+          var qi = +b.getAttribute('data-q');
+          picks[qi] = +b.getAttribute('data-o');
+          $$('.t-opt[data-q="' + qi + '"]', list).forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
+          warnBox.className = 't-fb bad';
+        });
+      });
+    }
+    submit.addEventListener('click', function () {
+      var missing = [];
+      Q.forEach(function (_, i) { if (!(i in picks)) missing.push(i + 1); });
+      if (missing.length) {
+        warnBox.className = 't-fb bad show';
+        warnBox.innerHTML = 'Please answer every question first. Still unanswered: <b>' + missing.join(', ') + '</b>.';
+        return;
+      }
+      submitted = true;
+      var score = 0, review = {};
+      $$('.t-q', list).forEach(function (qd, qi) {
+        var item = Q[qi], pick = picks[qi], ok = pick === item.a;
+        if (ok) score++; else if (item.review) review[item.review] = true;
+        $$('.t-opt', qd).forEach(function (b) {
+          var oi = +b.getAttribute('data-o');
+          b.disabled = true; b.classList.remove('sel');
+          if (oi === item.a) b.classList.add('right'); else if (oi === pick) b.classList.add('wrong');
+        });
+        var f = qd.querySelector('.t-fb');
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. The right answer is <b>' + LETTERS[item.a] + '</b>. ') + item.why;
+      });
+      var pass = score >= PASS, pct = Math.round(score / Q.length * 100);
+      var links = Object.keys(review).map(function (id) {
+        var i = slideIndex(id);
+        return '<a class="t-link" href="#' + esc(id) + '">' + (i >= 0 ? esc(defs[i].label) : esc(id)) + '</a>';
+      });
+      res.className = 't-result show ' + (pass ? 'pass' : 'fail');
+      res.innerHTML = '<div class="t-ring" style="--pct:' + pct + '%"><span>' + score + '/' + Q.length + '</span></div>' +
+        '<div class="big">' + (pass ? 'You passed! 🎉' : 'Not yet. Keep going! 💪') + '</div>' +
+        '<p class="t-rp">' + (pass
+          ? (score === Q.length ? 'A perfect score! Excellent work.' : 'Great job. You scored ' + pct + '%. Read the feedback below to learn from any mistakes.')
+          : 'You scored ' + score + ' out of ' + Q.length + '. You need ' + PASS + ' to pass. Read the feedback under each question, then try again.') + '</p>' +
+        (links.length ? '<p class="t-rp">📖 Worth a quick review: ' + links.join(', ') + '</p>' : '');
+      markDone(key);
+      submit.classList.add('t-hide');
+      retry.classList.remove('t-hide');
+      res.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+    retry.addEventListener('click', function () {
+      picks = {}; submitted = false;
+      res.className = 't-result';
+      retry.classList.add('t-hide');
+      submit.classList.remove('t-hide');
+      render();
+      m.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    render();
+  };
+
+  /* Learning goals: each goal ticks itself when its activity is finished. */
+  function buildGoals(m) {
+    var box = el('div', 't-goals');
+    (L.goals || []).forEach(function (g) {
+      var d = el('div', 't-goal', '<span class="t-tick" aria-hidden="true">✓</span><div>' + g.t + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</div>');
+      if (g.act) d.setAttribute('data-for', g.act);
+      if (g.id) d.id = g.id;
+      box.appendChild(d);
+    });
+    m.appendChild(box);
+  }
+
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') { buildGoals(m); return; }
+    var d = L.activities && L.activities[k];
+    if (!d) return;
+    if (!BUILD[d.type]) { if (window.console) console.warn('teacher: unknown activity type', d.type); return; }
+    BUILD[d.type](m, d, k);
+  });
+
+  /* lesson-complete banner on the last slide */
+  if (L.doneText) {
+    var banner = el('div', 't-done', L.doneText);
+    banner.setAttribute('role', 'status');
+    var last = slides[slides.length - 1];
+    last.appendChild(banner);
+  }
+
+  /* ---------- start ---------- */
+  slides[0].classList.add('t-cur');
+  placeDock();
+  updateProgress();
+  updateNav();
+})();
+//]]>
+</script>

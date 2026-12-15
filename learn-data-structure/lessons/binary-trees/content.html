@@ -1,0 +1,169 @@
+<!-- BINARY TREES: lesson content. Built into binary-trees.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="bt-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>Binary trees: count the nodes, find the height</h1>
+  <p>Data Structures with Python &middot; Build trees, let the page classify them, then use the calculator to see why each formula works.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="bt-s1"><span class="ov-n">1</span><b>What is a binary tree?</b><small>A hierarchical, non-linear structure where every node has at most…</small></button>
+    <button class="ov" data-go="bt-s2"><span class="ov-n">2</span><b>Classifier lab</b><small>Tap a dashed + to add a node.</small></button>
+    <button class="ov" data-go="bt-s3"><span class="ov-n">3</span><b>Formula lab</b><small>Choose a tree type, then ask either "I know the height" or "I know…</small></button>
+    <button class="ov" data-go="bt-s4"><span class="ov-n">4</span><b>Where the formulas come from</b><small>Pick a result, then reveal the proof one step at a time.</small></button>
+    <button class="ov" data-go="bt-s5"><span class="ov-n">5</span><b>Cheat sheet</b><small>Height in edges, non-empty tree.</small></button>
+    <button class="ov" data-go="bt-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="bt-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>A knockout cricket tournament</h2></div></div>
+  <p>Eight college teams play a knockout tournament. In every match two teams play, the loser goes home, and the winner moves to the next round, until one champion is left.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🏏 Round 1</h4><p>8 teams play in pairs.</p></div>
+    <div class="mini"><h4>🏆 Final</h4><p>The last two teams play for the cup.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="bt-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS A BINARY TREE? ======================= -->
+<section class="sec page" id="bt-s1" data-label="What is it" data-sub="What is a binary tree?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is a binary tree?</h2></div></div>
+  
+  <p class="sub">A hierarchical, non-linear structure where every node has at most two children: a left child and a right child. It may also be empty.</p>
+  <ul class="n">
+    <li>A node may have 0, 1 or 2 children. A node with no children is a <b>leaf</b>. The topmost node is the <b>root</b>.</li>
+    <li>A tree with n nodes (n &ge; 1) has exactly n &minus; 1 edges.</li>
+    <li><b>Conventions used here:</b> root is at level 0. <b>Height h</b> = edges on the longest root-to-leaf path, so a lone root has h = 0 and a tree has h + 1 levels. Some books count levels instead; use the toggle in the Formula lab to switch.</li>
+    <li>N = total number of nodes. Level i can hold at most <b>2<sup>i</sup></b> nodes, because the maximum doubles at each level.</li>
+  </ul>
+  <div class="a-grid" style="margin-top:14px"><div class="a-card info">
+    <div><span class="badge y">Full</span>Every node has 0 or 2 children. Never exactly one.</div>
+    <div><span class="badge y">Complete</span>Every level is full except possibly the last, which is filled left to right.</div>
+    <div><span class="badge y">Perfect</span>Every internal node has 2 children and all leaves are on one level.</div></div>
+    <div class="a-card info"><div>Perfect &#8658; full and complete.</div><div>Full and complete together do <b>not</b> always give perfect. Try it in the lab.</div></div></div>
+  <div class="t-act" data-act="basics"></div>
+</section>
+
+<!-- ======================= 2. CLASSIFIER LAB ======================= -->
+<section class="sec page" id="bt-s2" data-label="Classifier" data-sub="Classifier lab">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Classifier lab</h2></div></div>
+  
+  <p class="sub">Tap a dashed + to add a node. Tap a node to remove it and everything below it. The page classifies your tree instantly.</p>
+  <div class="row" id="pre"></div>
+  <div class="a-grid">
+    <div class="a-card"><svg class="t" id="bsv" viewBox="0 0 800 300"></svg>
+      <div class="legend">Numbers are level-order positions: the children of position k are 2k and 2k+1.</div></div>
+    <div class="a-card info" id="cls"></div>
+  </div>
+  <div class="a-card" style="margin-top:12px"><b>Nodes per level</b> (filled / maximum 2<sup>i</sup>)<div id="lvl"></div></div>
+  <ul class="n"><li><b>Trick:</b> a tree is <b>complete</b> exactly when its filled positions are 1, 2, 3 ... N with no gaps. That is why complete trees fit neatly into arrays (heaps).</li></ul>
+  <div class="t-act" data-act="cls"></div>
+</section>
+
+<!-- ======================= 3. FORMULA LAB ======================= -->
+<section class="sec page" id="bt-s3" data-label="Formula lab" data-sub="Formula lab">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Formula lab</h2></div></div>
+  
+  <p class="sub">Choose a tree type, then ask either "I know the height" or "I know the number of nodes".</p>
+  <div class="row" id="ctype"></div>
+  <div class="row" id="cmode"></div>
+  <div class="row"><label><span id="clab">Height h</span> <input type="number" id="cv" value="3" min="0" max="2000"></label>
+    <button class="b" id="cconv">Height counted in: edges</button></div>
+  <div class="res" id="cres"></div>
+  <div class="two" id="cdraw"><div class="a-card"><b>Fewest nodes</b><svg class="t" id="cmin"></svg></div><div class="a-card"><b>Most nodes</b><svg class="t" id="cmax"></svg></div></div>
+  <ul class="n"><li>Max nodes for height h: 1 + 2 + 4 + &hellip; + 2<sup>h</sup> = 2<sup>h+1</sup> &minus; 1 (geometric series).</li>
+  <li>Min nodes: general h + 1 (a chain) &middot; full 2h + 1 (a spine with one leaf hanging off each internal node) &middot; complete 2<sup>h</sup> (levels 0 to h&minus;1 full, plus one node at level h) &middot; perfect 2<sup>h+1</sup> &minus; 1.</li></ul>
+  <div class="t-act" data-act="calc"></div>
+</section>
+
+<!-- ======================= 4. WHERE THE FORMULAS COME FROM ======================= -->
+<section class="sec page" id="bt-s4" data-label="Proofs" data-sub="Where the formulas come from">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Where the formulas come from</h2></div></div>
+  
+  <p class="sub">Pick a result, then reveal the proof one step at a time. Try to guess the next line before you click.</p>
+  <div class="row" id="dtop"></div>
+  <div class="a-card" id="dbox"></div>
+  <div class="row"><button class="b pri" id="dnext">Next step</button><button class="b" id="dall">Show all</button><button class="b" id="dreset">Restart</button></div>
+  <div class="t-act" data-act="proof"></div>
+</section>
+
+<!-- ======================= 5. CHEAT SHEET ======================= -->
+<section class="sec page" id="bt-s5" data-label="Cheat sheet" data-sub="Cheat sheet">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Cheat sheet</h2></div></div>
+  
+  <p class="sub">Height in edges, non-empty tree.</p>
+  <div class="wrap"><table><tr><th>Property</th><th>General</th><th>Full</th><th>Complete</th><th>Perfect</th></tr>
+  <tr><td>Max nodes at level i</td><td>2<sup>i</sup></td><td>2<sup>i</sup></td><td>2<sup>i</sup></td><td>2<sup>i</sup> (exactly)</td></tr>
+  <tr><td>Max nodes, height h</td><td>2<sup>h+1</sup>&minus;1</td><td>2<sup>h+1</sup>&minus;1</td><td>2<sup>h+1</sup>&minus;1</td><td>2<sup>h+1</sup>&minus;1</td></tr>
+  <tr><td>Min nodes, height h</td><td>h+1</td><td>2h+1</td><td>2<sup>h</sup></td><td>2<sup>h+1</sup>&minus;1</td></tr></table></div>
+  <div class="wrap"><table><tr><th>Given N nodes</th><th>Min height</th><th>Max height</th></tr>
+  <tr><td>General</td><td>&lceil;log<sub>2</sub>(N+1)&rceil; &minus; 1 = &lfloor;log<sub>2</sub>N&rfloor;</td><td>N &minus; 1</td></tr>
+  <tr><td>Full (N odd)</td><td>&lfloor;log<sub>2</sub>N&rfloor;</td><td>&lfloor;(N&minus;1)/2&rfloor;</td></tr>
+  <tr><td>Complete</td><td>&lfloor;log<sub>2</sub>N&rfloor;</td><td>&lfloor;log<sub>2</sub>N&rfloor;</td></tr>
+  <tr><td>Perfect (N+1 is a power of 2)</td><td>log<sub>2</sub>(N+1) &minus; 1</td><td>same</td></tr></table></div>
+  <ul class="n"><li><b>Exam traps:</b> a full tree always has an odd N. If N = 10 there is no perfect tree; the tallest perfect tree that fits has h = 2 (7 nodes). A complete tree's height is fixed by N alone.</li></ul>
+  <details><summary>Python: test the three types</summary>
+<pre>def count(n):  return 0 if n is None else 1 + count(n.left) + count(n.right)
+def height(n): return -1 if n is None else 1 + max(height(n.left), height(n.right))
+
+def is_full(n):
+    if n is None: return True
+    if (n.left is None) != (n.right is None): return False
+    return is_full(n.left) and is_full(n.right)
+
+def is_complete(n, i, total):          # call: is_complete(root, 0, count(root))
+    if n is None: return True
+    if i &gt;= total: return False
+    return is_complete(n.left, 2*i+1, total) and is_complete(n.right, 2*i+2, total)
+
+def is_perfect(n): return count(n) == 2**(height(n) + 1) - 1</pre></details>
+  <div class="t-act" data-act="traps"></div>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="bt-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="bt-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: an inter-college tournament bracket</h2></div></div>
+  <p>The sports committee is planning a knockout tournament for <strong>16 teams</strong>. Drawn upside down, the bracket is a binary tree: the final is the root, and every team is a leaf. The committee uses this tiny program to plan the days.</p>
+  <pre id="bt-apply-code"><code>teams = 16
+rounds = 0
+while teams &gt; 1:
+    teams //= 2          # half the teams go home after each round
+    rounds += 1
+print("rounds:", rounds, " matches:", 16 - 1)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">rounds: 4  matches: 15</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>In a binary tree the number of nodes can at most <strong>double</strong> at each level. That one fact gives every formula on this page: the maximum nodes 2<sup>h+1</sup> − 1, and the minimum height about log<sub>2</sub> N.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Levels</h4><p>Level i holds at most 2<sup>i</sup> nodes. A tree of height h has h + 1 levels.</p></div>
+    <div class="mini"><h4>Most and fewest nodes</h4><p>Most: 2<sup>h+1</sup> − 1. Fewest: h + 1 (general), 2h + 1 (full), 2<sup>h</sup> (complete).</p></div>
+    <div class="mini"><h4>Types</h4><p>Perfect ⇒ full and complete. Full and complete together are not always perfect.</p></div>
+    <div class="mini"><h4>Exam traps</h4><p>A full tree has an odd number of nodes. A perfect tree has 2<sup>h+1</sup> − 1 nodes: 1, 3, 7, 15, …</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · Binary trees</div>

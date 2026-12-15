@@ -1,0 +1,53 @@
+/* ==========================================================================
+   LINKED LISTS: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   ========================================================================== */
+#dsa-ll .hero-chain{display:flex;align-items:center;gap:8px;margin-top:22px;flex-wrap:wrap;font-family:var(--font-code)}
+#dsa-ll .hc-head{background:var(--theme-veil);border:1px solid var(--theme-dark-3);border-radius:7px;padding:6px 10px;color:var(--theme-accent);font-size:.85em}
+#dsa-ll .hc-ar{color:var(--code-comment)}
+#dsa-ll .hc-n{display:inline-flex;border:2px solid var(--theme-dark-3);border-radius:8px;overflow:hidden}
+#dsa-ll .hc-n b{padding:9px 14px;color:var(--theme-on-dark);font-weight:500}
+#dsa-ll .hc-n i{padding:9px 10px;border-left:2px solid var(--theme-dark-3);color:var(--theme-accent);font-style:normal}
+#dsa-ll .hc-n.hot{border-color:var(--accent);background:var(--accent)}
+#dsa-ll .hc-n.hot b,#dsa-ll .hc-n.hot i{border-color:var(--theme-accent-edge);color:var(--theme-on-accent)}
+#dsa-ll .hc-null{color:var(--code-comment);font-size:.85em}
+#dsa-ll .lfig svg{display:block;width:100%;height:auto}
+#dsa-ll .lfig{background:var(--soft);border-radius:12px;padding:6px 8px;margin:10px 0 4px;overflow-x:auto;min-height:60px}
+#dsa-ll .fig-row{display:grid;grid-template-columns:1fr;gap:2px}
+#dsa-ll .fig-row>div,#dsa-ll .struct>div{min-width:0}
+#dsa-ll .fig-lbl{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-top:8px}
+#dsa-ll .op{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 10px;margin:16px 0;background:var(--card)}
+#dsa-ll .op h4{margin:0 0 6px;font-size:1.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsa-ll .op h4 .bx{font-family:var(--font-code);font-size:.7em;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal)}
+#dsa-ll .op h4 .bx.slow{background:var(--red-soft);color:var(--red)}
+#dsa-ll .op p{font-size:.95em}
+#dsa-ll .op-grp{font-size:.8em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin:26px 0 0}
+#dsa-ll .ll-stage{background:var(--soft);border-radius:12px;padding:6px;overflow-x:auto}
+#dsa-ll .ll-stage svg{display:block;width:100%;min-width:600px;height:auto}
+#dsa-ll .memlab svg{display:block;width:100%;min-width:640px;height:auto}
+#dsa-ll .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+#dsa-ll .seg button{font-family:var(--font-body);font-weight:700;font-size:.88em;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+#dsa-ll .seg button+button{border-left:1.5px solid var(--ink)}
+#dsa-ll .seg button.on{background:var(--ink);color:var(--theme-on-dark)}
+#dsa-ll .btn-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+#dsa-ll .btn.sm{padding:7px 12px;font-size:.85em}
+#dsa-ll .chk{display:inline-flex;align-items:center;gap:6px;font-size:.85em;font-weight:700;color:var(--ink2)}
+#dsa-ll .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78em;color:var(--ink2);margin-top:8px}
+#dsa-ll .legend .k-new{background:var(--theme-ok-bg)}
+#dsa-ll .legend .k-del{background:var(--theme-bad-bg)}
+#dsa-ll .legend .k-cur{background:var(--theme-accent-2)}
+#dsa-ll .legend .k-found{background:var(--theme-ok-edge)}
+#dsa-ll .legend .k-front{background:var(--theme-ok)}
+#dsa-ll .legend .k-rear{background:var(--theme-pen)}
+#dsa-ll .legend .k-pen{color:var(--theme-pen)}
+#dsa-ll .legend .k-prev{color:var(--chart-1)}
+#dsa-ll .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+#dsa-ll .ntable td,#dsa-ll .ntable th{font-family:var(--font-code);font-size:.85em;padding:6px 10px}
+#dsa-ll .ntable tr.on td{background:var(--theme-accent-soft) !important}
+#dsa-ll .struct{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+#dsa-ll .struct pre{font-size:.76em;margin:6px 0 0}
+#dsa-ll .algo-note{font-size:.85em;color:var(--ink2);margin:-4px 0 10px}
+@media (max-width:720px){
+  #dsa-ll .fig-row,#dsa-ll .struct{grid-template-columns:1fr}
+  #dsa-ll .lfig svg{min-width:480px}
+  #dsa-ll .seg button{padding:7px 10px;font-size:.82em}
+}

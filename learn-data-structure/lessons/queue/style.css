@@ -1,0 +1,73 @@
+/* ==========================================================================
+   QUEUE: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   ========================================================================== */
+#dsa-qu .grid2>div,#dsa-qu .grid3>div{min-width:0}
+#dsa-qu .q-split>div,#dsa-qu .sbs>div,#dsa-qu .fig-row>div{min-width:0}
+#dsa-qu .pc{overflow-x:auto}
+#dsa-qu .hero-q{display:flex;align-items:center;gap:8px;margin-top:22px;flex-wrap:wrap;font-family:var(--font-code)}
+#dsa-qu .hero-q .lbl{font-size:.8em;color:var(--code-comment)}
+#dsa-qu .hero-q .cells{display:flex;border:2px solid var(--theme-dark-3);border-radius:9px;overflow:hidden}
+#dsa-qu .hero-q .cells b{width:54px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--theme-on-dark);font-weight:500;border-right:1.5px solid var(--theme-dark-3)}
+#dsa-qu .hero-q .cells b:last-child{border-right:0}
+#dsa-qu .hero-q .cells b.f{background:var(--theme-ok)}
+#dsa-qu .hero-q .cells b.r{background:var(--accent);color:var(--theme-on-accent)}
+#dsa-qu .hero-q .ar{color:var(--theme-accent);font-size:.85em}
+#dsa-qu .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+#dsa-qu .seg button{font-family:var(--font-body);font-weight:700;font-size:.88em;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+#dsa-qu .seg button+button{border-left:1.5px solid var(--ink)}
+#dsa-qu .seg button.on{background:var(--ink);color:var(--theme-on-dark)}
+#dsa-qu .seg button:disabled{opacity:.5;cursor:not-allowed}
+#dsa-qu .btn-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+#dsa-qu .btn.sm{padding:7px 12px;font-size:.85em}
+#dsa-qu .chk{display:inline-flex;align-items:center;gap:6px;font-size:.85em;font-weight:700;color:var(--ink2)}
+#dsa-qu .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78em;color:var(--ink2);margin-top:8px}
+#dsa-qu .legend .k-new{background:var(--theme-ok-bg)}
+#dsa-qu .legend .k-del{background:var(--theme-bad-bg)}
+#dsa-qu .legend .k-cur{background:var(--theme-accent-2)}
+#dsa-qu .legend .k-found{background:var(--theme-ok-edge)}
+#dsa-qu .legend .k-front{background:var(--theme-ok)}
+#dsa-qu .legend .k-rear{background:var(--theme-pen)}
+#dsa-qu .legend .k-pen{color:var(--theme-pen)}
+#dsa-qu .legend .k-prev{color:var(--chart-1)}
+#dsa-qu .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+#dsa-qu .q-split{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;align-items:start}
+#dsa-qu .q-stage{background:var(--soft);border-radius:12px;padding:6px}
+#dsa-qu .q-stage svg{display:block;width:100%;height:auto;margin:0 auto}
+#dsa-qu .q-side .pc{min-height:0;margin-bottom:10px}
+#dsa-qu .q-side .log{height:230px}
+#dsa-qu .sbs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#dsa-qu .sbs h4{margin:0 0 6px;font-size:.95em;text-align:center}
+#dsa-qu .sbs .note{font-size:.8em;color:var(--ink2);text-align:center;margin-top:6px;font-family:var(--font-code);min-height:2.6em}
+#dsa-qu .fig{background:var(--soft);border-radius:12px;padding:6px;margin:10px 0 4px}
+#dsa-qu .fig svg{display:block;width:100%;height:auto;margin:0 auto}
+#dsa-qu .fig-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dsa-qu .fig-lbl{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-top:8px}
+#dsa-qu .op{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 10px;margin:16px 0;background:var(--card)}
+#dsa-qu .op h4{margin:0 0 6px;font-size:1.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsa-qu .op h4 .bx{font-family:var(--font-code);font-size:.7em;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal)}
+#dsa-qu .op h4 .bx.slow{background:var(--red-soft);color:var(--red)}
+#dsa-qu .op p{font-size:.95em}
+#dsa-qu .chips{display:flex;align-items:center;gap:5px;min-height:52px;padding:8px 10px;background:var(--soft);border-radius:10px;flex-wrap:wrap}
+#dsa-qu .chips span{font-family:var(--font-code);background:var(--card);border:1.5px solid var(--ink);border-radius:7px;padding:6px 10px;min-width:34px;text-align:center}
+#dsa-qu .chips span.f{background:var(--theme-ok);border-color:var(--theme-ok);color:var(--theme-on-dark)}
+#dsa-qu .chips span.r{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-qu .chips span.f.r{background:var(--theme-ok);border-color:var(--theme-ok);color:var(--theme-on-dark);box-shadow:inset 0 -5px 0 var(--theme-accent)}
+#dsa-qu .chips em{font-style:normal;font-size:.8em;color:var(--ink2)}
+#dsa-qu .chips .end{font-size:.72em;font-weight:700;color:var(--ink2);font-family:var(--font-code)}
+#dsa-qu .gantt{position:relative;display:flex;min-height:46px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin-top:8px;background:var(--theme-surface)}
+#dsa-qu .gantt div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--ink);font-family:var(--font-code);font-size:.78em;position:relative;padding-bottom:12px}
+#dsa-qu .gantt div small{position:absolute;bottom:1px;left:2px;font-size:.78em;color:var(--ink2)}
+#dsa-qu .gantt div:last-of-type{border-right:0}
+#dsa-qu .gantt .gend{position:absolute;right:3px;bottom:1px;font-family:var(--font-code);font-size:.62em;color:var(--ink2)}
+#dsa-qu .trace td,#dsa-qu .trace th{font-family:var(--font-code);font-size:.82em;padding:6px 10px}
+#dsa-qu .trace tr.now td{background:var(--accent-soft) !important}
+#dsa-qu .trace-wrap{max-height:300px;overflow-y:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+#dsa-qu .trace-wrap table{margin:0}
+#dsa-qu .verdict{font-weight:700;margin-top:10px;font-size:1.02em}
+#dsa-qu .ap-pane{display:none}
+#dsa-qu .ap-pane.on{display:block}
+@media (max-width:720px){
+  #dsa-qu .q-split,#dsa-qu .sbs,#dsa-qu .fig-row{grid-template-columns:1fr}
+  #dsa-qu .seg button{padding:7px 10px;font-size:.82em}
+  #dsa-qu .hero-q .cells b{width:42px}
+}

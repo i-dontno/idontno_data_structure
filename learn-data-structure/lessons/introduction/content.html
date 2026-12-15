@@ -1,0 +1,1107 @@
+<!-- INTRODUCTION: lesson content. Built into introduction.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="in-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Unit 1: Introduction</span>
+  <h1>Data Structures &amp; Complexity: The Foundations</h1>
+  <p>What data structures are and how they are classified, how we measure an algorithm's time and space, and how Big-O, Omega and Theta notation describe growth. Includes a classification explorer, a step counter, a bounds explorer and a growth-rate chart.</p>
+  <div class="hero-tags">
+    <span><b>O</b>(g) upper bound</span><span><b>Ω</b>(g) lower bound</span><span><b>Θ</b>(g) tight bound</span>
+  </div>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="in-s1"><span class="ov-n">1</span><b>What is it</b><small>Data structures, operations, ADT, why they matter</small></button>
+    <button class="ov" data-go="in-s2"><span class="ov-n">2</span><b>Classification &amp; lab</b><small>Primitive, linear, non-linear, static, dynamic, explorer and quiz</small></button>
+    <button class="ov" data-go="in-s3"><span class="ov-n">3</span><b>Analysis &amp; notations</b><small>Time &amp; space complexity, cases, O / Ω / Θ, two visualisers</small></button>
+    <button class="ov" data-go="in-s3c"><span class="ov-n">4</span><b>Best / avg / worst</b><small>How to calculate each case, with a case analyser</small></button>
+    <button class="ov" data-go="in-s4"><span class="ov-n">5</span><b>Growth &amp; comparison</b><small>Growth-rate chart, rules, complexity of common structures</small></button>
+    <button class="ov" data-go="in-s5"><span class="ov-n">6</span><b>Uses, pros &amp; cons</b><small>Choosing structures, limits of asymptotic analysis</small></button>
+    <button class="ov" data-go="in-s6"><span class="ov-n">7</span><b>Python</b><small>Five tested programs with output</small></button>
+    <button class="ov" data-go="in-s7"><span class="ov-n">8</span><b>Practice</b><small>Find-the-complexity, proofs and output prediction</small></button>
+    <button class="ov" data-go="in-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="in-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Finding a word in a dictionary</h2></div></div>
+  <p>Your English teacher asks you to find the meaning of the word <strong>“punctual”</strong> in a printed dictionary of <strong>1,200 pages</strong>. Every page is full of words, from <em>aardvark</em> on page 1 to <em>zygote</em> on page 1,200.</p>
+  <div class="mem" aria-label="Dictionary pages from A to Z">
+    <div class="c"><div class="v">A</div><div class="i">p. 1</div></div>
+    <div class="c"><div class="v">…</div></div>
+    <div class="c"><div class="v">M</div><div class="i">middle</div></div>
+    <div class="c hl"><div class="v">P</div><div class="i">?</div></div>
+    <div class="c"><div class="v">…</div></div>
+    <div class="c"><div class="v">Z</div><div class="i">p. 1200</div></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="in-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= SECTION 1 ======================= -->
+<section class="sec page" id="in-s1" data-label="What is it" data-sub="Introduction to data structures">
+  <div class="sec-head"><div class="sec-num">1</div><h2>Introduction to Data Structures</h2></div>
+
+  <div class="box def"><span class="box-title">Definition</span>
+    <p>A <strong>data structure</strong> is a particular way of <strong>organising, storing and accessing data</strong> in a computer's memory so that it can be used <strong>efficiently</strong>. It defines both the arrangement of the data and the operations allowed on it.</p></div>
+
+  <p><strong>Data</strong> is a raw value (e.g. 72). <strong>Information</strong> is data with meaning (e.g. "Asha scored 72 in DSA"). A data structure decides how many such values are arranged: in a row, in a chain, in a hierarchy, or in a network. The same data can be stored in different structures, and the choice changes how fast we can search, insert or delete.</p>
+
+  <h3>Why do we need data structures?</h3>
+  <ul>
+    <li><strong>Efficiency</strong>: finding a name among a million in a sorted array takes about 20 comparisons with binary search, but up to a million with a plain scan.</li>
+    <li><strong>Organisation</strong>: real problems have natural shapes: a family tree is a hierarchy, a road map is a network, a printer line is a queue.</li>
+    <li><strong>Reusability</strong>: a well-defined structure (stack, queue, tree) can be reused across many programs.</li>
+    <li><strong>Managing large data</strong>: databases, search engines and operating systems handle data that is far too large to process naïvely.</li>
+  </ul>
+  <div class="box tip"><span class="box-title">A famous equation</span><p>Niklaus Wirth, the creator of Pascal, titled his classic book <em>Algorithms + Data Structures = Programs</em>. An algorithm is only as fast as the structure it works on allows.</p></div>
+
+  <h3>Basic operations on data structures</h3>
+  <div class="grid3">
+    <div class="mini"><h4>Traversing</h4><p>Visiting every element once (e.g. printing all marks).</p></div>
+    <div class="mini"><h4>Searching</h4><p>Finding the location of an element with a given value.</p></div>
+    <div class="mini"><h4>Inserting</h4><p>Adding a new element.</p></div>
+    <div class="mini"><h4>Deleting</h4><p>Removing an element.</p></div>
+    <div class="mini"><h4>Sorting</h4><p>Arranging elements in order.</p></div>
+    <div class="mini"><h4>Merging</h4><p>Combining two structures into one.</p></div>
+  </div>
+
+  <h3>Abstract Data Type (ADT)</h3>
+  <p>An <strong>ADT</strong> specifies <em>what</em> a data type does (its values and operations) without saying <em>how</em> it is implemented. A data structure is a concrete <em>implementation</em> of an ADT.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>ADT</th><th>Operations (the "what")</th><th>Possible data structures (the "how")</th></tr>
+    <tr><td>Stack</td><td>push, pop, peek, isEmpty</td><td>Array with a top index, or a linked list</td></tr>
+    <tr><td>Queue</td><td>enqueue, dequeue, front, isEmpty</td><td>Circular array, or a linked list with front and rear</td></tr>
+    <tr><td>List</td><td>insert, delete, get(i), length</td><td>Dynamic array (Python list) or a linked list</td></tr>
+    <tr><td>Dictionary / Map</td><td>put(key, value), get(key), remove(key)</td><td>Hash table or a balanced search tree</td></tr>
+  </table></div>
+
+  <h3>Where data structures are used</h3>
+  <div class="grid3">
+    <div class="mini"><span class="ico">🗄️</span><h4>Databases</h4><p>B-trees and hash indexes find records quickly.</p></div>
+    <div class="mini"><span class="ico">🗺️</span><h4>Maps &amp; GPS</h4><p>Road networks are graphs; shortest routes use graph algorithms.</p></div>
+    <div class="mini"><span class="ico">💻</span><h4>Operating systems</h4><p>Queues for scheduling, stacks for function calls, trees for file systems.</p></div>
+    <div class="mini"><span class="ico">🔍</span><h4>Search engines</h4><p>Inverted indexes map words to pages using hash tables and lists.</p></div>
+    <div class="mini"><span class="ico">⚙️</span><h4>Compilers</h4><p>Symbol tables (hash tables) and syntax trees.</p></div>
+    <div class="mini"><span class="ico">🌐</span><h4>Social networks</h4><p>Friends and followers form a graph.</p></div>
+  </div>
+  <div class="t-act" data-act="ops"></div>
+</section>
+
+<!-- ======================= SECTION 2 ======================= -->
+<section class="sec page" id="in-s2" data-label="Classification" data-sub="How data structures are classified">
+  <div class="sec-head"><div class="sec-num">2</div><h2>Classification of Data Structures</h2></div>
+
+  <p>Data structures are classified in several ways. The most common classification is shown below. <strong>Click any box</strong> to see its definition and examples.</p>
+
+  <div class="lab">
+    <div class="lab-head"><b>🧪 Interactive Lab: Classification Explorer</b><span>click a box</span></div>
+    <div class="lab-body">
+      <div class="tree-wrap"><svg id="cl-svg" role="img" aria-label="Classification tree of data structures"></svg></div>
+      <div class="info" id="cl-info"></div>
+    </div>
+  </div>
+
+  <h3>1. Primitive vs Non-primitive</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Primitive data structures</h4><p>Basic types directly supported by the machine or language, holding a <strong>single value</strong>: <code>int</code>, <code>float</code>, <code>char</code>, <code>bool</code>, pointers. Operated on directly by machine instructions.</p></div>
+    <div class="mini"><h4>Non-primitive data structures</h4><p>Built from primitive types to hold a <strong>collection</strong> of values and the relationships between them: arrays, lists, stacks, queues, trees, graphs.</p></div>
+  </div>
+
+  <h3>2. Linear vs Non-linear</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Basis</th><th>Linear</th><th>Non-linear</th></tr>
+    <tr><td>Arrangement</td><td>Elements form a sequence; each has at most one predecessor and one successor</td><td>An element can connect to many others (hierarchy or network)</td></tr>
+    <tr><td>Levels</td><td>Single level</td><td>Multiple levels (trees) or none (graphs)</td></tr>
+    <tr><td>Traversal</td><td>All elements in one run</td><td>Needs special methods (tree traversals, BFS, DFS)</td></tr>
+    <tr><td>Implementation</td><td>Simpler</td><td>More complex</td></tr>
+    <tr><td>Examples</td><td>Array, linked list, stack, queue</td><td>Tree, graph, heap</td></tr>
+    <tr><td>Real-world</td><td>Queue at a counter, playlist</td><td>Family tree, road network</td></tr>
+  </table></div>
+
+  <h3>3. Static vs Dynamic</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Basis</th><th>Static</th><th>Dynamic</th></tr>
+    <tr><td>Size</td><td>Fixed when created</td><td>Grows and shrinks at run time</td></tr>
+    <tr><td>Memory allocation</td><td>Compile time / once</td><td>Run time, as needed</td></tr>
+    <tr><td>Example</td><td>Array (<code>int a[10]</code> in C)</td><td>Linked list, Python list, dynamically allocated trees</td></tr>
+    <tr><td>Risk</td><td>Overflow or wasted space</td><td>Pointer overhead, allocation cost</td></tr>
+  </table></div>
+
+  <h3>4. Homogeneous vs Heterogeneous</h3>
+  <p><strong>Homogeneous</strong> structures store elements of the same type (a C array of <code>int</code>). <strong>Heterogeneous</strong> structures store elements of different types (a C <code>struct</code>, a Python list such as <code>[1, "two", 3.0]</code>, a database record).</p>
+
+  <div class="box exam"><span class="box-title">Exam tip</span><p>When asked to "classify data structures", draw the tree (Data structures → Primitive / Non-primitive → Linear / Non-linear) and give two examples for each leaf. Then mention static/dynamic and homogeneous/heterogeneous as other bases of classification.</p></div>
+
+  <div class="lab">
+    <div class="lab-head"><b>🎯 Quick Check: Classify It</b><span>primitive, linear or non-linear?</span></div>
+    <div class="lab-body">
+      <div class="classify">
+        <div class="citem" id="cq-item"></div>
+        <div class="copts">
+          <button class="btn sm" data-c="P">Primitive</button>
+          <button class="btn sm" data-c="L">Linear</button>
+          <button class="btn sm" data-c="N">Non-linear</button>
+        </div>
+        <div class="msg" id="cq-msg"></div>
+        <div class="stats"><div class="stat">Score <b id="cq-score">0 / 0</b></div><button class="btn gh sm" id="cq-next">Next item →</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="t-act" data-act="cls"></div>
+</section>
+
+<!-- ======================= SECTION 3 ======================= -->
+<section class="sec page" id="in-s3" data-label="Visualiser" data-sub="Time &amp; space complexity, O / Ω / Θ">
+  <div class="sec-head"><div class="sec-num">3</div><h2>Algorithm Analysis &amp; Asymptotic Notations</h2></div>
+
+  <h3>What is an algorithm?</h3>
+  <p>An <strong>algorithm</strong> is a finite sequence of well-defined steps that solves a problem. Every algorithm must satisfy five properties:</p>
+  <div class="grid3">
+    <div class="mini"><h4>Input</h4><p>Zero or more quantities are supplied.</p></div>
+    <div class="mini"><h4>Output</h4><p>At least one result is produced.</p></div>
+    <div class="mini"><h4>Definiteness</h4><p>Every step is clear and unambiguous.</p></div>
+    <div class="mini"><h4>Finiteness</h4><p>It ends after a finite number of steps.</p></div>
+    <div class="mini"><h4>Effectiveness</h4><p>Every step is basic enough to be carried out exactly.</p></div>
+  </div>
+
+  <h3>Why analyse algorithms?</h3>
+  <p>Two correct algorithms can differ enormously in speed. Running them and timing them depends on the computer, language and input, so instead we count <strong>how the number of basic steps grows with the input size n</strong>. This gives a measure that is independent of the machine.</p>
+
+  <h3>Time complexity</h3>
+  <p>The <strong>time complexity</strong> T(n) of an algorithm is the number of basic operations (assignments, comparisons, arithmetic) it performs as a function of the input size n.</p>
+  <h4>Frequency count (step count) method</h4>
+  <p>Count how many times each statement executes and add them up. A loop header such as <code>for i in range(n)</code> is counted <strong>n + 1</strong> times: n successful tests plus the final test that ends the loop.</p>
+
+  <div class="op"><h4>Example 1: Sum of an array <span class="bx">T(n) = 2n + 3 → O(n)</span></h4>
+    <table class="codecount">
+      <tr><th>Statement</th><th>Frequency</th></tr>
+      <tr><td class="code">s = 0</td><td class="sym">1</td></tr>
+      <tr><td class="code">for i in range(n):</td><td class="sym">n + 1</td></tr>
+      <tr><td class="code">    s = s + a[i]</td><td class="sym">n</td></tr>
+      <tr><td class="code">return s</td><td class="sym">1</td></tr>
+      <tr class="tot"><td>Total</td><td class="sym">2n + 3</td></tr>
+    </table></div>
+
+  <div class="op"><h4>Example 2: Nested loops <span class="bx">T(n) = 2n² + 2n + 2 → O(n²)</span></h4>
+    <table class="codecount">
+      <tr><th>Statement</th><th>Frequency</th></tr>
+      <tr><td class="code">count = 0</td><td class="sym">1</td></tr>
+      <tr><td class="code">for i in range(n):</td><td class="sym">n + 1</td></tr>
+      <tr><td class="code">    for j in range(n):</td><td class="sym">n(n + 1)</td></tr>
+      <tr><td class="code">        count = count + 1</td><td class="sym">n²</td></tr>
+      <tr class="tot"><td>Total</td><td class="sym">2n² + 2n + 2</td></tr>
+    </table></div>
+
+  <div class="op"><h4>Example 3: Doubling loop <span class="bx">T(n) = 2⌈log₂ n⌉ + 2 → O(log n)</span></h4>
+    <table class="codecount">
+      <tr><th>Statement</th><th>Frequency</th></tr>
+      <tr><td class="code">i = 1</td><td class="sym">1</td></tr>
+      <tr><td class="code">while i &lt; n:</td><td class="sym">k + 1</td></tr>
+      <tr><td class="code">    i = i * 2</td><td class="sym">k</td></tr>
+      <tr class="tot"><td>Total</td><td class="sym">2k + 2,   k = ⌈log₂ n⌉</td></tr>
+    </table>
+    <p>i takes the values 1, 2, 4, 8, …; it reaches n after about log₂ n doublings. Any loop whose variable is multiplied or divided by a constant runs O(log n) times.</p></div>
+
+  <!-- ===== STEP COUNTER ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>🧮 Interactive Lab: Step Counter</b><span>frequency count, verified by running the loops</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <label class="fld">Code fragment<select id="sc-pick" style="width:240px"></select></label>
+        <label class="fld">n = <b id="sc-nv" style="font-size:1.2em;color:var(--ink)">10</b><input type="range" id="sc-n" min="1" max="200" value="10"></label>
+      </div>
+      <div class="two">
+        <div><table class="codecount" id="sc-table"></table></div>
+        <div>
+          <div class="calc-out" id="sc-out"></div>
+          <div class="msg ok" id="sc-check"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Space complexity</h3>
+  <p>The <strong>space complexity</strong> S(P) of a program is the total memory it needs as a function of the input size:</p>
+  <div class="formula">S(P) = <b>c</b> + <b>S<sub>P</sub>(n)</b></div>
+  <ul>
+    <li><strong>Fixed part c</strong>: space for the code, simple variables and constants. It does not depend on n.</li>
+    <li><strong>Variable part S<sub>P</sub>(n)</strong>: space that depends on the input, e.g. arrays of size n, dynamically created nodes, and the <strong>recursion stack</strong>.</li>
+  </ul>
+  <div class="tbl-wrap"><table>
+    <tr><th>Program</th><th>Extra space</th><th>Why</th></tr>
+    <tr><td>Iterative sum of an array</td><td class="o1">O(1)</td><td>A few variables (total, i), whatever n is</td></tr>
+    <tr><td>Recursive sum of an array</td><td class="on">O(n)</td><td>n + 1 stack frames are alive at the deepest point</td></tr>
+    <tr><td>Copying an array</td><td class="on">O(n)</td><td>A second array of n elements</td></tr>
+    <tr><td>n × n matrix</td><td class="on">O(n²)</td><td>n² cells</td></tr>
+  </table></div>
+  <div class="box tip"><span class="box-title">Auxiliary space</span><p>Exam questions often ask for <strong>auxiliary</strong> (extra) space: the memory used <em>besides</em> the input itself. Bubble sort uses O(1) auxiliary space; merge sort uses O(n).</p></div>
+
+  <h3>Best, worst and average case</h3>
+  <p>For the same n, the number of steps can depend on <em>which</em> input is given. Linear search in an array of n elements:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Case</th><th>When it happens</th><th>Comparisons</th><th>Complexity</th></tr>
+    <tr><td><strong>Best case</strong></td><td>Key is the first element</td><td>1</td><td class="o1">Ω(1) / Θ(1)</td></tr>
+    <tr><td><strong>Worst case</strong></td><td>Key is last, or not present</td><td>n</td><td class="on">O(n) / Θ(n)</td></tr>
+    <tr><td><strong>Average case</strong></td><td>Key equally likely at any position</td><td>(1 + 2 + … + n) / n = (n + 1) / 2</td><td class="on">Θ(n)</td></tr>
+  </table></div>
+  <p>The <strong>worst case</strong> is the most commonly reported, because it is a guarantee: the algorithm never takes longer.</p>
+
+  <h3>Asymptotic notations</h3>
+  <p>Asymptotic notations describe how a function behaves for <strong>large n</strong>, ignoring constant factors and lower-order terms. Let f(n) be the running time and g(n) a simple comparison function such as n or n².</p>
+  <div class="notation">
+    <div class="mini"><h4>Big-O: O(g(n))</h4><p><strong>Upper bound.</strong> f grows <em>no faster</em> than g.</p><div class="formula">f(n) = O(g(n)) ⟺ ∃ c &gt; 0, n₀ ≥ 1 : 0 ≤ f(n) ≤ c·g(n) for all n ≥ n₀</div><p>Read: "f is at most a constant times g, eventually."</p></div>
+    <div class="mini"><h4>Omega: Ω(g(n))</h4><p><strong>Lower bound.</strong> f grows <em>at least as fast</em> as g.</p><div class="formula">f(n) = Ω(g(n)) ⟺ ∃ c &gt; 0, n₀ ≥ 1 : f(n) ≥ c·g(n) ≥ 0 for all n ≥ n₀</div><p>Read: "f is at least a constant times g, eventually."</p></div>
+    <div class="mini"><h4>Theta: Θ(g(n))</h4><p><strong>Tight bound.</strong> f grows <em>exactly as fast</em> as g.</p><div class="formula">f(n) = Θ(g(n)) ⟺ ∃ c₁, c₂ &gt; 0, n₀ : c₁·g(n) ≤ f(n) ≤ c₂·g(n) for all n ≥ n₀</div><p>Equivalently: f = O(g) <strong>and</strong> f = Ω(g).</p></div>
+  </div>
+
+  <h4>Worked proofs</h4>
+  <div class="op"><h4>Show 3n + 2 = Θ(n)</h4>
+    <ul>
+      <li><strong>Upper</strong>: 3n + 2 ≤ 3n + n = 4n when n ≥ 2. So c₂ = 4, n₀ = 2 ⇒ 3n + 2 = O(n).</li>
+      <li><strong>Lower</strong>: 3n + 2 ≥ 3n for all n ≥ 1. So c₁ = 3 ⇒ 3n + 2 = Ω(n).</li>
+      <li>Both hold for n ≥ 2 ⇒ <strong>3n + 2 = Θ(n)</strong>.</li>
+    </ul></div>
+  <div class="op"><h4>Show 10n² + 4n + 2 = O(n²)</h4>
+    <p>For n ≥ 5, 4n + 2 ≤ n² (at n = 5: 22 ≤ 25). Then 10n² + 4n + 2 ≤ 10n² + n² = 11n². So <strong>c = 11, n₀ = 5</strong>. Also 10n² + 4n + 2 ≥ 10n² for all n, so it is Θ(n²).</p></div>
+  <div class="op"><h4>Show 6·2ⁿ + n² = O(2ⁿ)</h4>
+    <p>For n ≥ 4, n² ≤ 2ⁿ (16 ≤ 16). So 6·2ⁿ + n² ≤ 7·2ⁿ: <strong>c = 7, n₀ = 4</strong>.</p></div>
+  <div class="op"><h4>Show n² ≠ O(n)</h4>
+    <p>Suppose n² ≤ c·n for all n ≥ n₀. Dividing by n gives n ≤ c for all n ≥ n₀, which is false for n = max(n₀, c + 1). No constant works, so n² is <strong>not</strong> O(n).</p></div>
+  <div class="box tip"><span class="box-title">Also good to know</span><p><strong>Little-o</strong>: f = o(g) means f grows <em>strictly slower</em> than g (e.g. n = o(n²), but n² ≠ o(n²)). <strong>Little-omega</strong>: f = ω(g) means f grows strictly faster. Big-O and Big-Ω allow equality; little-o and little-ω don't.</p></div>
+
+  <!-- ===== BOUNDS EXPLORER ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>📈 Interactive Lab: Bounds Explorer</b><span>find c₁, c₂ and n₀ for f(n) = an² + bn + c</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <label class="fld">a (n²)<input type="number" id="be-a" value="3" min="0" max="20"></label>
+        <label class="fld">b (n)<input type="number" id="be-b" value="10" min="0" max="200"></label>
+        <label class="fld">c (const)<input type="number" id="be-c" value="20" min="0" max="500"></label>
+        <label class="fld">g(n)<select id="be-g" style="width:96px"><option value="0">1</option><option value="1">n</option><option value="2" selected>n²</option><option value="3">n³</option></select></label>
+      </div>
+      <div class="controls">
+        <label class="fld">c₁ (lower)<input type="number" id="be-c1" value="3" step="0.5" min="0"></label>
+        <label class="fld">c₂ (upper)<input type="number" id="be-c2" value="4" step="0.5" min="0"></label>
+        <label class="fld">n₀<input type="number" id="be-n0" value="5" min="1"></label>
+        <label class="fld">Show n up to<select id="be-N" style="width:90px"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></label>
+        <button class="btn acc sm" id="be-suggest">Suggest constants</button>
+      </div>
+      <div class="legend" id="be-legend"></div>
+      <div class="chart" id="be-chart"><svg id="be-svg"></svg><div class="tip" id="be-tip"></div></div>
+      <div class="verdict" id="be-verdict"></div>
+      <div class="msg" id="be-msg"></div>
+      <details><summary>Show values table</summary><div class="tbl-wrap" id="be-table"></div></details>
+    </div>
+  </div>
+  <div class="t-act" data-act="big"></div>
+</section>
+
+<!-- ======================= SECTION 4 (NEW): CALCULATING CASES ======================= -->
+<section class="sec page" id="in-s3c" data-label="Best/avg/worst" data-sub="How to calculate time complexity, step by step">
+  <div class="sec-head"><div class="sec-num">4</div><h2>How to Calculate Time Complexity: Best, Average &amp; Worst Case</h2></div>
+
+  <p>For many algorithms the number of steps depends not only on the input <em>size</em> n but also on the input <em>itself</em>. Searching for 10 in [10, 20, 30, …] stops immediately; searching for a missing value checks everything. So for each n we describe three functions:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Case</th><th>Definition</th><th>Formula</th></tr>
+    <tr><td><strong>Best case</strong></td><td>Fewest steps over all inputs of size n</td><td>T<sub>best</sub>(n) = min { T(I) : |I| = n }</td></tr>
+    <tr><td><strong>Worst case</strong></td><td>Most steps over all inputs of size n</td><td>T<sub>worst</sub>(n) = max { T(I) : |I| = n }</td></tr>
+    <tr><td><strong>Average case</strong></td><td>Expected steps, weighting each input by its probability</td><td>T<sub>avg</sub>(n) = Σ p(I) · T(I)</td></tr>
+  </table></div>
+  <div class="formula">If all k possible inputs are equally likely:&nbsp; T<sub>avg</sub>(n) = (1/k) · Σ T(I<sub>i</sub>)</div>
+
+  <h3>The method, step by step</h3>
+  <div class="box def"><span class="box-title">Recipe</span>
+  <ol>
+    <li><strong>Identify the input size n</strong> (number of elements, digits, nodes…).</li>
+    <li><strong>Choose the basic operation</strong>: the statement executed most often, usually a comparison in searching and sorting.</li>
+    <li><strong>Ask: does the count depend only on n?</strong> If yes (e.g. finding the maximum, matrix addition), best = average = worst: count once with the frequency count method and stop.</li>
+    <li><strong>Best case</strong>: find the input that makes the algorithm stop earliest, and count the basic operations for it.</li>
+    <li><strong>Worst case</strong>: find the input that makes it do the most work, and count.</li>
+    <li><strong>Average case</strong>: list the kinds of input (e.g. "key at position i"), give each a probability (usually equal), and compute Σ probability × count.</li>
+    <li><strong>Simplify</strong>: keep the dominant term, drop constants, and state each case with asymptotic notation.</li>
+  </ol></div>
+  <p>Useful sums: 1 + 2 + … + n = n(n + 1)/2 &nbsp;·&nbsp; 1 + 2 + 4 + … + 2<sup>k−1</sup> = 2<sup>k</sup> − 1 &nbsp;·&nbsp; 1 + 1/2 + … + 1/n = H<sub>n</sub> ≈ ln n.</p>
+
+  <h3>Worked example 1: Linear search</h3>
+<pre class="pseudo">for i ← 0 to n − 1:
+    if a[i] = key: return i      // basic operation: this comparison
+return −1</pre>
+  <ul>
+    <li><strong>Best case</strong>: key is at position 1 → <strong>1</strong> comparison → Θ(1).</li>
+    <li><strong>Worst case</strong>: key is last or absent → <strong>n</strong> comparisons → Θ(n).</li>
+    <li><strong>Average case (successful)</strong>: the key is at position i (1 ≤ i ≤ n) with probability 1/n and needs i comparisons:
+      <div class="formula">T<sub>avg</sub> = Σ<sub>i=1..n</sub> (1/n) · i = (1/n) · n(n + 1)/2 = (n + 1)/2 → Θ(n)</div></li>
+    <li><strong>Including unsuccessful searches</strong>: if the key is absent with probability q, then T<sub>avg</sub> = (1 − q)(n + 1)/2 + q·n. For any q this is still Θ(n).</li>
+  </ul>
+
+  <h3>Worked example 2: Binary search</h3>
+  <ul>
+    <li><strong>Best case</strong>: the key is the middle element → <strong>1</strong> comparison → Θ(1).</li>
+    <li><strong>Worst case</strong>: each comparison halves the range: n → n/2 → n/4 → … → 1. That is about log₂ n halvings plus the last comparison: <strong>⌊log₂ n⌋ + 1</strong> → Θ(log n).</li>
+    <li><strong>Average case (successful)</strong>: take n = 2<sup>k</sup> − 1. One key needs 1 comparison, 2 keys need 2, 4 keys need 3, …, 2<sup>k−1</sup> keys need k:
+      <div class="formula">T<sub>avg</sub> = (1/n) · Σ<sub>i=1..k</sub> i · 2<sup>i−1</sup> = ((k − 1)·2<sup>k</sup> + 1) / n ≈ log₂ n − 1 → Θ(log n)</div>
+      For n = 15 (k = 4): (3 · 16 + 1)/15 = 49/15 ≈ 3.27 comparisons, close to the worst case of 4.</li>
+  </ul>
+
+  <h3>Worked example 3: Insertion sort</h3>
+<pre class="pseudo">for i ← 1 to n − 1:
+    key ← a[i];  j ← i − 1
+    while j ≥ 0 and a[j] > key:     // basic operation: a[j] > key
+        a[j + 1] ← a[j];  j ← j − 1
+    a[j + 1] ← key</pre>
+  <ul>
+    <li><strong>Best case: already sorted.</strong> Each new element is compared once with its left neighbour and stays put: 1 comparison for each of the n − 1 passes → <strong>n − 1</strong> → Θ(n).</li>
+    <li><strong>Worst case: reverse sorted.</strong> Element i is compared with all i elements before it: 1 + 2 + … + (n − 1) = <strong>n(n − 1)/2</strong> → Θ(n²).</li>
+    <li><strong>Average case: random order.</strong> Element i ends up equally likely in any of the i + 1 positions, so on average it moves past about half of the elements before it. Adding these up over all passes gives
+      <div class="formula">T<sub>avg</sub> = n(n − 1)/4 + n − H<sub>n</sub> ≈ n²/4 → Θ(n²)</div>
+      The average is about half the worst case, but it is still quadratic.</li>
+  </ul>
+
+  <h3>Worked example 4: Early exit</h3>
+<pre class="pseudo">for i ← 0 to n − 2:
+    for j ← i + 1 to n − 1:
+        if a[i] = a[j]: return TRUE      // duplicate found: stop early
+return FALSE</pre>
+  <p><strong>Best</strong>: a[0] = a[1] → 1 comparison → Θ(1). <strong>Worst</strong>: no duplicates → every pair is compared: n(n − 1)/2 → Θ(n²). Any algorithm that can <strong>return early</strong> usually has different best and worst cases.</p>
+
+  <h3>Worked example 5: When all three cases are the same</h3>
+  <p>Finding the maximum of an array always compares every element: <strong>n − 1</strong> comparisons for every input. Best = average = worst = Θ(n). The same holds for matrix addition, summing an array, and traversal.</p>
+
+  <!-- ===== CASE ANALYSER ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>🔬 Interactive Lab: Case Analyser</b><span>tries every possible input of size n</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <label class="fld">Algorithm<select id="ca-alg" style="width:220px"><option value="lin">Linear search</option><option value="bin">Binary search</option><option value="ins">Insertion sort</option><option value="bub">Bubble sort (early exit)</option></select></label>
+        <label class="fld">n = <b id="ca-nv" style="font-size:1.2em;color:var(--ink)">8</b><input type="range" id="ca-n" min="1" max="30" value="8"></label>
+        <label class="chk" id="ca-unsw" style="display:inline-flex;align-items:center;gap:6px;font-size:.85em;font-weight:600;color:var(--ink2)"><input type="checkbox" id="ca-uns"> include unsuccessful searches</label>
+      </div>
+      <div class="cap" id="ca-what"></div>
+      <div class="cases" id="ca-cards"></div>
+      <div class="lbl">How many inputs need each number of comparisons</div>
+      <div class="chart" id="ca-chart"><svg id="ca-svg"></svg><div class="tip" id="ca-tip"></div></div>
+      <details><summary>Show the distribution as a table</summary><div class="tbl-wrap" id="ca-table"></div></details>
+    </div>
+  </div>
+
+  <h3>Best, average and worst cases of common algorithms</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Best case input</th></tr>
+    <tr><td>Linear search</td><td class="o1">Θ(1)</td><td class="on">Θ(n)</td><td class="on">Θ(n)</td><td>Key at the first position</td></tr>
+    <tr><td>Binary search</td><td class="o1">Θ(1)</td><td>Θ(log n)</td><td>Θ(log n)</td><td>Key in the middle</td></tr>
+    <tr><td>Bubble sort (with early exit)</td><td class="on">Θ(n)</td><td class="on">Θ(n²)</td><td class="on">Θ(n²)</td><td>Already sorted</td></tr>
+    <tr><td>Insertion sort</td><td class="on">Θ(n)</td><td class="on">Θ(n²)</td><td class="on">Θ(n²)</td><td>Already sorted</td></tr>
+    <tr><td>Selection sort</td><td class="on">Θ(n²)</td><td class="on">Θ(n²)</td><td class="on">Θ(n²)</td><td>No difference: always scans</td></tr>
+    <tr><td>Merge sort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>No difference</td></tr>
+    <tr><td>Quick sort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td class="on">Θ(n²)</td><td>Pivot always splits evenly</td></tr>
+    <tr><td>Hash table search</td><td class="o1">Θ(1)</td><td class="o1">Θ(1)</td><td class="on">Θ(n)</td><td>No collisions</td></tr>
+  </table></div>
+
+  <div class="box warn"><span class="box-title">Don't mix up cases and notations</span>
+  <ul>
+    <li>Best, average and worst are three <strong>different functions</strong> of n. O, Ω and Θ are ways of <strong>bounding</strong> a function. You can use any notation with any case: "the worst case of linear search is Θ(n)" and "the best case is Θ(1)" are both precise.</li>
+    <li>"Big-O = worst case, Ω = best case" is a common shortcut, not a definition. It works because the worst case bounds every input from above (so the algorithm is O(worst)) and the best case bounds every input from below (so it is Ω(best)).</li>
+    <li>The best case is <strong>not</strong> "n = 1". It is the best input <em>for a given n</em>, for every n.</li>
+  </ul></div>
+
+  <h3>Try it yourself</h3>
+  <details><summary>1. Find the best, worst and average case of finding the minimum of n numbers.</summary><p>Every element must be checked, so it is always n − 1 comparisons: best = average = worst = Θ(n).</p></details>
+  <details><summary>2. A function returns as soon as it finds an even number in an array of n odd/even values. Give its best and worst case.</summary><p>Best: the first element is even → 1 check → Θ(1). Worst: no even numbers (or only the last) → n checks → Θ(n).</p></details>
+  <details><summary>3. Linear search: the key is present with probability 1/2, and if present it is equally likely to be anywhere. What is the average number of comparisons?</summary><p>(1/2)·(n + 1)/2 + (1/2)·n = (3n + 1)/4 → Θ(n).</p></details>
+  <details><summary>4. Why is the average case of insertion sort still Θ(n²) if it does only about half the work of the worst case?</summary><p>Halving is a constant factor: n²/4 and n²/2 are both Θ(n²). Only the growth rate matters.</p></details>
+  <div class="t-act" data-act="cases"></div>
+</section>
+
+<!-- ======================= SECTION 5 (Growth) ======================= -->
+<section class="sec page" id="in-s4" data-label="Growth" data-sub="Growth rates &amp; comparisons">
+  <div class="sec-head"><div class="sec-num">5</div><h2>Growth Rates &amp; Comparison</h2></div>
+
+  <h3>Order of growth</h3>
+  <p>From slowest-growing (best) to fastest-growing (worst):</p>
+  <div class="order"><span>O(1)</span><em>&lt;</em><span>O(log n)</span><em>&lt;</em><span>O(√n)</span><em>&lt;</em><span>O(n)</span><em>&lt;</em><span>O(n log n)</span><em>&lt;</em><span>O(n²)</span><em>&lt;</em><span>O(n³)</span><em>&lt;</em><span>O(2ⁿ)</span><em>&lt;</em><span>O(n!)</span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Complexity</th><th>Name</th><th>Typical example</th></tr>
+    <tr><td>O(1)</td><td>Constant</td><td>Access a[i], push/pop on a stack</td></tr>
+    <tr><td>O(log n)</td><td>Logarithmic</td><td>Binary search</td></tr>
+    <tr><td>O(n)</td><td>Linear</td><td>Linear search, traversal</td></tr>
+    <tr><td>O(n log n)</td><td>Linearithmic</td><td>Merge sort, heap sort</td></tr>
+    <tr><td>O(n²)</td><td>Quadratic</td><td>Bubble sort, comparing all pairs</td></tr>
+    <tr><td>O(n³)</td><td>Cubic</td><td>Naïve matrix multiplication, Floyd–Warshall</td></tr>
+    <tr><td>O(2ⁿ)</td><td>Exponential</td><td>All subsets of a set, naïve recursive Fibonacci</td></tr>
+    <tr><td>O(n!)</td><td>Factorial</td><td>All permutations (brute-force travelling salesman)</td></tr>
+  </table></div>
+
+  <!-- ===== GROWTH CHART ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>📊 Interactive Lab: Growth-Rate Chart</b><span>hover to read values</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <div class="seg" id="gr-scale"><button class="on" data-s="lin">Linear scale</button><button data-s="log">Log scale</button></div>
+        <label class="fld">n up to<select id="gr-N" style="width:90px"><option>8</option><option selected>16</option><option>32</option><option>64</option><option>128</option></select></label>
+      </div>
+      <div class="legend" id="gr-legend"></div>
+      <div class="chart" id="gr-chart"><svg id="gr-svg"></svg><div class="tip" id="gr-tip"></div></div>
+      <div class="cap" id="gr-cap"></div>
+      <div class="tbl-wrap" id="gr-table"></div>
+    </div>
+  </div>
+
+  <h3>How long does it really take?</h3>
+  <p>Assume a computer performs 10⁸ simple steps per second and the input size is n = 10⁶ (one million):</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Complexity</th><th>Steps (approx.)</th><th>Time</th></tr>
+    <tr><td>O(log n)</td><td>20</td><td class="o1">0.2 microseconds</td></tr>
+    <tr><td>O(n)</td><td>10⁶</td><td class="o1">10 milliseconds</td></tr>
+    <tr><td>O(n log n)</td><td>2 × 10⁷</td><td class="o1">0.2 seconds</td></tr>
+    <tr><td>O(n²)</td><td>10¹²</td><td class="on">2.8 hours</td></tr>
+    <tr><td>O(n³)</td><td>10¹⁸</td><td class="on">317 years</td></tr>
+    <tr><td>O(2ⁿ)</td><td>2^1,000,000</td><td class="on">far longer than the age of the universe</td></tr>
+  </table></div>
+  <p>A faster computer can't rescue a bad algorithm: making the machine 100× faster turns 2.8 hours into 1.7 minutes, while switching from O(n²) to O(n log n) turns it into 0.2 seconds.</p>
+
+  <h3>Rules for finding the complexity of code</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Rule</th><th>Example</th><th>Result</th></tr>
+    <tr><td><strong>Drop constants</strong></td><td>T(n) = 5n + 3</td><td>O(n)</td></tr>
+    <tr><td><strong>Keep the dominant term</strong></td><td>T(n) = 3n² + 100n + 7</td><td>O(n²)</td></tr>
+    <tr><td><strong>Sequential blocks: add, keep the max</strong></td><td>a loop of n, then a loop of n²</td><td>O(n + n²) = O(n²)</td></tr>
+    <tr><td><strong>Nested loops: multiply</strong></td><td>loop of n inside loop of m</td><td>O(n·m)</td></tr>
+    <tr><td><strong>if / else: take the larger branch</strong></td><td>O(1) branch vs O(n) branch</td><td>O(n)</td></tr>
+    <tr><td><strong>Halving/doubling loop</strong></td><td><code>while i &gt; 1: i //= 2</code></td><td>O(log n)</td></tr>
+    <tr><td><strong>Different inputs, different variables</strong></td><td>loop over a (size n) then b (size m)</td><td>O(n + m), not O(n)</td></tr>
+  </table></div>
+
+  <h3>Complexity of common data structure operations</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Notes</th></tr>
+    <tr><td>Array</td><td class="o1">O(1)</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td>Binary search O(log n) if sorted</td></tr>
+    <tr><td>Singly linked list</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="o1">O(1) at head</td><td class="o1">O(1) at head</td><td>O(n) to reach a position</td></tr>
+    <tr><td>Stack</td><td>top only</td><td class="on">O(n)</td><td class="o1">O(1) push</td><td class="o1">O(1) pop</td><td>LIFO</td></tr>
+    <tr><td>Queue</td><td>front only</td><td class="on">O(n)</td><td class="o1">O(1) enqueue</td><td class="o1">O(1) dequeue</td><td>FIFO</td></tr>
+    <tr><td>Binary search tree (balanced)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n) if it degenerates into a chain</td></tr>
+    <tr><td>Hash table</td><td>—</td><td class="o1">O(1) average</td><td class="o1">O(1) average</td><td class="o1">O(1) average</td><td>O(n) worst case with many collisions</td></tr>
+  </table></div>
+
+  <h3>Time–space trade-off</h3>
+  <p>Often we can make a program faster by using more memory, or save memory by doing more work:</p>
+  <ul>
+    <li><strong>Lookup tables</strong>: precompute answers (more space) to answer each query in O(1) (less time).</li>
+    <li><strong>Hash tables</strong> use extra space to get O(1) average search instead of O(n).</li>
+    <li><strong>Recursion vs iteration</strong>: recursive code is often shorter but uses O(depth) stack space.</li>
+    <li><strong>Compressed data</strong> saves space but needs time to decompress.</li>
+  </ul>
+  <div class="t-act" data-act="grow"></div>
+</section>
+
+<!-- ======================= SECTION 5 ======================= -->
+<section class="sec page" id="in-s5" data-label="Pros &amp; cons" data-sub="Choosing structures, limits of analysis">
+  <div class="sec-head"><div class="sec-num">6</div><h2>Using This Knowledge: Pros, Cons &amp; Pitfalls</h2></div>
+
+  <h3>Choosing a data structure</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>If you mostly need to…</th><th>Consider</th><th>Because</th></tr>
+    <tr><td>Access elements by position</td><td>Array</td><td>O(1) random access</td></tr>
+    <tr><td>Insert/delete often at the front</td><td>Linked list</td><td>O(1) at the head, no shifting</td></tr>
+    <tr><td>Undo the latest action, match brackets</td><td>Stack</td><td>LIFO</td></tr>
+    <tr><td>Serve requests in arrival order</td><td>Queue</td><td>FIFO</td></tr>
+    <tr><td>Keep data sorted and search fast</td><td>Balanced BST</td><td>O(log n) search, insert, delete</td></tr>
+    <tr><td>Look up by key</td><td>Hash table</td><td>O(1) average</td></tr>
+    <tr><td>Model connections (roads, friends)</td><td>Graph</td><td>Many-to-many relationships</td></tr>
+    <tr><td>Model a hierarchy (folders, org chart)</td><td>Tree</td><td>Parent–child relationships</td></tr>
+  </table></div>
+
+  <h3>Advantages of asymptotic analysis</h3>
+  <div class="grid2">
+    <div class="mini pro"><h4>✔ Machine-independent</h4><p>Compares algorithms without worrying about processor speed, language or compiler.</p></div>
+    <div class="mini pro"><h4>✔ Predicts scalability</h4><p>Shows what happens when the input grows 10×, 1000×, a million times.</p></div>
+    <div class="mini pro"><h4>✔ Simple to compare</h4><p>O(n log n) vs O(n²) is an instant, meaningful comparison.</p></div>
+    <div class="mini pro"><h4>✔ Done before coding</h4><p>Bad designs can be rejected on paper.</p></div>
+  </div>
+
+  <h3>Limitations of asymptotic analysis</h3>
+  <div class="grid2">
+    <div class="mini con"><h4>✘ Ignores constants</h4><p>1000n and n are both O(n), but one is 1000× slower. For small n, an O(n²) algorithm with a small constant can beat an O(n log n) one.</p></div>
+    <div class="mini con"><h4>✘ Only describes large n</h4><p>Real inputs may be small enough that the "worse" algorithm is faster.</p></div>
+    <div class="mini con"><h4>✘ Ignores hardware effects</h4><p>Cache behaviour, memory access patterns and parallelism matter in practice.</p></div>
+    <div class="mini con"><h4>✘ Average case needs assumptions</h4><p>It depends on a probability distribution of inputs that may not match reality.</p></div>
+  </div>
+
+  <h3>Advantages and disadvantages of each class of structure</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Class</th><th>Advantages</th><th>Disadvantages</th></tr>
+    <tr><td>Linear</td><td>Simple, easy to traverse, memory-friendly (arrays)</td><td>Can't naturally represent hierarchies or networks; searching is often O(n)</td></tr>
+    <tr><td>Non-linear</td><td>Models hierarchies and networks; fast search in balanced trees</td><td>More complex to implement and traverse</td></tr>
+    <tr><td>Static</td><td>Fast, simple, no allocation at run time</td><td>Fixed size: overflow or wasted memory</td></tr>
+    <tr><td>Dynamic</td><td>Uses only the memory needed; grows freely</td><td>Pointer overhead, allocation cost, poorer cache use</td></tr>
+  </table></div>
+
+  <h3>Common mistakes</h3>
+  <div class="box warn"><span class="box-title">Watch out</span>
+  <ul>
+    <li><strong>"Big-O means worst case."</strong> Not exactly: O is an upper bound on a <em>function</em>. You can give an O bound for the best, worst or average case. Worst case is simply the most common use.</li>
+    <li><strong>Writing O(2n) or O(n² + n)</strong>: drop constants and lower terms: O(n), O(n²).</li>
+    <li><strong>Adding nested loops</strong> instead of multiplying them: two nested loops of n are O(n²), not O(2n).</li>
+    <li><strong>Assuming every loop is O(n)</strong>: a loop that doubles or halves its variable is O(log n).</li>
+    <li><strong>Using one n for two inputs</strong>: processing lists of size n and m is O(n + m) or O(n·m).</li>
+    <li><strong>Forgetting the recursion stack</strong> when computing space complexity.</li>
+    <li><strong>Choosing n₀ or c that only works for one n</strong>: the inequality must hold for <em>every</em> n ≥ n₀.</li>
+  </ul></div>
+
+  <h3>Important examination points</h3>
+  <div class="box exam"><span class="box-title">Remember for exams</span>
+  <ul>
+    <li>Classification tree: Primitive (int, float, char, bool, pointer) / Non-primitive → Linear (array, linked list, stack, queue) / Non-linear (tree, graph).</li>
+    <li>Five properties of an algorithm: input, output, definiteness, finiteness, effectiveness.</li>
+    <li>S(P) = c + S<sub>P</sub>(n): fixed part plus variable part.</li>
+    <li>Definitions of O, Ω and Θ with constants c and n₀; Θ = O and Ω together.</li>
+    <li>When proving, state c and n₀ explicitly and check the inequality for n ≥ n₀.</li>
+    <li>Order: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!</li>
+    <li>Linear search: best 1, worst n, average (n + 1)/2 comparisons. Binary search worst: ⌊log₂ n⌋ + 1.</li>
+  </ul></div>
+  <div class="t-act" data-act="pick"></div>
+</section>
+
+<!-- ======================= SECTION 6 ======================= -->
+<section class="sec page" id="in-s6" data-label="Python" data-sub="Implementation">
+  <div class="sec-head"><div class="sec-num">7</div><h2>Python Implementation</h2></div>
+  <p>Six complete, tested programs. Each tab shows the code and its actual output. Use the <strong>Copy</strong> button to paste the program into your editor. All outputs are exact counts, so you will get the same results.</p>
+  <div class="tabs" data-tabs="code">
+    <button class="tab-btn on" data-pane="in-c1">1 · Frequency count</button>
+    <button class="tab-btn" data-pane="in-c2">2 · Best / worst / average</button>
+    <button class="tab-btn" data-pane="in-c3">3 · Space complexity</button>
+    <button class="tab-btn" data-pane="in-c4">4 · Checking O, Ω, Θ</button>
+    <button class="tab-btn" data-pane="in-c5">5 · Growth table</button>
+    <button class="tab-btn" data-pane="in-c6">6 · Cases by enumeration</button>
+  </div>
+  <div class="tab-pane on" id="in-c1">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 1: Frequency-count (step-count) method
+# Each function counts how many times every statement executes,
+# including the extra test that ends each loop.
+import math
+
+def sum_array(n):
+    steps = 0
+    a = list(range(n))
+    s = 0;                         steps += 1          # s = 0
+    i = 0
+    while True:
+        steps += 1                                     # loop test (runs n + 1 times)
+        if i &gt;= n: break
+        s = s + a[i];              steps += 1          # body (runs n times)
+        i += 1
+    steps += 1                                         # return s
+    return steps                                       # T(n) = 2n + 3
+
+def nested_pairs(n):
+    steps = 1                                          # count = 0
+    for i in range(n + 1):                             # outer test: n + 1 times
+        steps += 1
+        if i == n: break
+        for j in range(n + 1):                         # inner test: n + 1 per outer pass
+            steps += 1
+            if j == n: break
+            steps += 1                                 # count += 1 : n*n times
+    return steps                                       # T(n) = 2n^2 + 2n + 2
+
+def triangular(n):
+    steps = 1                                          # count = 0
+    for i in range(n + 1):
+        steps += 1                                     # outer test
+        if i == n: break
+        j = i + 1
+        while True:
+            steps += 1                                 # inner test
+            if j &gt;= n: break
+            steps += 1                                 # count += 1
+            j += 1
+    return steps                                       # T(n) = n^2 + n + 2
+
+def doubling_loop(n):
+    steps = 1                                          # i = 1
+    i = 1
+    while True:
+        steps += 1                                     # test i &lt; n
+        if not i &lt; n: break
+        i *= 2;                    steps += 1          # i = i * 2
+    return steps                                       # T(n) = 2*ceil(log2 n) + 2
+
+formulas = {
+    "sum_array     2n+3":          (sum_array,     lambda n: 2*n + 3),
+    "nested_pairs  2n^2+2n+2":     (nested_pairs,  lambda n: 2*n*n + 2*n + 2),
+    "triangular    n^2+n+2":       (triangular,    lambda n: n*n + n + 2),
+    "doubling_loop 2*ceil(lg n)+2": (doubling_loop, lambda n: 2*math.ceil(math.log2(n)) + 2),
+}
+
+print(f"{'function   formula':32}" + "".join(f"{'n='+str(n):&gt;12}" for n in [1, 10, 100, 1000]))
+for name, (fn, f) in formulas.items():
+    counted = [fn(n) for n in [1, 10, 100, 1000]]
+    assert counted == [f(n) for n in [1, 10, 100, 1000]], name   # counts match the formula
+    print(f"{name:32}" + "".join(f"{c:&gt;12}" for c in counted))
+print("\nAll counted steps match their formulas.")
+print("Growth when n goes from 100 to 1000 (x10):")
+for name, (fn, f) in formulas.items():
+    print(f"  {name.split()[0]:14} x{fn(1000) / fn(100):.1f}")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">function   formula                       n=1        n=10       n=100      n=1000
+sum_array     2n+3                         5          23         203        2003
+nested_pairs  2n^2+2n+2                    6         222       20202     2002002
+triangular    n^2+n+2                      4         112       10102     1001002
+doubling_loop 2*ceil(lg n)+2               2          10          16          22
+
+All counted steps match their formulas.
+Growth when n goes from 100 to 1000 (x10):
+  sum_array      x9.9
+  nested_pairs   x99.1
+  triangular     x99.1
+  doubling_loop  x1.4</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>Each function counts its own steps, and the <code>assert</code> confirms the counts equal the formulas. When n grows 10×, the O(n) count grows about 10×, the O(n²) counts about 100×, and the O(log n) count barely moves.</p></div>
+  </div>
+  <div class="tab-pane" id="in-c2">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 2: Best, worst and average case of linear search, and binary search
+
+def linear_search(a, key):
+    comparisons = 0
+    for i in range(len(a)):
+        comparisons += 1
+        if a[i] == key:
+            return i, comparisons
+    return -1, comparisons
+
+def binary_search(a, key):
+    low, high, comparisons = 0, len(a) - 1, 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        comparisons += 1
+        if a[mid] == key:
+            return mid, comparisons
+        if a[mid] &lt; key:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1, comparisons
+
+n = 10
+a = list(range(10, 10 * n + 1, 10))          # [10, 20, ..., 100]
+print("Array:", a)
+print("Linear search:")
+print("  best  (key at front) :", linear_search(a, 10)[1], "comparison")
+print("  worst (key at end)   :", linear_search(a, 100)[1], "comparisons")
+print("  worst (key missing)  :", linear_search(a, 55)[1], "comparisons")
+avg = sum(linear_search(a, k)[1] for k in a) / n
+print(f"  average (successful) : {avg} = (n + 1) / 2")
+
+import math
+for size in [10, 100, 1000, 10**6]:
+    arr = list(range(size))
+    worst = binary_search(arr, size)[1]       # key larger than every element: longest path
+    print(f"Binary search, n = {size:&gt;7}: worst case = {worst} comparisons "
+          f"(floor(log2 n) + 1 = {math.floor(math.log2(size)) + 1}); linear worst = {size}")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Array: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+Linear search:
+  best  (key at front) : 1 comparison
+  worst (key at end)   : 10 comparisons
+  worst (key missing)  : 10 comparisons
+  average (successful) : 5.5 = (n + 1) / 2
+Binary search, n =      10: worst case = 4 comparisons (floor(log2 n) + 1 = 4); linear worst = 10
+Binary search, n =     100: worst case = 7 comparisons (floor(log2 n) + 1 = 7); linear worst = 100
+Binary search, n =    1000: worst case = 10 comparisons (floor(log2 n) + 1 = 10); linear worst = 1000
+Binary search, n = 1000000: worst case = 20 comparisons (floor(log2 n) + 1 = 20); linear worst = 1000000</pre>
+  </div>
+  <div class="tab-pane" id="in-c3">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 3: Space complexity: iterative vs recursive sum
+# The iterative version uses a fixed number of variables: O(1) extra space.
+# The recursive version keeps one stack frame per pending call: O(n) extra space.
+
+max_depth = 0
+
+def sum_iterative(a):
+    total = 0                       # one variable, whatever the size of a
+    for x in a:
+        total += x
+    return total
+
+def sum_recursive(a, n, depth=1):
+    global max_depth
+    max_depth = max(max_depth, depth)       # how many frames are alive right now
+    if n == 0:
+        return 0
+    return a[n - 1] + sum_recursive(a, n - 1, depth + 1)
+
+for n in [5, 50, 500]:
+    a = list(range(1, n + 1))
+    max_depth = 0
+    r = sum_recursive(a, n)
+    print(f"n = {n:3}: iterative = {sum_iterative(a):6}, recursive = {r:6}, "
+          f"recursion depth = {max_depth} frames (n + 1)")
+
+# Storing an n x n matrix needs n*n cells: O(n^2) space
+for n in [10, 100]:
+    m = [[0] * n for _ in range(n)]
+    print(f"{n} x {n} matrix stores {sum(len(row) for row in m)} values")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">n =   5: iterative =     15, recursive =     15, recursion depth = 6 frames (n + 1)
+n =  50: iterative =   1275, recursive =   1275, recursion depth = 51 frames (n + 1)
+n = 500: iterative = 125250, recursive = 125250, recursion depth = 501 frames (n + 1)
+10 x 10 matrix stores 100 values
+100 x 100 matrix stores 10000 values</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>Both versions compute the same sum in O(n) time, but the recursive one needs n + 1 stack frames: O(n) space versus O(1). Python stops very deep recursion (about 1000 frames by default), which is a practical sign of this cost.</p></div>
+  </div>
+  <div class="tab-pane" id="in-c4">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 4: Checking Big-O, Omega and Theta constants numerically
+# (A numerical check is evidence, not a proof, but it is a good way to test
+#  constants c and n0 that you found by hand.)
+
+def holds_from(test, n0, upto=10_000):
+    """True if test(n) is true for every n in [n0, upto]."""
+    return all(test(n) for n in range(n0, upto + 1))
+
+def smallest_n0(test, upto=10_000):
+    for n0 in range(1, upto + 1):
+        if holds_from(test, n0, upto):
+            return n0
+    return None
+
+f = lambda n: 10 * n * n + 4 * n + 2
+print("f(n) = 10n^2 + 4n + 2")
+print("  O(n^2)  with c = 11 : holds from n0 =", smallest_n0(lambda n: f(n) &lt;= 11 * n * n))
+print("  Omega(n^2) with c = 10 : holds from n0 =", smallest_n0(lambda n: f(n) &gt;= 10 * n * n))
+print("  =&gt; f(n) = Theta(n^2)")
+
+g = lambda n: 3 * n + 2
+print("\nf(n) = 3n + 2")
+print("  O(n) with c = 4     : holds from n0 =", smallest_n0(lambda n: g(n) &lt;= 4 * n))
+print("  Omega(n) with c = 3 : holds from n0 =", smallest_n0(lambda n: g(n) &gt;= 3 * n))
+
+h = lambda n: 6 * 2**n + n * n
+print("\nf(n) = 6*2^n + n^2")
+print("  O(2^n) with c = 7   : holds from n0 =", smallest_n0(lambda n: h(n) &lt;= 7 * 2**n, upto=200))
+
+k = lambda n: 5 * n * n - 6 * n
+print("\nf(n) = 5n^2 - 6n")
+print("  O(n^2) with c = 5   : holds from n0 =", smallest_n0(lambda n: k(n) &lt;= 5 * n * n))
+print("  Omega(n^2) with c = 4 : holds from n0 =", smallest_n0(lambda n: k(n) &gt;= 4 * n * n))
+
+print("\nIs n^2 = O(n)? Try c = 100:")
+first_fail = next(n for n in range(1, 10_000) if n * n &gt; 100 * n)
+print("  n^2 &gt; 100n first at n =", first_fail, "-&gt; fails for every larger n, for ANY c")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">f(n) = 10n^2 + 4n + 2
+  O(n^2)  with c = 11 : holds from n0 = 5
+  Omega(n^2) with c = 10 : holds from n0 = 1
+  =&gt; f(n) = Theta(n^2)
+
+f(n) = 3n + 2
+  O(n) with c = 4     : holds from n0 = 2
+  Omega(n) with c = 3 : holds from n0 = 1
+
+f(n) = 6*2^n + n^2
+  O(2^n) with c = 7   : holds from n0 = 4
+
+f(n) = 5n^2 - 6n
+  O(n^2) with c = 5   : holds from n0 = 1
+  Omega(n^2) with c = 4 : holds from n0 = 6
+
+Is n^2 = O(n)? Try c = 100:
+  n^2 &gt; 100n first at n = 101 -&gt; fails for every larger n, for ANY c</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>The n₀ values printed match the hand proofs in Section 3 (c = 11 needs n₀ = 5; c = 7 for 2ⁿ needs n₀ = 4). A numerical check over a range is evidence, not a proof, but it quickly catches wrong constants.</p></div>
+  </div>
+  <div class="tab-pane" id="in-c5">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 5: How common growth rates compare
+import math
+
+def fmt(x):
+    return f"{x:,.0f}" if x &lt; 1e15 else f"{x:.2e}"
+
+funcs = [
+    ("1",       lambda n: 1),
+    ("log n",   lambda n: math.log2(n)),
+    ("n",       lambda n: n),
+    ("n log n", lambda n: n * math.log2(n)),
+    ("n^2",     lambda n: n ** 2),
+    ("n^3",     lambda n: n ** 3),
+    ("2^n",     lambda n: 2 ** n),
+]
+sizes = [1, 2, 4, 8, 16, 32, 64]
+print(f"{'g(n)':&gt;8}" + "".join(f"{'n='+str(n):&gt;18}" for n in sizes))
+for name, f in funcs:
+    print(f"{name:&gt;8}" + "".join(f"{fmt(f(n)):&gt;18}" for n in sizes))
+
+print("\nAt 10^8 simple steps per second, an input of n = 10^6 takes:")
+n, speed = 10**6, 10**8
+for name, f in funcs[1:6]:
+    sec = f(n) / speed
+    if sec &lt; 1e-3:   t = f"{sec * 1e6:.1f} microseconds"
+    elif sec &lt; 1:    t = f"{sec * 1e3:.1f} milliseconds"
+    elif sec &lt; 3600: t = f"{sec:.1f} seconds"
+    elif sec &lt; 86400 * 365: t = f"{sec / 3600:.1f} hours"
+    else:            t = f"{sec / (86400 * 365):,.0f} years"
+    print(f"  {name:&gt;8}: {t}")
+print("       2^n: far longer than the age of the universe")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">    g(n)               n=1               n=2               n=4               n=8              n=16              n=32              n=64
+       1                 1                 1                 1                 1                 1                 1                 1
+   log n                 0                 1                 2                 3                 4                 5                 6
+       n                 1                 2                 4                 8                16                32                64
+ n log n                 0                 2                 8                24                64               160               384
+     n^2                 1                 4                16                64               256             1,024             4,096
+     n^3                 1                 8                64               512             4,096            32,768           262,144
+     2^n                 2                 4                16               256            65,536     4,294,967,296          1.84e+19
+
+At 10^8 simple steps per second, an input of n = 10^6 takes:
+     log n: 0.2 microseconds
+         n: 10.0 milliseconds
+   n log n: 199.3 milliseconds
+       n^2: 2.8 hours
+       n^3: 317 years
+       2^n: far longer than the age of the universe</pre>
+  </div>
+  <div class="tab-pane" id="in-c6">
+    <p>Tries every input of size n and reports the best, worst and average number of comparisons, then checks them against the formulas derived in Section 4.</p>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 6: Best, worst and average case by trying EVERY input (enumeration)
+# For each algorithm we count the basic operation (key comparisons) on all
+# possible inputs of size n, then take the minimum, maximum and mean.
+from itertools import permutations
+from fractions import Fraction
+import math
+
+def linear_search(a, key):
+    c = 0
+    for x in a:
+        c += 1                       # one comparison per element examined
+        if x == key:
+            return c
+    return c
+
+def binary_search(a, key):
+    lo, hi, c = 0, len(a) - 1, 0
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        c += 1                       # one comparison with a[mid] (3-way)
+        if a[mid] == key: return c
+        if a[mid] &lt; key: lo = mid + 1
+        else: hi = mid - 1
+    return c
+
+def insertion_sort(a):
+    a, c = list(a), 0
+    for i in range(1, len(a)):
+        key, j = a[i], i - 1
+        while j &gt;= 0:
+            c += 1                   # comparison a[j] &gt; key
+            if a[j] &gt; key:
+                a[j + 1] = a[j]; j -= 1
+            else:
+                break
+        a[j + 1] = key
+    return c
+
+def report(name, counts, formulas):
+    best, worst = min(counts), max(counts)
+    avg = Fraction(sum(counts), len(counts))
+    print(f"{name}  ({len(counts)} inputs tried)")
+    print(f"  best  = {best:&lt;4} formula {formulas[0]}")
+    print(f"  worst = {worst:&lt;4} formula {formulas[1]}")
+    print(f"  avg   = {float(avg):&lt;8.4f} formula {formulas[2]}")
+
+n = 10
+a = list(range(1, n + 1))
+succ = [linear_search(a, k) for k in a]
+report(f"Linear search, n = {n}, successful only", succ,
+       ["1", f"n = {n}", f"(n+1)/2 = {(n + 1) / 2}"])
+
+n = 15
+a = list(range(1, n + 1))
+succ = [binary_search(a, k) for k in a]
+k = n.bit_length()                                         # n = 2^k - 1 -&gt; k = 4
+report(f"Binary search, n = {n}, successful only", succ,
+       ["1", f"floor(log2 n) + 1 = {math.floor(math.log2(n)) + 1}",
+        f"((k-1)2^k + 1)/n = {((k - 1) * 2**k + 1) / n:.4f}  (about log2 n - 1)"])
+
+for n in [4, 6, 8]:
+    counts = [insertion_sort(p) for p in permutations(range(n))]
+    H = sum(Fraction(1, i) for i in range(1, n + 1))
+    exact = Fraction(n * (n - 1), 4) + n - H
+    assert Fraction(sum(counts), len(counts)) == exact     # average formula is exact
+    report(f"Insertion sort, n = {n}", counts,
+           [f"n - 1 = {n - 1}", f"n(n-1)/2 = {n * (n - 1) // 2}",
+            f"n(n-1)/4 + n - H(n) = {float(exact):.4f}"])</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Linear search, n = 10, successful only  (10 inputs tried)
+  best  = 1    formula 1
+  worst = 10   formula n = 10
+  avg   = 5.5000   formula (n+1)/2 = 5.5
+Binary search, n = 15, successful only  (15 inputs tried)
+  best  = 1    formula 1
+  worst = 4    formula floor(log2 n) + 1 = 4
+  avg   = 3.2667   formula ((k-1)2^k + 1)/n = 3.2667  (about log2 n - 1)
+Insertion sort, n = 4  (24 inputs tried)
+  best  = 3    formula n - 1 = 3
+  worst = 6    formula n(n-1)/2 = 6
+  avg   = 4.9167   formula n(n-1)/4 + n - H(n) = 4.9167
+Insertion sort, n = 6  (720 inputs tried)
+  best  = 5    formula n - 1 = 5
+  worst = 15   formula n(n-1)/2 = 15
+  avg   = 11.0500  formula n(n-1)/4 + n - H(n) = 11.0500
+Insertion sort, n = 8  (40320 inputs tried)
+  best  = 7    formula n - 1 = 7
+  worst = 28   formula n(n-1)/2 = 28
+  avg   = 19.2821  formula n(n-1)/4 + n - H(n) = 19.2821</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>The insertion-sort average matches n(n − 1)/4 + n − H<sub>n</sub> <em>exactly</em> (checked with fractions and an <code>assert</code>) over all 40,320 orderings of 8 items.</p></div>
+  </div>
+</section>
+
+<!-- ======================= SECTION 7 ======================= -->
+<section class="sec page" id="in-s7" data-label="Practice" data-sub="Questions &amp; quiz">
+  <div class="sec-head"><div class="sec-num">8</div><h2>Practice &amp; Assessment</h2></div>
+
+  <h3>A. Conceptual questions</h3>
+  <details><summary>1. Define a data structure. How is it different from an abstract data type?</summary><p>A data structure is a way of organising and storing data for efficient access and modification. An ADT specifies only the values and operations (what); a data structure is a concrete implementation of an ADT (how).</p></details>
+  <details><summary>2. Classify data structures with a diagram and examples.</summary><p>Primitive (int, float, char, bool, pointer) and non-primitive. Non-primitive divides into linear (array, linked list, stack, queue) and non-linear (tree, graph). Other bases: static/dynamic, homogeneous/heterogeneous.</p></details>
+  <details><summary>3. What is the difference between time complexity and space complexity?</summary><p>Time complexity counts the basic operations performed as a function of n; space complexity measures the memory needed (fixed part plus variable part, including the recursion stack) as a function of n.</p></details>
+  <details><summary>4. Define O, Ω and Θ. Which one gives a tight bound?</summary><p>O: f ≤ c·g eventually (upper bound). Ω: f ≥ c·g eventually (lower bound). Θ: c₁·g ≤ f ≤ c₂·g eventually; Θ is the tight bound.</p></details>
+  <details><summary>5. Why is worst-case analysis usually preferred?</summary><p>It gives a guarantee on the maximum time for any input of size n, it is often easier to compute than the average case, and for many algorithms the worst case occurs frequently.</p></details>
+
+  <h3>B. Find the time complexity</h3>
+  <div class="grid2">
+    <div>
+<pre><code>for i in range(n):
+    for j in range(i):
+        print(i, j)</code></pre>
+      <details><summary>Show answer</summary><p><strong>O(n²)</strong>: the inner loop runs 0 + 1 + … + (n − 1) = n(n − 1)/2 times.</p></details>
+    </div>
+    <div>
+<pre><code>i = n
+while i > 1:
+    i = i // 2</code></pre>
+      <details><summary>Show answer</summary><p><strong>O(log n)</strong>: i is halved each time.</p></details>
+    </div>
+    <div>
+<pre><code>for i in range(n):
+    j = 1
+    while j < n:
+        j = j * 2</code></pre>
+      <details><summary>Show answer</summary><p><strong>O(n log n)</strong>: an O(log n) loop inside an O(n) loop.</p></details>
+    </div>
+    <div>
+<pre><code>for i in range(n):
+    total += a[i]
+for j in range(m):
+    total += b[j]</code></pre>
+      <details><summary>Show answer</summary><p><strong>O(n + m)</strong>: two sequential loops over different inputs.</p></details>
+    </div>
+    <div>
+<pre><code>for i in range(100):
+    for j in range(100):
+        x = x + 1</code></pre>
+      <details><summary>Show answer</summary><p><strong>O(1)</strong>: 10,000 steps, but that number does not depend on n.</p></details>
+    </div>
+    <div>
+<pre><code>def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)</code></pre>
+      <details><summary>Show answer</summary><p><strong>O(2ⁿ)</strong> time (each call makes two more calls), and O(n) space for the recursion stack.</p></details>
+    </div>
+  </div>
+
+  <h3>C. Predict the output</h3>
+  <div class="grid2">
+    <div>
+<pre><code>count = 0
+for i in range(8):
+    j = 1
+    while j < 8:
+        j *= 2
+        count += 1
+print(count)</code></pre>
+      <details><summary>Show answer</summary><p><code>24</code><br>The inner loop runs log₂ 8 = 3 times, for each of the 8 values of i.</p></details>
+    </div>
+    <div>
+<pre><code>count = 0
+for i in range(5):
+    for j in range(i + 1, 5):
+        count += 1
+print(count)</code></pre>
+      <details><summary>Show answer</summary><p><code>10</code><br>4 + 3 + 2 + 1 + 0 = n(n − 1)/2 with n = 5.</p></details>
+    </div>
+    <div>
+<pre><code>n, steps, i = 64, 0, 64
+while i > 1:
+    i //= 2
+    steps += 1
+print(steps)</code></pre>
+      <details><summary>Show answer</summary><p><code>6</code><br>64 → 32 → 16 → 8 → 4 → 2 → 1: log₂ 64 = 6 halvings.</p></details>
+    </div>
+    <div>
+<pre><code>total = 0
+for i in range(1, 5):
+    for j in range(i):
+        total += j
+print(total)</code></pre>
+      <details><summary>Show answer</summary><p><code>10</code><br>i = 1 adds 0; i = 2 adds 0+1; i = 3 adds 0+1+2; i = 4 adds 0+1+2+3: 0 + 1 + 3 + 6 = 10.</p></details>
+    </div>
+  </div>
+
+  <h3>D. Proof-based question</h3>
+  <p>Show that f(n) = 5n² − 6n is Θ(n²). Give c₁, c₂ and n₀.</p>
+  <details><summary>Show solution</summary>
+    <ul>
+      <li><strong>Upper bound</strong>: 5n² − 6n ≤ 5n² for all n ≥ 1, so c₂ = 5.</li>
+      <li><strong>Lower bound</strong>: we want 5n² − 6n ≥ 4n², i.e. n² ≥ 6n, i.e. n ≥ 6. So c₁ = 4, n₀ = 6.</li>
+      <li>Hence 4n² ≤ 5n² − 6n ≤ 5n² for all n ≥ 6: <strong>f(n) = Θ(n²)</strong>. (Program 4 confirms n₀ = 6.)</li>
+    </ul>
+  </details>
+
+  <h3>E. Classification identification</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Answer</th></tr>
+    <tr><td>Folders inside folders on your computer</td><td><details><summary>Show</summary>Non-linear (tree)</details></td></tr>
+    <tr><td>Metro stations connected by lines</td><td><details><summary>Show</summary>Non-linear (graph)</details></td></tr>
+    <tr><td>A variable holding the character 'A'</td><td><details><summary>Show</summary>Primitive (char)</details></td></tr>
+    <tr><td>Train coaches coupled one after another</td><td><details><summary>Show</summary>Linear (linked list)</details></td></tr>
+  </table></div>
+
+  <h3>F. Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="btn acc" type="button" data-go="in-quiz">Go to the final quiz →</button></p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="in-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="in-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: searching the college portal</h2></div></div>
+  <p>Your college portal keeps <strong>3,000 roll numbers</strong> in sorted order. When a teacher types a roll number, the portal can check them one by one, or use binary search, which halves the range every time. This program counts the work in the worst case.</p>
+  <pre id="in-apply-code"><code>n = 3000                       # students on the portal
+linear = n                     # worst case: check every roll number
+halvings = 0
+while n > 1:                   # binary search halves the range
+    n //= 2
+    halvings += 1
+print(linear, halvings)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">3000 11</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>The right <strong>data structure</strong> and the right <strong>algorithm</strong> together decide how a program behaves when the data grows. Asymptotic notation lets you predict that on paper, before you write any code.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Data structures</h4><p>Primitive or non-primitive, linear or non-linear, static or dynamic. An ADT says <em>what</em>; a data structure says <em>how</em>.</p></div>
+    <div class="mini"><h4>Measuring cost</h4><p>Count the basic steps as a function of n. Drop constants and keep the dominant term.</p></div>
+    <div class="mini"><h4>O, Ω, Θ</h4><p>Upper bound, lower bound, tight bound. Best, average and worst case are a different idea.</p></div>
+    <div class="mini"><h4>Growth</h4><p>1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; 2ⁿ &lt; n!. A faster computer cannot rescue a bad algorithm.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Overview &amp; Complexity · Next topic: Arrays</div>

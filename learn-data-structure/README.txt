@@ -14,11 +14,16 @@ How to put it online (any static host)
   GitHub Pages:  push the folder's contents to a repository, then Settings > Pages > Deploy from branch.
   Your own host: upload every file and keep the folder structure the same.
 
-How to add or update a lesson later
-  The pages are generated, so the sidebar, home cards and Previous/Next
-  links are written into every page. To add a new lesson (for example a
-  "Coming soon" topic) or change an existing post, send me the post HTML
-  and I'll rebuild the whole folder. Then re-upload it.
+How the lessons are built (template approach)
+  Lesson pages are generated: do not edit <lesson>.html by hand.
+    templates/lesson.html     the page structure shared by every lesson
+    assets/lesson/lesson.css  styles shared by every lesson
+    lessons/<slug>/           one lesson's own parts (content, styles, script, teacher data)
+  After any change, run from the project folder:
+    python tools/build.py           rebuilds the pages and the Blogger files (dist/blogger/)
+    python tests/test_lessons.py    checks everything in a headless browser
+  Details: assets/teacher/README.md (lessons) and assets/theme/README.md (colours).
+  Lessons not yet moved to the template are still single hand-written pages.
 
 Notes
   - Progress ("Mark as complete") is saved in each visitor's browser only.

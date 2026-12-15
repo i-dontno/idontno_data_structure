@@ -1,0 +1,418 @@
+<!-- HEAPS: lesson content. Built into heaps.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="hp-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>Heaps: always one step from the top</h1>
+  <p>In a heap, you can quickly reach the most important value, because it is always at the top.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="hp-s1"><span class="ov-n">1</span><b>What is a heap?</b><small>A heap is a tree that follows two rules.</small></button>
+    <button class="ov" data-go="hp-s2"><span class="ov-n">2</span><b>Properties of a heap</b><small>Eight properties and a height calculator</small></button>
+    <button class="ov" data-go="hp-s3"><span class="ov-n">3</span><b>Array representation</b><small>Type some numbers.</small></button>
+    <button class="ov" data-go="hp-s4"><span class="ov-n">4</span><b>Heap playground</b><small>Insert a value, remove the top, or build a heap.</small></button>
+    <button class="ov" data-go="hp-s5"><span class="ov-n">5</span><b>Insertion (sift-up)</b><small>Put the new value at the end, then move it up until the order is…</small></button>
+    <button class="ov" data-go="hp-s6"><span class="ov-n">6</span><b>Deleting the top (sift-down)</b><small>When the top is removed, there is an empty place.</small></button>
+    <button class="ov" data-go="hp-s7"><span class="ov-n">7</span><b>Heapify and building a heap</b><small>Heapify fixes one node when both of its subtrees are already heaps.</small></button>
+    <button class="ov" data-go="hp-s8"><span class="ov-n">8</span><b>Heap sort</b><small>First build a max heap.</small></button>
+    <button class="ov" data-go="hp-s9"><span class="ov-n">9</span><b>Python programs</b><small>These programs use plain Python lists and index formulas, so you…</small></button>
+    <button class="ov" data-go="hp-s10"><span class="ov-n">10</span><b>Complexity</b><small>Time of every operation; why build-heap is O(n)</small></button>
+    <button class="ov" data-go="hp-s11"><span class="ov-n">11</span><b>Applications, advantages and disadvantages of heap</b><small>A heap is used when you need the biggest or smallest value again…</small></button>
+    <button class="ov" data-go="hp-s12"><span class="ov-n">12</span><b>Max heap vs min heap, and mistakes</b><small>Side-by-side table, common mistakes, uses</small></button>
+    <button class="ov" data-go="hp-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="hp-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>The hospital emergency room</h2></div></div>
+  <p>It is a busy evening at the emergency room of a city hospital. Patients keep arriving, and there is only one doctor free.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🕖 7:00 pm</h4><p>A student with a sprained ankle.</p></div>
+    <div class="mini"><h4>🕖 7:05 pm</h4><p>A man with a small cut on his finger.</p></div>
+    <div class="mini"><h4>🕖 7:10 pm</h4><p>An elderly woman with severe chest pain.</p></div>
+    <div class="mini"><h4>🩺 7:11 pm</h4><p>The doctor is ready for the next patient.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="hp-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS A HEAP? ======================= -->
+<section class="sec page" id="hp-s1" data-label="What is a heap" data-sub="What is a heap?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is a heap?</h2></div></div>
+  
+  <p class="sub">A heap is a tree that follows <b>two</b> rules.</p>
+  <div class="a-grid">
+    <div class="card"><b>Shape rule</b><br>It is a type of <b>complete binary tree</b>. Every level is full, except maybe the last level. The last level is filled from left to right.</div>
+    <div class="card"><b>Order rule (how the nodes are arranged)</b><br>A parent is always bigger than or equal to its children (max heap), or always smaller than or equal to its children (min heap).</div>
+  </div>
+  <div class="a-grid" style="margin-top:14px">
+    <div class="card"><b>Max heap</b> &nbsp;<span class="chip">90, 70, 80, 40, 50, 60</span><br>The biggest value is at the top.</div>
+    <div class="card min"><b>Min heap</b> &nbsp;<span class="chip">10, 20, 15, 30, 40, 25</span><br>The smallest value is at the top.</div>
+  </div>
+  <div class="note"><b>A heap is not a BST.</b> In a BST, everything on the left is smaller and everything on the right is bigger than the parent. In a heap, only a parent and its own children are compared. Example: in the max heap above, 80 is on the right side of 90 even though 80 is smaller. That is fine in a heap, but not in a BST.</div>
+  <ul class="n"><li>A heap is usually stored in an <b>array</b>. No pointers are needed (see section 3).</li>
+  <li>Heaps are used for priority queues, heap sort, shortest-path algorithms and scheduling.</li></ul>
+  <div class="t-act" data-act="heapq"></div>
+</section>
+
+<!-- ======================= 2. PROPERTIES OF A HEAP ======================= -->
+<section class="sec page" id="hp-s2" data-label="Properties" data-sub="Properties of a heap">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Properties of a heap</h2></div></div>
+  
+  <div class="wrap"><table><tr><th>#</th><th>Property</th><th>Meaning</th></tr>
+  <tr><td>1</td><td>Complete binary tree</td><td>All levels are full, except maybe the last. The last level fills from left to right.</td></tr>
+  <tr><td>2</td><td>Heap-order</td><td>Parent &ge; children (max) or parent &le; children (min)</td></tr>
+  <tr><td>3</td><td>Root property</td><td>The top is the biggest (max heap) or the smallest (min heap)</td></tr>
+  <tr><td>4</td><td>No order between siblings</td><td>The left child can be bigger or smaller than the right child</td></tr>
+  <tr><td>5</td><td>Small height</td><td>With n nodes, the height is &lfloor;log<sub>2</sub> n&rfloor;</td></tr>
+  <tr><td>6</td><td>Array-friendly</td><td>Complete shape means no gaps in the array</td></tr>
+  <tr><td>7</td><td>Not fully sorted</td><td>Only a parent and its children are in order. The whole heap is not sorted.</td></tr>
+  <tr><td>8</td><td>Duplicates allowed</td><td>The same value can appear more than once</td></tr></table></div>
+  <h3>Height calculator</h3>
+  <div class="a-card"><div class="fm">h = &lfloor;log&#8322; n&rfloor; &nbsp; (height is counted in edges; the root is at level 0)</div>
+    <div class="row"><label>Number of nodes n <input type="number" id="hn" value="15" min="1" max="100000"></label></div>
+    <div class="res" id="hout"></div></div>
+  <ul class="n"><li>A binary tree of height h has at most 2<sup>h+1</sup> &minus; 1 nodes. Level l holds at most 2<sup>l</sup> nodes. A <b>complete</b> tree of height h has at least 2<sup>h</sup> nodes.</li>
+  <li>These formulas count height in edges and need at least one node.</li>
+  <li>If there is a gap on the left of the last level but a node on its right, the tree is <b>not</b> complete. So it cannot be a heap.</li></ul>
+</section>
+
+<!-- ======================= 3. ARRAY REPRESENTATION ======================= -->
+<section class="sec page" id="hp-s3" data-label="Array form" data-sub="Array representation">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Array representation</h2></div></div>
+  
+  <p class="sub">Type some numbers. The page draws them as a tree and checks if they form a heap. Click any cell to explore.</p>
+  <div class="row"><input type="text" class="w" id="exin" value="90, 70, 80, 40, 50, 60"><button class="b on" id="b0">0-based index</button><button class="b" id="b1">1-based index</button></div>
+  <div class="a-grid"><div class="a-card"><svg class="t" id="exsv"></svg><div class="arr" id="exar"></div></div>
+  <div><div class="a-card" id="exinfo"></div><div class="a-card" id="exchk"></div></div></div>
+  <div class="wrap"><table><tr><th>Relation</th><th>0-based</th><th>1-based</th></tr>
+  <tr><td>Parent</td><td>&lfloor;(i &minus; 1)/2&rfloor; (if i &gt; 0)</td><td>&lfloor;i/2&rfloor;</td></tr>
+  <tr><td>Left child</td><td>2i + 1</td><td>2i</td></tr>
+  <tr><td>Right child</td><td>2i + 2</td><td>2i + 1</td></tr></table></div>
+  <ul class="n"><li>Click a node or a cell to see its parent and children. Pink nodes show a parent and child that break the heap rule.</li>
+  <li>Any list of numbers forms a complete tree. It is a <i>heap</i> only if the order rule also holds.</li></ul>
+  <div class="t-act" data-act="idx"></div>
+</section>
+
+<!-- ======================= 4. HEAP PLAYGROUND ======================= -->
+<section class="sec page" id="hp-s4" data-label="Playground" data-sub="Heap playground">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Heap playground</h2></div></div>
+  
+  <p class="sub">Insert a value, remove the top, or build a heap. Then go through the steps with <b>Back</b> and <b>Next</b>, or press Auto-play. The tree and the array always show the same data.</p>
+  <div class="row"><button class="b on" id="mx">Max heap</button><button class="b" id="mn">Min heap</button>
+    <input type="number" id="pv" placeholder="value"><button class="b pri" id="pi">Insert</button><button class="b" id="pd">Remove top</button></div>
+  <div class="row"><input type="text" class="w" id="pb" placeholder="build from: 4, 10, 3, 5, 1"><button class="b" id="pbb">Build heap</button><button class="b" id="pr">Random 8</button><button class="b" id="pc">Clear</button></div>
+  <div class="a-card"><svg class="t" id="psv"></svg><div class="arr" id="par"></div><div class="res" id="pnote">Insert a value to start.</div>
+    <div class="row"><button class="b" id="pbk">&larr; Back</button><button class="b pri" id="pnx">Next &rarr;</button><button class="b" id="pap">Auto-play</button><button class="b" id="pend">Skip to result</button><span class="chip" id="pst"></span></div><div class="legend" id="pinfo" style="font-size:13px;margin-top:6px;color:var(--theme-muted)">Click a node or cell to see its parent and children (up to 31 values).</div></div>
+  <ul class="n"><li><b>How to use:</b> choose an operation, then press Next to see each comparison and swap. Press Back to read an earlier step again. A new operation starts from the result of the last one.</li>
+  <li><b>Try this:</b> insert 10, 20, 30, 40, 50 into a max heap and watch each value move up. Then press Remove top again and again. The values come out from biggest to smallest. This is the idea of heap sort.</li>
+  <li>If you switch between Max and Min, the page rearranges your numbers to match.</li></ul>
+</section>
+
+<!-- ======================= 5. INSERTION (SIFT-UP) ======================= -->
+<section class="sec page" id="hp-s5" data-label="Insert" data-sub="Insertion (sift-up)">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Insertion (sift-up)</h2></div></div>
+  
+  <p class="sub">Put the new value at the end, then move it up until the order is correct.</p>
+  <ol class="n"><li>Put the new value at the end of the array.</li><li>Find its parent at index &lfloor;(i &minus; 1)/2&rfloor;.</li><li>If the new value is bigger than its parent (max heap), swap them.</li><li>Repeat until the parent is bigger or equal, or the value reaches the top.</li></ol>
+  <h3>Worked example: insert 60 into [50, 30, 40, 10, 20]</h3>
+  <div class="sx" data-k="ins"></div>
+  <div class="note"><b>Time:</b> O(log n), because the value moves up at most as many levels as the height. This is also called sift-up or bubble-up.</div>
+  <div class="t-act" data-act="up"></div>
+</section>
+
+<!-- ======================= 6. DELETING THE TOP (SIFT-DOWN) ======================= -->
+<section class="sec page" id="hp-s6" data-label="Delete top" data-sub="Deleting the top (sift-down)">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Deleting the top (sift-down)</h2></div></div>
+  
+  <p class="sub">When the top is removed, there is an empty place. Move the last value to the top, then push it down.</p>
+  <ol class="n"><li>Check that the heap is not empty. Save the top value.</li><li>Move the last value to the top and remove the last place.</li><li>Compare the new top with its two children.</li><li>Swap it with the <b>bigger</b> child (max heap) if that child is bigger.</li><li>Keep moving down until the order is correct. Then return the saved value.</li></ol>
+  <h3>Worked example: delete 90 from [90, 70, 80, 40, 50, 60]</h3>
+  <div class="sx" data-k="del"></div>
+  <div class="wrap"><table><tr><th></th><th>Insertion</th><th>Delete root</th></tr>
+  <tr><td>First action</td><td>Add at the end</td><td>Move last value to the top</td></tr><tr><td>Direction</td><td>Upward (sift-up)</td><td>Downward (sift-down)</td></tr>
+  <tr><td>Worst case</td><td>O(log n)</td><td>O(log n)</td></tr></table></div>
+  <div class="t-act" data-act="down"></div>
+</section>
+
+<!-- ======================= 7. HEAPIFY AND BUILDING A HEAP ======================= -->
+<section class="sec page" id="hp-s7" data-label="Heapify" data-sub="Heapify and building a heap">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Heapify and building a heap</h2></div></div>
+  
+  <p class="sub">Heapify fixes one node when both of its subtrees are already heaps. Build-heap uses heapify on many nodes to turn any list into a heap.</p>
+  <h3>Max-heapify of [40, 70, 60, 10, 20]</h3>
+  <ol class="n"><li>Assume the node itself is the biggest: <code>largest = i</code>. Find the left child (2i + 1) and the right child (2i + 2).</li><li>If the left child exists and is bigger, it becomes <code>largest</code>. Do the same for the right child.</li><li>If <code>largest</code> is not i, swap them. Then repeat for the child that changed.</li></ol>
+  <div class="sx" data-k="hfy"></div>
+  <h3>Building a heap from [4, 10, 3, 5, 1]</h3>
+  <p>Start at the <b>last node that has children</b>, index &lfloor;n/2&rfloor; &minus; 1 (here 1). Then go backwards to index 0. Leaves have no children, so they are already fine. Working from the bottom up means the subtrees below are already heaps when we fix a parent.</p>
+  <div class="sx" data-k="bld"></div>
+  <div class="note"><b>Build-heap takes O(n) time, not O(n log n).</b> Most nodes are near the bottom, so they move very little. See the calculator in section 10.</div>
+  <h3>Two ways to build a heap from an array</h3>
+  <div class="wrap"><table><tr><th></th><th>Method 1: insert one by one</th><th>Method 2: bottom-up build-heap</th></tr>
+  <tr><td>Idea</td><td>Start with an empty heap. Insert each value, and move it up (sift-up).</td><td>Treat the whole array as a tree. Fix the nodes from index &lfloor;n/2&rfloor; &minus; 1 back to 0, moving values down (sift-down).</td></tr>
+  <tr><td>Time</td><td>O(n log n)</td><td><b>O(n)</b></td></tr>
+  <tr><td>Extra space</td><td>A new heap is built</td><td>None (done in place)</td></tr>
+  <tr><td>Why</td><td>Many nodes are near the bottom and can move up a long way</td><td>Many nodes are near the bottom and can move down only a little</td></tr></table></div>
+  <p>Type an array and press <b>Compare</b>. Step through both methods and look at the final arrays.</p>
+  <div class="row"><input type="text" class="w" id="tw" value="1, 2, 3, 4, 5"><button class="b on" id="tmx">Max heap</button><button class="b" id="tmn">Min heap</button><button class="b pri" id="tgo">Compare</button></div>
+  <div class="a-grid"><div><b>Method 1: insert one by one</b><div id="twa"></div></div><div><b>Method 2: bottom-up build-heap</b><div id="twb"></div></div></div>
+  <div class="res" id="twr"></div>
+  <ul class="n"><li>Both results are <b>valid heaps</b>, but the arrays can be different. A heap is not unique for the same numbers. Only the shape rule and the order rule must hold.</li>
+  <li>Sorting the array also gives a heap (an ascending array is a valid min heap), but sorting costs O(n log n), so it is not a good way to build one.</li></ul>
+</section>
+
+<!-- ======================= 8. HEAP SORT ======================= -->
+<section class="sec page" id="hp-s8" data-label="Heap sort" data-sub="Heap sort">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Heap sort</h2></div></div>
+  
+  <p class="sub">First build a max heap. Then swap the top with the last value of the heap, and make the heap one smaller. The sorted part (green) grows from the right.</p>
+  <ol class="n"><li>Build a max heap.</li><li>Swap the top (the biggest) with the last value in the heap.</li><li>Make the heap one smaller.</li><li>Fix the top using heapify.</li><li>Repeat until one value is left.</li></ol>
+  <div class="sx" data-k="srt"></div>
+  <div class="wrap"><table><tr><th>Case</th><th>Time</th></tr><tr><td>Best / average / worst</td><td>O(n log n)</td></tr><tr><td>Extra space (done in place)</td><td>O(1)</td></tr></table></div>
+  <ul class="n"><li>For small-to-big order, use a max heap. For big-to-small order, use a min heap.</li><li>Heap sort works in place, but it is <b>not stable</b>. Equal values may change their order.</li></ul>
+</section>
+
+<!-- ======================= 9. PYTHON PROGRAMS ======================= -->
+<section class="sec page" id="hp-s9" data-label="Python" data-sub="Python programs">
+  <div class="sec-head"><div class="sec-num">9</div><div><h2>Python programs</h2></div></div>
+  
+  <p class="sub">These programs use plain Python lists and index formulas, so you can see how it works.</p>
+  <div class="row"><button class="b on" data-t="0">Max heap class</button><button class="b" data-t="1">Build and heap sort</button><button class="b" data-t="2">Using heapq</button><button class="b pri" id="cp">Copy</button></div>
+<pre id="c0">class MaxHeap:
+    def __init__(self):
+        self.heap = []
+
+    def insert(self, value):
+        self.heap.append(value)                  # add at the end
+        i = len(self.heap) - 1
+        while i &gt; 0:                             # sift up
+            parent = (i - 1) // 2
+            if self.heap[i] &gt; self.heap[parent]:
+                self.heap[i], self.heap[parent] = self.heap[parent], self.heap[i]
+                i = parent
+            else:
+                break
+
+    def heapify_down(self, i):
+        n = len(self.heap)
+        while True:
+            largest = i
+            left, right = 2 * i + 1, 2 * i + 2
+            if left &lt; n and self.heap[left] &gt; self.heap[largest]:
+                largest = left
+            if right &lt; n and self.heap[right] &gt; self.heap[largest]:
+                largest = right
+            if largest == i:
+                break
+            self.heap[i], self.heap[largest] = self.heap[largest], self.heap[i]
+            i = largest
+
+    def delete_max(self):
+        if not self.heap:
+            raise IndexError("heap is empty")
+        root = self.heap[0]
+        last = self.heap.pop()
+        if self.heap:
+            self.heap[0] = last                  # last element becomes root
+            self.heapify_down(0)                 # sift down
+        return root
+
+h = MaxHeap()
+for x in [50, 30, 40, 10, 20, 60]:
+    h.insert(x)
+print("After insertion:")
+print("Heap array:", h.heap)            # [60, 30, 50, 10, 20, 40]
+print("Deleted maximum:", h.delete_max())   # 60
+print("After deletion:")
+print("Heap array:", h.heap)            # [50, 30, 40, 10, 20]</pre>
+<pre id="c1" style="display:none">def heapify(arr, n, i):
+    largest = i
+    left, right = 2 * i + 1, 2 * i + 2
+    if left &lt; n and arr[left] &gt; arr[largest]:
+        largest = left
+    if right &lt; n and arr[right] &gt; arr[largest]:
+        largest = right
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)
+
+def build_max_heap(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):          # from the last node with children up to the top
+        heapify(arr, n, i)
+
+def heap_sort(arr):
+    n = len(arr)
+    build_max_heap(arr)
+    print("Max heap:", arr)
+    for i in range(n - 1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]          # move the biggest value to its final place
+        heapify(arr, i, 0)                       # active heap is now size i
+        print("After extraction:", arr)
+    print("Sorted array:", arr)
+
+heap_sort([4, 10, 3, 5, 1])
+# Max heap: [10, 5, 3, 4, 1]
+# After extraction: [5, 4, 3, 1, 10]
+# After extraction: [4, 1, 3, 5, 10]
+# After extraction: [3, 1, 4, 5, 10]
+# After extraction: [1, 3, 4, 5, 10]
+# Sorted array: [1, 3, 4, 5, 10]</pre>
+<pre id="c2" style="display:none">import heapq                       # Python's built-in heap is a MIN heap
+
+h = []
+for x in [50, 30, 40, 10, 20, 60]:
+    heapq.heappush(h, x)
+print(heapq.heappop(h))            # 10, the smallest
+
+# Trick for a max heap: store negatives
+m = []
+for x in [50, 30, 40, 10, 20, 60]:
+    heapq.heappush(m, -x)
+print(-heapq.heappop(m))           # 60, the largest
+
+heapq.heapify([4, 10, 3, 5, 1])    # build a min heap in O(n)</pre>
+</section>
+
+<!-- ======================= 10. COMPLEXITY ======================= -->
+<section class="sec page" id="hp-s10" data-label="Complexity" data-sub="Complexity">
+  <div class="sec-head"><div class="sec-num">10</div><div><h2>Complexity</h2></div></div>
+  
+  <div class="wrap"><table><tr><th>Operation</th><th>Time</th><th>Reason</th></tr>
+  <tr><td>Find max (max heap) / min (min heap)</td><td>O(1)</td><td>It is at the top</td></tr>
+  <tr><td>Insert</td><td>O(log n)</td><td>May move up from the bottom to the top</td></tr>
+  <tr><td>Delete root</td><td>O(log n)</td><td>May move down from the top to the bottom</td></tr>
+  <tr><td>Heapify one node</td><td>O(log n)</td><td>At most the height</td></tr>
+  <tr><td>Build heap</td><td>O(n)</td><td>Bottom-up, most nodes barely move</td></tr>
+  <tr><td>Search an arbitrary value</td><td>O(n)</td><td>The heap is not fully sorted</td></tr>
+  <tr><td>Heap sort</td><td>O(n log n)</td><td>n removals, each O(log n)</td></tr></table></div>
+  <h3>Why is build-heap O(n)?</h3>
+  <p>Look at a full tree of height h. A node at level l can move down at most h &minus; l levels, and level l has 2<sup>l</sup> nodes. Drag the slider to see the total work.</p>
+  <div class="a-card"><div class="row"><input type="range" id="bh" min="1" max="8" value="4"><span class="chip" id="bhv"></span></div>
+    <div class="wrap"><table id="bht"></table></div><div class="res" id="bho"></div></div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 11. APPLICATIONS, ADVANTAGES AND DISADVANTAGES OF HEAP ======================= -->
+<section class="sec page" id="hp-s11" data-label="Uses" data-sub="Applications, advantages and disadvantages of heap">
+  <div class="sec-head"><div class="sec-num">11</div><div><h2>Applications, advantages and disadvantages of heap</h2></div></div>
+  
+  <p class="sub">A heap is used when you need the <b>biggest or smallest value again and again</b>, quickly. Click an application to see how a heap helps.</p>
+  <div class="row" id="aptabs"></div>
+  <div class="a-card" id="apdet" style="border-left:6px solid var(--ember)"></div>
+
+  <h3>Summary of applications</h3>
+  <div class="wrap"><table>
+    <tr><th>Application</th><th>Type of heap</th><th>Time</th></tr>
+    <tr><td>Priority queue</td><td>Max or min</td><td>O(log n) per insert or remove</td></tr>
+    <tr><td>Heap sort</td><td>Max heap</td><td>O(n log n)</td></tr>
+    <tr><td>Dijkstra and Prim</td><td>Min heap</td><td>O(E log V)</td></tr>
+    <tr><td>Top k biggest values</td><td>Min heap of size k</td><td>O(n log k)</td></tr>
+    <tr><td>Median of a stream</td><td>One max heap and one min heap</td><td>O(log n) per new number</td></tr>
+    <tr><td>Merge k sorted lists</td><td>Min heap of size k</td><td>O(N log k)</td></tr>
+    <tr><td>Huffman coding</td><td>Min heap</td><td>O(n log n)</td></tr>
+  </table></div>
+
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid">
+    <div class="card" style="border-top-color:var(--ok)"><b style="color:var(--ok)">Advantages</b>
+      <ul class="n">
+        <li><b>Fast access to the top.</b> The biggest (max heap) or smallest (min heap) value is always at index 0. Time: O(1).</li>
+        <li><b>Fast insert and remove-top.</b> Both take O(log n) because the tree is short.</li>
+        <li><b>Fast build.</b> Any array becomes a heap in O(n) time with bottom-up build-heap.</li>
+        <li><b>Saves memory.</b> It is stored in an array. No pointers are needed and there are no gaps.</li>
+        <li><b>Always balanced.</b> The shape is a complete binary tree, so it can never turn into a long chain like a BST can.</li>
+        <li><b>Safe heap sort.</b> Heap sort is O(n log n) even in the worst case, and it needs no extra array.</li>
+        <li><b>Easy to write.</b> You only need index formulas and a swap.</li>
+      </ul></div>
+    <div class="card" style="border-top-color:var(--rose)"><b style="color:var(--rose)">Disadvantages</b>
+      <ul class="n">
+        <li><b>Slow search.</b> Finding a given value takes O(n), because only a parent and its children are in order.</li>
+        <li><b>Not sorted.</b> To get the values in sorted order, you must remove them one by one, which costs O(n log n).</li>
+        <li><b>Only one end is fast.</b> A min heap gives the minimum quickly, but finding its maximum takes O(n).</li>
+        <li><b>Changing a value in the middle is hard.</b> You must first find its index. Updating priorities needs extra index tracking.</li>
+        <li><b>Not good for neighbours or ranges.</b> Questions like "next bigger value" or "all values between 10 and 20" suit a BST better.</li>
+        <li><b>Heap sort is not stable.</b> Equal values may change their order. It is also often slower than quicksort in practice, because it jumps around the array.</li>
+        <li><b>Resizing cost.</b> With a fixed array, growing it means copying all the values.</li>
+      </ul></div>
+  </div>
+
+  <h3>Heap vs other structures</h3>
+  <div class="wrap"><table>
+    <tr><th>Task</th><th>Heap</th><th>Balanced BST</th><th>Sorted array</th></tr>
+    <tr><td>Find min or max</td><td>O(1) (one of them)</td><td>O(log n)</td><td>O(1)</td></tr>
+    <tr><td>Insert</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Remove min or max</td><td>O(log n)</td><td>O(log n)</td><td>O(1) at one end, O(n) at the other</td></tr>
+    <tr><td>Search any value</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+    <tr><td>Output in sorted order</td><td>O(n log n)</td><td>O(n)</td><td>O(n)</td></tr>
+  </table></div>
+
+  <h3>Heap or not? Test yourself</h3>
+  <div id="apquiz"></div><div class="a-msg" id="apscore"></div>
+</section>
+
+<!-- ======================= 12. MAX HEAP VS MIN HEAP, AND MISTAKES ======================= -->
+<section class="sec page" id="hp-s12" data-label="Max vs min" data-sub="Max heap vs min heap, and mistakes">
+  <div class="sec-head"><div class="sec-num">12</div><div><h2>Max heap vs min heap, and mistakes</h2></div></div>
+  
+  <div class="wrap"><table><tr><th></th><th>Max heap</th><th>Min heap</th></tr>
+  <tr><td>Order</td><td>Parent &ge; children</td><td>Parent &le; children</td></tr><tr><td>Root</td><td>Maximum</td><td>Minimum</td></tr>
+  <tr><td>Insert moves up if</td><td>greater than parent</td><td>smaller than parent</td></tr><tr><td>Delete swaps with</td><td>larger child</td><td>smaller child</td></tr>
+  <tr><td>Priority queue</td><td>Highest first</td><td>Lowest first</td></tr><tr><td>Heap sort gives</td><td>Ascending</td><td>Descending</td></tr></table></div>
+  <h3>Common mistakes</h3>
+  <ul class="n"><li>Thinking a heap is a BST. The two children of a node can be in any order.</li><li>Breaking the shape. Always insert at the end, and move the last value to the top when removing.</li>
+  <li>Using wrong child formulas. With 0-based indexing, left = 2i + 1 and right = 2i + 2.</li><li>Swapping with the wrong child. Choose the bigger child (max heap) or the smaller child (min heap).</li>
+  <li>Starting build-heap from the top. Start from index n // 2 &minus; 1 instead.</li><li>Forgetting to make the heap smaller in heap sort.</li><li>Thinking a heap is sorted. Only parents and children are in order.</li></ul>
+  <h3>Where heaps are used</h3>
+  <ul class="n"><li><b>Priority queues:</b> the operating system picks the next task, and a hospital sees the most urgent patient first.</li><li><b>Graph algorithms:</b> Dijkstra and Prim pick the smallest option at each step.</li>
+  <li><b>Top-k:</b> keep a min heap of size k to find the k biggest values in a list.</li><li><b>Middle value (median):</b> use a max heap for the smaller half and a min heap for the bigger half.</li></ul>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="hp-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="hp-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: the emergency room, in code</h2></div></div>
+  <p>The hospital’s software gives every patient a priority number (1 = most urgent) and keeps them in Python’s <code>heapq</code>, so the doctor always sees the most urgent patient next.</p>
+  <pre id="hp-apply-code"><code>import heapq
+er = []                                    # (priority, patient): 1 = most urgent
+heapq.heappush(er, (3, "Sprained ankle"))
+heapq.heappush(er, (1, "Chest pain"))
+heapq.heappush(er, (2, "High fever"))
+heapq.heappush(er, (5, "Minor cut"))
+print(heapq.heappop(er))                   # the doctor calls the next patient
+print(er[0])                               # who is waiting at the top now?</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">(1, 'Chest pain')
+(2, 'High fever')</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A heap keeps the <strong>most important</strong> value at the top, and keeps the tree <strong>complete</strong> so it fits in an array. Peeking is O(1); inserting and removing the top are O(log n).</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Two rules</h4><p>Shape: a complete binary tree. Order: parent ≥ children (max heap) or parent ≤ children (min heap).</p></div>
+    <div class="mini"><h4>Array formulas</h4><p>0-based: left = 2i + 1, right = 2i + 2, parent = (i − 1) // 2.</p></div>
+    <div class="mini"><h4>Insert and delete</h4><p>Insert at the end and sift up. Delete the top: move the last value up and sift down.</p></div>
+    <div class="mini"><h4>Build and sort</h4><p>Bottom-up build-heap is O(n). Heap sort is O(n log n) in every case and works in place.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · Heaps</div>

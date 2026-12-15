@@ -1,0 +1,68 @@
+/* ==========================================================================
+   APPLICATIONS OF STACKS AND QUEUES: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   ========================================================================== */
+#dsa-ap .grid2>div,#dsa-ap .grid3>div,#dsa-ap .ap-split>div,#dsa-ap .cols>div{min-width:0}
+#dsa-ap .pc{overflow-x:auto;min-height:0}
+#dsa-ap .hero-apps{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+#dsa-ap .hero-apps div{background:var(--theme-veil);border:1.5px solid var(--theme-dark-3);border-radius:12px;padding:10px 14px;min-width:170px;flex:1}
+#dsa-ap .hero-apps b{display:block;color:var(--theme-on-dark);font-size:.95em}
+#dsa-ap .hero-apps span{font-family:var(--font-code);font-size:.78em;color:var(--theme-accent)}
+#dsa-ap .hero-apps small{display:block;color:color-mix(in srgb, var(--theme-on-dark) 80%, var(--theme-dark));font-size:.8em;margin-top:2px}
+#dsa-ap .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+#dsa-ap .seg button{font-family:var(--font-body);font-weight:700;font-size:.88em;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+#dsa-ap .seg button+button{border-left:1.5px solid var(--ink)}
+#dsa-ap .seg button.on{background:var(--ink);color:var(--theme-on-dark)}
+#dsa-ap .seg button:disabled{opacity:.5;cursor:not-allowed}
+#dsa-ap .btn.sm{padding:7px 12px;font-size:.85em}
+#dsa-ap .op{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 10px;margin:16px 0;background:var(--card)}
+#dsa-ap .op h4{margin:0 0 6px;font-size:1.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsa-ap .op h4 .bx{font-family:var(--font-code);font-size:.7em;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal)}
+#dsa-ap .op p{font-size:.95em}
+#dsa-ap .lbl{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:10px 0 4px}
+#dsa-ap .toks{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;background:var(--soft);border-radius:10px;min-height:46px;align-items:center}
+#dsa-ap .toks span{font-family:var(--font-code);background:var(--theme-surface);border:1.5px solid var(--line);border-radius:7px;padding:5px 9px;min-width:30px;text-align:center}
+#dsa-ap .toks span.done{opacity:.35}
+#dsa-ap .toks span.cur{background:var(--theme-accent-2);border-color:var(--accent);font-weight:600;transform:translateY(-3px)}
+#dsa-ap .toks span.opr{color:var(--theme-ink);font-weight:700}
+#dsa-ap .toks em{font-style:normal;color:var(--ink2);font-size:.85em}
+#dsa-ap .ap-split{display:grid;grid-template-columns:150px 1fr 1.6fr;gap:12px;align-items:start;margin-top:10px}
+#dsa-ap .stackcol{background:var(--soft);border-radius:10px;padding:8px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;border-bottom:4px solid var(--ink)}
+#dsa-ap .stackcol span{font-family:var(--font-code);background:var(--theme-surface);border:1.5px solid var(--ink);border-radius:7px;padding:5px 8px;text-align:center;word-break:break-all}
+#dsa-ap .stackcol span.tp{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-ap .stackcol span.nw,#dsa-ap .stackcol span.tp.nw{background:var(--theme-ok-bg);color:var(--ink);border-color:var(--theme-ok)}
+#dsa-ap .stackcol em{font-style:normal;color:var(--ink2);font-size:.8em;text-align:center}
+#dsa-ap .stackcol .cap2{font-size:.7em;color:var(--ink2);text-align:center;font-weight:700;letter-spacing:.06em;margin-top:2px}
+#dsa-ap .trace td,#dsa-ap .trace th{font-family:var(--font-code);font-size:.8em;padding:5px 9px}
+#dsa-ap .trace tr.now td{background:var(--accent-soft) !important}
+#dsa-ap .trace-wrap{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+#dsa-ap .trace-wrap table{margin:0}
+#dsa-ap .result{font-weight:700;margin-top:10px;font-size:1.02em;min-height:1.4em}
+#dsa-ap .result.ok{color:var(--teal)}
+#dsa-ap .result.bad{color:var(--red)}
+#dsa-ap .doc{font-family:var(--font-code);background:var(--theme-surface);border:2px solid var(--ink);border-radius:10px;padding:14px 16px;min-height:56px;font-size:1.05em;line-height:1.6}
+#dsa-ap .doc .w{padding:1px 3px;border-radius:4px}
+#dsa-ap .doc .w.nw{background:var(--theme-ok-bg)}
+#dsa-ap .doc .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-2px;animation:apBlink 1s steps(1) infinite}
+#dsa-ap .cols{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px;margin-top:12px;align-items:start}
+#dsa-ap .chips{display:flex;align-items:center;gap:5px;min-height:46px;padding:8px 10px;background:var(--soft);border-radius:10px;flex-wrap:wrap}
+#dsa-ap .chips span{font-family:var(--font-code);background:var(--theme-surface);border:1.5px solid var(--ink);border-radius:7px;padding:5px 9px}
+#dsa-ap .chips span.f{background:var(--theme-ok);border-color:var(--theme-ok);color:var(--theme-on-dark)}
+#dsa-ap .chips em{font-style:normal;font-size:.8em;color:var(--ink2)}
+#dsa-ap .chips .end{font-size:.7em;font-weight:700;color:var(--ink2);font-family:var(--font-code)}
+#dsa-ap .cpu{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#dsa-ap .cpu .box{font-family:var(--font-code);border:2px solid var(--ink);border-radius:10px;padding:8px 14px;background:var(--theme-surface);min-width:120px}
+#dsa-ap .cpu .box b{color:var(--ink)}
+#dsa-ap .gantt{position:relative;display:flex;min-height:46px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--theme-surface)}
+#dsa-ap .gantt div{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--ink);font-family:var(--font-code);font-size:.78em;position:relative;padding-bottom:12px;min-width:0}
+#dsa-ap .gantt div small{position:absolute;bottom:1px;left:2px;font-size:.78em;color:var(--ink2)}
+#dsa-ap .gantt div.idle{background:repeating-linear-gradient(45deg,var(--theme-surface),var(--theme-surface) 4px,var(--theme-soft) 4px,var(--theme-soft) 8px);color:var(--ink2)}
+#dsa-ap .gantt .gend{position:absolute;right:3px;bottom:1px;font-family:var(--font-code);font-size:.62em;color:var(--ink2)}
+#dsa-ap .ap-pane{display:none}
+#dsa-ap .ap-pane.on{display:block}
+#dsa-ap .tr-out td{font-family:var(--font-code)}
+@media (max-width:720px){
+  #dsa-ap .ap-split,#dsa-ap .cols{grid-template-columns:1fr}
+  #dsa-ap .stackcol{min-height:120px}
+  #dsa-ap .seg button{padding:7px 10px;font-size:.82em}
+}
+@keyframes apBlink{50%{opacity:0}}

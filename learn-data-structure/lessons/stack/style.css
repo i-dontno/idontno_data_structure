@@ -1,0 +1,64 @@
+/* ==========================================================================
+   STACK: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   ========================================================================== */
+/* let these grids shrink on phones */
+#dsa-st .op-row>*,#dsa-st .st-split>*,#dsa-st .sbs>*{min-width:0}
+#dsa-st .hero-wrap{display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#dsa-st .hero-wrap>div:first-child{flex:1;min-width:260px}
+#dsa-st .hero-stack{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 14px 8px;border:3px solid var(--theme-dark-3);border-top:0;border-radius:0 0 12px 12px;min-width:150px;position:relative;margin-right:76px}
+#dsa-st .hero-stack div{width:120px;height:36px;border-radius:7px;background:var(--theme-dark-2);border:1.5px solid var(--theme-dark-3);color:var(--theme-on-dark);font-family:var(--font-code);display:flex;align-items:center;justify-content:center}
+#dsa-st .hero-stack div.hot{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent);font-weight:600}
+#dsa-st .hero-stack span{position:absolute;right:-66px;top:34px;font-family:var(--font-code);font-size:.8em;color:var(--accent)}
+#dsa-st .hero-stack i{font-style:normal;font-family:var(--font-code);font-size:.75em;color:var(--code-comment);margin-bottom:2px}
+#dsa-st .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+#dsa-st .seg button{font-family:var(--font-body);font-weight:700;font-size:.88em;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+#dsa-st .seg button+button{border-left:1.5px solid var(--ink)}
+#dsa-st .seg button.on{background:var(--ink);color:var(--theme-on-dark)}
+#dsa-st .seg button:disabled{opacity:.5;cursor:not-allowed}
+#dsa-st .btn-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+#dsa-st .btn.sm{padding:7px 12px;font-size:.85em}
+#dsa-st .chk{display:inline-flex;align-items:center;gap:6px;font-size:.85em;font-weight:700;color:var(--ink2)}
+#dsa-st .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78em;color:var(--ink2);margin-top:8px}
+#dsa-st .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+#dsa-st .legend .k-new{background:var(--theme-ok-bg)}
+#dsa-st .legend .k-del{background:var(--theme-bad-bg)}
+#dsa-st .legend .k-cur{background:var(--theme-accent-2)}
+#dsa-st .legend .k-pen{color:var(--theme-pen)}
+#dsa-st .st-split{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
+#dsa-st .st-stage{background:var(--soft);border-radius:12px;padding:6px}
+#dsa-st .st-stage svg{display:block;width:100%;height:auto}
+#dsa-st .st-side .pc{min-height:0;margin-bottom:10px}
+#dsa-st .st-side .log{height:220px}
+#dsa-st .sbs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#dsa-st .sbs h4{margin:0 0 6px;font-size:.95em;text-align:center}
+#dsa-st .sbs .note{font-size:.8em;color:var(--ink2);text-align:center;margin-top:6px;font-family:var(--font-code)}
+#dsa-st .fig{background:var(--soft);border-radius:12px;padding:6px;margin:10px 0 4px}
+#dsa-st .fig svg{display:block;width:100%;height:auto;margin:0 auto}
+#dsa-st .op{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 10px;margin:16px 0;background:var(--card)}
+#dsa-st .op h4{margin:0 0 6px;font-size:1.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsa-st .op h4 .bx{font-family:var(--font-code);font-size:.7em;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal)}
+#dsa-st .op h4 .bx.slow{background:var(--red-soft);color:var(--red)}
+#dsa-st .op p{font-size:.95em}
+#dsa-st .op-row{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:center}
+#dsa-st .chips{display:flex;align-items:flex-end;gap:5px;min-height:52px;padding:8px 10px;background:var(--soft);border-radius:10px;border-left:4px solid var(--ink);flex-wrap:wrap}
+#dsa-st .chips span{font-family:var(--font-code);background:var(--card);border:1.5px solid var(--ink);border-radius:7px;padding:6px 10px;min-width:34px;text-align:center}
+#dsa-st .chips span.tp{background:var(--accent);border-color:var(--ink);color:var(--theme-on-accent);font-weight:600}
+#dsa-st .chips em{font-style:normal;font-size:.8em;color:var(--ink2);align-self:center}
+#dsa-st .trace td,#dsa-st .trace th{font-family:var(--font-code);font-size:.82em;padding:6px 10px}
+#dsa-st .trace tr.now td{background:var(--accent-soft) !important}
+#dsa-st .trace tr.bad td{color:var(--red)}
+#dsa-st .trace tr.ok td{color:var(--teal)}
+#dsa-st .trace-wrap{max-height:300px;overflow-y:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+#dsa-st .trace-wrap table{margin:0}
+#dsa-st .verdict{font-weight:700;margin-top:10px;font-size:1.05em}
+#dsa-st .verdict.bad{color:var(--red)}
+#dsa-st .verdict.ok{color:var(--teal)}
+/* warm-up slide: the plate pile */
+#dsa-st .pile{list-style:none;margin:14px auto 6px;padding:0 12px 8px;max-width:300px;border:3px solid var(--ink);border-top:0;border-radius:0 0 14px 14px;display:flex;flex-direction:column;gap:6px}
+#dsa-st .pile li{margin:0;background:var(--soft);border:2px solid var(--ink);border-radius:999px;text-align:center;padding:6px 10px;font-weight:700;color:var(--ink)}
+#dsa-st .pile li small{display:block;font-weight:600;font-size:.78em;color:var(--ink2);line-height:1.2}
+@media (max-width:720px){
+  #dsa-st .st-split,#dsa-st .sbs,#dsa-st .op-row{grid-template-columns:1fr}
+  #dsa-st .seg button{padding:7px 10px;font-size:.82em}
+  #dsa-st .hero-stack{margin:0 auto 0 30px}
+}

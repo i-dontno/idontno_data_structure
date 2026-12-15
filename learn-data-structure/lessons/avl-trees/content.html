@@ -1,0 +1,411 @@
+<!-- AVL TREES: lesson content. Built into avl-trees.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="av-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>AVL trees: a BST that Balances Itself</h1>
+  <p>A normal Binary Search Tree can become unbalanced and behave like a linked list. An AVL tree automatically balances itself after every insertion or deletion to keep searching fast.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="av-s1"><span class="ov-n">1</span><b>The problem: drawbacks of a plain BST</b><small>A Binary Search Tree (BST) allows fast searching in O(log n) time…</small></button>
+    <button class="ov" data-go="av-s2"><span class="ov-n">2</span><b>Balance factor</b><small>BF = height(left) − height(right), and heights</small></button>
+    <button class="ov" data-go="av-s3"><span class="ov-n">3</span><b>BST vs AVL lab</b><small>The same keys go into both trees.</small></button>
+    <button class="ov" data-go="av-s4"><span class="ov-n">4</span><b>The four rotation cases</b><small>A rotation re-links a few pointers in O(1).</small></button>
+    <button class="ov" data-go="av-s5"><span class="ov-n">5</span><b>Why the height is always O(log n)</b><small>Reveal the argument step by step, then use the calculator.</small></button>
+    <button class="ov" data-go="av-s6"><span class="ov-n">6</span><b>Complexity and comparison</b><small>AVL vs plain BST vs Red-Black</small></button>
+    <button class="ov" data-go="av-s7"><span class="ov-n">7</span><b>Python implementation</b><small>Insert, delete and rebalance in Python</small></button>
+    <button class="ov" data-go="av-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="av-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>A contacts app that leans to one side</h2></div></div>
+  <p>Ravi’s new contacts app files each name in a tree: smaller names to the left, bigger names to the right. He has just copied 500 contacts from an old phone, and the old phone gave them to the app <strong>in alphabetical order</strong>: Aarav, Abhishek, Aditi, … Zoya.</p>
+  <div class="grid2">
+    <div class="mini"><h4>📇 What the app built</h4><p>Every new name was bigger than all the names before it, so each one went to the right. The tree became one long line.</p></div>
+    <div class="mini"><h4>🔍 Searching for “Zoya”</h4><p>The app has to step past almost every contact before it finds her.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="av-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. THE PROBLEM: DRAWBACKS OF A PLAIN BST ======================= -->
+<section class="sec page" id="av-s1" data-label="The problem" data-sub="The problem: drawbacks of a plain BST">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>The problem: drawbacks of a plain BST</h2></div></div>
+  
+  <p class="sub">A Binary Search Tree (BST) allows fast searching in O(log n) time only when the tree is balanced. However, a normal BST does not automatically balance itself, so it can become unbalanced and make searching slower, taking O(n) time.</p>
+  <div class="g3">
+    <div class="card"><b>Sorted input makes a chain</b>Insert 1, 2, 3, 4, 5 and every key goes right. The tree becomes a linked list with height n.</div>
+    <div class="card"><b>Shape depends on insertion order</b>The same seven keys can give height 3 or height 7. You cannot control what order data arrives in.</div>
+    <div class="card"><b>No self-correction after insert or delete</b>Deleting nodes from the shorter side, or inserting into the taller side, makes the tree more unbalanced, and nothing repairs it.</div>
+    <div class="card"><b>Worst case is O(n)</b>Search, insert and delete all walk the longest path, so each can take n steps.</div>
+    <div class="card"><b>Deep recursion</b>Recursive operations on a skewed tree use n stack frames and can overflow for large n.</div>
+    <div class="card"><b>Unpredictable timing</b>Average performance is usually O(log n), but it is not guaranteed. Real-time systems and databases need a guaranteed maximum time for operations.</div>
+  </div>
+<div id="s4">
+  <h3>Hands-on: a plain Binary Search Tree lab</h3>
+  <p class="sub">
+    A Binary Search Tree (BST) is a binary tree in which all values in the left subtree are smaller than the node, and all values in the right subtree are larger.
+    Use the interactive lab to insert values, search for a number, and explore inorder traversal. Then press <b>Insert 1 to 6 in order</b> to see the skew problem for yourself.
+  </p>
+
+  <div class="a-card">
+    <svg class="t" id="bst"></svg>
+
+    <div class="row">
+      <input type="number" id="bv" placeholder="Enter number">
+      <button class="b pri" id="bins">Insert</button>
+      <button class="b" id="bsea">Search</button>
+      <button class="b" id="bino">Inorder</button>
+    </div>
+
+    <div class="row">
+      <button class="b" id="bpre">Load class example</button>
+      <button class="b" id="bskew">Insert 1 to 6 in order</button>
+      <button class="b" id="bclr">Clear tree</button>
+    </div>
+
+    <div class="a-msg" id="bmsg" aria-live="polite"></div>
+    <div class="a-stats" id="bstat"></div>
+  </div>
+
+  <h3>Time Complexity</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Operation</th>
+        <th>Balanced / Average</th>
+        <th>Skewed (Worst Case)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Search</td>
+        <td>O(log n)</td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>Insertion</td>
+        <td>O(log n)</td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>Deletion</td>
+        <td>O(log n)</td>
+        <td>O(n)</td>
+      </tr>
+      <tr>
+        <td>Inorder Traversal</td>
+        <td>O(n)</td>
+        <td>O(n)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ul class="n">
+    <li><b>Skewed BST:</b> Inserting sorted values creates a chain-like tree. Search may require O(n) time.</li>
+    <li><b>Balanced BST:</b> A tree with height proportional to log n supports efficient searching and insertion.</li>
+    <li><b>Self-balancing BSTs:</b> AVL trees and Red-Black trees use rotations to maintain balance.</li>
+    <li><b>Basic operations:</b> Insertion, searching, deletion, and traversal. (Deletion is available in the BST vs AVL lab below.)</li>
+  </ul>
+
+  <details>
+    <summary>Python: BST insertion and search</summary>
+    <pre id="bcode">class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+
+    if key &lt; root.data:
+        root.left = insert(root.left, key)
+    elif key &gt; root.data:
+        root.right = insert(root.right, key)
+
+    return root
+
+def search(root, key):
+    if root is None or root.data == key:
+        return root
+
+    if key &lt; root.data:
+        return search(root.left, key)
+
+    return search(root.right, key)
+
+def inorder(root):
+    if root:
+        inorder(root.left)
+        print(root.data, end=" ")
+        inorder(root.right)</pre>
+
+    <div class="row">
+      <button class="b" id="copy">Copy Python code</button>
+    </div>
+  </details>
+</div>
+
+
+
+  
+  
+  
+  
+  
+  <div class="note"><b>The solution:</b> keep the tree balanced automatically. An <b>AVL tree</b> (Adelson-Velsky and Landis, 1962, the first self-balancing BST) is a BST where, for <b>every</b> node, the heights of the left and right subtrees differ by at most 1. After any insert or delete that breaks this, it repairs the tree with <b>rotations</b>.</div>
+  <div class="t-act" data-act="prob"></div>
+</section>
+
+<!-- ======================= 2. BALANCE FACTOR ======================= -->
+<section class="sec page" id="av-s2" data-label="Balance factor" data-sub="Balance factor">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Balance factor</h2></div></div>
+  
+  <div class="f" style="background:var(--theme-dark);color:var(--theme-on-dark);border-radius:10px;padding:10px;text-align:center;font:600 14px var(--font-code)">BF(node) = height(left subtree) &minus; height(right subtree)</div>
+  <ul class="n">
+    <li><b>AVL rule:</b> &minus;1 &le; BF &le; +1 for <b>every</b> node, not just the root.</li>
+    <!--<li>BF = +1 means left-heavy by one, &minus;1 right-heavy by one, 0 perfectly even. An empty subtree has height 0 and a leaf has height 1. This post counts <b>nodes</b>; counting edges would shift every height by 1 and leave the balance factor unchanged.</li>
+    <li>A violation is BF = +2 (left side too tall) or &minus;2 (right side too tall). It appears at the <b>lowest ancestor</b> of the changed spot, found while walking back up.</li>
+    <li>Each node stores its height, so BF costs O(1) to compute.</li>
+    <li>In the lab, a tree is an AVL tree only if no node is red.</li> -->
+
+  <li>
+    <strong>Balance Factor (BF):</strong> It tells us whether a node is balanced or leaning to one side.
+    <ul>
+      <li><strong>BF = +1:</strong> The left subtree is taller by one.</li>
+      <li><strong>BF = -1:</strong> The right subtree is taller by one.</li>
+      <li><strong>BF = 0:</strong> Both subtrees have equal height.</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Height:</strong> Height is measured by counting edges along the longest path from a node to a leaf. An empty subtree has height -1, and a leaf node has height 0.
+  </li>
+
+  <li>
+    <strong>When is a tree unbalanced?</strong> If a node has a balance factor of +2 or -2, it is unbalanced and needs rebalancing.
+  </li>
+
+  <li>
+    <strong>Finding the problem:</strong> After inserting or deleting a node, move upward through its ancestors to find the first unbalanced node.
+  </li>
+
+  <li>
+    <strong>Fast calculation:</strong> Each node stores its height, allowing its balance factor to be calculated in O(1) time.
+  </li>
+
+  <li>
+    <strong>In the lab:</strong> A tree is an AVL tree only if every node has a balance factor of -1, 0, or +1. If any node is marked red, the tree is unbalanced.
+  </li>
+
+
+  </ul>
+  <p class="sub" style="margin-top:14px">Every balance factor depends on heights, so first make sure you know how a height is measured. Click the nodes below.</p>
+
+
+<div id="htb">
+  <h3>Height of a node and of a tree</h3>
+  <p>Click on any node. <b>Height</b> looks <i>down</i> to the deepest leaf below the selected node. <b>Depth</b> looks <i>up</i> to the root.</p>
+  <div class="row">
+    <button class="b on" data-v="h">Height (downward)</button><button class="b" data-v="d">Depth (upward)</button>
+    <span style="width:10px"></span>
+    <button class="b" data-c="e">Count edges</button><button class="b on" data-c="n">Count nodes</button>
+  </div>
+  <div class="a-grid">
+    <div class="a-card"><svg class="svg"></svg>
+      <div class="lg">Small blue-green numbers show the height of every node under the chosen counting rule. Amber nodes with a thick red path = the longest path down. Blue = the selected node's subtree.</div></div>
+    <div class="info"></div>
+  </div>
+  <table><tr><th></th><th>Count edges</th><th>Count nodes</th></tr>
+  <tr><td>Leaf</td><td>0</td><td>1</td></tr><tr><td>Empty subtree</td><td>&minus;1</td><td>0</td></tr><tr><td>Single-node tree</td><td>0</td><td>1</td></tr></table>
+</div>
+  <div class="t-act" data-act="bf"></div>
+</section>
+
+<!-- ======================= 3. BST VS AVL LAB ======================= -->
+<section class="sec page" id="av-s3" data-label="BST vs AVL" data-sub="BST vs AVL lab">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>BST vs AVL lab</h2></div></div>
+  
+  <p class="sub">The same keys go into both trees. Try the presets, then insert and delete your own. Node colour shows the balance factor: green 0, yellow &plusmn;1, red 2 or more (violation).</p>
+  <div class="row" id="pre"></div>
+  <div class="row"><input type="number" id="kv" placeholder="key"><button class="b pri" id="ki">Insert</button><button class="b" id="kd">Delete</button><button class="b" id="ks">Search</button><button class="b" id="kc">Clear</button></div>
+  <div class="a-msg" id="lmsg"></div>
+  <div class="a-grid">
+    <div class="a-card"><b>Plain BST</b><svg class="t" id="sb"></svg><div id="stb"></div></div>
+    <div class="a-card"><b>AVL tree</b><svg class="t" id="sa"></svg><div id="sta"></div></div>
+  </div>
+  <div class="legend">Thick outline = most recently inserted key. Height here counts nodes on the longest path (a single node has height 1). Maximum 20 keys.</div>
+  <ul class="n"><li><b>Try this:</b> load "Sorted 1 to 7". The BST is a chain of height 7 while the AVL tree has height 3 after a series of rotations.</li>
+  <li><b>Deletion demo:</b> load it, then delete 40. The AVL tree rotates; the BST stays lopsided with a red node.</li></ul>
+  <div class="t-act" data-act="vs"></div>
+</section>
+
+<!-- ======================= 4. THE FOUR ROTATION CASES ======================= -->
+<section class="sec page" id="av-s4" data-label="Rotations" data-sub="The four rotation cases">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>The four rotation cases</h2></div></div>
+  
+  <p class="sub">A rotation re-links a few pointers in O(1). It never breaks the BST order (inorder sequence stays sorted). Choose a case and step through it.</p>
+  <div class="row" id="rcs"></div>
+  <div class="a-card"><svg class="t" id="rsv" style="max-height:240px"></svg><div class="res" id="rinfo"></div>
+    <div class="row"><button class="b" id="rp">Back</button><button class="b pri" id="rn">Next</button></div></div>
+  <div class="wrap"><table><tr><th>Case</th><th>Where the new node went</th><th>Imbalanced node</th><th>Fix</th></tr>
+  <tr><td>LL</td><td>left subtree of left child</td><td>BF = +2, left child BF &ge; 0</td><td>one <b>right</b> rotation</td></tr>
+  <tr><td>RR</td><td>right subtree of right child</td><td>BF = &minus;2, right child BF &le; 0</td><td>one <b>left</b> rotation</td></tr>
+  <tr><td>LR</td><td>right subtree of left child</td><td>BF = +2, left child BF &lt; 0</td><td><b>left</b> on the left child, then <b>right</b> on the node</td></tr>
+  <tr><td>RL</td><td>left subtree of right child</td><td>BF = &minus;2, right child BF &gt; 0</td><td><b>right</b> on the right child, then <b>left</b> on the node</td></tr></table></div>
+  <ul class="n"><li><b>Memory trick:</b> whichever case it is, the <b>middle value</b> of the three nodes involved becomes the new subtree root (20 in every example here).</li>
+  <li><b>Insertion:</b> after at most one rotation (single or double) the whole tree is balanced again.</li>
+  <li><b>Deletion:</b> a fix can shorten the subtree and cause a new violation higher up, so up to O(log n) rotations may be needed. This is why the doc compares AVL unfavourably with Red-Black trees on updates.</li></ul>
+  <div class="t-act" data-act="rot"></div>
+</section>
+
+<!-- ======================= 5. WHY THE HEIGHT IS ALWAYS O(LOG N) ======================= -->
+<section class="sec page" id="av-s5" data-label="Height proof" data-sub="Why the height is always O(log n)">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Why the height is always O(log n)</h2></div></div>
+  
+  <p class="sub">Reveal the argument step by step, then use the calculator.</p>
+  <div class="a-card" id="dbox"></div>
+  <div class="row"><button class="b pri" id="dn">Next step</button><button class="b" id="da">Show all</button><button class="b" id="dr">Restart</button></div>
+  <div class="a-card" style="margin-top:12px"><b>Sparsest AVL tree of height h</b>
+    <div class="row"><input type="range" id="hs" min="1" max="12" value="5"><span class="chip" id="hv"></span></div>
+    <div id="hout" class="a-msg"></div>
+    <label>Number of keys n: <input type="number" id="nn" value="1000" min="1"></label>
+    <div class="res" id="nout"></div></div>
+  <div class="t-act" data-act="ht"></div>
+</section>
+
+<!-- ======================= 6. COMPLEXITY AND COMPARISON ======================= -->
+<section class="sec page" id="av-s6" data-label="Complexity" data-sub="Complexity and comparison">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Complexity and comparison</h2></div></div>
+  
+  <div class="wrap"><table><tr><th>Operation</th><th>BST average</th><th>BST worst</th><th>AVL (always)</th></tr>
+  <tr><td>Search</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  <tr><td>Insert</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  <tr><td>Delete</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  <tr><td>Inorder traversal</td><td colspan="3">O(n), sorted output, as in any BST</td></tr>
+  <tr><td>Space</td><td colspan="3">O(n), plus one height field per node in AVL</td></tr></table></div>
+  <div class="wrap"><table><tr><th></th><th>Plain BST</th><th>AVL</th><th>Red-Black</th></tr>
+  <tr><td>Balance rule</td><td>none</td><td>strict: |BF| &le; 1</td><td>looser: colour rules</td></tr>
+  <tr><td>Max height</td><td>n</td><td>about 1.44 log<sub>2</sub> n</td><td>up to 2 log<sub>2</sub> n</td></tr>
+  <tr><td>Lookups</td><td>slowest worst case</td><td>fastest (shallowest)</td><td>slightly slower</td></tr>
+  <tr><td>Insert / delete</td><td>cheapest per op but no repair</td><td>more rotations</td><td>at most 2 / 3 rotations</td></tr></table></div>
+  <h3>Drawbacks of AVL trees</h3>
+  <ul class="n"><li>More rebalancing work on updates, especially deletion, than Red-Black trees. Libraries such as Java's TreeMap and C++ std::map use Red-Black trees for that reason.</li>
+  <li>Extra memory for a height (or balance factor) in every node, and more complex code, especially deletion.</li>
+  <li>Not the choice for disk-based indexes: databases use B-trees or B+ trees, which are wide and shallow to reduce disk reads. AVL suits in-memory, lookup-heavy data.</li>
+  <li>Best when reads greatly outnumber writes (dictionaries, lookup tables, in-memory indexes).</li></ul>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 7. PYTHON IMPLEMENTATION ======================= -->
+<section class="sec page" id="av-s7" data-label="Python" data-sub="Python implementation">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Python implementation</h2></div></div>
+  
+<pre id="code">class Node:
+    def __init__(self, key):
+        self.key, self.left, self.right, self.h = key, None, None, 1
+
+def h(n):  return n.h if n else 0
+def bf(n): return h(n.left) - h(n.right) if n else 0
+def update(n): n.h = 1 + max(h(n.left), h(n.right))
+
+def rotate_right(y):
+    x = y.left
+    y.left, x.right = x.right, y
+    update(y); update(x)
+    return x                      # x is the new subtree root
+
+def rotate_left(x):
+    y = x.right
+    x.right, y.left = y.left, x
+    update(x); update(y)
+    return y
+
+def rebalance(n):
+    update(n)
+    b = bf(n)
+    if b &gt; 1:                     # left heavy
+        if bf(n.left) &lt; 0:        # LR case: first fix the child
+            n.left = rotate_left(n.left)
+        return rotate_right(n)    # LL case (or LR step 2)
+    if b &lt; -1:                    # right heavy
+        if bf(n.right) &gt; 0:       # RL case
+            n.right = rotate_right(n.right)
+        return rotate_left(n)     # RR case (or RL step 2)
+    return n
+
+def insert(n, key):
+    if n is None: return Node(key)
+    if key &lt; n.key:   n.left  = insert(n.left, key)
+    elif key &gt; n.key: n.right = insert(n.right, key)
+    else: return n
+    return rebalance(n)
+
+def delete(n, key):
+    if n is None: return None
+    if key &lt; n.key:   n.left  = delete(n.left, key)
+    elif key &gt; n.key: n.right = delete(n.right, key)
+    else:
+        if n.left is None:  return n.right
+        if n.right is None: return n.left
+        s = n.right                # inorder successor
+        while s.left: s = s.left
+        n.key = s.key
+        n.right = delete(n.right, s.key)
+    return rebalance(n)</pre>
+  <div class="row"><button class="b" id="cp">Copy code</button></div>
+  <ul class="n"><li>Insert and delete are ordinary BST operations followed by <code>rebalance</code> on the way back up the recursion.</li>
+  <li>Search is identical to BST search, so reuse it unchanged.</li></ul>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="av-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="av-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: a booking server’s index</h2></div></div>
+  <p>A ticket-booking server keeps booking numbers in a search tree. Three bookings arrive in the order <strong>40, 20, 10</strong>. Before it rebalances, the server checks the balance factors with this code (height counts nodes, so a leaf has height 1).</p>
+  <pre id="av-apply-code"><code>def height(n):
+    return 0 if n is None else 1 + max(height(n["L"]), height(n["R"]))
+
+def bf(n):
+    return height(n["L"]) - height(n["R"])
+
+leaf = lambda k: {"k": k, "L": None, "R": None}
+root = {"k": 40, "L": {"k": 20, "L": leaf(10), "R": None}, "R": None}
+print(bf(root), bf(root["L"]))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">2 1</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>An AVL tree is a BST that <strong>checks itself</strong> after every insert and delete. If any node’s balance factor reaches ±2, one or two <strong>rotations</strong> fix it, so the height, and every search, stays <strong>O(log n)</strong>.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Balance factor</h4><p>BF = height(left) − height(right). Every node must have BF −1, 0 or +1.</p></div>
+    <div class="mini"><h4>Four cases</h4><p>LL: right rotation. RR: left rotation. LR: left, then right. RL: right, then left.</p></div>
+    <div class="mini"><h4>Height</h4><p>The sparsest AVL tree grows like the Fibonacci numbers, so the height is about 1.44 log<sub>2</sub> n.</p></div>
+    <div class="mini"><h4>Trade-off</h4><p>Fastest lookups, but more rotations on updates than a Red-Black tree.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · AVL trees</div>

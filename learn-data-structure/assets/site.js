@@ -22,9 +22,9 @@
     if (!el) return;
     var r = (size - stroke) / 2, c = 2 * Math.PI * r;
     el.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
-      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (light ? 'rgba(255,255,255,.15)' : '#e3dfd3') + '" stroke-width="' + stroke + '"/>' +
-      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + (light ? '#ffa94d' : '#0b7a6f') + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-opacity="' + (frac > 0 ? 1 : 0) + '" stroke-dasharray="' + (c * frac) + ' ' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
-      (light ? '<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="' + size * 0.2 + '" font-weight="800">' + Math.round(frac * 100) + '%</text>' : '') +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" style="stroke:' + (light ? 'var(--theme-veil)' : 'var(--theme-line)') + '" stroke-width="' + stroke + '"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" style="stroke:' + (light ? 'var(--theme-accent)' : 'var(--theme-ok)') + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-opacity="' + (frac > 0 ? 1 : 0) + '" stroke-dasharray="' + (c * frac) + ' ' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+      (light ? '<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="fill:var(--theme-surface)" font-size="' + size * 0.2 + '" font-weight="800">' + Math.round(frac * 100) + '%</text>' : '') +
       '</svg>';
   }
 

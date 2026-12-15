@@ -1,0 +1,2201 @@
+<meta charset="utf-8">
+<!-- Binary trees · Learn Data Structures. Built by tools/build.py (theme: northfall).
+     Paste this whole file into a Blogger post, in HTML view. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap');
+/* theme: northfall */
+:root{
+  --theme-dark: #2c3540;
+  --theme-light: #dce7f0;
+  --theme-accent: #ffd21f;
+  --theme-on-accent: #2c3540;
+  --theme-on-dark: #dce7f0;
+  --theme-surface: #ffffff;
+  --theme-ink: #1f262e;
+  --theme-muted: #5a6776;
+  --theme-ok: #1d7a50;
+  --theme-ok-bg: #e2f3ea;
+  --theme-bad: #b3372f;
+  --theme-bad-bg: #fbe6e4;
+  --theme-pen: #ff5b3a;
+  --code-number: #9fd3ff;
+  --code-string: #ffe680;
+  --code-keyword: #ffb38a;
+  --code-comment: #8fa0b2;
+  --code-output: #b9f0c9;
+  --code-error: #ff9d93;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+  --radius: 16px;
+}
+:root{
+  --theme-dark-2: color-mix(in srgb, var(--theme-dark) 91%, var(--theme-surface));
+  --theme-dark-3: color-mix(in srgb, var(--theme-dark) 80%, var(--theme-surface));
+  --theme-soft: color-mix(in srgb, var(--theme-light) 50%, var(--theme-surface));
+  --theme-line: color-mix(in srgb, var(--theme-light) 86%, var(--theme-dark));
+  --theme-accent-2: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-surface));
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-surface));
+  --theme-accent-edge: color-mix(in srgb, var(--theme-accent) 76%, var(--theme-dark));
+  --theme-ok-edge: color-mix(in srgb, var(--theme-ok) 30%, var(--theme-ok-bg));
+  --theme-bad-edge: color-mix(in srgb, var(--theme-bad) 30%, var(--theme-bad-bg));
+  --theme-highlight: color-mix(in srgb, var(--theme-accent) 75%, transparent);
+  --theme-shadow: color-mix(in srgb, var(--theme-dark) 45%, transparent);
+  --theme-veil: color-mix(in srgb, var(--theme-on-dark) 14%, transparent);
+}
+
+/* ---- shared lesson styles ---- */
+/* ==========================================================================
+   SHARED LESSON STYLES: used by every lesson built from templates/lesson.html.
+   Scoped to the lesson root (#dsa-bt.dsa). Colours come only from the theme
+   (assets/theme/theme.css). A lesson's own extra styles live in
+   lessons/<slug>/style.css.
+   ========================================================================== */
+#dsa-bt.dsa{
+  --ink:var(--theme-dark); --ink2:var(--theme-muted); --paper:var(--theme-light); --card:var(--theme-surface); --soft:var(--theme-soft);
+  --line:var(--theme-line); --accent:var(--theme-accent); --accent-soft:var(--theme-accent-soft); --teal:var(--theme-ok); --teal-soft:var(--theme-ok-bg);
+  --red:var(--theme-bad); --red-soft:var(--theme-bad-bg);
+  --code-bg:var(--theme-dark); --code-ink:var(--theme-on-dark);
+  font-family:var(--font-body); color:var(--theme-ink); background:var(--paper);
+  line-height:1.7; font-size:17px; max-width:none; width:100%; margin:0; padding:0 0 40px; box-sizing:border-box;
+}
+#dsa-bt.dsa *,#dsa-bt.dsa *::before,#dsa-bt.dsa *::after{box-sizing:border-box}
+#dsa-bt.dsa h1,#dsa-bt.dsa h2,#dsa-bt.dsa h3,#dsa-bt.dsa h4{font-family:var(--font-body);color:var(--ink);line-height:1.25;margin:0;border:0;padding:0;background:none;text-transform:none;letter-spacing:normal}
+#dsa-bt.dsa p{margin:0 0 14px}
+#dsa-bt.dsa a:not(.t-link){color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+#dsa-bt.dsa code{font-family:var(--font-code);font-size:.86em;background:var(--paper);padding:1px 6px;border-radius:5px;color:var(--ink)}
+#dsa-bt.dsa ul,#dsa-bt.dsa ol{margin:0 0 14px;padding-left:22px}
+#dsa-bt.dsa li{margin:4px 0}
+#dsa-bt.dsa strong{color:var(--ink)}
+
+/* ---------- hero ---------- */
+#dsa-bt.dsa .hero{background:var(--ink);color:var(--theme-on-dark);border-radius:18px;padding:40px 34px 34px;position:relative;overflow:hidden;margin-bottom:26px}
+#dsa-bt.dsa .hero h1{color:var(--theme-surface);font-size:2.5em;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+#dsa-bt.dsa .hero p{color:var(--theme-on-dark);max-width:640px;font-size:1.05em}
+#dsa-bt.dsa .hero .tag{display:inline-block;font-family:var(--font-code);font-size:.75em;color:var(--accent);border:1px solid var(--theme-dark-3);border-radius:30px;padding:3px 12px;margin-bottom:14px}
+
+/* ---------- sections ---------- */
+#dsa-bt.dsa section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 30px 18px;margin-bottom:28px}
+#dsa-bt.dsa .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#dsa-bt.dsa .sec-num{flex:0 0 46px;height:46px;border-radius:12px;background:var(--ink);color:var(--accent);font-weight:800;font-size:1.3em;display:flex;align-items:center;justify-content:center}
+#dsa-bt.dsa .sec-head h2{font-size:1.65em;font-weight:800;letter-spacing:-.01em}
+#dsa-bt.dsa h3{font-size:1.25em;font-weight:700;margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--accent)}
+#dsa-bt.dsa h4{font-size:1.05em;font-weight:700;margin:18px 0 8px}
+
+/* ---------- callouts ---------- */
+#dsa-bt.dsa .box{border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid}
+#dsa-bt.dsa .box p:last-child,#dsa-bt.dsa .box ul:last-child{margin-bottom:0}
+#dsa-bt.dsa .box-title{font-weight:700;font-size:.9em;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:block}
+#dsa-bt.dsa .def{background:var(--soft);border-color:var(--line);border-left:5px solid var(--ink)}
+#dsa-bt.dsa .def .box-title{color:var(--ink)}
+#dsa-bt.dsa .tip{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-bt.dsa .tip .box-title{color:var(--teal)}
+#dsa-bt.dsa .warn{background:var(--red-soft);border-color:var(--theme-bad-edge)}
+#dsa-bt.dsa .warn .box-title{color:var(--red)}
+#dsa-bt.dsa .exam{background:var(--accent-soft);border-color:var(--theme-accent-2);border-left:5px solid var(--accent)}
+#dsa-bt.dsa .exam .box-title{color:var(--ink)}
+
+/* ---------- grids / cards ---------- */
+#dsa-bt.dsa .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+#dsa-bt.dsa .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+/* let grid columns shrink on phones (wide code scrolls inside its own box) */
+#dsa-bt.dsa .grid2>*,#dsa-bt.dsa .grid3>*{min-width:0}
+#dsa-bt.dsa .mini{background:var(--soft);border-radius:12px;padding:14px 16px}
+#dsa-bt.dsa .mini h4{margin:0 0 6px;font-size:1em}
+#dsa-bt.dsa .mini p{margin:0;font-size:.93em;color:var(--ink2)}
+#dsa-bt.dsa .mini .ico{font-size:1.5em;line-height:1;margin-bottom:6px;display:block}
+#dsa-bt.dsa .pro{border-left:4px solid var(--teal)}
+#dsa-bt.dsa .con{border-left:4px solid var(--red)}
+
+/* ---------- tables ---------- */
+#dsa-bt.dsa .tbl-wrap{overflow-x:auto;margin:14px 0}
+#dsa-bt.dsa table{border-collapse:collapse;width:100%;font-size:.93em;background:var(--card);border:0}
+#dsa-bt.dsa th,#dsa-bt.dsa td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+#dsa-bt.dsa th{background:var(--ink);color:var(--theme-on-dark);font-weight:600}
+#dsa-bt.dsa tr:nth-child(even) td{background:var(--soft)}
+#dsa-bt.dsa td.o1{color:var(--teal);font-family:var(--font-code);font-weight:500}
+#dsa-bt.dsa td.on{color:var(--red);font-family:var(--font-code);font-weight:500}
+#dsa-bt.dsa .cap{font-size:.85em;color:var(--ink2);margin-bottom:14px}
+
+/* ---------- code ---------- */
+#dsa-bt.dsa pre{font-family:var(--font-code);background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:.84em;line-height:1.6;margin:10px 0;white-space:pre;border:0;max-height:none}
+#dsa-bt.dsa pre code{background:none;color:inherit;padding:0;font-size:1em}
+#dsa-bt.dsa pre.pseudo{background:var(--card);color:var(--theme-ink);border:1px solid var(--line);border-left:4px solid var(--accent)}
+#dsa-bt.dsa pre.out{background:var(--theme-dark-2);color:var(--code-output);font-size:.8em}
+#dsa-bt.dsa .out-label{font-size:.78em;font-family:var(--font-code);color:var(--ink2);margin-top:6px}
+#dsa-bt.dsa .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;border-bottom:2px solid var(--line)}
+#dsa-bt.dsa .tab-btn{font-family:var(--font-body);font-size:.92em;font-weight:700;border:0;background:none;padding:9px 14px;cursor:pointer;color:var(--ink2);border-bottom:4px solid transparent;margin-bottom:-2px}
+#dsa-bt.dsa .tab-btn.on{color:var(--ink);border-bottom-color:var(--accent)}
+#dsa-bt.dsa .tab-pane{display:none;padding-top:10px}
+#dsa-bt.dsa .tab-pane.on{display:block}
+#dsa-bt.dsa .code-wrap{position:relative}
+#dsa-bt.dsa .copy-btn{position:absolute;top:8px;right:8px;font-family:var(--font-code);font-size:.72em;background:var(--theme-veil);color:var(--theme-on-dark);border:1px solid var(--theme-dark-3);border-radius:6px;padding:4px 10px;cursor:pointer}
+#dsa-bt.dsa .copy-btn:hover{background:var(--accent);color:var(--theme-on-accent);border-color:var(--accent)}
+
+/* ---------- buttons / inputs ---------- */
+#dsa-bt.dsa .btn{font-family:var(--font-body);font-weight:700;font-size:.92em;border:0;border-radius:9px;padding:9px 15px;cursor:pointer;background:var(--ink);color:var(--theme-on-dark);transition:transform .1s,opacity .2s}
+#dsa-bt.dsa .btn:hover{transform:translateY(-1px)}
+#dsa-bt.dsa .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#dsa-bt.dsa .btn.acc{background:var(--accent);color:var(--theme-on-accent)}
+#dsa-bt.dsa .btn.tl{background:var(--teal);color:var(--theme-surface)}
+#dsa-bt.dsa .btn.rd{background:var(--red);color:var(--theme-surface)}
+#dsa-bt.dsa .btn.gh{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#dsa-bt.dsa .btn:focus-visible,#dsa-bt.dsa .tab-btn:focus-visible,#dsa-bt.dsa .ov:focus-visible,#dsa-bt.dsa .seg button:focus-visible,#dsa-bt.dsa .copy-btn:focus-visible,#dsa-bt.dsa summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#dsa-bt.dsa input[type=number],#dsa-bt.dsa input[type=text],#dsa-bt.dsa select:not(.t-sel){font-family:var(--font-code);font-size:.9em;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;width:84px;background:var(--card);color:var(--theme-ink)}
+#dsa-bt.dsa input:focus-visible,#dsa-bt.dsa select:not(.t-sel):focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#dsa-bt.dsa label.fld{display:inline-flex;flex-direction:column;font-size:.75em;font-weight:700;color:var(--ink2);gap:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- lab / visualizer ---------- */
+#dsa-bt.dsa .lab{border:2px solid var(--ink);border-radius:16px;overflow:hidden;margin:20px 0}
+#dsa-bt.dsa .lab-head{background:var(--ink);color:var(--theme-on-dark);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#dsa-bt.dsa .lab-head b{font-size:1.05em}
+#dsa-bt.dsa .lab-head span{font-family:var(--font-code);font-size:.75em;color:var(--accent)}
+#dsa-bt.dsa .lab-body{padding:18px;background:var(--card)}
+#dsa-bt.dsa .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+#dsa-bt.dsa .pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--font-code);font-size:.78em;min-height:150px;overflow-x:auto}
+#dsa-bt.dsa .pc div{padding:1px 14px;white-space:pre}
+#dsa-bt.dsa .pc div.on{background:var(--accent-soft);color:var(--ink);font-weight:600;border-left:4px solid var(--accent)}
+#dsa-bt.dsa .log{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 14px;font-family:var(--font-code);font-size:.76em;height:190px;overflow-y:auto}
+#dsa-bt.dsa .log div{margin:2px 0}
+#dsa-bt.dsa .log .ok{color:var(--code-output)}
+#dsa-bt.dsa .log .bad{color:var(--code-error)}
+#dsa-bt.dsa .log .hd{color:var(--accent)}
+#dsa-bt.dsa .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#dsa-bt.dsa .stat{background:var(--soft);border-radius:10px;padding:6px 14px;font-size:.85em}
+#dsa-bt.dsa .stat b{font-family:var(--font-code);color:var(--ink)}
+#dsa-bt.dsa .msg{margin-top:10px;font-weight:600;min-height:1.5em}
+#dsa-bt.dsa .msg.bad{color:var(--red)}
+#dsa-bt.dsa .msg.ok{color:var(--teal)}
+
+/* practice */
+#dsa-bt.dsa details{background:var(--soft);border-radius:10px;padding:10px 16px;margin:10px 0}
+#dsa-bt.dsa details summary{cursor:pointer;font-weight:600}
+#dsa-bt.dsa details[open] summary{margin-bottom:8px}
+#dsa-bt.dsa .footer{text-align:center;color:var(--ink2);font-size:.85em;margin-top:24px}
+#dsa-bt.dsa .page{scroll-margin-top:80px}
+
+/* home overview */
+#dsa-bt.dsa .overview{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:28px}
+#dsa-bt.dsa .overview h4{font-size:.85em;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:0 0 12px}
+#dsa-bt.dsa .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#dsa-bt.dsa .ov{font-family:var(--font-body);text-align:left;background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);transition:all .15s}
+#dsa-bt.dsa .ov:hover{border-color:var(--ink);background:var(--accent-soft);transform:translateY(-2px)}
+#dsa-bt.dsa .ov-n{display:inline-flex;width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--theme-on-accent);font-weight:800;align-items:center;justify-content:center;font-size:.85em;margin-bottom:6px}
+#dsa-bt.dsa .ov b{display:block;font-size:1.02em}
+#dsa-bt.dsa .ov small{display:block;color:var(--ink2);font-size:.82em;line-height:1.4;margin-top:3px}
+#dsa-bt.dsa .ov-hint{font-size:.85em;color:var(--ink2);margin:14px 0 0}
+
+@media (max-width:720px){
+  #dsa-bt.dsa{font-size:16px}
+  #dsa-bt.dsa section.sec{padding:22px 16px 10px}
+  #dsa-bt.dsa .hero{padding:28px 20px}
+  #dsa-bt.dsa .hero h1{font-size:1.9em}
+  #dsa-bt.dsa .grid2,#dsa-bt.dsa .grid3{grid-template-columns:1fr}
+}
+
+
+/* numbered list (used in activities) */
+#dsa-bt.dsa .steps-list{counter-reset:s;list-style:none;padding:0}
+#dsa-bt.dsa .steps-list li{counter-increment:s;display:flex;gap:10px;align-items:baseline}
+#dsa-bt.dsa .steps-list li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--accent);font-weight:800;display:inline-grid;place-items:center;font-size:.85em}
+
+/* ---------- array & memory pictures (arrays, searching, sorting, hashing …) ---------- */
+#dsa-bt.dsa .hero-strip{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+#dsa-bt.dsa .hero-strip div{width:54px;height:54px;border:2px solid var(--theme-dark-3);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:1em;color:var(--theme-on-dark)}
+#dsa-bt.dsa .hero-strip div small{font-size:.6em;color:var(--code-comment)}
+#dsa-bt.dsa .hero-strip div.hot{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-bt.dsa .hero-strip div.hot small{color:var(--theme-on-accent)}
+#dsa-bt.dsa .formula{font-family:var(--font-code);background:var(--ink);color:var(--theme-on-dark);border-radius:10px;padding:14px 18px;margin:12px 0;font-size:.95em;overflow-x:auto;white-space:nowrap}
+#dsa-bt.dsa .formula b{color:var(--theme-accent);font-weight:500}
+#dsa-bt.dsa .mem{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 6px;font-family:var(--font-code)}
+#dsa-bt.dsa .mem .c{width:64px;text-align:center}
+#dsa-bt.dsa .mem .c .v{height:52px;border:2px solid var(--ink);border-right-width:0;display:flex;align-items:center;justify-content:center;font-size:1.05em;background:var(--card)}
+#dsa-bt.dsa .mem .c:last-child .v{border-right-width:2px}
+#dsa-bt.dsa .mem .c .i{font-size:.75em;color:var(--ink);font-weight:700;margin-top:3px}
+#dsa-bt.dsa .mem .c .a{font-size:.68em;color:var(--ink2)}
+#dsa-bt.dsa .mem .c.hl .v{background:var(--accent-soft);color:var(--ink);font-weight:700}
+#dsa-bt.dsa .mem .c.new .v{background:var(--teal-soft);color:var(--teal);font-weight:600}
+#dsa-bt.dsa .mem .c.gone .v{background:var(--red-soft);color:var(--red);text-decoration:line-through}
+#dsa-bt.dsa .mem .c.empty .v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:var(--ink2)}
+#dsa-bt.dsa .arrow-row{font-family:var(--font-code);font-size:.85em;color:var(--ink);font-weight:600;margin:-2px 0 8px}
+#dsa-bt.dsa .stage{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:22px 6px 10px;background:var(--soft);border-radius:12px;min-height:130px;position:relative}
+#dsa-bt.dsa .cell{width:62px;text-align:center;font-family:var(--font-code);position:relative}
+#dsa-bt.dsa .cell .box-v{height:56px;border:2px solid var(--ink);border-right-width:0;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.1em;transition:background .25s,color .25s,transform .25s}
+#dsa-bt.dsa .cell:last-child .box-v{border-right-width:2px}
+#dsa-bt.dsa .cell .idx{font-size:.75em;color:var(--ink);font-weight:700;margin-top:4px}
+#dsa-bt.dsa .cell .adr{font-size:.66em;color:var(--ink2)}
+#dsa-bt.dsa .cell.empty .box-v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:transparent}
+#dsa-bt.dsa .cell.cur .box-v{background:var(--theme-accent-2);transform:translateY(-6px)}
+#dsa-bt.dsa .cell.shift .box-v{background:var(--theme-light);color:var(--ink);transform:translateY(-6px)}
+#dsa-bt.dsa .cell.ins .box-v{background:var(--teal-soft);color:var(--teal);transform:translateY(-10px)}
+#dsa-bt.dsa .cell.del .box-v{background:var(--red-soft);color:var(--red)}
+#dsa-bt.dsa .cell.done .box-v{background:var(--teal-soft)}
+#dsa-bt.dsa .cell .ptr{position:absolute;top:-22px;left:0;right:0;font-size:.7em;color:var(--ink);font-weight:700}
+#dsa-bt.dsa .viz-split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+#dsa-bt.dsa .viz-split>*{min-width:0}
+#dsa-bt.dsa .calc-out{background:var(--soft);border-radius:10px;padding:12px 16px;font-family:var(--font-code);font-size:.85em;margin-top:12px;line-height:1.9;overflow-x:auto}
+#dsa-bt.dsa .calc-out b{color:var(--ink)}
+#dsa-bt.dsa .mgrid{display:inline-grid;gap:4px;margin:14px 0 4px}
+#dsa-bt.dsa .mgrid div{width:74px;height:54px;border:1.5px solid var(--line);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:.72em;background:var(--card);transition:background .2s}
+#dsa-bt.dsa .mgrid div small{color:var(--ink2);font-size:.85em}
+#dsa-bt.dsa .mgrid.small div{width:54px;height:46px;font-size:.9em}
+#dsa-bt.dsa .mgrid div.hd{background:transparent;border:0;color:var(--ink);font-weight:700}
+#dsa-bt.dsa .mgrid div.tg{background:var(--accent);color:var(--theme-on-accent);border-color:var(--theme-accent-edge)}
+#dsa-bt.dsa .mgrid div.tg small{color:var(--theme-on-accent)}
+#dsa-bt.dsa .mgrid div.seen{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-bt.dsa .mgrid div.now{background:var(--theme-accent-2)}
+#dsa-bt.dsa .seq{font-family:var(--font-code);font-size:.8em;color:var(--ink2);margin-top:6px;min-height:1.4em;word-break:break-word}
+@media (max-width:720px){
+  #dsa-bt.dsa .viz-split{grid-template-columns:1fr}
+  #dsa-bt.dsa .cell{width:44px}
+  #dsa-bt.dsa .cell .box-v{height:46px;font-size:.95em}
+  #dsa-bt.dsa .cell .adr{display:none}
+  #dsa-bt.dsa .mem .c{width:50px}
+  #dsa-bt.dsa .mgrid div{width:56px;font-size:.62em}
+}
+
+/* ---- binary-trees styles ---- */
+/* ==========================================================================
+   BINARY TREES: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   Converted from the original article page: its colour names (--a-*) map to theme roles.
+   ========================================================================== */
+#dsa-bt{--a-ink:var(--theme-ink);--a-moss:var(--theme-dark);--a-navy:var(--theme-dark);--a-leaf:var(--theme-dark);--a-teal:var(--theme-dark);--a-blue:var(--theme-dark);--a-ember:var(--theme-dark);--a-paper:var(--theme-surface);--a-sand:var(--theme-surface);--a-sun:var(--theme-accent);--a-gold:var(--theme-accent);--a-sky:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));--a-mint:var(--theme-ok-bg);--a-line:var(--theme-line);--a-rose:var(--theme-bad);--a-coral:var(--theme-bad);--a-ok:var(--theme-ok);--a-amb:var(--theme-accent-soft);--a-red:var(--theme-bad-bg);--a-cream:var(--theme-accent-soft)}
+#dsa-bt.dsa .b{font:inherit;font-size:14px;border:1.5px solid var(--a-blue);background:var(--theme-surface);color:var(--a-navy);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-bt.dsa .b:hover{background:var(--a-sky)}
+#dsa-bt.dsa .b.on{background:var(--a-blue);color:var(--theme-on-dark)}
+#dsa-bt.dsa .b.pri{background:var(--a-navy);color:var(--theme-on-dark);border-color:var(--a-navy)}
+#dsa-bt.dsa .b:focus-visible,#dsa-bt.dsa input:focus-visible{outline:3px solid var(--a-sun)}
+#dsa-bt.dsa .a-card{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:14px;padding:14px}
+#dsa-bt.dsa svg.t{width:100%;height:auto;max-height:340px;display:block}
+#dsa-bt.dsa .nd circle{fill:var(--theme-surface);stroke:var(--a-blue);stroke-width:2.2}
+#dsa-bt.dsa .nd{cursor:pointer}
+#dsa-bt.dsa .nd text{font:600 13px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink);pointer-events:none}
+#dsa-bt.dsa .gh circle{fill:none;stroke:var(--theme-muted);stroke-dasharray:4 3}
+#dsa-bt.dsa .gh text{fill:var(--theme-muted);font-size:18px}
+#dsa-bt.dsa .edge{stroke:var(--theme-muted);stroke-width:2}
+#dsa-bt.dsa .a-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+#dsa-bt.dsa .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:720px){
+  #dsa-bt.dsa .a-grid,#dsa-bt.dsa .two{grid-template-columns:1fr}
+}
+#dsa-bt.dsa .info div{padding:4px 0;border-bottom:1px dashed var(--a-line);font-size:15px}
+#dsa-bt.dsa .badge{display:inline-block;font:600 12px var(--font-code);padding:1px 9px;border-radius:99px;margin-right:6px;color:var(--theme-on-dark)}
+#dsa-bt.dsa .badge.y{background:var(--a-ok)}
+#dsa-bt.dsa .badge.n{background:var(--a-rose)}
+#dsa-bt.dsa .chip{display:inline-block;background:var(--theme-surface);border:1px solid var(--a-line);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font:600 13px var(--font-code)}
+#dsa-bt.dsa .legend{font-size:13px;color:var(--theme-muted);margin-top:6px}
+#dsa-bt.dsa ul.n{margin:14px 0 0;padding-left:20px}
+#dsa-bt.dsa ul.n li{margin:4px 0}
+#dsa-bt.dsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#dsa-bt.dsa input[type=number]{font:inherit;width:110px;padding:6px 10px;border:1.5px solid var(--a-blue);border-radius:10px}
+#dsa-bt.dsa .res{background:var(--a-navy);color:var(--theme-on-dark);border-radius:12px;padding:12px 16px;margin-top:10px}
+#dsa-bt.dsa .res b{color:var(--a-sun)}
+#dsa-bt.dsa .res div{padding:3px 0}
+#dsa-bt.dsa .a-msg{min-height:26px;font-weight:600;color:var(--a-navy)}
+#dsa-bt.dsa .bad{color:var(--a-rose)}
+#dsa-bt.dsa .wrap{overflow-x:auto}
+#dsa-bt.dsa .stp{padding:8px 14px;border-left:4px solid var(--a-blue);background:var(--theme-surface);margin:6px 0;border-radius:0 10px 10px 0}
+#dsa-bt.dsa .stp.last{border-color:var(--a-ok);background:var(--theme-on-dark)}
+#dsa-bt.dsa .stp .m{display:block;text-align:center;font:600 15px var(--font-code);margin:5px 0;color:var(--a-navy);overflow-x:auto}
+#dsa-bt.dsa .stp small{color:var(--theme-muted)}
+
+/* ---- teacher engine styles ---- */
+/* ==========================================================================
+   TEACHER ENGINE STYLES: slides, progress, activities, feedback, pen marks,
+   sticky notes, chalkboard, caption bar and Listen buttons.
+   Every rule is scoped under #dsa-bt.lesson and every class starts with "t-", so
+   nothing here can clash with a lesson's own styles. Colours come only
+   from assets/theme/theme.css.
+   ========================================================================== */
+
+#dsa-bt.lesson .t-hide{display:none!important}
+
+/* ---------- top tools: progress, voice, speed ---------- */
+#dsa-bt.lesson .t-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:14px;padding:12px 16px;margin:0 0 10px;font-family:var(--font-body)}
+#dsa-bt.lesson .t-prog{flex:1 1 240px;min-width:0}
+#dsa-bt.lesson .t-prog-label{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+#dsa-bt.lesson .t-track{height:10px;background:var(--theme-dark-2);border-radius:999px;overflow:hidden}
+#dsa-bt.lesson .t-track i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:999px;transition:width .5s ease}
+#dsa-bt.lesson .t-audio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0;color:var(--theme-on-dark);text-transform:none;letter-spacing:0}
+#dsa-bt.lesson .t-audio select{font-family:var(--font-body);font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);width:auto;max-width:220px;text-overflow:ellipsis}
+#dsa-bt.lesson .t-tools{display:flex;gap:8px;flex-wrap:wrap}
+#dsa-bt.lesson .t-tool{font-family:var(--font-body);font-size:13px;font-weight:700;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);border-radius:9px;padding:6px 11px;cursor:pointer}
+#dsa-bt.lesson .t-tool:hover,#dsa-bt.lesson .t-tool.on{background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
+#dsa-bt.lesson.t-no-tts .t-audio{display:none}
+
+/* ---------- step buttons ---------- */
+#dsa-bt.lesson .t-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:0 0 16px;background:var(--theme-light);border-bottom:1px solid var(--theme-line);position:sticky;top:0;z-index:40;scrollbar-width:thin}
+#dsa-bt.lesson .t-step{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);color:var(--theme-dark);background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:999px;padding:4px 12px 4px 5px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.3}
+#dsa-bt.lesson .t-step b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:999px;background:var(--theme-light);font-size:12px}
+#dsa-bt.lesson .t-step:hover{border-color:var(--theme-dark)}
+#dsa-bt.lesson .t-step.done b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-step.here{background:var(--theme-dark);color:var(--theme-on-dark);border-color:var(--theme-dark)}
+#dsa-bt.lesson .t-step.here b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-step.locked{opacity:.45;cursor:not-allowed}
+
+/* ---------- slides ---------- */
+#dsa-bt.lesson .t-slide{position:relative;scroll-margin-top:70px}
+#dsa-bt.lesson:not(.t-all) .t-slide{display:none}
+#dsa-bt.lesson:not(.t-all) .t-slide.t-cur{display:block;animation:tSlide .35s ease}
+@keyframes tSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#dsa-bt.lesson .t-head{display:flex;justify-content:flex-end;margin:0 0 10px}
+#dsa-bt.lesson .t-has-listen{flex-wrap:wrap;row-gap:10px}
+#dsa-bt.lesson:fullscreen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-bt.lesson:-webkit-full-screen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-bt.lesson.t-pseudo-fs{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;max-width:none;margin:0;background:var(--theme-light);padding:0 12px 30px}
+#dsa-bt.lesson .t-eyebrow{font-family:var(--font-body);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--theme-muted);margin:0 0 2px}
+
+/* ---------- Listen / Start over ---------- */
+#dsa-bt.lesson .t-listen-wrap{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+#dsa-bt.lesson .t-listen{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);background:var(--theme-light);color:var(--theme-dark);font-weight:800;font-size:14px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;transition:background .2s;line-height:1.2}
+#dsa-bt.lesson .t-listen:hover{background:var(--theme-accent-2)}
+#dsa-bt.lesson .t-listen.on{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-listen svg{width:18px;height:18px;flex:none}
+#dsa-bt.lesson .t-listen.t-restart{background:var(--theme-surface);border:2px solid var(--theme-light);padding:6px 10px}
+#dsa-bt.lesson .t-listen.t-restart:hover{border-color:var(--theme-accent-2)}
+
+/* ---------- buttons & feedback ---------- */
+#dsa-bt.lesson .t-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-size:16px;line-height:1.3;background:var(--theme-accent);color:var(--theme-on-accent);font-weight:800;padding:11px 20px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 3px 0 var(--theme-accent-edge);transition:transform .1s,box-shadow .1s}
+#dsa-bt.lesson .t-btn:hover{transform:translateY(-1px)}
+#dsa-bt.lesson .t-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--theme-accent-edge)}
+#dsa-bt.lesson .t-btn.ghost{background:var(--theme-light);color:var(--theme-dark);box-shadow:0 3px 0 var(--theme-line)}
+#dsa-bt.lesson .t-btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+#dsa-bt.lesson .t-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#dsa-bt.lesson .t-fb{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:600;line-height:1.55}
+#dsa-bt.lesson .t-fb.show{display:block;animation:tPop .3s ease}
+#dsa-bt.lesson .t-fb.ok{background:var(--theme-ok-bg);color:var(--theme-ok);border:1px solid var(--theme-ok-edge)}
+#dsa-bt.lesson .t-fb.bad{background:var(--theme-bad-bg);color:var(--theme-bad);border:1px solid var(--theme-bad-edge)}
+#dsa-bt.lesson .t-fb.info{background:var(--theme-soft);color:var(--theme-dark);border:1px solid var(--theme-line)}
+@keyframes tPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#dsa-bt.lesson .t-ask{font-family:var(--font-body);font-size:19px;font-weight:700;color:var(--theme-dark);margin:14px 0 4px}
+#dsa-bt.lesson .t-count{font-size:14px;font-weight:700;color:var(--theme-muted);margin-top:8px}
+#dsa-bt.lesson .t-act{margin:18px 0 6px;padding:18px;border:2px dashed var(--theme-line);border-radius:var(--radius);background:var(--theme-surface)}
+#dsa-bt.lesson .t-act-title{font-family:var(--font-body);font-weight:800;font-size:17px;color:var(--theme-dark);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+#dsa-bt.lesson .t-act-title span{background:var(--theme-accent);color:var(--theme-on-accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 10px}
+#dsa-bt.lesson .t-act-intro{color:var(--theme-muted);font-size:15px;margin:0 0 8px}
+
+/* ---------- code inside activities ---------- */
+#dsa-bt.lesson .t-code{background:var(--theme-dark);color:var(--theme-on-dark);border-radius:12px;padding:14px 16px;margin:10px 0 0;overflow-x:auto;font-family:var(--font-code);font-size:15px;line-height:1.75;white-space:pre}
+#dsa-bt.lesson .t-code .ln{display:block;white-space:pre}
+#dsa-bt.lesson .t-code .n{color:var(--code-number)}
+#dsa-bt.lesson .t-code .s{color:var(--code-string)}
+#dsa-bt.lesson .t-code .k{color:var(--code-keyword)}
+#dsa-bt.lesson .t-code .c{color:var(--code-comment)}
+#dsa-bt.lesson .t-code .f,#dsa-bt.lesson .t-code .okc{color:var(--code-output)}
+#dsa-bt.lesson .t-code .err{color:var(--theme-bad-bg)}
+
+/* ---------- learning goals ---------- */
+#dsa-bt.lesson .t-goals{display:block;margin:6px 0 0;padding:0}
+#dsa-bt.lesson .t-goal{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--theme-line);font-size:17px}
+#dsa-bt.lesson .t-goal:last-child{border:0}
+#dsa-bt.lesson .t-tick{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--theme-dark-3);display:grid;place-items:center;font-size:15px;color:transparent;transition:all .3s}
+#dsa-bt.lesson .t-goal.done .t-tick{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-goal small{display:block;color:var(--theme-muted);font-size:14px}
+
+/* ---------- options (warm-up and quiz) ---------- */
+#dsa-bt.lesson .t-opts{display:grid;gap:10px;margin-top:12px}
+#dsa-bt.lesson .t-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font-family:var(--font-body);font-size:16px;line-height:1.35;background:var(--theme-soft);border:2px solid transparent;color:var(--theme-ink);padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer;margin:0;transition:border-color .15s,background .15s}
+#dsa-bt.lesson .t-opt>span:not(.lt){min-width:0;overflow-wrap:anywhere}
+#dsa-bt.lesson .t-opt:hover{border-color:var(--theme-dark-3)}
+#dsa-bt.lesson .t-opt .lt{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--theme-surface);display:grid;place-items:center;font-weight:800;color:var(--theme-dark)}
+#dsa-bt.lesson .t-opt.sel{border-color:var(--theme-dark);background:var(--theme-surface)}
+#dsa-bt.lesson .t-opt.sel .lt{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-bt.lesson .t-opt.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-bt.lesson .t-opt.right .lt{background:var(--theme-ok);color:var(--theme-surface)}
+#dsa-bt.lesson .t-opt.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-bt.lesson .t-opt.wrong .lt{background:var(--theme-bad);color:var(--theme-surface)}
+#dsa-bt.lesson .t-opt[disabled]{cursor:default}
+
+/* ---------- accordion ---------- */
+#dsa-bt.lesson .t-acc{border:1px solid var(--theme-line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--theme-surface)}
+#dsa-bt.lesson .t-acc-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-family:var(--font-body);background:var(--theme-soft);color:var(--theme-dark);padding:13px 16px;font-weight:800;font-size:17px;border:0;cursor:pointer;line-height:1.3}
+#dsa-bt.lesson .t-acc-btn .ico{flex:0 0 auto;min-width:36px;height:36px;padding:0 4px;border-radius:10px;background:var(--theme-dark);color:var(--theme-accent);display:grid;place-items:center;font-size:14px;font-family:var(--font-code)}
+#dsa-bt.lesson .t-acc-btn .sub{font-weight:600;font-size:14px;color:var(--theme-muted);display:block}
+#dsa-bt.lesson .t-acc-btn .chev{margin-left:auto;transition:transform .25s;font-size:18px}
+#dsa-bt.lesson .t-acc-btn[aria-expanded="true"]{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-acc-btn[aria-expanded="true"] .sub{color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#dsa-bt.lesson .t-acc-panel{display:none;padding:14px 16px;font-size:16px}
+#dsa-bt.lesson .t-acc-panel.open{display:block;animation:tPop .25s ease}
+#dsa-bt.lesson .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dsa-bt.lesson .t-box{border-radius:12px;padding:12px 14px;background:var(--theme-soft);border:1px solid var(--theme-line);font-size:15px}
+#dsa-bt.lesson .t-box b{display:block;color:var(--theme-dark);margin-bottom:2px}
+#dsa-bt.lesson .t-box.alt{background:var(--theme-accent-soft);border-color:var(--theme-accent-2)}
+
+/* ---------- hotspots ---------- */
+#dsa-bt.lesson .t-hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+#dsa-bt.lesson .t-hs{position:relative;font-family:var(--font-body);background:var(--theme-dark);color:var(--theme-on-dark);border:0;border-radius:14px;padding:18px 10px;font-size:16px;font-weight:700;text-align:center;cursor:pointer;line-height:1.3;transition:transform .15s}
+#dsa-bt.lesson .t-hs .em{display:block;font-size:26px;margin-bottom:4px}
+#dsa-bt.lesson .t-hs:hover{transform:translateY(-2px)}
+#dsa-bt.lesson .t-hs::after{content:"";position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--theme-accent);box-shadow:0 0 0 0 var(--theme-highlight);animation:tPulse 1.8s infinite}
+#dsa-bt.lesson .t-hs.seen::after{animation:none;background:var(--theme-dark-3);box-shadow:none}
+#dsa-bt.lesson .t-hs.active{outline:3px solid var(--theme-accent);outline-offset:2px}
+@keyframes tPulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+#dsa-bt.lesson .t-hs-detail{background:var(--theme-soft);border-radius:14px;padding:16px 18px;min-height:110px;font-size:16px}
+#dsa-bt.lesson .t-hs-detail .empty{color:var(--theme-muted);font-weight:600;text-align:center;padding:22px 0}
+#dsa-bt.lesson .t-hs-detail .ttl{font-family:var(--font-body);font-size:19px;font-weight:800;color:var(--theme-dark);margin:8px 0 6px}
+#dsa-bt.lesson .t-pill{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;margin:0 6px 4px 0;background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-bt.lesson .t-pill.acc{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-bt.lesson .t-facts{display:grid;gap:6px;margin-top:8px}
+#dsa-bt.lesson .t-facts div{display:flex;gap:10px;align-items:baseline}
+#dsa-bt.lesson .t-facts b{flex:0 0 64px;font-family:var(--font-code);font-size:14px;color:var(--theme-dark)}
+
+/* ---------- predict, then reveal ---------- */
+#dsa-bt.lesson .t-stepper{background:var(--theme-soft);border-radius:14px;padding:16px 18px}
+#dsa-bt.lesson .t-st-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800;color:var(--theme-muted);font-size:14px}
+#dsa-bt.lesson .t-dots{display:flex;gap:6px}
+#dsa-bt.lesson .t-dots i{width:10px;height:10px;border-radius:50%;background:var(--theme-line)}
+#dsa-bt.lesson .t-dots i.cur{background:var(--theme-dark)}
+#dsa-bt.lesson .t-dots i.ans{background:var(--theme-accent)}
+#dsa-bt.lesson .t-st-q{font-weight:700;color:var(--theme-dark);margin:12px 0 0}
+#dsa-bt.lesson .t-pchips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+#dsa-bt.lesson .t-pchip{font-family:var(--font-code);font-size:15px;font-weight:600;background:var(--theme-surface);border:2px solid var(--theme-line);color:var(--theme-dark);border-radius:10px;padding:8px 14px;cursor:pointer;line-height:1.3}
+#dsa-bt.lesson .t-pchip:hover{border-color:var(--theme-dark)}
+#dsa-bt.lesson .t-pchip.right{border-color:var(--theme-ok);background:var(--theme-ok-bg);color:var(--theme-ok)}
+#dsa-bt.lesson .t-pchip.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg);color:var(--theme-bad)}
+#dsa-bt.lesson .t-out{margin-top:12px;display:none}
+#dsa-bt.lesson .t-out.show{display:block;animation:tPop .3s ease}
+
+/* ---------- matching ---------- */
+#dsa-bt.lesson .t-match{display:grid;gap:10px;margin-top:12px}
+#dsa-bt.lesson .t-mrow{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--theme-soft);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+#dsa-bt.lesson .t-mrow .val{justify-self:start;font-weight:700;color:var(--theme-dark);font-size:16px;line-height:1.4}
+#dsa-bt.lesson .t-mrow .val code{white-space:normal}
+#dsa-bt.lesson .t-mrow select.t-sel{font-family:var(--font-body);font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--theme-line);background:var(--theme-surface);color:var(--theme-ink);width:100%;margin:0;height:auto}
+#dsa-bt.lesson .t-mrow .st{font-size:20px;text-align:center;font-weight:800}
+#dsa-bt.lesson .t-mrow.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-bt.lesson .t-mrow.right .st{color:var(--theme-ok)}
+#dsa-bt.lesson .t-mrow.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-bt.lesson .t-mrow.wrong .st{color:var(--theme-bad)}
+#dsa-bt.lesson .t-mrow .hint{grid-column:1/-1;font-size:14px;font-weight:600;display:none;color:var(--theme-bad)}
+#dsa-bt.lesson .t-mrow.wrong .hint,#dsa-bt.lesson .t-mrow.right .hint{display:block}
+#dsa-bt.lesson .t-mrow.right .hint{color:var(--theme-ok)}
+#dsa-bt.lesson .t-score{font-weight:800;color:var(--theme-dark)}
+
+/* ---------- final quiz ---------- */
+#dsa-bt.lesson .t-q{border:1px solid var(--theme-line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--theme-surface)}
+#dsa-bt.lesson .t-q-n{font-size:13px;font-weight:800;color:var(--theme-muted);text-transform:uppercase;letter-spacing:.06em}
+#dsa-bt.lesson .t-q-t{font-size:18px;font-weight:700;color:var(--theme-dark);margin:4px 0 0;line-height:1.45}
+#dsa-bt.lesson .t-result{display:none;text-align:center;border-radius:16px;padding:24px;margin-bottom:18px}
+#dsa-bt.lesson .t-result.show{display:block;animation:tPop .35s ease}
+#dsa-bt.lesson .t-result.pass{background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-bt.lesson .t-result.fail{background:var(--theme-accent-soft);color:var(--theme-dark);border:1px solid var(--theme-accent-2)}
+#dsa-bt.lesson .t-result .big{font-size:40px;font-weight:800;line-height:1.15}
+#dsa-bt.lesson .t-result.pass .big{color:var(--theme-accent)}
+#dsa-bt.lesson .t-result .t-rp{margin:8px 0 0}
+#dsa-bt.lesson .t-result a.t-link{color:inherit;font-weight:800;text-decoration:underline}
+#dsa-bt.lesson .t-ring{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--theme-accent) var(--pct,0%),var(--theme-veil) 0)}
+#dsa-bt.lesson .t-result.fail .t-ring{background:conic-gradient(var(--theme-dark) var(--pct,0%),var(--theme-accent-2) 0)}
+#dsa-bt.lesson .t-ring span{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800}
+#dsa-bt.lesson .t-result.pass .t-ring span{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-bt.lesson .t-result.fail .t-ring span{background:var(--theme-accent-soft)}
+
+/* ---------- lesson-complete banner ---------- */
+#dsa-bt.lesson .t-done{display:none;margin-top:18px;text-align:center;background:var(--theme-accent);color:var(--theme-on-accent);border-radius:14px;padding:16px;font-weight:800;font-size:18px}
+#dsa-bt.lesson .t-done.show{display:block;animation:tPop .35s ease}
+
+/* ---------- teacher pen, sticky notes, chalkboard ---------- */
+/* no z-index: the layer must not isolate itself, so the highlighter can blend with the text below */
+#dsa-bt.lesson .t-ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#dsa-bt.lesson .t-ink svg{position:absolute;overflow:visible}
+#dsa-bt.lesson .t-ink path{fill:none;stroke:var(--theme-pen);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 var(--theme-shadow))}
+#dsa-bt.lesson .t-ink rect.hl{fill:var(--theme-highlight);transform-box:fill-box;transform-origin:left center;animation:tHl .45s ease-out}
+/* like a real highlighter: colours the paper, keeps the ink dark */
+#dsa-bt.lesson .t-ink svg[data-kind="h"]{mix-blend-mode:multiply}
+/* on dark code panels multiply would vanish: use a soft tint with an outline instead */
+#dsa-bt.lesson .t-ink svg.on-dark{mix-blend-mode:normal}
+#dsa-bt.lesson .t-ink svg.on-dark rect.hl{fill:color-mix(in srgb, var(--theme-accent) 24%, transparent);stroke:var(--theme-accent);stroke-width:1.5}
+@keyframes tHl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#dsa-bt.lesson .t-sticky{position:absolute;background:var(--theme-accent);color:var(--theme-on-accent);font-family:var(--font-hand);font-size:23px;font-weight:700;line-height:1.15;padding:6px 12px 8px;border-radius:3px 3px 14px 3px;box-shadow:0 8px 16px -8px var(--theme-shadow);transform:rotate(-2deg);max-width:290px;white-space:pre-wrap;animation:tPop .25s ease}
+#dsa-bt.lesson .t-sticky .r,#dsa-bt.lesson .t-board .r{visibility:hidden}
+#dsa-bt.lesson .t-board{background:var(--theme-dark);color:var(--theme-on-dark);border:6px solid var(--theme-dark-3);border-radius:12px;padding:10px 18px 12px;margin:0 0 16px;font-family:var(--font-hand);font-size:24px;line-height:1.35;box-shadow:inset 0 0 30px var(--theme-shadow);animation:tPop .3s ease}
+#dsa-bt.lesson .t-board .bt{color:var(--theme-accent);font-size:27px;font-weight:700;border-bottom:2px dashed var(--theme-veil);margin-bottom:4px;padding-bottom:2px}
+#dsa-bt.lesson .t-board .bl{white-space:pre-wrap}
+
+/* ---------- caption + Back / Next dock ---------- */
+/* pinned to the bottom edge of the screen; teacher.js lines it up with the lesson column */
+#dsa-bt.lesson .t-dock{position:fixed;bottom:0;left:0;right:0;z-index:45;margin:0}
+#dsa-bt.lesson .t-dock-space{display:none}
+#dsa-bt.lesson:fullscreen .t-dock-space,#dsa-bt.lesson.t-pseudo-fs .t-dock-space{display:block}
+#dsa-bt.lesson .t-caption{display:none;align-items:flex-start;gap:10px;background:var(--theme-surface);color:var(--theme-dark);border:2px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin:0 10px 8px;font-family:var(--font-body);font-weight:700;font-size:16px;line-height:1.45;box-shadow:0 10px 24px -14px var(--theme-shadow)}
+#dsa-bt.lesson .t-caption.show{display:flex;animation:tPop .25s ease}
+#dsa-bt.lesson .t-cap-ico{font-size:22px;line-height:1}
+#dsa-bt.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
+#dsa-bt.lesson .t-nav .t-btn.ghost{background:var(--theme-dark-2);color:var(--theme-on-dark);box-shadow:0 3px 0 var(--theme-shadow)}
+#dsa-bt.lesson .t-mid{text-align:center;flex:1;min-width:0}
+#dsa-bt.lesson .t-count-s{font-weight:800;font-size:15px}
+#dsa-bt.lesson .t-hint{font-size:13px;opacity:.85;min-height:18px}
+#dsa-bt.lesson.t-all .t-dock .t-nav{display:none}
+
+/* ---------- focus ---------- */
+#dsa-bt.lesson .t-btn:focus-visible,#dsa-bt.lesson .t-step:focus-visible,#dsa-bt.lesson .t-listen:focus-visible,#dsa-bt.lesson .t-opt:focus-visible,
+#dsa-bt.lesson .t-acc-btn:focus-visible,#dsa-bt.lesson .t-hs:focus-visible,#dsa-bt.lesson .t-pchip:focus-visible,#dsa-bt.lesson .t-tool:focus-visible,
+#dsa-bt.lesson .t-sel:focus-visible,#dsa-bt.lesson .t-audio select:focus-visible,#dsa-bt.lesson a.t-link:focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px;box-shadow:0 0 0 6px var(--theme-dark)}
+
+/* ---------- phones ---------- */
+@media (max-width:600px){
+  #dsa-bt.lesson .t-bar{padding:10px 12px;gap:10px}
+  #dsa-bt.lesson .t-audio select{max-width:150px}
+  #dsa-bt.lesson .t-caption{font-size:15px;padding:8px 10px}
+  #dsa-bt.lesson .t-sticky{font-size:20px;max-width:200px}
+  #dsa-bt.lesson .t-board{font-size:20px;padding:8px 12px;border-width:4px}
+  #dsa-bt.lesson .t-board .bt{font-size:23px}
+  #dsa-bt.lesson .t-nav{padding:8px;gap:8px}
+  #dsa-bt.lesson .t-nav .t-btn{padding:9px 12px;font-size:15px}
+  #dsa-bt.lesson .t-listen-wrap{margin-left:0;justify-content:flex-start;flex-basis:100%}
+  #dsa-bt.lesson .t-two{grid-template-columns:1fr}
+  #dsa-bt.lesson .t-act{padding:14px 12px}
+  #dsa-bt.lesson .t-mrow{grid-template-columns:1fr 30px}
+  #dsa-bt.lesson .t-mrow select.t-sel{grid-column:1/2}
+  #dsa-bt.lesson .t-mrow .st{grid-row:1/3;grid-column:2}
+  #dsa-bt.lesson .t-result .big{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  #dsa-bt.lesson .t-slide,#dsa-bt.lesson .t-slide *,#dsa-bt.lesson .t-ink *,#dsa-bt.lesson .t-fb,#dsa-bt.lesson .t-sticky,#dsa-bt.lesson .t-board,#dsa-bt.lesson .t-caption{animation:none!important;transition:none!important}
+}
+</style>
+<div id="dsa-bt" class="dsa">
+<!-- ======================= HOME ======================= -->
+<section class="page" id="bt-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>Binary trees: count the nodes, find the height</h1>
+  <p>Data Structures with Python &middot; Build trees, let the page classify them, then use the calculator to see why each formula works.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="bt-s1"><span class="ov-n">1</span><b>What is a binary tree?</b><small>A hierarchical, non-linear structure where every node has at most…</small></button>
+    <button class="ov" data-go="bt-s2"><span class="ov-n">2</span><b>Classifier lab</b><small>Tap a dashed + to add a node.</small></button>
+    <button class="ov" data-go="bt-s3"><span class="ov-n">3</span><b>Formula lab</b><small>Choose a tree type, then ask either "I know the height" or "I know…</small></button>
+    <button class="ov" data-go="bt-s4"><span class="ov-n">4</span><b>Where the formulas come from</b><small>Pick a result, then reveal the proof one step at a time.</small></button>
+    <button class="ov" data-go="bt-s5"><span class="ov-n">5</span><b>Cheat sheet</b><small>Height in edges, non-empty tree.</small></button>
+    <button class="ov" data-go="bt-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="bt-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>A knockout cricket tournament</h2></div></div>
+  <p>Eight college teams play a knockout tournament. In every match two teams play, the loser goes home, and the winner moves to the next round, until one champion is left.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🏏 Round 1</h4><p>8 teams play in pairs.</p></div>
+    <div class="mini"><h4>🏆 Final</h4><p>The last two teams play for the cup.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="bt-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS A BINARY TREE? ======================= -->
+<section class="sec page" id="bt-s1" data-label="What is it" data-sub="What is a binary tree?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is a binary tree?</h2></div></div>
+  
+  <p class="sub">A hierarchical, non-linear structure where every node has at most two children: a left child and a right child. It may also be empty.</p>
+  <ul class="n">
+    <li>A node may have 0, 1 or 2 children. A node with no children is a <b>leaf</b>. The topmost node is the <b>root</b>.</li>
+    <li>A tree with n nodes (n &ge; 1) has exactly n &minus; 1 edges.</li>
+    <li><b>Conventions used here:</b> root is at level 0. <b>Height h</b> = edges on the longest root-to-leaf path, so a lone root has h = 0 and a tree has h + 1 levels. Some books count levels instead; use the toggle in the Formula lab to switch.</li>
+    <li>N = total number of nodes. Level i can hold at most <b>2<sup>i</sup></b> nodes, because the maximum doubles at each level.</li>
+  </ul>
+  <div class="a-grid" style="margin-top:14px"><div class="a-card info">
+    <div><span class="badge y">Full</span>Every node has 0 or 2 children. Never exactly one.</div>
+    <div><span class="badge y">Complete</span>Every level is full except possibly the last, which is filled left to right.</div>
+    <div><span class="badge y">Perfect</span>Every internal node has 2 children and all leaves are on one level.</div></div>
+    <div class="a-card info"><div>Perfect &#8658; full and complete.</div><div>Full and complete together do <b>not</b> always give perfect. Try it in the lab.</div></div></div>
+  <div class="t-act" data-act="basics"></div>
+</section>
+
+<!-- ======================= 2. CLASSIFIER LAB ======================= -->
+<section class="sec page" id="bt-s2" data-label="Classifier" data-sub="Classifier lab">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Classifier lab</h2></div></div>
+  
+  <p class="sub">Tap a dashed + to add a node. Tap a node to remove it and everything below it. The page classifies your tree instantly.</p>
+  <div class="row" id="pre"></div>
+  <div class="a-grid">
+    <div class="a-card"><svg class="t" id="bsv" viewBox="0 0 800 300"></svg>
+      <div class="legend">Numbers are level-order positions: the children of position k are 2k and 2k+1.</div></div>
+    <div class="a-card info" id="cls"></div>
+  </div>
+  <div class="a-card" style="margin-top:12px"><b>Nodes per level</b> (filled / maximum 2<sup>i</sup>)<div id="lvl"></div></div>
+  <ul class="n"><li><b>Trick:</b> a tree is <b>complete</b> exactly when its filled positions are 1, 2, 3 ... N with no gaps. That is why complete trees fit neatly into arrays (heaps).</li></ul>
+  <div class="t-act" data-act="cls"></div>
+</section>
+
+<!-- ======================= 3. FORMULA LAB ======================= -->
+<section class="sec page" id="bt-s3" data-label="Formula lab" data-sub="Formula lab">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Formula lab</h2></div></div>
+  
+  <p class="sub">Choose a tree type, then ask either "I know the height" or "I know the number of nodes".</p>
+  <div class="row" id="ctype"></div>
+  <div class="row" id="cmode"></div>
+  <div class="row"><label><span id="clab">Height h</span> <input type="number" id="cv" value="3" min="0" max="2000"></label>
+    <button class="b" id="cconv">Height counted in: edges</button></div>
+  <div class="res" id="cres"></div>
+  <div class="two" id="cdraw"><div class="a-card"><b>Fewest nodes</b><svg class="t" id="cmin"></svg></div><div class="a-card"><b>Most nodes</b><svg class="t" id="cmax"></svg></div></div>
+  <ul class="n"><li>Max nodes for height h: 1 + 2 + 4 + &hellip; + 2<sup>h</sup> = 2<sup>h+1</sup> &minus; 1 (geometric series).</li>
+  <li>Min nodes: general h + 1 (a chain) &middot; full 2h + 1 (a spine with one leaf hanging off each internal node) &middot; complete 2<sup>h</sup> (levels 0 to h&minus;1 full, plus one node at level h) &middot; perfect 2<sup>h+1</sup> &minus; 1.</li></ul>
+  <div class="t-act" data-act="calc"></div>
+</section>
+
+<!-- ======================= 4. WHERE THE FORMULAS COME FROM ======================= -->
+<section class="sec page" id="bt-s4" data-label="Proofs" data-sub="Where the formulas come from">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Where the formulas come from</h2></div></div>
+  
+  <p class="sub">Pick a result, then reveal the proof one step at a time. Try to guess the next line before you click.</p>
+  <div class="row" id="dtop"></div>
+  <div class="a-card" id="dbox"></div>
+  <div class="row"><button class="b pri" id="dnext">Next step</button><button class="b" id="dall">Show all</button><button class="b" id="dreset">Restart</button></div>
+  <div class="t-act" data-act="proof"></div>
+</section>
+
+<!-- ======================= 5. CHEAT SHEET ======================= -->
+<section class="sec page" id="bt-s5" data-label="Cheat sheet" data-sub="Cheat sheet">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Cheat sheet</h2></div></div>
+  
+  <p class="sub">Height in edges, non-empty tree.</p>
+  <div class="wrap"><table><tr><th>Property</th><th>General</th><th>Full</th><th>Complete</th><th>Perfect</th></tr>
+  <tr><td>Max nodes at level i</td><td>2<sup>i</sup></td><td>2<sup>i</sup></td><td>2<sup>i</sup></td><td>2<sup>i</sup> (exactly)</td></tr>
+  <tr><td>Max nodes, height h</td><td>2<sup>h+1</sup>&minus;1</td><td>2<sup>h+1</sup>&minus;1</td><td>2<sup>h+1</sup>&minus;1</td><td>2<sup>h+1</sup>&minus;1</td></tr>
+  <tr><td>Min nodes, height h</td><td>h+1</td><td>2h+1</td><td>2<sup>h</sup></td><td>2<sup>h+1</sup>&minus;1</td></tr></table></div>
+  <div class="wrap"><table><tr><th>Given N nodes</th><th>Min height</th><th>Max height</th></tr>
+  <tr><td>General</td><td>&lceil;log<sub>2</sub>(N+1)&rceil; &minus; 1 = &lfloor;log<sub>2</sub>N&rfloor;</td><td>N &minus; 1</td></tr>
+  <tr><td>Full (N odd)</td><td>&lfloor;log<sub>2</sub>N&rfloor;</td><td>&lfloor;(N&minus;1)/2&rfloor;</td></tr>
+  <tr><td>Complete</td><td>&lfloor;log<sub>2</sub>N&rfloor;</td><td>&lfloor;log<sub>2</sub>N&rfloor;</td></tr>
+  <tr><td>Perfect (N+1 is a power of 2)</td><td>log<sub>2</sub>(N+1) &minus; 1</td><td>same</td></tr></table></div>
+  <ul class="n"><li><b>Exam traps:</b> a full tree always has an odd N. If N = 10 there is no perfect tree; the tallest perfect tree that fits has h = 2 (7 nodes). A complete tree's height is fixed by N alone.</li></ul>
+  <details><summary>Python: test the three types</summary>
+<pre>def count(n):  return 0 if n is None else 1 + count(n.left) + count(n.right)
+def height(n): return -1 if n is None else 1 + max(height(n.left), height(n.right))
+
+def is_full(n):
+    if n is None: return True
+    if (n.left is None) != (n.right is None): return False
+    return is_full(n.left) and is_full(n.right)
+
+def is_complete(n, i, total):          # call: is_complete(root, 0, count(root))
+    if n is None: return True
+    if i &gt;= total: return False
+    return is_complete(n.left, 2*i+1, total) and is_complete(n.right, 2*i+2, total)
+
+def is_perfect(n): return count(n) == 2**(height(n) + 1) - 1</pre></details>
+  <div class="t-act" data-act="traps"></div>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="bt-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="bt-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: an inter-college tournament bracket</h2></div></div>
+  <p>The sports committee is planning a knockout tournament for <strong>16 teams</strong>. Drawn upside down, the bracket is a binary tree: the final is the root, and every team is a leaf. The committee uses this tiny program to plan the days.</p>
+  <pre id="bt-apply-code"><code>teams = 16
+rounds = 0
+while teams &gt; 1:
+    teams //= 2          # half the teams go home after each round
+    rounds += 1
+print("rounds:", rounds, " matches:", 16 - 1)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">rounds: 4  matches: 15</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>In a binary tree the number of nodes can at most <strong>double</strong> at each level. That one fact gives every formula on this page: the maximum nodes 2<sup>h+1</sup> − 1, and the minimum height about log<sub>2</sub> N.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Levels</h4><p>Level i holds at most 2<sup>i</sup> nodes. A tree of height h has h + 1 levels.</p></div>
+    <div class="mini"><h4>Most and fewest nodes</h4><p>Most: 2<sup>h+1</sup> − 1. Fewest: h + 1 (general), 2h + 1 (full), 2<sup>h</sup> (complete).</p></div>
+    <div class="mini"><h4>Types</h4><p>Perfect ⇒ full and complete. Full and complete together are not always perfect.</p></div>
+    <div class="mini"><h4>Exam traps</h4><p>A full tree has an odd number of nodes. A perfect tree has 2<sup>h+1</sup> − 1 nodes: 1, 3, 7, 15, …</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · Binary trees</div>
+</div>
+<script>
+//<![CDATA[
+/* ---- binary-trees script ---- */
+/* BINARY TREES: labs, visualisers and figures for this lesson (runs before the teacher engine). */
+(function(){
+var $=function(i){return document.getElementById(i)},P=Math.pow;
+function B(v,l,r){return {v:v,l:l,r:r}}
+function kids(n){return [n.l,n.r].filter(Boolean)}
+function walk(n,f){f(n);kids(n).forEach(function(k){walk(k,f)})}
+function lg(n){var k=0;while(P(2,k+1)<=n)k++;return k}
+function dep(i){var d=0;while(i>1){i=Math.floor(i/2);d++}return d}
+function draw(svg,rt){
+  var cnt=0,md=0,s='';
+  (function lay(n,d){if(!n)return;lay(n.l,d+1);n.x=cnt++;n.d=d;md=Math.max(md,d);lay(n.r,d+1)})(rt,0);
+  var W=Math.max(cnt*54+20,260),Hh=(md+1)*62+10,off=(W-(cnt-1)*54)/2;
+  function X(n){return off+n.x*54}function Y(n){return 30+n.d*62}
+  walk(rt,function(n){kids(n).forEach(function(k){s+='<line class="edge" x1="'+X(n)+'" y1="'+Y(n)+'" x2="'+X(k)+'" y2="'+Y(k)+'"/>'})});
+  walk(rt,function(n){s+='<g class="nd"><circle cx="'+X(n)+'" cy="'+Y(n)+'" r="18"/><text x="'+X(n)+'" y="'+Y(n)+'">'+n.v+'</text></g>'});
+  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=s;
+}
+
+
+/* ---- Classifier lab: nodes stored by level-order position ---- */
+var BN={1:1},MX=31,PR=[['Full, not complete',[1,2,3,6,7]],['Complete, not full',[1,2,3,4,5,6]],['Full + complete, not perfect',[1,2,3,4,5]],['Perfect',[1,2,3,4,5,6,7]],['Skewed chain',[1,3,7,15]]];
+function px(i){var d=dep(i),k=i-P(2,d);return [(k+0.5)*800/P(2,d),28+d*62]}
+function setT(a){BN={};a.forEach(function(i){BN[i]=1});bdraw()}
+function rem(i){if(!BN[i])return;delete BN[i];rem(2*i);rem(2*i+1)}
+function bdraw(){
+  var s='',ids=Object.keys(BN).map(Number),g=[];
+  ids.forEach(function(i){var a=px(i);[2*i,2*i+1].forEach(function(c){if(c>MX)return;var b=px(c);
+    if(BN[c])s+='<line class="edge" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>';else g.push(c)})});
+  if(!ids.length)g.push(1);
+  g.forEach(function(c){var b=px(c);s+='<g class="nd gh" data-g="'+c+'"><circle cx="'+b[0]+'" cy="'+b[1]+'" r="15"/><text x="'+b[0]+'" y="'+b[1]+'">+</text></g>'});
+  ids.forEach(function(i){var b=px(i);s+='<g class="nd" data-n="'+i+'"><circle cx="'+b[0]+'" cy="'+b[1]+'" r="18"/><text x="'+b[0]+'" y="'+b[1]+'">'+i+'</text></g>'});
+  $('bsv').innerHTML=s;classify(ids);
+}
+function badge(ok,name,why){return '<div><span class="badge '+(ok?'y':'n')+'">'+(ok?'YES':'NO')+'</span><b>'+name+'</b>'+(why?'<br><small>'+why+'</small>':'')+'</div>'}
+function classify(ids){
+  if(!ids.length){$('cls').innerHTML='<div>Empty tree. Tap + to add a root.</div>';$('lvl').innerHTML='';return}
+  var N=ids.length,h=0,bad=0,gap=0,k;
+  ids.forEach(function(i){h=Math.max(h,dep(i));if(!!BN[2*i]!==!!BN[2*i+1]&&!bad)bad=i});
+  ids.sort(function(a,b){return a-b});
+  for(k=1;k<=ids[N-1];k++){if(!BN[k]){gap=k;break}}
+  var full=!bad,comp=!gap,perf=N===P(2,h+1)-1;
+  $('cls').innerHTML='<div><b>N = '+N+'</b> nodes &middot; <b>h = '+h+'</b> &middot; edges = '+(N-1)+'</div>'+
+   badge(full,'Full',full?'':'Position '+bad+' has exactly one child.')+
+   badge(comp,'Complete',comp?'':'Position '+gap+' is empty but a later position is filled.')+
+   badge(perf,'Perfect',perf?'':'N is '+N+', a perfect tree of height '+h+' needs '+(P(2,h+1)-1)+'.');
+  var c=[],d,t;for(d=0;d<=h;d++){t=0;ids.forEach(function(i){if(dep(i)===d)t++});c.push('<span class="chip">level '+d+': '+t+' / '+P(2,d)+'</span>')}
+  $('lvl').innerHTML=c.join('');
+}
+$('bsv').addEventListener('click',function(e){var g=e.target.closest('.nd');if(!g)return;
+  if(g.getAttribute('data-g'))BN[+g.getAttribute('data-g')]=1;else rem(+g.getAttribute('data-n'));bdraw()});
+PR.forEach(function(p){var b=document.createElement('button');b.className='b';b.textContent=p[0];b.onclick=function(){setT(p[1])};$('pre').appendChild(b)});
+var cb=document.createElement('button');cb.className='b pri';cb.textContent='Clear';cb.onclick=function(){setT([])};$('pre').appendChild(cb);
+setT(PR[0][1]);
+
+/* ---- Formula lab ---- */
+var ty='General',md='h',lv=false,TY=['General','Full','Complete','Perfect'];
+function perf(h){return h<0?null:B(0,perf(h-1),perf(h-1))}
+function chain(h){return h===0?B(0):B(0,0,chain(h-1))}
+function fmin(h){return h===0?B(0):B(0,fmin(h-1),B(0))}
+function cmin(h){if(h===0)return B(0);var t=perf(h-1),c=t,i;for(i=0;i<h-1;i++)c=c.l;c.l=B(0);return t}
+function num(t){var q=[t],k=1,n;while(q.length){n=q.shift();n.v=k++;if(n.l)q.push(n.l);if(n.r)q.push(n.r)}return t}
+function mk(b,t,h){return t==='General'?chain(h):t==='Full'?fmin(h):t==='Complete'?cmin(h):perf(h)}
+function show(a){return a+(lv?1:0)}
+function calc(){
+  var v=parseInt($('cv').value,10),r=$('cres'),o='',hh,max,mn,w,i,f;
+  Array.prototype.forEach.call($('ctype').children,function(b){b.className='b'+(b.textContent===ty?' on':'')});
+  Array.prototype.forEach.call($('cmode').children,function(b){b.className='b'+(b.getAttribute('data-m')===md?' on':'')});
+  $('clab').textContent=md==='h'?(lv?'Number of levels':'Height h'):'Nodes N';
+  $('cconv').textContent='Height counted in: '+(lv?'levels':'edges');
+  if(isNaN(v)||v<(md==='h'&&!lv?0:1)){r.innerHTML='<div class="bad">Enter a valid number.</div>';return}
+  if(md==='h'){
+    hh=v-(lv?1:0);if(hh>40){r.innerHTML='<div class="bad">Use a height up to 40.</div>';return}
+    max=P(2,hh+1)-1;
+    mn=ty==='General'?hh+1:ty==='Full'?2*hh+1:ty==='Complete'?P(2,hh):max;
+    w=[];for(i=0;i<=Math.min(hh,6);i++)w.push(P(2,i));
+    o='<div>'+ty+' tree, h = '+hh+' ('+(hh+1)+' levels)</div><div>Most nodes: '+w.join(' + ')+(hh>6?' + &hellip;':'')+' = 2<sup>'+(hh+1)+'</sup> &minus; 1 = <b>'+max+'</b></div>'+
+      '<div>Fewest nodes: '+(ty==='General'?'one node per level, h + 1 = ':ty==='Full'?'spine (h+1) + one leaf per internal node (h) = 2h + 1 = ':ty==='Complete'?'full levels 0 to h&minus;1 (2<sup>h</sup> &minus; 1) + 1 node = 2<sup>h</sup> = ':'every level full, 2<sup>h+1</sup> &minus; 1 = ')+'<b>'+mn+'</b></div>';
+    $('cdraw').style.display=hh<=4?'grid':'none';
+    if(hh<=4){draw($('cmin'),num(mk(0,ty,hh)));draw($('cmax'),num(perf(hh)))}
+  }else{
+    $('cdraw').style.display='none';f=lg(v);
+    o='<div>'+ty+' tree with N = '+v+' nodes</div>';
+    if(ty==='General')o+='<div>Smallest height: N &le; 2<sup>h+1</sup> &minus; 1, so h = &lceil;log<sub>2</sub>('+(v+1)+')&rceil; &minus; 1 = <b>'+show(f)+'</b></div><div>Tallest: a chain, N &minus; 1 = <b>'+show(v-1)+'</b></div>';
+    if(ty==='Full'){if(v%2===0)o+='<div class="bad">Invalid: a full tree always has an odd number of nodes.</div>';else o+='<div>Smallest height: &lceil;log<sub>2</sub>('+(v+1)+')&rceil; &minus; 1 = <b>'+show(f)+'</b></div><div>Tallest: N &ge; 2h + 1, so h = &lfloor;('+v+' &minus; 1)/2&rfloor; = <b>'+show((v-1)/2)+'</b></div>'}
+    if(ty==='Complete')o+='<div>Height is fixed: h = &lfloor;log<sub>2</sub>'+v+'&rfloor; = <b>'+show(f)+'</b> (smallest and tallest are the same)</div>';
+    if(ty==='Perfect'){var g=lg(v+1);if(P(2,g)===v+1)o+='<div>N + 1 = '+(v+1)+' = 2<sup>'+g+'</sup>, so h = log<sub>2</sub>(N+1) &minus; 1 = <b>'+show(g-1)+'</b></div>';
+      else o+='<div class="bad">No perfect tree has exactly '+v+' nodes because N + 1 = '+(v+1)+' is not a power of 2.</div><div>Tallest perfect tree that fits: h = &lfloor;log<sub>2</sub>(N+1)&rfloor; &minus; 1 = <b>'+show(g-1)+'</b> ('+(P(2,g)-1)+' nodes)</div>'}
+  }
+  r.innerHTML=o;
+}
+TY.forEach(function(t){var b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=function(){ty=t;calc()};$('ctype').appendChild(b)});
+[['h','Given height'],['n','Given N nodes']].forEach(function(m){var b=document.createElement('button');b.className='b';b.textContent=m[1];b.setAttribute('data-m',m[0]);b.onclick=function(){md=m[0];$('cv').value=md==='h'?3:15;calc()};$('cmode').appendChild(b)});
+$('cv').oninput=calc;$('cconv').onclick=function(){lv=!lv;calc()};calc();
+
+/* ---- Derivations ---- */
+function m(t){return '<span class="m">'+t+'</span>'}
+var DV=[
+ ['Edges = n &minus; 1',[
+  'Every node except the root has exactly one parent, so exactly one edge joins it to that parent.',
+  'There are n &minus; 1 non-root nodes, and each owns one edge.'+m('edges = n &minus; 1')]],
+ ['Max nodes at level i',[
+  'Level 0 holds only the root.'+m('1 = 2<sup>0</sup>'),
+  'Each node has at most 2 children, so level i+1 holds at most twice as many nodes as level i.'+m('1, 2, 4, 8, 16, ...'),
+  'Induction: if level i has at most 2<sup>i</sup> nodes, level i+1 has at most 2 &times; 2<sup>i</sup> = 2<sup>i+1</sup>.'+m('N<sub>i</sub><sup>max</sup> = 2<sup>i</sup>')]],
+ ['Max nodes for height h',[
+  'The most nodes occur when every level from 0 to h is completely full.'+m('S = 1 + 2 + 4 + ... + 2<sup>h</sup>'),
+  'Multiply both sides by 2.'+m('2S = 2 + 4 + 8 + ... + 2<sup>h+1</sup>'),
+  'Subtract the first line from the second. Almost every term cancels.'+m('2S &minus; S = 2<sup>h+1</sup> &minus; 1'),
+  'So S = 2<sup>h+1</sup> &minus; 1. (This is the geometric series with ratio 2 and h+1 terms.)'+m('N<sub>max</sub> = 2<sup>h+1</sup> &minus; 1'),
+  '<small>Check, h = 3: 1 + 2 + 4 + 8 = 15 = 2<sup>4</sup> &minus; 1.</small>']],
+ ['Min nodes for height h',[
+  '<b>General:</b> a path of height h has h + 1 nodes (h edges). A chain uses nothing else.'+m('N<sub>min</sub> = h + 1'),
+  '<b>Full:</b> the path has h + 1 nodes and h of them are internal. A full tree gives each internal node 2 children: one continues the path, the other must be an extra leaf.'+m('N<sub>min</sub> = (h + 1) + h = 2h + 1'),
+  '<b>Complete:</b> levels 0 to h &minus; 1 must be full, and level h needs at least one node. Same geometric series, now with h terms.'+m('(1 + 2 + ... + 2<sup>h-1</sup>) + 1 = (2<sup>h</sup> &minus; 1) + 1 = 2<sup>h</sup>'),
+  '<b>Perfect:</b> every level is full, so min equals max.'+m('N = 2<sup>h+1</sup> &minus; 1'),
+  '<small>Check, h = 3: 4, 7, 8 and 15. These match the minimum-trees drawn in the Formula lab.</small>']],
+ ['Height from N: smallest and tallest',[
+  'Smallest height: N nodes must fit in a tree whose capacity is 2<sup>h+1</sup> &minus; 1.'+m('N &le; 2<sup>h+1</sup> &minus; 1'),
+  'Add 1 to both sides.'+m('N + 1 &le; 2<sup>h+1</sup>'),
+  'Take log<sub>2</sub> of both sides. It keeps the inequality because log<sub>2</sub> is increasing.'+m('h &ge; log<sub>2</sub>(N+1) &minus; 1'),
+  'Height must be a whole number, so take the smallest integer allowed.'+m('h<sub>min</sub> = &lceil;log<sub>2</sub>(N+1)&rceil; &minus; 1 = &lfloor;log<sub>2</sub>N&rfloor;'),
+  'Tallest: use the minimum-node formulas. General needs N &ge; h + 1. Full needs N &ge; 2h + 1.'+m('h<sub>max</sub> = N &minus; 1 (general) &nbsp; h<sub>max</sub> = &lfloor;(N &minus; 1)/2&rfloor; (full)'),
+  '<small>Check, N = 10: &lceil;log<sub>2</sub>11&rceil; &minus; 1 = 3 and 10 &minus; 1 = 9. Full, N = 15: &lfloor;14/2&rfloor; = 7.</small>']],
+ ['Complete tree: height is fixed',[
+  'From the earlier results, a complete tree of height h has between 2<sup>h</sup> and 2<sup>h+1</sup> &minus; 1 nodes.'+m('2<sup>h</sup> &le; N &lt; 2<sup>h+1</sup>'),
+  'Take log<sub>2</sub> of all three parts.'+m('h &le; log<sub>2</sub>N &lt; h + 1'),
+  'Exactly one whole number h satisfies this, so the smallest and tallest heights coincide.'+m('h = &lfloor;log<sub>2</sub>N&rfloor;'),
+  '<small>Check, N = 10: 8 &le; 10 &lt; 16, so h = 3.</small>']],
+ ['Perfect tree: height from N',[
+  'Start from the node count of a perfect tree.'+m('N = 2<sup>h+1</sup> &minus; 1'),
+  'Add 1, then take log<sub>2</sub>.'+m('N + 1 = 2<sup>h+1</sup> &nbsp;&rArr;&nbsp; h = log<sub>2</sub>(N+1) &minus; 1'),
+  'This only works when N + 1 is a power of 2, so N is one of 1, 3, 7, 15, 31, ...',
+  'If N is only a budget, find the largest h with 2<sup>h+1</sup> &minus; 1 &le; N.'+m('h<sub>max</sub> = &lfloor;log<sub>2</sub>(N+1)&rfloor; &minus; 1'),
+  '<small>Check, N = 10: no perfect tree has 10 nodes. The tallest that fits has h = &lfloor;log<sub>2</sub>11&rfloor; &minus; 1 = 2 (7 nodes).</small>']]
+],dk=0,ds=1;
+function drv(){
+  Array.prototype.forEach.call($('dtop').children,function(b,i){b.className='b'+(i===dk?' on':'')});
+  var st=DV[dk][1],h='<b>'+DV[dk][0]+'</b>',i;
+  for(i=0;i<ds;i++)h+='<div class="stp'+(i===st.length-1?' last':'')+'">'+(i+1)+'. '+st[i]+'</div>';
+  $('dbox').innerHTML=h;$('dnext').disabled=ds>=st.length;
+}
+DV.forEach(function(d,i){var b=document.createElement('button');b.className='b';b.innerHTML=d[0];b.onclick=function(){dk=i;ds=1;drv()};$('dtop').appendChild(b)});
+$('dnext').onclick=function(){if(ds<DV[dk][1].length){ds++;drv()}};
+$('dall').onclick=function(){ds=DV[dk][1].length;drv()};
+$('dreset').onclick=function(){ds=1;drv()};
+drv();
+
+
+})();
+/* ---- binary-trees teacher data ---- */
+/* ==========================================================================
+   LESSON DATA: Binary Trees
+   Read by assets/teacher/teacher.js. Contains this lesson's slide list,
+   learning goals, activities, final quiz and teacher explanations.
+   Format: see assets/teacher/README.md
+   ========================================================================== */
+(window.IDN_TEACH = window.IDN_TEACH || {}).lesson = {
+  root: 'dsa-bt',
+
+  /* ---------- slides, in order ---------- */
+  slides: [
+    { id: 'bt-home',  label: 'Home',        badge: '⌂' },
+    { id: 'bt-warm',  label: 'Warm-up',     badge: '★', task: 'warm' },
+    { id: 'bt-goals', label: 'Goals',       badge: '🎯' },
+    { id: 'bt-s1',    label: 'What is it',  task: 'basics' },
+    { id: 'bt-s2',    label: 'Classifier',  task: 'cls' },
+    { id: 'bt-s3',    label: 'Formula lab', task: 'calc' },
+    { id: 'bt-s4',    label: 'Proofs',      task: 'proof' },
+    { id: 'bt-s5',    label: 'Cheat sheet', task: 'traps' },
+    { id: 'bt-quiz',  label: 'Quiz',        badge: '✓', task: 'quiz' },
+    { id: 'bt-apply', label: 'Use it',      badge: '→', task: 'apply' }
+  ],
+
+  /* ---------- learning goals (tick when the matching activity is done) ---------- */
+  goals: [
+    { act: 'basics', t: 'Count <b>edges, levels and nodes per level</b> in a binary tree.', sub: 'Ticks when you make all 5 predictions on the “What is it” slide.' },
+    { act: 'cls',    t: 'Classify a tree as <b>full, complete, perfect</b> or none of these.', sub: 'Ticks when you classify all 6 trees on the “Classifier” slide.' },
+    { act: 'calc',   t: 'Use the formulas for the <b>most and fewest nodes</b> and the <b>height</b>.', sub: 'Ticks when you make all 5 predictions on the “Formula lab” slide.' },
+    { act: 'proof',  t: 'Explain <b>where the formulas come from</b>.', sub: 'Ticks when you open all 4 cards on the “Proofs” slide.' },
+    { act: 'traps',  t: 'Avoid the common <b>exam traps</b>.', sub: 'Ticks when you judge all 6 statements on the “Cheat sheet” slide.' }
+  ],
+
+  doneText: '🏁 Lesson complete! You have finished every activity on binary trees. Well done!',
+
+  /* ---------- activities ---------- */
+  activities: {
+
+    warm: {
+      type: 'warmup', tag: 'Think', title: 'How many matches?',
+      gateMsg: 'Find the answer to continue',
+      q: 'How many matches are played in total before the champion is known?',
+      options: [
+        { t: '8 matches, one for each team', ok: false,
+          why: 'Count the rounds: 4 matches, then 2, then the final. Every match sends exactly one team home.' },
+        { t: '7 matches', ok: true,
+          why: 'Correct! 4 + 2 + 1 = 7. Every match knocks out one team, and 7 teams must go home. Drawn as a tree, the 8 teams are the leaves and the 7 matches are the internal nodes of a binary tree.' },
+        { t: '4 matches, because the teams play in pairs', ok: false,
+          why: 'That is only the first round. The winners keep playing until one is left.' }
+      ]
+    },
+
+    basics: {
+      type: 'predict', tag: 'Predict', title: 'Count it: guess first, then check',
+      intro: 'Height counts edges, and the root is at level 0, as on this slide.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['a binary tree with n = 12 nodes', 'edges = ?'],
+          q: 'How many edges does it have?', options: ['11', '12', '24'], a: 0,
+          out: ['edges = n − 1 = 11'],
+          why: 'Every node except the root hangs from exactly one edge.' },
+        { prompt: ['maximum nodes at level i = 2^i', 'level 3 = ?'],
+          q: 'At most how many nodes can level 3 hold?', options: ['6', '8', '16'], a: 1,
+          out: ['level 0: 1,  level 1: 2,  level 2: 4,  level 3: 8'],
+          why: 'The maximum doubles at every level.' },
+        { prompt: ['a tree with only the root', 'height = ?'],
+          q: 'What is its height?', options: ['0', '1', '−1'], a: 0,
+          out: ['height = edges on the longest root-to-leaf path = 0'],
+          why: 'There are no edges at all, so the height in edges is zero.' },
+        { prompt: ['a tree of height h = 4', 'levels = ?'],
+          q: 'How many levels does it have?', options: ['4', '5', '8'], a: 1,
+          out: ['levels 0, 1, 2, 3, 4  →  h + 1 = 5'],
+          why: 'Counting starts at level 0, so there is one more level than the height.' },
+        { prompt: ['a node with no children'],
+          q: 'What is this node called?', options: ['A root', 'A leaf', 'An internal node'], a: 1,
+          out: ['no children  →  leaf'],
+          why: 'Leaves are the nodes at the ends of the branches.' }
+      ]
+    },
+
+    cls: {
+      type: 'match', tag: 'Practice', title: 'Classify the tree',
+      intro: 'Each tree is given by its level-order positions (the children of k are 2k and 2k + 1). Build it in the lab if you like, then choose.',
+      gateMsg: 'Classify all 6 trees to continue',
+      options: ['Perfect', 'Full and complete', 'Full only', 'Complete only', 'Neither'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! Full checks the children of each node; complete checks for gaps in positions 1 … N.',
+      items: [
+        { v: 'Positions 1, 2, 3', a: 'Perfect',
+          why: 'Root with two leaf children: nothing is missing.', hint: 'Are all leaves on the same level?' },
+        { v: 'Positions 1, 2, 3, 4, 5', a: 'Full and complete',
+          why: 'Node 2 has both children, node 3 has none, and there are no gaps. Leaves are on two levels, so it is not perfect.', hint: 'Check every node’s children, then look for gaps.' },
+        { v: 'Positions 1, 2, 3, 4', a: 'Complete only',
+          why: 'No gaps, but node 2 has only one child.', hint: 'How many children does position 2 have?' },
+        { v: 'Positions 1, 2, 3, 6, 7', a: 'Full only',
+          why: 'Every node has 0 or 2 children, but positions 4 and 5 are missing.', hint: 'Are positions 1 … 5 all filled?' },
+        { v: 'Positions 1, 2, 4', a: 'Neither',
+          why: 'The root has one child, and position 3 is missing.', hint: 'Look at the root’s children.' },
+        { v: 'Positions 1 to 7', a: 'Perfect',
+          why: 'Three full levels.', hint: 'How many nodes does a perfect tree of height 2 have?' }
+      ]
+    },
+
+    calc: {
+      type: 'predict', tag: 'Predict', title: 'Use the formulas',
+      intro: 'Height h counts edges. Work each one out, then check with the Formula lab.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['any binary tree, h = 3', 'max nodes = 2^(h+1) − 1'],
+          q: 'At most how many nodes can it have?', options: ['8', '15', '16'], a: 1,
+          out: ['2^4 − 1 = 15', '= 1 + 2 + 4 + 8'],
+          why: 'Every level holds its maximum.' },
+        { prompt: ['general binary tree, h = 3', 'min nodes = ?'],
+          q: 'What is the fewest nodes it can have?', options: ['3', '4', '7'], a: 1,
+          out: ['a chain: h + 1 = 4 nodes'],
+          why: 'One node per level is enough to reach height 3.' },
+        { prompt: ['full binary tree, h = 3', 'min nodes = 2h + 1'],
+          q: 'What is the fewest nodes a full tree of height 3 can have?', options: ['4', '7', '8'], a: 1,
+          out: ['2 × 3 + 1 = 7', 'a spine of 4 nodes, with a leaf hanging off each of the top 3'],
+          why: 'Every internal node needs two children, so each level of the spine adds a leaf.' },
+        { prompt: ['complete binary tree, h = 3', 'min nodes = 2^h'],
+          q: 'What is the fewest nodes a complete tree of height 3 can have?', options: ['7', '8', '15'], a: 1,
+          out: ['levels 0–2 full: 7 nodes', 'plus one node at level 3: 8 = 2^3'],
+          why: 'All levels above the last must be full.' },
+        { prompt: ['N = 20 nodes', 'min height = ⌊log2 N⌋'],
+          q: 'What is the smallest possible height?', options: ['4', '5', '19'], a: 0,
+          out: ['2^4 = 16 ≤ 20 < 32 = 2^5', '⌊log2 20⌋ = 4'],
+          why: 'Height 3 holds at most 15 nodes, which is not enough for 20.' }
+      ]
+    },
+
+    proof: {
+      type: 'accordion', tag: 'Explore', title: 'Four ideas behind the formulas',
+      intro: 'Open each card. Then try to reproduce the proof in the stepper above without looking.',
+      gateMsg: 'Open all 4 cards to continue',
+      cards: [
+        { ico: '✖️', title: 'Doubling', sub: 'Why level i holds at most 2^i nodes',
+          html: '<p>Each node has at most two children, so each level can hold at most twice as many nodes as the level above: 1, 2, 4, 8, … That gives 2<sup>i</sup> at level i.</p>' },
+        { ico: '➕', title: 'Adding the levels', sub: 'Why the maximum is 2^(h+1) − 1',
+          html: '<p>Add the maximum of every level: 1 + 2 + 4 + … + 2<sup>h</sup>. This is a geometric series, and its sum is one less than the next power of two: 2<sup>h+1</sup> − 1.</p>' },
+        { ico: '🌿', title: 'Leaves in a full tree', sub: 'Why a full tree has an odd number of nodes',
+          html: '<p>In a full tree every internal node has exactly two children, so leaves = internal nodes + 1. The total is internal + (internal + 1) = 2 × internal + 1: always odd.</p>' },
+        { ico: '📏', title: 'Height from N', sub: 'Why the shortest tree has height ⌊log2 N⌋',
+          html: '<p>A tree of height h holds at most 2<sup>h+1</sup> − 1 nodes. To fit N nodes we need 2<sup>h+1</sup> − 1 ≥ N, which gives h ≥ log<sub>2</sub>(N + 1) − 1. Rounding up gives ⌊log<sub>2</sub> N⌋.</p>' }
+      ]
+    },
+
+    traps: {
+      type: 'match', tag: 'Practice', title: 'True or false?',
+      intro: 'These are the classic exam traps. Decide for each statement.',
+      gateMsg: 'Judge all 6 statements to continue',
+      options: ['True', 'False'], placeholder: 'True or false?',
+      doneText: 'All 6 correct! You will not fall into these traps in the exam.',
+      items: [
+        { v: 'A full binary tree can have 10 nodes', a: 'False',
+          why: 'A full tree always has an odd number of nodes.', hint: 'Count: 2 × internal + 1.' },
+        { v: 'A complete binary tree with N nodes has only one possible height', a: 'True',
+          why: 'Its height is ⌊log2 N⌋, fixed by N alone.', hint: 'Can a complete tree be stretched into a chain?' },
+        { v: 'Every perfect tree is full', a: 'True',
+          why: 'Every internal node of a perfect tree has two children.', hint: 'Does a perfect tree have any node with one child?' },
+        { v: 'A tree that is full and complete is always perfect', a: 'False',
+          why: 'Positions 1 to 5 give a full and complete tree whose leaves are on two levels.', hint: 'Try positions 1, 2, 3, 4, 5 in the classifier.' },
+        { v: 'Level 4 can hold at most 16 nodes', a: 'True',
+          why: '2^4 = 16.', hint: 'Use 2^i.' },
+        { v: 'A perfect binary tree can have exactly 10 nodes', a: 'False',
+          why: 'Perfect trees have 1, 3, 7, 15, … nodes.', hint: 'Is 10 + 1 a power of 2?' }
+      ]
+    },
+
+    quiz: {
+      type: 'quiz', pass: 7,
+      gateMsg: 'Submit the quiz to continue',
+      questions: [
+        { q: 'What is the maximum number of nodes at level 5 of a binary tree?', o: ['16', '32', '31', '63'], a: 1, review: 'bt-s1',
+          why: 'Level i holds at most 2^i nodes, so 2^5 = 32.' },
+        { q: 'Minimum nodes in a full binary tree of height 4?', o: ['5', '8', '9', '16'], a: 2, review: 'bt-s3',
+          why: '2h + 1 = 9: a spine of 5 nodes plus 4 leaves hanging off it.' },
+        { q: 'Minimum nodes in a complete binary tree of height 4?', o: ['9', '15', '16', '31'], a: 2, review: 'bt-s3',
+          why: 'Levels 0 to 3 are full (15 nodes) plus one node at level 4, so 2^4 = 16.' },
+        { q: 'A complete binary tree has 10 nodes. Its height is:', o: ['2', '3', '4', 'Can be 3 or 9'], a: 1, review: 'bt-s5',
+          why: 'h = floor(log2 10) = 3. Complete trees have exactly one possible height.' },
+        { q: 'Can a perfect binary tree have exactly 10 nodes?', o: ['Yes, height 3', 'Yes, height 2', 'No, N + 1 = 11 is not a power of 2', 'Yes, if it is full'], a: 2, review: 'bt-s5',
+          why: 'Perfect trees have 2^(h+1) − 1 nodes: 1, 3, 7, 15, …' },
+        { q: 'Which statement is true?', o: ['Full and complete together always mean perfect', 'A full tree can have an even number of nodes', 'Every perfect tree is full and complete', 'Every complete tree is full'], a: 2, review: 'bt-s2',
+          why: 'A 5-node tree with positions 1 to 5 is full and complete but not perfect.' },
+        { q: 'A binary tree has 12 nodes. How many edges does it have?', o: ['11', '12', '13', '24'], a: 0, review: 'bt-s1',
+          why: 'Every node except the root has one edge up to its parent: 12 − 1 = 11.' },
+        { q: 'What is the maximum number of nodes in a binary tree of height 3?', o: ['8', '15', '16', '7'], a: 1, review: 'bt-s3',
+          why: '2^(3+1) − 1 = 15.' },
+        { q: 'With level-order numbering from 1, the children of position 5 are:', o: ['6 and 7', '10 and 11', '9 and 10', '11 and 12'], a: 1, review: 'bt-s2',
+          why: 'The children of position k are 2k and 2k + 1.' },
+        { q: 'What is the minimum height of a binary tree with 15 nodes?', o: ['3', '4', '14', '7'], a: 0, review: 'bt-s5',
+          why: '⌊log2 15⌋ = 3: a perfect tree of height 3 holds exactly 15 nodes.' }
+      ]
+    },
+
+    apply: {
+      type: 'match', mode: 'check', tag: 'Your turn', title: 'The tournament bracket',
+      intro: 'Think of the bracket as a binary tree: the final is the root, and the 16 teams are the leaves.',
+      gateMsg: 'Answer every question correctly to finish',
+      placeholder: 'Choose…', checkLabel: 'Check my answers',
+      doneText: 'Perfect! A knockout bracket for 2^k teams is a perfect binary tree, and every formula of this lesson applies to it.',
+      items: [
+        { v: 'Which type of binary tree is a 16-team bracket?', label: 'Type',
+          options: ['Full only', 'Complete only', 'Perfect'], a: 'Perfect',
+          why: 'Every match has two players, and every team starts in the first round.', hint: 'Are all leaves on the same level?' },
+        { v: 'What is the height of the tree, in edges?', label: 'Height',
+          options: ['4', '5', '16'], a: '4',
+          why: 'The program counted 4 rounds: one level per round.', hint: 'Look at the output.' },
+        { v: 'How many internal nodes (matches) are there?', label: 'Matches',
+          options: ['8', '15', '16'], a: '15',
+          why: 'Every match sends one team home, and 15 teams must go home.', hint: 'In a full tree, internal = leaves − 1.' },
+        { v: 'How many nodes does the whole tree have?', label: 'All nodes',
+          options: ['16', '31', '32'], a: '31',
+          why: '16 leaves + 15 matches = 31 = 2^5 − 1.', hint: 'Use 2^(h+1) − 1.' },
+        { v: 'How many matches are played in the quarter-finals (level 2)?', label: 'Quarter-finals',
+          options: ['2', '4', '8'], a: '4',
+          why: 'Level 2 holds 2^2 = 4 nodes.', hint: 'The final is level 0, the semi-finals are level 1.' },
+        { v: 'With 13 teams, can the bracket still be a perfect tree?', label: '13 teams',
+          options: ['Yes', 'No'], a: 'No',
+          why: 'A perfect tree needs a power of 2 leaves, so some teams get a bye.', hint: 'Is 13 a power of 2?' }
+      ]
+    }
+  },
+
+  /* ---------- teacher explanations ----------
+     A sentence is a plain string, or ["sentence", action, action, …].
+     Never give away quiz or practice answers here: clues only. */
+  explain: {
+    'bt-home': [
+      ['Hello, and welcome to this lesson on binary trees.', { wt: 'Today: BINARY TREES 🌳' }],
+      'In a binary tree, every node has at most two children. That one rule makes binary trees easy to count and easy to store.',
+      ['In this lesson you will build trees in a classifier, use a formula calculator, and reveal proofs one step at a time.', { b: '#bt-home .ov-grid' }],
+      ['The cheat sheet at the end collects every formula you need for the exam.', { c: '#bt-home .ov[data-go="bt-s5"]' }],
+      ['At the end there is a short scored quiz. You need seven out of ten to pass.', { c: '#bt-home .ov[data-go="bt-quiz"]' }],
+      'On every slide, press Listen to hear me explain it, and watch the marks I draw on the screen.',
+      'Let us start with a quick warm-up. Press Next.'
+    ],
+
+    'bt-warm': [
+      ['Here is a small puzzle from the sports ground.', { wt: 'Warm-up 🧠' }],
+      ['Eight college teams play a knockout tournament. Teams play in pairs, and only the winner moves on.', { b: '#bt-warm .grid2' }],
+      'Think about what happens in each match: one team stays, one team goes home.',
+      'How many matches does it take until only the champion is left?',
+      ['Choose your answer below. This question is not scored, so take your time, and read the feedback for every option you try.', { b: '#bt-warm .t-opts' }]
+    ],
+
+    'bt-goals': [
+      ['Let us see what you will be able to do by the end of this lesson.', { wt: 'Your goals 🎯' }],
+      ['First, you will count edges, levels and nodes per level.', { h: '#bt-goals .t-goal:nth-child(1)' }],
+      ['Second, you will classify a tree as full, complete, perfect, or none of these.', { h: '#bt-goals .t-goal:nth-child(2)' }],
+      ['Third, you will use the formulas for the most and fewest nodes, and for the height.', { h: '#bt-goals .t-goal:nth-child(3)' }],
+      ['Fourth, you will explain where those formulas come from, so you never have to memorise them blindly.', { h: '#bt-goals .t-goal:nth-child(4)' }],
+      ['And fifth, you will avoid the classic exam traps.', { h: '#bt-goals .t-goal:nth-child(5)' }],
+      ['Each goal gets a tick when you finish its activity. Let us begin.', { c: '#bt-goals .t-goal:nth-child(1) .t-tick' }, { n: 'gets a tick ✓', at: '#bt-goals .t-goal:nth-child(1) .t-tick', p: 'right' }]
+    ],
+
+    'bt-s1': [
+      ['A binary tree is a tree in which every node has at most two children: a left child and a right child.', { wt: 'What is a binary tree? 🌲' }, { u: '#bt-s1 > p.sub' }],
+      ['A node may have zero, one or two children. A node with no children is a leaf, and the top node is the root.', { h: '#bt-s1 ul.n li:nth-child(1)' }],
+      ['A tree with n nodes always has n minus one edges.', { h: '#bt-s1 ul.n li:nth-child(2)' }, { w: 'edges = n − 1' }],
+      ['Read the conventions carefully. In this lesson the root is at level zero, and height counts edges.', { h: '#bt-s1 ul.n li:nth-child(3)' }],
+      'Some textbooks count levels instead of edges. Always check which one your exam paper uses.',
+      ['Level i can hold at most two to the power i nodes, because the maximum doubles at each level.', { h: '#bt-s1 ul.n li:nth-child(4)' }, { w: 'level i: at most 2^i nodes' }],
+      'Think of a family where every couple has exactly two children. Each generation is twice as big as the one before.',
+      ['Here are the three special types: full, complete and perfect.', { b: '#bt-s1 .a-grid' }],
+      ['Now try the prediction activity at the bottom.', { b: '#bt-s1 [data-act="basics"] .t-stepper' }]
+    ],
+
+    'bt-s2': [
+      ['This is a classifier lab. You build a tree, and the page tells you what type it is.', { wt: 'Build and classify 🔬' }],
+      ['Tap a dashed plus to add a node, and tap a node to remove it and everything below it.', { b: '#bsv' }],
+      ['Or start from one of these ready-made trees.', { b: '#pre' }],
+      ['The panel on the right updates instantly: full, complete, perfect, or not.', { b: '#cls' }],
+      ['The numbers on the nodes are level-order positions. The children of position k are two k and two k plus one.', { u: '#bt-s2 .legend' }, { w: 'children of k: 2k and 2k + 1' }],
+      'It is like seat numbers in a cinema hall: they tell you exactly where everyone sits, row by row.',
+      ['This box shows how full each level is, compared with its maximum.', { b: '#lvl' }],
+      ['Here is a neat trick: a tree is complete exactly when its positions are one, two, three, up to N, with no gaps.', { h: '#bt-s2 ul.n li:nth-child(1)' }],
+      ['Then try the activity below. Build each tree in the lab if you like, and choose its type.', { b: '#bt-s2 [data-act="cls"] .t-match' }]
+    ],
+
+    'bt-s3': [
+      ['This calculator answers two kinds of questions about binary trees.', { wt: 'Formula lab 🧮' }],
+      ['First choose a tree type.', { b: '#ctype' }],
+      ['Then choose what you know: the height, or the number of nodes.', { b: '#cmode' }],
+      ['Type a value here, and read the answer below.', { c: '#cv' }, { b: '#cres' }],
+      ['This button switches between counting height in edges and counting levels.', { c: '#cconv' }],
+      ['For small trees, the page also draws the tree with the fewest nodes and the tree with the most nodes.', { b: '#cdraw' }],
+      ['The maximum comes from adding one, two, four, and so on, up to the last level.', { h: '#bt-s3 ul.n li:nth-child(1)' }],
+      ['The minimum depends on the type. A general tree can be a chain; a full tree needs a spine with leaves hanging off it.', { h: '#bt-s3 ul.n li:nth-child(2)' }],
+      ['Now try the prediction activity at the bottom. Work each answer out, then check it in the calculator.', { b: '#bt-s3 [data-act="calc"] .t-stepper' }]
+    ],
+
+    'bt-s4': [
+      ['Formulas are easier to remember when you know where they come from.', { wt: 'Where formulas come from 💡' }],
+      ['Pick a result with these buttons.', { b: '#dtop' }],
+      ['Then press Next step to reveal the proof one line at a time. Try to guess each line before you click.', { c: '#dnext' }, { b: '#dbox' }],
+      'It is like solving a sum in your maths notebook: every line follows from the one before.',
+      ['If you get stuck, press Show all.', { c: '#dall' }],
+      ['Below, the activity gives you the four key ideas in plain words. Open every card.', { b: '#bt-s4 [data-act="proof"]' }],
+      'Then close the cards, and try to explain each formula to a friend. If you can explain it, you understand it.'
+    ],
+
+    'bt-s5': [
+      ['This is your cheat sheet. Every formula from the lesson, in two tables.', { wt: 'Cheat sheet 📋' }],
+      ['The first table starts from the height, and gives the most and fewest nodes for each type.', { b: '#bt-s5 > p.sub + .wrap' }],
+      ['The second table starts from the number of nodes, and gives the smallest and largest possible height.', { b: '#bt-s5 > p.sub + .wrap + .wrap' }],
+      ['Notice that a complete tree has only one possible height for a given N.', { w: 'complete: height fixed by N' }],
+      ['Now read the exam traps. These lines decide marks every year.', { h: '#bt-s5 ul.n li:nth-child(1)' }],
+      ['Open the Python box to see a small program that tests the three types.', { c: '#bt-s5 details summary' }],
+      ['Then try the activity below: true or false?', { b: '#bt-s5 [data-act="traps"] .t-match' }]
+    ],
+
+    'bt-quiz': [
+      ['Welcome to the final quiz. There are ten questions, and you need seven correct answers to pass.', { u: '#bt-quiz .t-eyebrow' }],
+      ['Before you start, let us quickly revise the main ideas, without giving away any answers.', { wt: 'Quick revision 📝' }],
+      ['Level i holds at most two to the power i nodes.', { w: 'level i: 2^i' }],
+      ['A tree of height h holds at most two to the power h plus one, minus one, nodes.', { w: 'most nodes: 2^(h+1) − 1' }],
+      ['For the fewest nodes, first ask which type the tree is.', { w: 'fewest: depends on the type' }],
+      ['And remember the children of position k.', { w: 'children of k: 2k and 2k + 1' }],
+      ['Read every question slowly.', { u: '#bt-quiz .t-q:nth-child(1) .t-q-t' }],
+      ['Choose one answer for each question, then press Submit answers at the bottom.', { c: '#bt-quiz .t-quiz-submit' }],
+      'After you submit, you will see the correct answer and a short explanation for every question.',
+      'If you do not pass the first time, do not worry. Review the slides it suggests, and try again. All the best!'
+    ],
+
+    'bt-apply': [
+      ['Let us finish on the sports ground, with a tournament bracket.', { wt: 'A bracket is a tree 🏆' }],
+      'Draw the bracket upside down. The final is the root, the semi-finals are below it, and every team is a leaf.',
+      ['The program halves the number of teams after each round, and counts the rounds.', { h: '#bt-apply-code', line: [3, 5] }],
+      ['It prints the number of rounds and the number of matches.', { b: '#bt-apply pre.out' }, { n: 'rounds = height', at: '#bt-apply-code', p: 'tr' }],
+      ['Now answer the questions below. For each one, decide which formula from this lesson applies.', { b: '#bt-apply .t-match' }],
+      'Choose all the answers first, then press Check my answers. If something is wrong, read the hint and try again.',
+      ['Finally, read the big idea and the key takeaways. They are a perfect summary for your revision notes.', { b: '#bt-apply .box.exam' }],
+      'Well done for finishing this lesson. Next time you watch a knockout tournament, count the matches: it is a binary tree!'
+    ]
+  }
+};
+/* ---- teacher engine ---- */
+/* ==========================================================================
+   TEACHER ENGINE (shared by every lesson; contains no lesson content)
+   --------------------------------------------------------------------------
+   Reads window.IDN_TEACH.lesson (from the lesson's data file) and builds:
+   slide mode, step buttons, progress, learning goals, activities and quiz,
+   the spoken teacher explanation (Listen / Pause / Resume / Start over),
+   the caption bar and the on-screen pen annotations.
+   See assets/teacher/README.md for the lesson data format.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var NS = window.IDN_TEACH || {};
+  var L = NS.lesson;
+  if (!L) return;
+  var CFG = NS.config || {};
+  var root = document.getElementById(L.root);
+  if (!root) { if (window.console) console.warn('teacher: lesson root #' + L.root + ' not found'); return; }
+
+  /* LOCK_NEXT = true: each slide's activity must be finished before Next works. */
+  var LOCK_NEXT = ('LOCK_NEXT' in L) ? !!L.LOCK_NEXT : !!CFG.LOCK_NEXT;
+  var SENTENCE_GAP = 250;
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var P = L.root;
+
+  root.classList.add('lesson');
+
+  /* ---------- small helpers ---------- */
+  function $(s, c) { return (c || root).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || root).querySelectorAll(s)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function warn(what, sel) { if (window.console) console.warn('teacher: nothing to mark at', sel, '(' + what + ')'); }
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* ======================================================
+     SLIDES
+     ====================================================== */
+  var defs = [], slides = [];
+  (L.slides || []).forEach(function (d) {
+    var s = document.getElementById(d.id);
+    if (!s) { if (window.console) console.warn('teacher: slide #' + d.id + ' not found'); return; }
+    s.classList.add('t-slide');
+    defs.push(d); slides.push(s);
+  });
+  if (!slides.length) return;
+  function slideIndex(id) { for (var i = 0; i < defs.length; i++) if (defs[i].id === id) return i; return -1; }
+  function slideOf(node) { while (node && node !== root && !(node.classList && node.classList.contains('t-slide'))) node = node.parentNode; return node && node !== root ? node : null; }
+
+  /* ---------- activities found in the page, in slide order ---------- */
+  var mounts = $$('[data-act]');
+  var TASKS = [], taskSlide = {};
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') return;
+    if (!L.activities || !L.activities[k]) { if (window.console) console.warn('teacher: no activity data for', k); return; }
+    TASKS.push(k);
+    var s = slideOf(m); taskSlide[k] = s ? slides.indexOf(s) : -1;
+  });
+  var done = {};
+
+  /* ======================================================
+     BUILD THE CHROME: tools bar, step buttons, dock
+     ====================================================== */
+  var bar = el('div', 't-bar');
+  bar.innerHTML =
+    '<div class="t-prog"><div class="t-prog-label"><span>Your progress</span><span class="t-prog-txt" aria-live="polite"></span></div>' +
+    '<div class="t-track" role="progressbar" aria-label="Activities finished" aria-valuemin="0" aria-valuemax="' + TASKS.length + '" aria-valuenow="0"><i></i></div></div>' +
+    '<label class="t-audio t-voice-wrap">🎙 Voice <select class="t-voice t-sel" aria-label="Choose a voice"><option value="">Auto (best available)</option></select></label>' +
+    '<label class="t-audio">🔊 Speed <select class="t-rate t-sel" aria-label="Speaking speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></label>' +
+    '<div class="t-tools"><button type="button" class="t-tool t-all-btn">Show all slides</button><button type="button" class="t-tool t-fs-btn">⛶ Fullscreen</button></div>';
+  var steps = el('nav', 't-steps');
+  steps.setAttribute('aria-label', 'Lesson slides');
+  var pills = defs.map(function (d, i) {
+    var badge = d.badge;
+    if (!badge) { var n = slides[i].querySelector('.sec-num'); badge = n ? n.textContent.trim() : String(i + 1); }
+    var b = el('button', 't-step', '<b>' + esc(badge) + '</b>' + esc(d.label || ('Slide ' + (i + 1))));
+    b.type = 'button';
+    b.addEventListener('click', function () { goTo(i); });
+    steps.appendChild(b);
+    return b;
+  });
+  root.insertBefore(steps, root.firstChild);
+  root.insertBefore(bar, steps);
+
+  var dock = el('div', 't-dock');
+  dock.innerHTML =
+    '<div class="t-caption" aria-live="polite"><span class="t-cap-ico" aria-hidden="true">👩‍🏫</span><span class="t-cap-text"></span></div>' +
+    '<div class="t-nav"><button class="t-btn ghost t-prev" type="button">← Back</button>' +
+    '<div class="t-mid"><div class="t-count-s"></div><div class="t-hint" aria-live="polite"></div></div>' +
+    '<button class="t-btn t-next" type="button">Next →</button></div>';
+  var dockSpace = el('div', 't-dock-space');
+  root.appendChild(dockSpace);
+  root.appendChild(dock);
+  /* the dock is fixed to the bottom of the screen: line it up with the lesson column and
+     leave room under the page (and under the lesson in fullscreen) so nothing hides behind it */
+  // room goes on the page's <main> if there is one (so a sidebar still reaches the bottom), else on <body>
+  var padHost = (root.closest && root.closest('main')) || document.body;
+  var padBase = parseFloat(window.getComputedStyle(padHost).paddingBottom) || 0;
+  function placeDock() {
+    var r = root.getBoundingClientRect(), h = dock.offsetHeight;
+    dock.style.left = Math.max(0, r.left) + 'px';
+    dock.style.width = Math.min(r.width, window.innerWidth) + 'px';
+    dockSpace.style.height = h + 'px';
+    padHost.style.paddingBottom = (padBase + h) + 'px';
+  }
+  window.addEventListener('resize', placeDock);
+  document.addEventListener('fullscreenchange', function () { setTimeout(placeDock, 50); });
+  if (window.ResizeObserver) new ResizeObserver(placeDock).observe(dock);
+  var cap = $('.t-caption', dock), capText = $('.t-cap-text', dock);
+  var btnPrev = $('.t-prev', dock), btnNext = $('.t-next', dock);
+
+  /* ======================================================
+     PROGRESS
+     ====================================================== */
+  function updateProgress() {
+    var n = 0;
+    TASKS.forEach(function (t) { if (done[t]) n++; });
+    $('.t-track i', bar).style.width = (TASKS.length ? n / TASKS.length * 100 : 0) + '%';
+    $('.t-track', bar).setAttribute('aria-valuenow', n);
+    $('.t-prog-txt', bar).textContent = n + ' of ' + TASKS.length + ' activities';
+    pills.forEach(function (p, i) {
+      var mine = TASKS.filter(function (t) { return taskSlide[t] === i; });
+      p.classList.toggle('done', mine.length > 0 && mine.every(function (t) { return done[t]; }));
+    });
+    var banner = $('.t-done');
+    if (banner) banner.classList.toggle('show', TASKS.length > 0 && n === TASKS.length);
+  }
+  function markDone(k) {
+    if (done[k]) return;
+    done[k] = true;
+    $$('.t-goal[data-for="' + k + '"]').forEach(function (g) { g.classList.add('done'); });
+    updateProgress();
+    updateNav();
+  }
+
+  /* ======================================================
+     SLIDE NAVIGATION
+     ====================================================== */
+  var cur = 0, maxReached = LOCK_NEXT ? 0 : slides.length - 1;
+  var stopSpeech = function () {};
+  function gate(i) { return defs[i].task || null; }
+  function canLeave(i) { return !LOCK_NEXT || !gate(i) || done[gate(i)]; }
+  function slideHasOpenTask(i) { return TASKS.some(function (t) { return taskSlide[t] === i && !done[t]; }); }
+  function updateNav() {
+    var last = cur === slides.length - 1;
+    $('.t-count-s', dock).textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length;
+    btnPrev.disabled = cur === 0;
+    btnNext.style.visibility = last ? 'hidden' : 'visible';
+    btnNext.disabled = !canLeave(cur);
+    var hint;
+    if (!canLeave(cur)) hint = (L.activities[gate(cur)] && L.activities[gate(cur)].gateMsg) || 'Finish the activity on this slide to continue';
+    else if (last) hint = (TASKS.length && TASKS.every(function (t) { return done[t]; })) ? 'All done! 🎉' : '';
+    else hint = slideHasOpenTask(cur) ? 'Try the activity here, then press Next' : 'Ready! Press Next';
+    $('.t-hint', dock).textContent = hint;
+    pills.forEach(function (p, i) {
+      p.classList.toggle('here', i === cur);
+      if (i === cur) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current');
+      p.classList.toggle('locked', i > maxReached);
+      p.setAttribute('aria-disabled', i > maxReached ? 'true' : 'false');
+    });
+  }
+  function isFs() { return document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains('t-pseudo-fs'); }
+  function goTo(i) {
+    if (i < 0 || i >= slides.length || i > maxReached) return;
+    stopSpeech();
+    slides[cur].classList.remove('t-cur');
+    cur = i;
+    slides[cur].classList.add('t-cur');
+    updateNav();
+    if (root.classList.contains('t-all')) {
+      slides[cur].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (isFs()) {
+      root.scrollTop = 0;
+    } else {
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 10;
+      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    var pill = pills[cur];
+    steps.scrollLeft = pill.offsetLeft - steps.offsetLeft - 20;
+    reposition();
+  }
+  btnNext.addEventListener('click', function () {
+    if (!canLeave(cur)) return;
+    if (cur + 1 > maxReached) maxReached = cur + 1;
+    goTo(cur + 1);
+  });
+  btnPrev.addEventListener('click', function () { goTo(cur - 1); });
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-go], a.t-link') : null;
+    if (!t || !root.contains(t)) return;
+    var id = t.getAttribute('data-go') || (t.getAttribute('href') || '').replace(/^#/, '');
+    var i = slideIndex(id);
+    if (i < 0 && /^\d+$/.test(id)) i = parseInt(id, 10);
+    if (i < 0) return;
+    e.preventDefault();
+    if (i > maxReached) maxReached = i;
+    goTo(i);
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && root.classList.contains('t-pseudo-fs')) { pseudoFs(false); return; }
+    if (root.classList.contains('t-all')) return;
+    var r = root.getBoundingClientRect();
+    if (!isFs() && (r.bottom < 0 || r.top > window.innerHeight)) return;
+    if (e.key === 'ArrowRight') { if (canLeave(cur)) { if (cur + 1 > maxReached) maxReached = cur + 1; goTo(cur + 1); } }
+    else if (e.key === 'ArrowLeft') goTo(cur - 1);
+  });
+
+  /* show all / fullscreen */
+  var allBtn = $('.t-all-btn', bar), fsBtn = $('.t-fs-btn', bar);
+  allBtn.addEventListener('click', function () {
+    var on = !root.classList.contains('t-all');
+    root.classList.toggle('t-all', on);
+    allBtn.classList.toggle('on', on);
+    allBtn.textContent = on ? 'One slide at a time' : 'Show all slides';
+    goTo(cur);
+  });
+  function fsLabel() { fsBtn.textContent = isFs() ? '✕ Exit fullscreen' : '⛶ Fullscreen'; fsBtn.classList.toggle('on', isFs()); }
+  function pseudoFs(on) { root.classList.toggle('t-pseudo-fs', on); document.documentElement.style.overflow = on ? 'hidden' : ''; fsLabel(); setTimeout(placeDock, 50); }
+  fsBtn.addEventListener('click', function () {
+    if (isFs()) {
+      if (root.classList.contains('t-pseudo-fs')) pseudoFs(false);
+      else if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) { try { var r = req.call(root); if (r && r.catch) r.catch(function () { pseudoFs(true); }); } catch (err) { pseudoFs(true); } }
+      else pseudoFs(true);
+    }
+    setTimeout(fsLabel, 60);
+  });
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  /* ======================================================
+     LISTEN BUTTONS + VOICE
+     ====================================================== */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICON_RESTART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+  var tts = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var LABEL = tts ? 'Listen' : 'Explain';
+  var voice = null, rate = 1;
+
+  // mode: 'idle' | 'playing' | 'paused'
+  function setBtn(b, mode) {
+    b.classList.toggle('on', mode === 'playing');
+    if (mode === 'playing') { b.innerHTML = ICON_PAUSE + 'Pause'; b.title = 'Pause the explanation'; }
+    else if (mode === 'paused') { b.innerHTML = ICON_PLAY + 'Resume'; b.title = 'Continue from where you stopped'; }
+    else { b.innerHTML = ICON_PLAY + LABEL; b.title = 'Hear this slide explained by the teacher'; }
+    b.setAttribute('aria-label', b.title);
+    var rs = b.parentNode.querySelector('.t-restart');
+    if (rs) rs.classList.toggle('t-hide', mode === 'idle');
+  }
+  slides.forEach(function (s, i) {
+    var key = defs[i].id;
+    var head = null;
+    for (var c = 0; c < s.children.length; c++) if (s.children[c].classList.contains('sec-head')) { head = s.children[c]; break; }
+    if (!head) { head = el('div', 't-head'); s.insertBefore(head, s.firstChild); }
+    head.classList.add('t-has-listen');
+    s._tHead = head;
+    if (!L.explain || !L.explain[key]) return;
+    var wrap = el('span', 't-listen-wrap');
+    var b = el('button', 't-listen'); b.type = 'button'; b.setAttribute('data-say', key);
+    var rs = el('button', 't-listen t-restart', ICON_RESTART + 'Start over');
+    rs.type = 'button'; rs.title = 'Play the explanation from the beginning'; rs.setAttribute('aria-label', rs.title);
+    wrap.appendChild(b); wrap.appendChild(rs); head.appendChild(wrap);
+    setBtn(b, 'idle');
+  });
+
+  if (!tts) {
+    root.classList.add('t-no-tts');   // no voices: the explanation still plays as captions + annotations
+  } else {
+    /* Natural / neural voices first, then Online / Premium, then Google.
+       Inside each group: en-IN, then en-GB, then en-US. The choice is remembered. */
+    var VOICE_KEY = 'teacher-voice';
+    var voiceSel = $('.t-voice', bar), voiceWrap = $('.t-voice-wrap', bar);
+    var savedVoice = '';
+    try { savedVoice = window.localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+    var isNatural = function (v) { return /natural|neural|online|premium|enhanced|google/i.test(v.name); };
+    var scoreVoice = function (v) {
+      var lang = (v.lang || '').replace('_', '-').toLowerCase(), s = 0;
+      if (/natural|neural/i.test(v.name)) s += 100;
+      else if (/online|premium|enhanced/i.test(v.name)) s += 70;
+      else if (/google/i.test(v.name)) s += 50;
+      if (lang.indexOf('en-in') === 0) s += 30;
+      else if (lang.indexOf('en-gb') === 0) s += 15;
+      else if (lang.indexOf('en-us') === 0) s += 10;
+      return s;
+    };
+    var englishVoices = function () {
+      return (window.speechSynthesis.getVoices() || []).filter(function (v) {
+        return (v.lang || '').toLowerCase().indexOf('en') === 0;
+      }).sort(function (a, b) { return scoreVoice(b) - scoreVoice(a); });
+    };
+    var pickVoice = function () {
+      var vs = englishVoices();
+      if (!vs.length) { voiceWrap.classList.add('t-hide'); voice = null; return; }
+      voiceWrap.classList.remove('t-hide');
+      var html = '<option value="">Auto (best available)</option>';
+      vs.forEach(function (v) {
+        html += '<option value="' + esc(v.name) + '">' + (isNatural(v) ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+      });
+      voiceSel.innerHTML = html;
+      var chosen = null;
+      if (savedVoice) {
+        vs.forEach(function (v) { if (v.name === savedVoice) chosen = v; });
+        if (chosen) voiceSel.value = savedVoice;
+      }
+      voice = chosen || vs[0];
+    };
+    voiceSel.addEventListener('change', function () {
+      savedVoice = voiceSel.value;
+      try { window.localStorage.setItem(VOICE_KEY, savedVoice); } catch (e) {}
+      pickVoice();
+      stopSpeech();
+    });
+    pickVoice();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    else window.speechSynthesis.onvoiceschanged = pickVoice;
+    window.addEventListener('beforeunload', function () { window.speechSynthesis.cancel(); });
+  }
+  $('.t-rate', bar).addEventListener('change', function (e) { rate = parseFloat(e.target.value) || 1; });
+
+  /* ======================================================
+     THE PEN: circles, underlines, boxes, highlights, notes
+     ====================================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var inkItems = [], inkTimers = [];
+
+  function layerOf(card) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-ink')) return card.children[i];
+    var l = el('div', 't-ink'); l.setAttribute('aria-hidden', 'true');
+    card.appendChild(l);
+    return l;
+  }
+  function relRect(node, card) {
+    var r = node.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+  }
+  function parseLines(v) {
+    if (v === undefined || v === null) return null;
+    if (typeof v === 'number') return [v, v];
+    if (v.length === 2 && typeof v[0] === 'number') return [v[0], v[1]];
+    var m = String(v).split('-');
+    return [parseInt(m[0], 10), parseInt(m[1] || m[0], 10)];
+  }
+  /* rectangle of one line (or a range of lines) inside a <pre> */
+  function targetRect(item) {
+    var r = relRect(item.el, item.card);
+    if (!item.line) return r;
+    var cs = window.getComputedStyle(item.el);
+    var lh = parseFloat(cs.lineHeight);
+    if (isNaN(lh)) lh = parseFloat(cs.fontSize) * 1.25;
+    var pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+    var pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+    return { x: r.x + pl - 6, y: r.y + pt + (item.line[0] - 1) * lh - item.el.scrollTop, w: Math.max(40, r.w - 2 * pl + 12), h: (item.line[1] - item.line[0] + 1) * lh };
+  }
+  function topSafe() { return (isFs() ? root.getBoundingClientRect().top : 0) + steps.offsetHeight + 12; }
+  function bottomSafe() { return window.innerHeight - dock.offsetHeight - 24; }
+  function ensureVisible(card, rr) {
+    var c = card.getBoundingClientRect(), top = c.top + rr.y, bottom = top + rr.h;
+    if (top >= topSafe() && bottom <= bottomSafe()) return;
+    var target = top - (topSafe() + bottomSafe()) / 2 + Math.min(rr.h, 200) / 2;
+    if (isFs()) root.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+    else window.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function typeInto(node, text, timers) {
+    var t = node.querySelector('.t'), r = node.querySelector('.r'), i = 0;
+    if (reduced) { t.textContent = text; r.textContent = ''; return; }
+    var iv = setInterval(function () {
+      i += 1;
+      t.textContent = text.slice(0, i);
+      r.textContent = text.slice(i);
+      if (i >= text.length) clearInterval(iv);
+    }, 28);
+    if (timers) timers.push(iv);
+  }
+  // hand-drawn shapes (slightly wobbly, ends overlap like a real pen)
+  function circlePath(W, H) {
+    var cx = W / 2, cy = H / 2, rx = W / 2 - 3, ry = H / 2 - 3, d = '', n = 60, a0 = -2.3, a1 = a0 + Math.PI * 2 + 0.45;
+    for (var i = 0; i <= n; i++) {
+      var t = a0 + (a1 - a0) * i / n, k = 1 + 0.03 * Math.sin(3 * t) + 0.06 * i / n;
+      d += (i ? 'L' : 'M') + (cx + rx * k * Math.cos(t)).toFixed(1) + ',' + (cy + ry * k * Math.sin(t)).toFixed(1);
+    }
+    return d;
+  }
+  function boxPath(W, H) { return 'M3,5 L' + (W - 4) + ',2 L' + (W - 1) + ',' + (H - 4) + ' L4,' + (H - 1) + ' L1,6 L' + Math.min(30, W / 3) + ',3'; }
+  function underPath(W) { return 'M2,6 Q' + (W * 0.45) + ',11 ' + (W - 2) + ',3'; }
+
+  function place(item) {
+    if (!item.el.getBoundingClientRect().width) { item.node.style.display = 'none'; return; }
+    var r = targetRect(item);
+    item.node.style.display = '';
+    if (item.kind === 'n') { placeNote(item, r); return; }
+    var px = { c: 12, b: 7, u: 2, h: 3 }[item.kind], py = { c: 9, b: 6, u: 0, h: 1 }[item.kind];
+    var W = r.w + 2 * px, H = r.h + 2 * py, top = r.y - py;
+    if (item.kind === 'u') { H = 12; top = r.y + r.h - 3; }
+    var svg = item.node, sh = item.shape;
+    svg.style.left = (r.x - px) + 'px';
+    svg.style.top = top + 'px';
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    if (item.kind === 'h') {
+      sh.setAttribute('width', W); sh.setAttribute('height', H); sh.setAttribute('rx', 3);
+    } else {
+      sh.setAttribute('d', item.kind === 'c' ? circlePath(W, H) : item.kind === 'b' ? boxPath(W, H) : underPath(W));
+    }
+    if (!item.drawn && item.kind !== 'h' && !reduced) {
+      var len = sh.getTotalLength ? sh.getTotalLength() : 0;
+      if (len) {
+        sh.style.strokeDasharray = len;
+        sh.style.strokeDashoffset = len;
+        sh.getBoundingClientRect();
+        sh.style.transition = 'stroke-dashoffset .7s ease';
+        sh.style.strokeDashoffset = '0';
+        setTimeout(function () { sh.style.strokeDasharray = 'none'; sh.style.transition = ''; }, 800);
+      }
+    }
+    item.drawn = true;
+  }
+  function placeNote(item, r) {
+    var n = item.node, nw = n.offsetWidth, nh = n.offsetHeight, cw = item.card.clientWidth, pos = item.pos, Lx, T;
+    if (pos === 'right' && r.x + r.w + 14 + nw > cw - 6) pos = 'below';     // no room on the right
+    if (pos === 'right') { Lx = r.x + r.w + 14; T = r.y + r.h / 2 - nh / 2; }
+    else if (pos === 'above') { Lx = r.x; T = r.y - nh - 10; }
+    else if (pos === 'tr') { Lx = r.x + r.w - nw - 10; T = r.y + 8; }
+    else if (pos === 'br') { Lx = r.x + r.w - nw - 10; T = r.y + r.h - nh - 8; }
+    else { Lx = r.x; T = r.y + r.h + 10; }
+    Lx = Math.max(6, Math.min(Lx, cw - nw - 6));
+    T = Math.max(4, T);
+    n.style.left = Lx + 'px';
+    n.style.top = T + 'px';
+  }
+  function findTarget(sel, card, what) {
+    var node = null;
+    try { node = (card && card.querySelector(sel)) || root.querySelector(sel); } catch (e) { node = null; }
+    if (!node || !node.getBoundingClientRect().width) { warn(what, sel); return null; }
+    return node;
+  }
+  /* is the first solid background behind this element dark? (decides the highlighter style) */
+  function onDark(node) {
+    for (var n = node; n && n.nodeType === 1; n = n.parentNode) {
+      var c = window.getComputedStyle(n).backgroundColor || '', m, rgb = null, a = 1;
+      if ((m = c.match(/rgba?\(([^)]+)\)/))) { m = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); rgb = m.slice(0, 3); if (m.length > 3) a = m[3]; }
+      else if ((m = c.match(/color\(srgb ([^)]+)\)/))) { m = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); rgb = [m[0] * 255, m[1] * 255, m[2] * 255]; if (m.length > 3) a = m[3]; }
+      if (rgb && a > 0.5) return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.45;
+    }
+    return false;
+  }
+  /* record what each mark points at (used by the tests and handy when debugging) */
+  function tag(node, kind, sel, line) {
+    node.setAttribute('data-kind', kind);
+    node.setAttribute('data-for', sel);
+    var ln = parseLines(line);
+    if (ln) node.setAttribute('data-line', ln[0] + '-' + ln[1]);
+  }
+  function addMark(kind, sel, line, card) {
+    var node = findTarget(sel, card, kind);
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn(kind + ', outside any slide', sel); return; }
+    var svg = document.createElementNS(SVGNS, 'svg');
+    var sh = document.createElementNS(SVGNS, kind === 'h' ? 'rect' : 'path');
+    if (kind === 'h') { sh.setAttribute('class', 'hl'); if (onDark(node)) svg.setAttribute('class', 'on-dark'); }
+    tag(svg, kind, sel, line);
+    svg.appendChild(sh);
+    layerOf(c).appendChild(svg);
+    var item = { el: node, node: svg, shape: sh, kind: kind, card: c, drawn: false, line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+  }
+  function addNote(text, sel, pos, line, card) {
+    var node = findTarget(sel, card, 'note');
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn('note, outside any slide', sel); return; }
+    var n = el('div', 't-sticky', '<span class="t"></span><span class="r"></span>');
+    tag(n, 'n', sel, line);
+    n.querySelector('.r').textContent = text;
+    layerOf(c).appendChild(n);
+    var item = { el: node, node: n, kind: 'n', card: c, pos: pos || 'below', line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+    typeInto(n, text, inkTimers);
+  }
+  function clearInk(card) {
+    inkTimers.forEach(clearInterval); inkTimers = [];
+    inkItems = inkItems.filter(function (it) {
+      if (card && it.card !== card) return true;
+      if (it.node.parentNode) it.node.parentNode.removeChild(it.node);
+      return false;
+    });
+  }
+  function reposition() { inkItems.forEach(place); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { reposition(); });
+    slides.forEach(function (s) { ro.observe(s); });
+  }
+  // a scrolling box inside a slide (wide table, long code) moves its marks too
+  slides.forEach(function (s) { s.addEventListener('scroll', reposition, true); });
+  window.addEventListener('resize', reposition);
+
+  /* ---------- the chalkboard ---------- */
+  function boardOf(card, create) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-board')) return card.children[i];
+    if (!create) return null;
+    var b = el('div', 't-board');
+    b.setAttribute('role', 'note');
+    b.setAttribute('aria-label', 'Teacher notes');
+    var head = card._tHead;
+    if (head && head.parentNode === card) card.insertBefore(b, head.nextSibling); else card.insertBefore(b, card.firstChild);
+    return b;
+  }
+  function boardWrite(card, text, title) {
+    var b = boardOf(card, true);
+    var line = el('div', title ? 'bt' : 'bl', '<span class="t"></span><span class="r"></span>');
+    line.querySelector('.r').textContent = text;
+    b.appendChild(line);
+    var br = relRect(b, card);
+    ensureVisible(card, { x: br.x, y: br.y, w: br.w, h: Math.min(br.h, 160) });
+    typeInto(line, text, null);
+  }
+
+  /* ---------- teacher actions ---------- */
+  function openAcc(card, i) {
+    $$('.t-acc-btn', card).forEach(function (b, k) {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      if ((k === i && !open) || (k !== i && open)) b.click();
+    });
+  }
+  function openHs(card, i) {
+    var b = $$('.t-hs', card)[i];
+    if (b) b.click(); else warn('hotspot', i);
+  }
+  function openTab(card, sel) {
+    var b = findTarget(sel, card, 'tab');
+    if (b && !b.classList.contains('on') && b.getAttribute('aria-selected') !== 'true') b.click();
+  }
+  function runActs(acts, card) {
+    var marks = false, keep = false, i, a;
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.c || a.u || a.b || a.h || a.n) marks = true;
+      if (a.keep) keep = true;
+    }
+    if (marks && !keep) clearInk(card);
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.tab) openTab(card, a.tab);
+      if ('acc' in a) openAcc(card, a.acc);
+      if ('hs' in a) openHs(card, a.hs);
+    }
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.wt) boardWrite(card, a.wt, true);
+      if (a.w) boardWrite(card, a.w, false);
+      if (a.c) addMark('c', a.c, a.line, card);
+      if (a.u) addMark('u', a.u, a.line, card);
+      if (a.b) addMark('b', a.b, a.line, card);
+      if (a.h) addMark('h', a.h, a.line, card);
+      if (a.n) addNote(a.n, a.at, a.p, a.line, card);
+    }
+  }
+
+  /* ======================================================
+     THE PLAYER: one sentence at a time, in step with the pen
+     ====================================================== */
+  var play = { token: 0, key: null, btn: null, timer: null, u: null };
+  var placeOf = {};   // per slide: { i: sentence to continue from }
+
+  function halt() {
+    play.token++;
+    if (tts) window.speechSynthesis.cancel();
+    clearTimeout(play.timer);
+  }
+  // Pause keeps the place, the pen marks and the chalkboard.
+  function pausePlayer() {
+    if (!play.key) return;
+    halt();
+    setBtn(play.btn, 'paused');
+    capText.textContent = '⏸ Paused. Press Resume to continue, or Start over to begin again.';
+    play.key = null;
+    play.btn = null;
+  }
+  // Leaving the slide pauses it; the place is remembered for when the student comes back.
+  stopSpeech = function () { pausePlayer(); cap.classList.remove('show'); };
+
+  function say(text, cb) {
+    var fired = false, wd = null;
+    function finished() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    var est = text.length * 70 / rate;
+    if (!tts) { wd = setTimeout(finished, Math.max(1800, est)); return; }   // silent mode: captions only
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-IN'; }
+    u.rate = rate;
+    u.onend = finished;
+    u.onerror = finished;
+    play.u = u;                                // keep a reference so the browser doesn't drop it
+    window.speechSynthesis.speak(u);
+    wd = setTimeout(finished, est * 2.5 + 6000);  // watchdog in case "end" never fires
+  }
+
+  // resuming = true: the interrupted sentence's marks are already on screen, so don't draw them twice
+  function runFrom(key, btn, resuming) {
+    halt();
+    var my = play.token, items = L.explain[key] || [], card = slideOf(btn), st = placeOf[key], first = true;
+    play.key = key;
+    play.btn = btn;
+    setBtn(btn, 'playing');
+    cap.classList.add('show');
+    function next() {
+      if (my !== play.token) return;
+      if (st.i >= items.length) { finish(); return; }
+      var it = items[st.i];
+      var text = typeof it === 'string' ? it : it[0];
+      var acts = typeof it === 'string' ? [] : it.slice(1);
+      capText.textContent = text;
+      if (!(resuming && first)) runActs(acts, card);
+      first = false;
+      say(text, function () {
+        if (my !== play.token) return;
+        st.i++;
+        play.timer = setTimeout(next, SENTENCE_GAP);
+      });
+    }
+    function finish() {
+      delete placeOf[key];
+      setBtn(btn, 'idle');
+      play.key = null;
+      play.btn = null;
+      capText.textContent = '✓ That is the end of this explanation. Press ' + LABEL + ' to hear it again.';
+      play.timer = setTimeout(function () {
+        if (my === play.token) { cap.classList.remove('show'); clearInk(card); }
+      }, 4000);
+    }
+    next();
+  }
+  function startOver(key, btn) {
+    pausePlayer();
+    var card = slideOf(btn), old = boardOf(card, false);
+    clearInk(card);
+    if (old) old.parentNode.removeChild(old);
+    placeOf[key] = { i: 0 };
+    runFrom(key, btn, false);
+  }
+  $$('.t-listen-wrap').forEach(function (wrap) {
+    var b = wrap.querySelector('.t-listen:not(.t-restart)'), rs = wrap.querySelector('.t-restart');
+    var key = b.getAttribute('data-say');
+    b.addEventListener('click', function () {
+      if (play.btn === b) { pausePlayer(); return; }                          // playing → pause
+      if (placeOf[key]) { pausePlayer(); runFrom(key, b, true); return; }    // paused → resume
+      startOver(key, b);                                                      // idle → start
+    });
+    rs.addEventListener('click', function () { startOver(key, b); });
+  });
+
+  /* ======================================================
+     ACTIVITIES
+     ====================================================== */
+  function header(m, d) {
+    if (!d.title) return;
+    m.appendChild(el('div', 't-act-title', (d.tag ? '<span>' + esc(d.tag) + '</span>' : '') + d.title));
+    if (d.intro) m.appendChild(el('div', 't-act-intro', d.intro));
+  }
+  function fbBox() { var f = el('div', 't-fb'); f.setAttribute('aria-live', 'polite'); return f; }
+  function codeLines(lines) {
+    return '<div class="t-code">' + lines.map(function (l) {
+      var cls = typeof l === 'string' ? '' : (l[1] || ''), txt = typeof l === 'string' ? l : l[0];
+      return '<span class="ln' + (cls ? ' ' + cls : '') + '">' + (txt ? esc(txt) : ' ') + '</span>';
+    }).join('') + '</div>';
+  }
+
+  var BUILD = {};
+
+  /* Unscored warm-up question: feedback for each option, try again until right. */
+  BUILD.warmup = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-warm-body', d.html));
+    m.appendChild(el('div', 't-ask', d.q));
+    var opts = el('div', 't-opts'), fb = fbBox();
+    d.options.forEach(function (o, i) {
+      var b = el('button', 't-opt', '<span class="lt">' + LETTERS[i] + '</span><span>' + o.t + '</span>');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        b.classList.add(o.ok ? 'right' : 'wrong');
+        fb.className = 't-fb show ' + (o.ok ? 'ok' : 'bad');
+        fb.innerHTML = (o.ok ? '✓ ' : '✗ ') + o.why + (o.ok ? '' : ' Try again!');
+        if (o.ok) { $$('.t-opt', opts).forEach(function (x) { x.disabled = true; }); markDone(key); }
+      });
+      opts.appendChild(b);
+    });
+    m.appendChild(opts); m.appendChild(fb);
+  };
+
+  /* Accordion of concepts: counts how many cards have been opened. */
+  BUILD.accordion = function (m, d, key) {
+    header(m, d);
+    var seen = 0, n = d.cards.length, count = el('div', 't-count', 'Opened 0 of ' + n);
+    count.setAttribute('aria-live', 'polite');
+    d.cards.forEach(function (c, i) {
+      var box = el('div', 't-acc');
+      var pid = P + '-' + key + '-p' + i;
+      var b = el('button', 't-acc-btn', '<span class="ico">' + esc(c.ico || String(i + 1)) + '</span><span>' + c.title + (c.sub ? '<span class="sub">' + c.sub + '</span>' : '') + '</span><span class="chev" aria-hidden="true">▾</span>');
+      b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', pid);
+      var panel = el('div', 't-acc-panel', c.html); panel.id = pid;
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+        panel.classList.toggle('open', !open);
+        if (!open && !b.classList.contains('seen')) {
+          b.classList.add('seen'); seen++;
+          count.textContent = 'Opened ' + seen + ' of ' + n + (seen === n ? ' ✓ Great, you have opened every card!' : '');
+          if (seen === n) markDone(key);
+        }
+      });
+      box.appendChild(b); box.appendChild(panel); m.appendChild(box);
+    });
+    m.appendChild(count);
+  };
+
+  /* Hotspots: clickable items that reveal a detail panel. */
+  BUILD.hotspots = function (m, d, key) {
+    header(m, d);
+    var grid = el('div', 't-hs-grid'), detail = el('div', 't-hs-detail', '<p class="empty">' + (d.empty || '👆 Tap an item above to see the details.') + '</p>');
+    detail.setAttribute('aria-live', 'polite');
+    var seen = {}, cnt = 0, n = d.items.length, count = el('div', 't-count', 'Explored 0 of ' + n);
+    d.items.forEach(function (h, i) {
+      var b = el('button', 't-hs', (h.em ? '<span class="em" aria-hidden="true">' + h.em + '</span>' : '') + h.label);
+      b.type = 'button'; b.setAttribute('data-h', i);
+      b.addEventListener('click', function () {
+        $$('.t-hs', grid).forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active', 'seen');
+        detail.innerHTML = (h.pills || []).map(function (p, k) { return '<span class="t-pill' + (k === 0 ? ' acc' : '') + '">' + p + '</span>'; }).join('') +
+          '<div class="ttl">' + h.title + '</div>' + h.html;
+        if (!seen[i]) {
+          seen[i] = true; cnt++;
+          count.textContent = 'Explored ' + cnt + ' of ' + n + (cnt === n ? ' ✓ Nice work!' : '');
+          if (cnt === n) markDone(key);
+        }
+      });
+      grid.appendChild(b);
+    });
+    m.appendChild(grid); m.appendChild(detail); m.appendChild(count);
+  };
+
+  /* Predict, then reveal: guess first, then see the result and why. */
+  BUILD.predict = function (m, d, key) {
+    header(m, d);
+    var S = d.steps, i = 0, ans = {};
+    var box = el('div', 't-stepper');
+    box.innerHTML = '<div class="t-st-top"><span class="t-st-label"></span><span class="t-dots" aria-hidden="true"></span></div>' +
+      '<div class="t-st-prompt"></div><div class="t-st-q"></div><div class="t-pchips"></div>' +
+      '<div class="t-out"><div class="t-st-print"></div><div class="t-fb show" aria-live="polite"></div></div>' +
+      '<div class="t-row"><button class="t-btn ghost t-st-prev" type="button">← Back</button><button class="t-btn t-st-next" type="button">Next →</button></div>';
+    m.appendChild(box);
+    var dots = $('.t-dots', box);
+    S.forEach(function () { dots.appendChild(document.createElement('i')); });
+    function render() {
+      var s = S[i];
+      $('.t-st-label', box).textContent = 'Step ' + (i + 1) + ' of ' + S.length;
+      $('.t-st-prompt', box).innerHTML = codeLines(s.prompt);
+      $('.t-st-q', box).innerHTML = s.q || d.q || 'What happens?';
+      $$('i', dots).forEach(function (dt, k) { dt.className = k === i ? 'cur' : (ans[k] !== undefined ? 'ans' : ''); });
+      var chips = $('.t-pchips', box);
+      chips.innerHTML = '';
+      s.options.forEach(function (o, oi) {
+        var c = el('button', 't-pchip', esc(o)); c.type = 'button';
+        if (ans[i] !== undefined) {
+          c.disabled = true;
+          if (oi === s.a) c.classList.add('right'); else if (oi === ans[i]) c.classList.add('wrong');
+        }
+        c.addEventListener('click', function () { answer(oi); });
+        chips.appendChild(c);
+      });
+      var out = $('.t-out', box);
+      if (ans[i] === undefined) out.classList.remove('show');
+      else {
+        $('.t-st-print', box).innerHTML = codeLines(s.out);
+        var ok = ans[i] === s.a, f = $('.t-fb', out);
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Spot on! ' : '✗ You picked <b>' + esc(s.options[ans[i]]) + '</b>. ') + s.why;
+        out.classList.add('show');
+      }
+      $('.t-st-prev', box).disabled = i === 0;
+      $('.t-st-next', box).textContent = i === S.length - 1 ? 'Back to start ↺' : 'Next →';
+    }
+    function answer(oi) {
+      if (ans[i] !== undefined) return;
+      ans[i] = oi; render();
+      if (Object.keys(ans).length === S.length) markDone(key);
+    }
+    $('.t-st-prev', box).addEventListener('click', function () { if (i > 0) { i--; render(); } });
+    $('.t-st-next', box).addEventListener('click', function () { i = (i + 1) % S.length; render(); });
+    render();
+  };
+
+  /* Matching: drop-downs with right/wrong feedback, a hint for each wrong row,
+     a running score and a reset button. mode 'check' waits for a Check button. */
+  BUILD.match = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-match-body', d.html));
+    if (d.ask) m.appendChild(el('div', 't-ask', d.ask));
+    var box = el('div', 't-match'), row = el('div', 't-row'), fb = fbBox();
+    var score = el('span', 't-score'); score.setAttribute('aria-live', 'polite');
+    var check = d.mode === 'check';
+    var checkBtn = el('button', 't-btn', d.checkLabel || 'Check my answers'); checkBtn.type = 'button';
+    var reset = el('button', 't-btn ghost', '↺ Start again'); reset.type = 'button';
+    if (check) row.appendChild(checkBtn);
+    row.appendChild(score); row.appendChild(reset);
+    m.appendChild(box); m.appendChild(row); m.appendChild(fb);
+    function build() {
+      box.innerHTML = '';
+      d.items.forEach(function (it, i) {
+        var opts = it.options || d.options;
+        var r = el('div', 't-mrow');
+        r.setAttribute('data-i', i);
+        r.innerHTML = '<span class="val">' + it.v + '</span>' +
+          '<select class="t-sel" aria-label="' + esc(it.label || el('div', '', it.v).textContent) + '"><option value="">' + (d.placeholder || 'Choose…') + '</option>' +
+          opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>' +
+          '<span class="st" aria-hidden="true"></span><span class="hint"></span>';
+        if (!check) r.querySelector('select').addEventListener('change', judgeAll);
+        box.appendChild(r);
+      });
+      score.textContent = check ? '' : '0 of ' + d.items.length + ' correct';
+      fb.className = 't-fb';
+    }
+    function judge(r, it) {
+      var v = r.querySelector('select').value, st = r.querySelector('.st'), hint = r.querySelector('.hint');
+      r.classList.remove('right', 'wrong');
+      if (!v) { st.textContent = ''; hint.textContent = ''; return null; }
+      var ok = v === it.a;
+      r.classList.add(ok ? 'right' : 'wrong');
+      st.textContent = ok ? '✓' : '✗';
+      hint.innerHTML = ok ? ('Correct! ' + it.why) : ('Hint: ' + it.hint);
+      return ok;
+    }
+    function judgeAll() {
+      var right = 0, answered = 0;
+      $$('.t-mrow', box).forEach(function (r) {
+        var res = judge(r, d.items[+r.getAttribute('data-i')]);
+        if (res !== null) answered++;
+        if (res) right++;
+      });
+      score.textContent = right + ' of ' + d.items.length + ' correct';
+      if (right === d.items.length) {
+        fb.className = 't-fb show ok';
+        fb.innerHTML = '🎉 ' + (d.doneText || 'All correct!');
+        markDone(key);
+      } else if (answered === d.items.length || check) {
+        fb.className = 't-fb show ' + (check && answered < d.items.length ? 'info' : 'bad');
+        fb.innerHTML = check && answered < d.items.length ? 'Choose an answer for every row, then check again.' : 'Good try! Read the hints on the red rows, change your answers and check again.';
+      } else fb.className = 't-fb';
+    }
+    checkBtn.addEventListener('click', judgeAll);
+    reset.addEventListener('click', build);
+    build();
+  };
+
+  /* Final scored quiz: pass mark, unanswered warning, explanation for every
+     question, score ring, pass/fail message, review links and retry. */
+  BUILD.quiz = function (m, d, key) {
+    header(m, d);
+    var Q = d.questions, PASS = d.pass || Math.ceil(Q.length * 0.7), picks = {}, submitted = false;
+    var res = el('div', 't-result'); res.setAttribute('aria-live', 'polite');
+    var list = el('div', 't-quiz'), warnBox = el('div', 't-fb bad'); warnBox.setAttribute('aria-live', 'polite');
+    var row = el('div', 't-row');
+    var submit = el('button', 't-btn t-quiz-submit', 'Submit answers'); submit.type = 'button';
+    var retry = el('button', 't-btn ghost t-hide', '↺ Try the quiz again'); retry.type = 'button';
+    row.appendChild(submit); row.appendChild(retry);
+    m.appendChild(res); m.appendChild(list); m.appendChild(warnBox); m.appendChild(row);
+    function render() {
+      list.innerHTML = '';
+      Q.forEach(function (item, qi) {
+        var q = el('div', 't-q');
+        q.innerHTML = '<div class="t-q-n">Question ' + (qi + 1) + ' of ' + Q.length + '</div><div class="t-q-t">' + item.q + '</div>' +
+          '<div class="t-opts" role="group" aria-label="Question ' + (qi + 1) + '">' + item.o.map(function (o, oi) {
+            return '<button type="button" class="t-opt" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="false"><span class="lt">' + LETTERS[oi] + '</span><span>' + o + '</span></button>';
+          }).join('') + '</div><div class="t-fb" aria-live="polite"></div>';
+        list.appendChild(q);
+      });
+      $$('.t-opt', list).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (submitted) return;
+          var qi = +b.getAttribute('data-q');
+          picks[qi] = +b.getAttribute('data-o');
+          $$('.t-opt[data-q="' + qi + '"]', list).forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
+          warnBox.className = 't-fb bad';
+        });
+      });
+    }
+    submit.addEventListener('click', function () {
+      var missing = [];
+      Q.forEach(function (_, i) { if (!(i in picks)) missing.push(i + 1); });
+      if (missing.length) {
+        warnBox.className = 't-fb bad show';
+        warnBox.innerHTML = 'Please answer every question first. Still unanswered: <b>' + missing.join(', ') + '</b>.';
+        return;
+      }
+      submitted = true;
+      var score = 0, review = {};
+      $$('.t-q', list).forEach(function (qd, qi) {
+        var item = Q[qi], pick = picks[qi], ok = pick === item.a;
+        if (ok) score++; else if (item.review) review[item.review] = true;
+        $$('.t-opt', qd).forEach(function (b) {
+          var oi = +b.getAttribute('data-o');
+          b.disabled = true; b.classList.remove('sel');
+          if (oi === item.a) b.classList.add('right'); else if (oi === pick) b.classList.add('wrong');
+        });
+        var f = qd.querySelector('.t-fb');
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. The right answer is <b>' + LETTERS[item.a] + '</b>. ') + item.why;
+      });
+      var pass = score >= PASS, pct = Math.round(score / Q.length * 100);
+      var links = Object.keys(review).map(function (id) {
+        var i = slideIndex(id);
+        return '<a class="t-link" href="#' + esc(id) + '">' + (i >= 0 ? esc(defs[i].label) : esc(id)) + '</a>';
+      });
+      res.className = 't-result show ' + (pass ? 'pass' : 'fail');
+      res.innerHTML = '<div class="t-ring" style="--pct:' + pct + '%"><span>' + score + '/' + Q.length + '</span></div>' +
+        '<div class="big">' + (pass ? 'You passed! 🎉' : 'Not yet. Keep going! 💪') + '</div>' +
+        '<p class="t-rp">' + (pass
+          ? (score === Q.length ? 'A perfect score! Excellent work.' : 'Great job. You scored ' + pct + '%. Read the feedback below to learn from any mistakes.')
+          : 'You scored ' + score + ' out of ' + Q.length + '. You need ' + PASS + ' to pass. Read the feedback under each question, then try again.') + '</p>' +
+        (links.length ? '<p class="t-rp">📖 Worth a quick review: ' + links.join(', ') + '</p>' : '');
+      markDone(key);
+      submit.classList.add('t-hide');
+      retry.classList.remove('t-hide');
+      res.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+    retry.addEventListener('click', function () {
+      picks = {}; submitted = false;
+      res.className = 't-result';
+      retry.classList.add('t-hide');
+      submit.classList.remove('t-hide');
+      render();
+      m.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    render();
+  };
+
+  /* Learning goals: each goal ticks itself when its activity is finished. */
+  function buildGoals(m) {
+    var box = el('div', 't-goals');
+    (L.goals || []).forEach(function (g) {
+      var d = el('div', 't-goal', '<span class="t-tick" aria-hidden="true">✓</span><div>' + g.t + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</div>');
+      if (g.act) d.setAttribute('data-for', g.act);
+      if (g.id) d.id = g.id;
+      box.appendChild(d);
+    });
+    m.appendChild(box);
+  }
+
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') { buildGoals(m); return; }
+    var d = L.activities && L.activities[k];
+    if (!d) return;
+    if (!BUILD[d.type]) { if (window.console) console.warn('teacher: unknown activity type', d.type); return; }
+    BUILD[d.type](m, d, k);
+  });
+
+  /* lesson-complete banner on the last slide */
+  if (L.doneText) {
+    var banner = el('div', 't-done', L.doneText);
+    banner.setAttribute('role', 'status');
+    var last = slides[slides.length - 1];
+    last.appendChild(banner);
+  }
+
+  /* ---------- start ---------- */
+  slides[0].classList.add('t-cur');
+  placeDock();
+  updateProgress();
+  updateNav();
+})();
+//]]>
+</script>

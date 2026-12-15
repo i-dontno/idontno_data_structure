@@ -1,0 +1,997 @@
+<!-- QUEUE: lesson content. Built into queue.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="qu-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Unit: Queues</span>
+  <h1>Queue: First In, First Out</h1>
+  <p>Simple queues, circular queues and double-ended queues (deques): how they work, their algorithms, why the circular queue fixes "false overflow", where queues are used, and their advantages and disadvantages. Includes animated visualizers, a round-robin scheduling lab, Python programs and exam practice.</p>
+  <div class="hero-q">
+    <span class="lbl">dequeue ←</span>
+    <div class="cells"><b class="f">10</b><b>20</b><b>30</b><b class="r">40</b><b></b><b></b></div>
+    <span class="lbl">← enqueue</span>
+    <span class="ar">&nbsp;front = 0, rear = 3</span>
+  </div>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="qu-s1"><span class="ov-n">1</span><b>What is it</b><small>FIFO idea, need, importance, real-world examples</small></button>
+    <button class="ov" data-go="qu-s2"><span class="ov-n">2</span><b>Concepts &amp; lab</b><small>Terminology, ADT, types, why circular? (live lab)</small></button>
+    <button class="ov" data-go="qu-s3"><span class="ov-n">3</span><b>Algorithms &amp; visualiser</b><small>Simple queue, circular queue and deque operations</small></button>
+    <button class="ov" data-go="qu-s4"><span class="ov-n">4</span><b>Complexity</b><small>Time &amp; space, type comparison, stack vs queue</small></button>
+    <button class="ov" data-go="qu-s5"><span class="ov-n">5</span><b>Uses, pros &amp; cons</b><small>Applications with a scheduling lab, advantages, disadvantages</small></button>
+    <button class="ov" data-go="qu-s6"><span class="ov-n">6</span><b>Python</b><small>Five tested programs with output</small></button>
+    <button class="ov" data-go="qu-s7"><span class="ov-n">7</span><b>Practice</b><small>Questions, traces and output prediction</small></button>
+    <button class="ov" data-go="qu-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="qu-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>The prepaid auto stand</h2></div></div>
+  <p>Outside a railway station there is a prepaid auto-rickshaw stand. Autos join the line at the <strong>back</strong>. When a passenger buys a slip, the auto at the <strong>front</strong> of the line takes the passenger. Right now autos <strong>A1, A2, A3 and A4</strong> are waiting, and A1 arrived first.</p>
+  <div class="fig"><svg class="qfig" data-k="sq" data-v="A1,A2,A3,A4,," data-f="0" data-r="3" data-arrows="1"></svg></div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="qu-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= SECTION 1 ======================= -->
+<section class="sec page" id="qu-s1" data-label="What is it" data-sub="Introduction to queues">
+  <div class="sec-head"><div class="sec-num">1</div><h2>Introduction to Queues</h2></div>
+
+  <div class="box def">
+    <span class="box-title">Definition</span>
+    <p>A <strong>queue</strong> is a <strong>linear data structure</strong> in which elements are inserted at one end, called the <strong>rear</strong> (or tail), and deleted from the other end, called the <strong>front</strong> (or head). The element inserted first is the first to be removed. This principle is called <strong>FIFO: First In, First Out</strong>.</p>
+  </div>
+
+  <p>Think of people waiting at a ticket counter. Newcomers join at the back of the line, and the person at the front is served first. Nobody jumps the line. That fairness, <em>served in order of arrival</em>, is what a queue models.</p>
+
+  <div class="fig"><svg class="qfig" data-k="sq" data-v="10,20,30,40,," data-f="0" data-r="3" data-arrows="1"></svg></div>
+  <div class="cap">Figure 1: A queue of capacity 6 holding 10, 20, 30, 40. Enqueue adds at the rear; dequeue removes from the front. 10 arrived first, so it leaves first.</div>
+
+  <h3>Why do we need a queue?</h3>
+  <p>Whenever many requests compete for one resource, they must be handled <strong>in the order they arrive</strong>: print jobs sent to one printer, customers calling a help line, packets arriving at a router, processes waiting for the CPU. A queue stores the waiting items and guarantees that the oldest one is served next.</p>
+
+  <h3>Why are queues important?</h3>
+  <ul>
+    <li>Operating systems use queues for <strong>CPU scheduling</strong>, I/O requests and keyboard buffers.</li>
+    <li>Graph algorithms such as <strong>Breadth-First Search (BFS)</strong> depend on a queue.</li>
+    <li>Queues decouple a fast producer from a slow consumer (for example, data streaming into a buffer).</li>
+    <li>Enqueue and dequeue run in <strong>O(1)</strong> time when implemented correctly.</li>
+  </ul>
+
+  <h3>Real-world examples</h3>
+  <div class="grid3">
+    <div class="mini"><span class="ico">🎟️</span><h4>Ticket counter</h4><p>First person in line is served first.</p></div>
+    <div class="mini"><span class="ico">🖨️</span><h4>Printer spooler</h4><p>Documents print in the order they were sent.</p></div>
+    <div class="mini"><span class="ico">📞</span><h4>Call centre</h4><p>"Your call is in a queue": callers are answered in order.</p></div>
+    <div class="mini"><span class="ico">🚦</span><h4>Traffic signal</h4><p>Cars at a signal leave in the order they arrived.</p></div>
+    <div class="mini"><span class="ico">⏱️</span><h4>CPU scheduling</h4><p>Round-robin gives each process a turn in a circular queue.</p></div>
+    <div class="mini"><span class="ico">⌨️</span><h4>Keyboard buffer</h4><p>Keys you type are processed in the order pressed.</p></div>
+  </div>
+  <div class="t-act" data-act="spot"></div>
+</section>
+
+<!-- ======================= SECTION 2 ======================= -->
+<section class="sec page" id="qu-s2" data-label="Concepts &amp; lab" data-sub="Terminology, types &amp; why circular">
+  <div class="sec-head"><div class="sec-num">2</div><h2>Core Concepts &amp; Types of Queues</h2></div>
+
+  <h3>Terminology</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><strong>Front</strong></td><td>Index (or pointer) of the first element: the next one to be removed.</td></tr>
+    <tr><td><strong>Rear</strong></td><td>Index (or pointer) of the last element: where the newest one was added.</td></tr>
+    <tr><td><strong>Enqueue</strong></td><td>Insert an element at the rear.</td></tr>
+    <tr><td><strong>Dequeue</strong></td><td>Remove and return the element at the front.</td></tr>
+    <tr><td><strong>Peek / Front</strong></td><td>Return the front element without removing it.</td></tr>
+    <tr><td><strong>Overflow</strong></td><td>Trying to enqueue into a full queue.</td></tr>
+    <tr><td><strong>Underflow</strong></td><td>Trying to dequeue from an empty queue.</td></tr>
+    <tr><td><strong>MAX</strong></td><td>Capacity of an array-based queue.</td></tr>
+  </table></div>
+
+  <h3>Queue as an Abstract Data Type</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operation</th><th>Description</th><th>Error condition</th></tr>
+    <tr><td><code>enqueue(x)</code></td><td>Add x at the rear</td><td>Overflow if full</td></tr>
+    <tr><td><code>dequeue()</code></td><td>Remove and return the front element</td><td>Underflow if empty</td></tr>
+    <tr><td><code>peek()</code></td><td>Return the front element, queue unchanged</td><td>Empty queue</td></tr>
+    <tr><td><code>isEmpty()</code> / <code>isFull()</code></td><td>Test the state of the queue</td><td>none</td></tr>
+    <tr><td><code>size()</code></td><td>Number of elements</td><td>none</td></tr>
+  </table></div>
+
+  <h3>Array representation</h3>
+  <p>A queue is stored in an array <code>Q[0 … MAX−1]</code> with two indices, <code>front</code> and <code>rear</code>. In this post both start at <strong>−1</strong> to mean "empty". The first enqueue sets front to 0. When the last element is dequeued, both are reset to −1.</p>
+  <div class="box tip"><span class="box-title">Linked list representation</span><p>A queue can also be a singly linked list with two pointers: <code>front</code> (first node, for deletion) and <code>rear</code> (last node, for insertion). Enqueue = insert at end using rear, dequeue = delete at beginning using front: both O(1), and there is no fixed MAX. See Program 4 in Section 6.</p></div>
+
+  <h3>Types of queues</h3>
+  <h4>1. Simple (linear) queue</h4>
+  <p>Insert at rear, delete at front, rear only moves forward. Once rear reaches MAX − 1, no more insertions are possible, <strong>even if cells at the front have been freed</strong> by dequeues. This wasted space is called <strong>false overflow</strong> (or the drawback of the linear queue).</p>
+  <div class="fig"><svg class="qfig" data-k="sq" data-v=",,30,40,50,60" data-f="2" data-r="5"></svg></div>
+  <div class="cap">rear = MAX − 1, so the simple queue reports OVERFLOW, yet cells [0] and [1] are free.</div>
+
+  <h4>2. Circular queue</h4>
+  <p>The last position is connected back to the first, so rear and front <strong>wrap around</strong> using <code>(index + 1) mod MAX</code>. Freed cells at the beginning are reused. The queue is full only when <code>(rear + 1) mod MAX = front</code>.</p>
+  <div class="fig"><svg class="qfig" data-k="cq" data-v="70,,30,40,50,60" data-f="2" data-r="0"></svg></div>
+  <div class="cap">After rear reaches index 5, the next element (70) goes to index 0: (5 + 1) mod 6 = 0.</div>
+
+  <h4>3. Deque (double-ended queue)</h4>
+  <p>Insertion and deletion are allowed at <strong>both</strong> ends. It is usually stored as a circular array. Two restricted forms are common in exams:</p>
+  <ul>
+    <li><strong>Input-restricted deque</strong>: insertion only at the rear, deletion at both ends.</li>
+    <li><strong>Output-restricted deque</strong>: deletion only at the front, insertion at both ends.</li>
+  </ul>
+  <p>A deque can behave as a stack (use one end only) or as a queue (insert at one end, delete at the other).</p>
+  <div class="box exam"><span class="box-title">Also good to know</span><p>A <strong>priority queue</strong> serves elements by priority instead of arrival order. It is usually built with a heap and is covered in its own post.</p></div>
+
+  <!-- ===== WHY CIRCULAR LAB ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>🧪 Interactive Lab: Why Do We Need a Circular Queue?</b><span>same operations, MAX = 6</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <label class="fld">Value<input type="number" id="wc-val" value="10"></label>
+        <button class="btn tl" id="wc-enq">Enqueue</button>
+        <button class="btn rd" id="wc-deq">Dequeue</button>
+        <button class="btn gh" id="wc-demo">▶ Show false overflow</button>
+        <button class="btn gh" id="wc-reset">Reset</button>
+      </div>
+      <div class="sbs">
+        <div><h4>Simple queue</h4><div class="q-stage"><svg id="wc-sq"></svg></div><div class="note" id="wc-sq-note"></div></div>
+        <div><h4>Circular queue</h4><div class="q-stage"><svg id="wc-cq"></svg></div><div class="note" id="wc-cq-note"></div></div>
+      </div>
+      <div class="msg" id="wc-msg">Click "Show false overflow", or enqueue 6 values, dequeue 2, then try to enqueue again.</div>
+    </div>
+  </div>
+  <div class="t-act" data-act="types"></div>
+</section>
+
+<!-- ======================= SECTION 3 ======================= -->
+<section class="sec page" id="qu-s3" data-label="Visualiser" data-sub="Algorithms for all three queue types">
+  <div class="sec-head"><div class="sec-num">3</div><h2>Operations &amp; Algorithms</h2></div>
+
+  <p>All algorithms use an array <code>Q[0 … MAX−1]</code> with <strong>0-based indexing</strong>. An empty queue has <code>front = rear = −1</code>. Choose a queue type:</p>
+
+  <div class="tabs" data-tabs="types">
+    <button class="tab-btn on" data-pane="qu-op-sq">Simple queue</button>
+    <button class="tab-btn" data-pane="qu-op-cq">Circular queue</button>
+    <button class="tab-btn" data-pane="qu-op-dq">Deque</button>
+  </div>
+
+  <!-- ---------- SIMPLE ---------- -->
+  <div class="tab-pane on" id="qu-op-sq">
+    <div class="op"><h4>ENQUEUE (insert at rear) <span class="bx">O(1)</span></h4>
+      <p>Check for overflow (rear at the last index). If the queue is empty, front must also move to 0. Then advance rear and store the item.</p>
+      <pre class="pseudo">ALGORITHM ENQUEUE(Q, front, rear, MAX, item)       // simple queue
+1. if rear = MAX − 1: print "OVERFLOW"; exit
+2. if front = −1: front ← 0    // inserting the first element
+3. rear ← rear + 1
+4. Q[rear] ← item</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="fig"><svg class="qfig" data-k="sq" data-v="10,20,,,," data-f="0" data-r="1"></svg></div></div><div><div class="fig-lbl">After enqueue(30)</div><div class="fig"><svg class="qfig" data-k="sq" data-v="10,20,30,,," data-f="0" data-r="2" data-hl="2:new"></svg></div></div></div></div>
+    <div class="op"><h4>DEQUEUE (delete from front) <span class="bx">O(1)</span></h4>
+      <p>Check for underflow. Take the front item. If it was the only element (front = rear), reset both to −1; otherwise move front forward. No elements are shifted.</p>
+      <pre class="pseudo">ALGORITHM DEQUEUE(Q, front, rear)                  // simple queue
+1. if front = −1: print "UNDERFLOW"; exit
+2. item ← Q[front]
+3. if front = rear: front ← −1; rear ← −1    // queue became empty
+4. else: front ← front + 1
+5. return item</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="fig"><svg class="qfig" data-k="sq" data-v="10,20,30,,," data-f="0" data-r="2" data-hl="0:del"></svg></div></div><div><div class="fig-lbl">After dequeue() → 10</div><div class="fig"><svg class="qfig" data-k="sq" data-v=",20,30,,," data-f="1" data-r="2"></svg></div></div></div></div>
+    <div class="op"><h4>PEEK, IS_EMPTY, IS_FULL <span class="bx">O(1)</span></h4>
+      <pre class="pseudo">ALGORITHM PEEK(Q, front)                           // simple queue
+1. if front = −1: print "QUEUE EMPTY"; exit
+2. return Q[front]</pre>
+      <pre class="pseudo">ALGORITHM IS_EMPTY(front)                          // simple queue
+1. if front = −1: return TRUE
+2. else: return FALSE</pre>
+      <pre class="pseudo">ALGORITHM IS_FULL(rear, MAX)                        // simple queue
+1. if rear = MAX − 1: return TRUE
+2. else: return FALSE</pre>
+      <p>Note that IS_FULL only checks <code>rear</code>: this is exactly why a simple queue can report "full" while free cells exist at the front.</p></div>
+    <div class="op"><h4>DISPLAY <span class="bx slow">O(n)</span></h4>
+      <pre class="pseudo">ALGORITHM DISPLAY(Q, front, rear)                  // simple queue
+1. if front = −1: print "QUEUE EMPTY"; exit
+2. i ← front
+3. while i ≤ rear:
+4.     print Q[i]
+5.     i ← i + 1</pre></div>
+    <div class="box warn"><span class="box-title">Alternative you may see in textbooks</span><p>Some books shift all elements to the left after every dequeue so that front stays at 0. This avoids false overflow but makes dequeue <strong>O(n)</strong>. The circular queue solves the same problem in O(1).</p></div>
+  </div>
+
+  <!-- ---------- CIRCULAR ---------- -->
+  <div class="tab-pane" id="qu-op-cq">
+    <div class="op"><h4>ENQUEUE_CQ <span class="bx">O(1)</span></h4>
+      <p>The full test changes to <code>(rear + 1) mod MAX = front</code>: the cell after rear (going round the circle) is the front. Rear advances with <code>mod MAX</code>, so after index MAX − 1 it returns to 0.</p>
+      <pre class="pseudo">ALGORITHM ENQUEUE_CQ(Q, front, rear, MAX, item)    // circular queue
+1. if (rear + 1) mod MAX = front: print "OVERFLOW"; exit
+2. if front = −1: front ← 0    // inserting the first element
+3. rear ← (rear + 1) mod MAX    // wrap around
+4. Q[rear] ← item</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (rear = 5)</div><div class="fig"><svg class="qfig" data-k="cq" data-v=",,30,40,50,60" data-f="2" data-r="5"></svg></div></div><div><div class="fig-lbl">After enqueue(70): rear = (5+1) mod 6 = 0</div><div class="fig"><svg class="qfig" data-k="cq" data-v="70,,30,40,50,60" data-f="2" data-r="0" data-hl="0:new"></svg></div></div></div></div>
+    <div class="op"><h4>DEQUEUE_CQ <span class="bx">O(1)</span></h4>
+      <p>Same as the simple queue, but front also wraps around with <code>mod MAX</code>.</p>
+      <pre class="pseudo">ALGORITHM DEQUEUE_CQ(Q, front, rear, MAX)          // circular queue
+1. if front = −1: print "UNDERFLOW"; exit
+2. item ← Q[front]
+3. if front = rear: front ← −1; rear ← −1    // queue became empty
+4. else: front ← (front + 1) mod MAX    // wrap around
+5. return item</pre></div>
+    <div class="op"><h4>PEEK_CQ, IS_EMPTY_CQ, IS_FULL_CQ <span class="bx">O(1)</span></h4>
+      <pre class="pseudo">ALGORITHM PEEK_CQ(Q, front)                        // circular queue
+1. if front = −1: print "QUEUE EMPTY"; exit
+2. return Q[front]</pre>
+      <pre class="pseudo">ALGORITHM IS_EMPTY_CQ(front)                       // circular queue
+1. if front = −1: return TRUE
+2. else: return FALSE</pre>
+      <pre class="pseudo">ALGORITHM IS_FULL_CQ(front, rear, MAX)             // circular queue
+1. if (rear + 1) mod MAX = front: return TRUE
+2. else: return FALSE</pre></div>
+    <div class="op"><h4>DISPLAY_CQ <span class="bx slow">O(n)</span></h4>
+      <p>Start at front and keep stepping with <code>mod MAX</code> until rear has been printed. A plain <code>for i ← front to rear</code> loop fails when rear &lt; front (the queue has wrapped).</p>
+      <pre class="pseudo">ALGORITHM DISPLAY_CQ(Q, front, rear, MAX)          // circular queue
+1. if front = −1: print "QUEUE EMPTY"; exit
+2. i ← front
+3. repeat:
+4.     print Q[i]
+5.     if i = rear: exit
+6.     i ← (i + 1) mod MAX</pre></div>
+    <div class="box exam"><span class="box-title">Number of elements in a circular queue</span>
+      <p>If front = −1: 0. If rear ≥ front: <strong>rear − front + 1</strong>. Otherwise: <strong>MAX − front + rear + 1</strong>. Example: MAX = 6, front = 4, rear = 1 → 6 − 4 + 1 + 1 = 4 elements (indices 4, 5, 0, 1).</p></div>
+  </div>
+
+  <!-- ---------- DEQUE ---------- -->
+  <div class="tab-pane" id="qu-op-dq">
+    <p>The deque uses a circular array. Inserting at the front moves front <strong>backwards</strong>: <code>(front − 1 + MAX) mod MAX</code>. Adding MAX before taking mod keeps the result non-negative (from index 0 it goes to MAX − 1).</p>
+    <div class="op"><h4>INSERT_FRONT <span class="bx">O(1)</span></h4>
+      <pre class="pseudo">ALGORITHM INSERT_FRONT(Q, front, rear, MAX, item)  // deque
+1. if (rear + 1) mod MAX = front: print "OVERFLOW"; exit
+2. if front = −1: front ← 0; rear ← 0    // first element
+3. else: front ← (front − 1 + MAX) mod MAX    // step back
+4. Q[front] ← item</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (front = 0)</div><div class="fig"><svg class="qfig" data-k="dq" data-v="20,30,,,," data-f="0" data-r="1"></svg></div></div><div><div class="fig-lbl">After insert_front(10): front = (0−1+6) mod 6 = 5</div><div class="fig"><svg class="qfig" data-k="dq" data-v="20,30,,,,10" data-f="5" data-r="1" data-hl="5:new"></svg></div></div></div></div>
+    <div class="op"><h4>INSERT_REAR <span class="bx">O(1)</span></h4>
+      <p>Identical to ENQUEUE_CQ, except that an empty deque sets both front and rear to 0 at once.</p>
+      <pre class="pseudo">ALGORITHM INSERT_REAR(Q, front, rear, MAX, item)   // deque
+1. if (rear + 1) mod MAX = front: print "OVERFLOW"; exit
+2. if front = −1: front ← 0; rear ← 0    // first element
+3. else: rear ← (rear + 1) mod MAX
+4. Q[rear] ← item</pre></div>
+    <div class="op"><h4>DELETE_FRONT <span class="bx">O(1)</span></h4>
+      <p>Identical to DEQUEUE_CQ.</p>
+      <pre class="pseudo">ALGORITHM DELETE_FRONT(Q, front, rear, MAX)        // deque
+1. if front = −1: print "UNDERFLOW"; exit
+2. item ← Q[front]
+3. if front = rear: front ← −1; rear ← −1
+4. else: front ← (front + 1) mod MAX
+5. return item</pre></div>
+    <div class="op"><h4>DELETE_REAR <span class="bx">O(1)</span></h4>
+      <p>Take the rear item and move rear backwards with <code>(rear − 1 + MAX) mod MAX</code>.</p>
+      <pre class="pseudo">ALGORITHM DELETE_REAR(Q, front, rear, MAX)         // deque
+1. if front = −1: print "UNDERFLOW"; exit
+2. item ← Q[rear]
+3. if front = rear: front ← −1; rear ← −1
+4. else: rear ← (rear − 1 + MAX) mod MAX    // step back
+5. return item</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="fig"><svg class="qfig" data-k="dq" data-v="20,30,40,,,10" data-f="5" data-r="2" data-hl="2:del"></svg></div></div><div><div class="fig-lbl">After delete_rear() → 40</div><div class="fig"><svg class="qfig" data-k="dq" data-v="20,30,,,,10" data-f="5" data-r="1"></svg></div></div></div></div>
+    <div class="op"><h4>IS_EMPTY, IS_FULL, DISPLAY</h4>
+      <p>Same tests and traversal as the circular queue.</p>
+      <pre class="pseudo">ALGORITHM IS_FULL_DQ(front, rear, MAX)             // deque
+1. if (rear + 1) mod MAX = front: return TRUE
+2. else: return FALSE</pre>
+      <pre class="pseudo">ALGORITHM DISPLAY_DQ(Q, front, rear, MAX)          // deque
+1. if front = −1: print "DEQUE EMPTY"; exit
+2. i ← front
+3. repeat:
+4.     print Q[i]
+5.     if i = rear: exit
+6.     i ← (i + 1) mod MAX</pre></div>
+  </div>
+
+  <!-- ===== VISUALIZER ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>🎬 Queue Operations Visualizer</b><span>runs the algorithms above, line by line</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <div class="seg" id="qv-type"><button class="on" data-k="sq">Simple queue</button><button data-k="cq">Circular queue</button><button data-k="dq">Deque</button></div>
+        <label class="fld">Value<input type="number" id="qv-val" value="50"></label>
+        <label class="fld">Speed<select id="qv-speed" style="width:96px"><option value="1300">Slow</option><option value="800" selected>Normal</option><option value="320">Fast</option></select></label>
+        <label class="chk"><input type="checkbox" id="qv-stepmode"> Step mode</label>
+        <button class="btn acc sm" id="qv-step" style="display:none">Next step ▶</button>
+      </div>
+      <div class="btn-grid" id="qv-ops"></div>
+      <div class="q-split">
+        <div class="q-stage"><svg id="qv-svg"></svg></div>
+        <div class="q-side">
+          <div class="pc" id="qv-pc"></div>
+          <div class="log" id="qv-log"></div>
+        </div>
+      </div>
+      <div class="legend"><span><i class="k-new"></i>inserted</span><span><i class="k-del"></i>removed</span><span><i class="k-cur"></i>current</span><span><i class="k-front"></i>front</span><span><i class="k-rear"></i>rear</span></div>
+      <div class="msg" id="qv-msg">Simple queue: fill it, dequeue twice, then try to enqueue. Then repeat on the circular queue.</div>
+      <div class="stats">
+        <div class="stat">front = <b id="qv-f">0</b></div>
+        <div class="stat">rear = <b id="qv-r">2</b></div>
+        <div class="stat">size = <b id="qv-n">3</b></div>
+        <div class="stat">MAX = <b>6</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="t-act" data-act="trace"></div>
+</section>
+
+<!-- ======================= SECTION 4 ======================= -->
+<section class="sec page" id="qu-s4" data-label="Complexity" data-sub="Time, space &amp; comparisons">
+  <div class="sec-head"><div class="sec-num">4</div><h2>Complexity Analysis &amp; Comparison</h2></div>
+
+  <h3>Time complexity</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operation</th><th>Simple queue</th><th>Circular queue</th><th>Deque</th><th>Linked list queue</th></tr>
+    <tr><td>Enqueue / insert rear</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="o1">O(1)</td></tr>
+    <tr><td>Dequeue / delete front</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="o1">O(1)</td></tr>
+    <tr><td>Insert front</td><td>not allowed</td><td>not allowed</td><td class="o1">O(1)</td><td>(deque only)</td></tr>
+    <tr><td>Delete rear</td><td>not allowed</td><td>not allowed</td><td class="o1">O(1)</td><td>(deque only)</td></tr>
+    <tr><td>Peek, isEmpty, isFull</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="o1">O(1)</td></tr>
+    <tr><td>Display / search</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td></tr>
+  </table></div>
+  <div class="box warn"><span class="box-title">Python pitfall</span><p><code>list.pop(0)</code> removes the first element by shifting all the others: <strong>O(n)</strong>. A Python list is therefore a poor queue. Use <code>collections.deque</code>, whose <code>append</code>, <code>popleft</code>, <code>appendleft</code> and <code>pop</code> are all O(1).</p></div>
+
+  <h3>Space complexity</h3>
+  <ul>
+    <li>Array-based queues reserve <strong>O(MAX)</strong> memory. A simple queue may waste cells at the front; a circular queue reuses them.</li>
+    <li>A linked queue uses <strong>O(n)</strong> memory plus one pointer per node.</li>
+    <li>All operations use <strong>O(1) auxiliary space</strong>.</li>
+  </ul>
+
+  <h3>Simple vs Circular vs Deque</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Basis</th><th>Simple queue</th><th>Circular queue</th><th>Deque</th></tr>
+    <tr><td>Insertion at</td><td>Rear only</td><td>Rear only</td><td>Front and rear</td></tr>
+    <tr><td>Deletion at</td><td>Front only</td><td>Front only</td><td>Front and rear</td></tr>
+    <tr><td>Index movement</td><td>front, rear only increase</td><td>Wrap with mod MAX</td><td>Both directions, wrap with mod MAX</td></tr>
+    <tr><td>Full condition</td><td>rear = MAX − 1</td><td>(rear + 1) mod MAX = front</td><td>(rear + 1) mod MAX = front</td></tr>
+    <tr><td>Empty condition</td><td>front = −1</td><td>front = −1</td><td>front = −1</td></tr>
+    <tr><td>Reuses freed cells?</td><td>No (false overflow)</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Principle</td><td>FIFO</td><td>FIFO</td><td>FIFO or LIFO, as used</td></tr>
+  </table></div>
+
+  <h3>Stack vs Queue</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Basis</th><th>Stack</th><th>Queue</th></tr>
+    <tr><td>Principle</td><td>LIFO</td><td>FIFO</td></tr>
+    <tr><td>Ends used</td><td>One (top)</td><td>Two (rear for insert, front for delete)</td></tr>
+    <tr><td>Pointers in array form</td><td>top</td><td>front and rear</td></tr>
+    <tr><td>Insert / delete names</td><td>push / pop</td><td>enqueue / dequeue</td></tr>
+    <tr><td>Typical uses</td><td>Recursion, undo, expression evaluation</td><td>Scheduling, buffers, BFS</td></tr>
+  </table></div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= SECTION 5 ======================= -->
+<section class="sec page" id="qu-s5" data-label="Uses, pros &amp; cons" data-sub="Applications, advantages, disadvantages, edge cases">
+  <div class="sec-head"><div class="sec-num">5</div><h2>Applications, Advantages &amp; Disadvantages</h2></div>
+
+  <h3>Applications of queues</h3>
+  <div class="grid2">
+    <div class="mini"><h4>1. CPU scheduling</h4><p>Ready processes wait in a queue. <strong>Round-robin</strong> scheduling uses a circular queue: each process runs for a time slice, then goes to the back.</p></div>
+    <div class="mini"><h4>2. Printer and disk spooling</h4><p>Jobs are stored in a queue and processed one at a time in arrival order.</p></div>
+    <div class="mini"><h4>3. Breadth-First Search (BFS)</h4><p>Graph and tree level-order traversal visit nodes level by level using a queue.</p></div>
+    <div class="mini"><h4>4. I/O and keyboard buffers</h4><p>Circular buffers hold data between a fast producer and a slower consumer.</p></div>
+    <div class="mini"><h4>5. Networking</h4><p>Routers queue packets; message queues connect services in distributed systems.</p></div>
+    <div class="mini"><h4>6. Customer service systems</h4><p>Call centres, ticket booking and token systems serve requests in order.</p></div>
+    <div class="mini"><h4>7. Traffic and simulation</h4><p>Vehicles at signals, bank counters and queuing models are simulated with queues.</p></div>
+    <div class="mini"><h4>8. Streaming media (circular buffer)</h4><p>Audio and video players buffer upcoming data in a fixed-size circular queue.</p></div>
+    <div class="mini"><h4>9. Deque: palindrome check</h4><p>Remove from both ends and compare characters.</p></div>
+    <div class="mini"><h4>10. Deque: undo history and sliding windows</h4><p>Keep the last k actions (drop the oldest from the other end); find the maximum in each window of an array.</p></div>
+  </div>
+
+  <!-- ===== APPLICATION LAB ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>🧩 Application Lab: Queues at Work</b><span>round robin · palindrome</span></div>
+    <div class="lab-body">
+      <div class="controls"><div class="seg" id="ap-mode"><button class="on" data-m="rr">Round-robin CPU scheduling</button><button data-m="pal">Palindrome with a deque</button></div></div>
+
+      <div class="ap-pane on" id="ap-rr">
+        <div class="controls">
+          <label class="fld">Processes (name=burst)<input type="text" id="rr-in" value="P1=5, P2=3, P3=8, P4=2" style="width:240px"></label>
+          <label class="fld">Time quantum<input type="number" id="rr-q" value="2" min="1"></label>
+          <button class="btn acc" id="rr-run">▶ Run</button>
+          <button class="btn gh" id="rr-stepb">Step</button>
+        </div>
+        <div class="cap">All processes arrive at time 0. Each step: dequeue the front process, run it for at most one quantum, and enqueue it again if it still needs time.</div>
+        <div><b style="font-size:.85em;color:var(--ink2)">READY QUEUE (front → rear)</b></div>
+        <div class="chips" id="rr-queue"><em>empty</em></div>
+        <div><b style="font-size:.85em;color:var(--ink2)">GANTT CHART</b></div>
+        <div class="gantt" id="rr-gantt"></div>
+        <div class="trace-wrap"><table class="trace" id="rr-trace"></table></div>
+        <div class="tbl-wrap" id="rr-sum"></div>
+      </div>
+
+      <div class="ap-pane" id="ap-pal">
+        <div class="controls">
+          <label class="fld">Text<input type="text" id="pal-in" value="Never odd or even" style="width:240px"></label>
+          <button class="btn acc" id="pal-run">▶ Run</button>
+          <button class="btn gh" id="pal-stepb">Step</button>
+        </div>
+        <div class="cap">Letters and digits are inserted at the rear (case ignored). Then the front and rear characters are deleted and compared until at most one is left.</div>
+        <div><b style="font-size:.85em;color:var(--ink2)">DEQUE (front → rear)</b></div>
+        <div class="chips" id="pal-dq"><em>empty</em></div>
+        <div class="trace-wrap"><table class="trace" id="pal-trace"></table></div>
+        <div class="verdict" id="pal-verdict"></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Advantages of queues</h3>
+  <div class="grid2">
+    <div class="mini pro"><h4>✔ Fair ordering</h4><p>FIFO serves requests in arrival order, which is essential for scheduling and buffering.</p></div>
+    <div class="mini pro"><h4>✔ O(1) operations</h4><p>Enqueue, dequeue and peek take constant time (circular array, deque or linked list).</p></div>
+    <div class="mini pro"><h4>✔ Circular queue reuses memory</h4><p>No false overflow; a fixed block serves an endless stream of data.</p></div>
+    <div class="mini pro"><h4>✔ Deque is flexible</h4><p>Works as a queue, a stack, or both, with O(1) operations at either end.</p></div>
+    <div class="mini pro"><h4>✔ Decouples producer and consumer</h4><p>Data can arrive in bursts and be processed at a steady pace.</p></div>
+    <div class="mini pro"><h4>✔ Foundation for algorithms</h4><p>BFS, level-order traversal and many simulations rely on queues.</p></div>
+  </div>
+
+  <h3>Disadvantages of queues</h3>
+  <div class="grid2">
+    <div class="mini con"><h4>✘ False overflow (simple queue)</h4><p>Freed cells at the front can't be reused once rear reaches the end.</p></div>
+    <div class="mini con"><h4>✘ Fixed size (array forms)</h4><p>MAX must be chosen in advance; too small overflows, too large wastes memory.</p></div>
+    <div class="mini con"><h4>✘ No random access</h4><p>Only the front (and rear, in a deque) can be accessed directly.</p></div>
+    <div class="mini con"><h4>✘ Searching is O(n)</h4><p>Finding an element requires scanning from front to rear.</p></div>
+    <div class="mini con"><h4>✘ Extra memory (linked form)</h4><p>Each node carries a pointer in addition to its data.</p></div>
+    <div class="mini con"><h4>✘ Circular logic is error-prone</h4><p>Modulo arithmetic and the full/empty tests are easy to get wrong.</p></div>
+  </div>
+
+  <h3>Special cases &amp; edge cases</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Situation</th><th>Correct behaviour</th></tr>
+    <tr><td>Enqueue into an empty queue</td><td>Set front to 0 as well as rear (deque: front = rear = 0).</td></tr>
+    <tr><td>Dequeue the only element</td><td>front = rear: reset both to −1, otherwise the queue looks non-empty.</td></tr>
+    <tr><td>Simple queue with rear = MAX − 1 but front &gt; 0</td><td>Reports OVERFLOW even though cells are free (false overflow).</td></tr>
+    <tr><td>Circular queue: rear = MAX − 1</td><td>Next rear is 0, if (rear + 1) mod MAX ≠ front.</td></tr>
+    <tr><td>Deque insert_front with front = 0</td><td>front becomes MAX − 1 (step back with wrap).</td></tr>
+    <tr><td>Circular queue: front = rear (not −1)</td><td>Exactly one element, not empty.</td></tr>
+  </table></div>
+
+  <h3>Common mistakes</h3>
+  <div class="box warn"><span class="box-title">Watch out</span>
+  <ul>
+    <li><strong>Forgetting to set front = 0</strong> on the first enqueue: dequeue then reads Q[−1].</li>
+    <li><strong>Not resetting to −1</strong> when the last element is dequeued.</li>
+    <li><strong>Using <code>rear = MAX − 1</code> as the full test for a circular queue</strong>: it gives false overflow again.</li>
+    <li><strong>Writing <code>(front − 1) mod MAX</code></strong> without adding MAX: in many languages −1 mod 6 is −1, not 5. (Python returns 5, but C and Java don't.)</li>
+    <li><strong>Displaying a circular queue with <code>for i in range(front, rear+1)</code></strong>: prints nothing when the queue has wrapped (rear &lt; front).</li>
+    <li><strong>Using <code>list.pop(0)</code> in Python</strong> for a queue: correct, but O(n) per dequeue.</li>
+  </ul></div>
+
+  <h3>Important examination points</h3>
+  <div class="box exam"><span class="box-title">Remember for exams</span>
+  <ul>
+    <li>Queue = <strong>FIFO</strong>: insert at <strong>rear</strong>, delete at <strong>front</strong>.</li>
+    <li>Simple queue: full when <strong>rear = MAX − 1</strong>; empty when <strong>front = −1</strong>.</li>
+    <li>Circular queue: rear ← <strong>(rear + 1) mod MAX</strong>; full when <strong>(rear + 1) mod MAX = front</strong>.</li>
+    <li>Count in a circular queue: rear − front + 1, or MAX − front + rear + 1 if wrapped.</li>
+    <li>Deque: insert_front uses <strong>(front − 1 + MAX) mod MAX</strong>; know input-restricted and output-restricted deques.</li>
+    <li>Applications to quote: CPU scheduling (round robin), printer spooling, BFS, buffers.</li>
+  </ul></div>
+  <div class="t-act" data-act="use"></div>
+</section>
+
+<!-- ======================= SECTION 6 ======================= -->
+<section class="sec page" id="qu-s6" data-label="Python" data-sub="Implementation">
+  <div class="sec-head"><div class="sec-num">6</div><h2>Python Implementation</h2></div>
+  <p>Five complete, tested programs. Each tab shows the code and its actual output. Use the <strong>Copy</strong> button to paste the program into your editor.</p>
+
+  <div class="tabs" data-tabs="code">
+    <button class="tab-btn on" data-pane="qu-c1">1 · Simple queue</button>
+    <button class="tab-btn" data-pane="qu-c2">2 · Circular queue</button>
+    <button class="tab-btn" data-pane="qu-c3">3 · Deque</button>
+    <button class="tab-btn" data-pane="qu-c4">4 · collections.deque &amp; linked queue</button>
+    <button class="tab-btn" data-pane="qu-c5">5 · Applications</button>
+  </div>
+  <div class="tab-pane on" id="qu-c1">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 1: Simple (linear) queue using a fixed-size array
+# front = index of the first element, rear = index of the last element.
+# Both start at -1 (empty queue). Insert at REAR, delete from FRONT.
+
+class SimpleQueue:
+    def __init__(self, max_size):
+        self.MAX = max_size
+        self.Q = [None] * max_size
+        self.front = -1
+        self.rear = -1
+
+    def is_empty(self):
+        return self.front == -1
+
+    def is_full(self):
+        return self.rear == self.MAX - 1
+
+    def enqueue(self, item):
+        if self.is_full():
+            print(f"  enqueue({item}) -&gt; OVERFLOW (rear = MAX - 1)")
+            return
+        if self.front == -1:          # first element
+            self.front = 0
+        self.rear += 1
+        self.Q[self.rear] = item
+        print(f"  enqueue({item}) -&gt; front = {self.front}, rear = {self.rear}")
+
+    def dequeue(self):
+        if self.is_empty():
+            print("  dequeue() -&gt; UNDERFLOW")
+            return None
+        item = self.Q[self.front]
+        self.Q[self.front] = None     # optional: clear the cell
+        if self.front == self.rear:   # it was the only element
+            self.front = self.rear = -1
+        else:
+            self.front += 1
+        print(f"  dequeue() -&gt; {item}, front = {self.front}, rear = {self.rear}")
+        return item
+
+    def peek(self):
+        return None if self.is_empty() else self.Q[self.front]
+
+    def display(self):
+        if self.is_empty():
+            print("  Queue: (empty)")
+        else:
+            print("  Queue (front -&gt; rear):", self.Q[self.front:self.rear + 1])
+
+
+q = SimpleQueue(5)
+for x in [10, 20, 30, 40]:
+    q.enqueue(x)
+q.display()
+print("peek() -&gt;", q.peek())
+q.dequeue()
+q.dequeue()
+q.display()
+q.enqueue(50)
+q.enqueue(60)          # rear is at the end: overflow...
+print("Cells:", q.Q, "&lt;- index 0 and 1 are free but cannot be reused!")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">  enqueue(10) -&gt; front = 0, rear = 0
+  enqueue(20) -&gt; front = 0, rear = 1
+  enqueue(30) -&gt; front = 0, rear = 2
+  enqueue(40) -&gt; front = 0, rear = 3
+  Queue (front -&gt; rear): [10, 20, 30, 40]
+peek() -&gt; 10
+  dequeue() -&gt; 10, front = 1, rear = 3
+  dequeue() -&gt; 20, front = 2, rear = 3
+  Queue (front -&gt; rear): [30, 40]
+  enqueue(50) -&gt; front = 2, rear = 4
+  enqueue(60) -&gt; OVERFLOW (rear = MAX - 1)
+Cells: [None, None, 30, 40, 50] &lt;- index 0 and 1 are free but cannot be reused!</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>The last line of output shows false overflow: cells 0 and 1 are free, but rear is already at the last index.</p></div>
+  </div>
+  <div class="tab-pane" id="qu-c2">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 2: Circular queue using a fixed-size array
+# rear and front wrap around with (index + 1) % MAX, so freed cells are reused.
+
+class CircularQueue:
+    def __init__(self, max_size):
+        self.MAX = max_size
+        self.Q = [None] * max_size
+        self.front = -1
+        self.rear = -1
+
+    def is_empty(self):
+        return self.front == -1
+
+    def is_full(self):
+        return (self.rear + 1) % self.MAX == self.front
+
+    def size(self):
+        if self.is_empty():
+            return 0
+        if self.rear &gt;= self.front:
+            return self.rear - self.front + 1
+        return self.MAX - self.front + self.rear + 1
+
+    def enqueue(self, item):
+        if self.is_full():
+            print(f"  enqueue({item}) -&gt; OVERFLOW")
+            return
+        if self.front == -1:
+            self.front = 0
+        self.rear = (self.rear + 1) % self.MAX      # wrap around
+        self.Q[self.rear] = item
+        print(f"  enqueue({item}) -&gt; front = {self.front}, rear = {self.rear}")
+
+    def dequeue(self):
+        if self.is_empty():
+            print("  dequeue() -&gt; UNDERFLOW")
+            return None
+        item = self.Q[self.front]
+        self.Q[self.front] = None
+        if self.front == self.rear:                 # last element removed
+            self.front = self.rear = -1
+        else:
+            self.front = (self.front + 1) % self.MAX
+        print(f"  dequeue() -&gt; {item}, front = {self.front}, rear = {self.rear}")
+        return item
+
+    def display(self):
+        if self.is_empty():
+            print("  Queue: (empty)"); return
+        items, i = [], self.front
+        while True:
+            items.append(self.Q[i])
+            if i == self.rear:
+                break
+            i = (i + 1) % self.MAX
+        print("  Queue (front -&gt; rear):", items, "| size =", self.size())
+
+
+cq = CircularQueue(5)
+for x in [10, 20, 30, 40, 50]:
+    cq.enqueue(x)
+cq.enqueue(60)                 # full
+cq.dequeue(); cq.dequeue()
+cq.display()
+cq.enqueue(60)                 # reuses index 0
+cq.enqueue(70)                 # reuses index 1
+cq.display()
+print("Array cells:", cq.Q)</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">  enqueue(10) -&gt; front = 0, rear = 0
+  enqueue(20) -&gt; front = 0, rear = 1
+  enqueue(30) -&gt; front = 0, rear = 2
+  enqueue(40) -&gt; front = 0, rear = 3
+  enqueue(50) -&gt; front = 0, rear = 4
+  enqueue(60) -&gt; OVERFLOW
+  dequeue() -&gt; 10, front = 1, rear = 4
+  dequeue() -&gt; 20, front = 2, rear = 4
+  Queue (front -&gt; rear): [30, 40, 50] | size = 3
+  enqueue(60) -&gt; front = 2, rear = 0
+  enqueue(70) -&gt; front = 2, rear = 1
+  Queue (front -&gt; rear): [30, 40, 50, 60, 70] | size = 5
+Array cells: [60, 70, 30, 40, 50]</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>After two dequeues, 60 and 70 go into cells 0 and 1 (rear wraps from 4 to 0). The array order differs from the queue order: the queue starts at front = 2.</p></div>
+  </div>
+  <div class="tab-pane" id="qu-c3">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 3: Deque (double-ended queue) using a circular array
+# Insert and delete at BOTH ends.
+
+class Deque:
+    def __init__(self, max_size):
+        self.MAX = max_size
+        self.Q = [None] * max_size
+        self.front = -1
+        self.rear = -1
+
+    def is_empty(self):
+        return self.front == -1
+
+    def is_full(self):
+        return (self.rear + 1) % self.MAX == self.front
+
+    def insert_front(self, item):
+        if self.is_full():
+            print(f"  insert_front({item}) -&gt; OVERFLOW"); return
+        if self.front == -1:
+            self.front = self.rear = 0
+        else:
+            self.front = (self.front - 1 + self.MAX) % self.MAX   # step backwards
+        self.Q[self.front] = item
+        print(f"  insert_front({item}) -&gt; front = {self.front}, rear = {self.rear}")
+
+    def insert_rear(self, item):
+        if self.is_full():
+            print(f"  insert_rear({item}) -&gt; OVERFLOW"); return
+        if self.front == -1:
+            self.front = self.rear = 0
+        else:
+            self.rear = (self.rear + 1) % self.MAX
+        self.Q[self.rear] = item
+        print(f"  insert_rear({item}) -&gt; front = {self.front}, rear = {self.rear}")
+
+    def delete_front(self):
+        if self.is_empty():
+            print("  delete_front() -&gt; UNDERFLOW"); return None
+        item = self.Q[self.front]; self.Q[self.front] = None
+        if self.front == self.rear:
+            self.front = self.rear = -1
+        else:
+            self.front = (self.front + 1) % self.MAX
+        print(f"  delete_front() -&gt; {item}, front = {self.front}, rear = {self.rear}")
+        return item
+
+    def delete_rear(self):
+        if self.is_empty():
+            print("  delete_rear() -&gt; UNDERFLOW"); return None
+        item = self.Q[self.rear]; self.Q[self.rear] = None
+        if self.front == self.rear:
+            self.front = self.rear = -1
+        else:
+            self.rear = (self.rear - 1 + self.MAX) % self.MAX     # step backwards
+        print(f"  delete_rear() -&gt; {item}, front = {self.front}, rear = {self.rear}")
+        return item
+
+    def display(self):
+        if self.is_empty():
+            print("  Deque: (empty)"); return
+        items, i = [], self.front
+        while True:
+            items.append(self.Q[i])
+            if i == self.rear: break
+            i = (i + 1) % self.MAX
+        print("  Deque (front -&gt; rear):", items)
+
+
+d = Deque(5)
+d.insert_rear(20); d.insert_rear(30)
+d.insert_front(10)          # front wraps to index 4
+d.insert_rear(40)
+d.display()
+print("Array cells:", d.Q)
+d.delete_rear(); d.delete_front()
+d.display()</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">  insert_rear(20) -&gt; front = 0, rear = 0
+  insert_rear(30) -&gt; front = 0, rear = 1
+  insert_front(10) -&gt; front = 4, rear = 1
+  insert_rear(40) -&gt; front = 4, rear = 2
+  Deque (front -&gt; rear): [10, 20, 30, 40]
+Array cells: [20, 30, 40, None, 10]
+  delete_rear() -&gt; 40, front = 4, rear = 1
+  delete_front() -&gt; 10, front = 0, rear = 1
+  Deque (front -&gt; rear): [20, 30]</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p><code>insert_front(10)</code> with front = 0 moves front to index 4, the last cell: (0 − 1 + 5) mod 5 = 4.</p></div>
+  </div>
+  <div class="tab-pane" id="qu-c4">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 4: Queues the Pythonic way, and a linked-list queue
+from collections import deque
+
+# (a) collections.deque: O(1) at both ends. Use it for real programs.
+q = deque()
+q.append("A"); q.append("B"); q.append("C")       # enqueue at the rear
+print("deque queue      :", list(q))
+print("popleft()        :", q.popleft())           # dequeue from the front
+q.appendleft("Z")                                 # deque: insert at the front
+print("after appendleft :", list(q))
+print("pop() (rear)     :", q.pop())
+
+# Avoid list.pop(0) for queues: it shifts every element, O(n).
+
+# (b) Linked-list queue: front pointer for deletion, rear pointer for insertion
+class Node:
+    def __init__(self, data):
+        self.data, self.next = data, None
+
+class LinkedQueue:
+    def __init__(self):
+        self.front = self.rear = None
+
+    def enqueue(self, item):
+        node = Node(item)
+        if self.rear is None:            # empty queue
+            self.front = self.rear = node
+        else:
+            self.rear.next = node        # link after the current rear
+            self.rear = node
+
+    def dequeue(self):
+        if self.front is None:
+            raise IndexError("Underflow: queue is empty")
+        item = self.front.data
+        self.front = self.front.next
+        if self.front is None:           # queue became empty
+            self.rear = None
+        return item
+
+    def display(self):
+        t, out = self.front, []
+        while t:
+            out.append(str(t.data)); t = t.next
+        print("  front -&gt; " + " -&gt; ".join(out + ["NULL"]) + "   (rear = " + (str(self.rear.data) if self.rear else "NULL") + ")")
+
+lq = LinkedQueue()
+for x in [5, 15, 25]:
+    lq.enqueue(x)
+lq.display()
+print("dequeue() -&gt;", lq.dequeue())
+lq.enqueue(35)
+lq.display()</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">deque queue      : ['A', 'B', 'C']
+popleft()        : A
+after appendleft : ['Z', 'B', 'C']
+pop() (rear)     : C
+  front -&gt; 5 -&gt; 15 -&gt; 25 -&gt; NULL   (rear = 25)
+dequeue() -&gt; 5
+  front -&gt; 15 -&gt; 25 -&gt; 35 -&gt; NULL   (rear = 35)</pre>
+    <div class="box tip"><span class="box-title">What to notice</span><p>In real Python programs, use <code>collections.deque</code>. The linked queue shows the textbook design: enqueue via <code>rear</code>, dequeue via <code>front</code>, and reset <code>rear</code> to None when the queue empties.</p></div>
+  </div>
+  <div class="tab-pane" id="qu-c5">
+    <p>Round-robin scheduling (the same example as the lab in Section 5), palindrome checking with a deque, and the "hot potato" (Josephus) game.</p>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 5: Applications of queues
+from collections import deque
+
+# (a) Round-robin CPU scheduling with a circular queue (all arrive at time 0)
+def round_robin(bursts, quantum):
+    ready = deque(bursts.keys())
+    remaining = dict(bursts)
+    time, gantt, finish = 0, [], {}
+    while ready:
+        p = ready.popleft()                       # take the process at the front
+        run = min(quantum, remaining[p])
+        gantt.append(f"{p}[{time}-{time + run}]")
+        time += run
+        remaining[p] -= run
+        if remaining[p] &gt; 0:
+            ready.append(p)                       # not finished: back of the queue
+        else:
+            finish[p] = time
+    print("Gantt chart:", " ".join(gantt))
+    for p in bursts:
+        tat = finish[p]                           # turnaround = finish - arrival(0)
+        wt = tat - bursts[p]                      # waiting = turnaround - burst
+        print(f"  {p}: finish={finish[p]:2}  turnaround={tat:2}  waiting={wt:2}")
+    avg_wt = sum(finish[p] - bursts[p] for p in bursts) / len(bursts)
+    print(f"  Average waiting time = {avg_wt:.2f}")
+
+# (b) Palindrome check with a deque: compare both ends
+def is_palindrome(text):
+    d = deque(ch.lower() for ch in text if ch.isalnum())
+    while len(d) &gt; 1:
+        if d.popleft() != d.pop():
+            return False
+    return True
+
+# (c) Hot potato (Josephus problem): pass k times, the holder leaves
+def hot_potato(names, k):
+    q = deque(names)
+    order = []
+    while len(q) &gt; 1:
+        for _ in range(k):
+            q.append(q.popleft())                 # pass the potato
+        order.append(q.popleft())                 # holder is out
+    return order, q[0]
+
+
+round_robin({"P1": 5, "P2": 3, "P3": 8, "P4": 2}, quantum=2)
+for w in ["Madam", "racecar", "Never odd or even", "queue"]:
+    print(f"is_palindrome({w!r}) = {is_palindrome(w)}")
+out, winner = hot_potato(["Asha", "Ravi", "Meena", "John", "Sara"], 3)
+print("Hot potato: eliminated", out, "-&gt; winner", winner)</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Gantt chart: P1[0-2] P2[2-4] P3[4-6] P4[6-8] P1[8-10] P2[10-11] P3[11-13] P1[13-14] P3[14-16] P3[16-18]
+  P1: finish=14  turnaround=14  waiting= 9
+  P2: finish=11  turnaround=11  waiting= 8
+  P3: finish=18  turnaround=18  waiting=10
+  P4: finish= 8  turnaround= 8  waiting= 6
+  Average waiting time = 8.25
+is_palindrome('Madam') = True
+is_palindrome('racecar') = True
+is_palindrome('Never odd or even') = True
+is_palindrome('queue') = False
+Hot potato: eliminated ['John', 'Meena', 'Sara', 'Ravi'] -&gt; winner Asha</pre>
+  </div>
+</section>
+
+<!-- ======================= SECTION 7 ======================= -->
+<section class="sec page" id="qu-s7" data-label="Practice" data-sub="Questions &amp; quiz">
+  <div class="sec-head"><div class="sec-num">7</div><h2>Practice &amp; Assessment</h2></div>
+
+  <h3>A. Conceptual questions</h3>
+  <details><summary>1. Define a queue. How does it differ from a stack?</summary><p>A queue is a linear structure with insertion at the rear and deletion at the front (FIFO). A stack inserts and deletes at the same end, the top (LIFO).</p></details>
+  <details><summary>2. What is false overflow? How does a circular queue solve it?</summary><p>In a simple queue, once rear = MAX − 1 no insertion is possible, even if dequeues have freed cells at the front. A circular queue wraps rear around with (rear + 1) mod MAX, so those cells are reused.</p></details>
+  <details><summary>3. Write the conditions for empty and full in a circular queue.</summary><p>Empty: front = −1. Full: (rear + 1) mod MAX = front.</p></details>
+  <details><summary>4. What is a deque? Explain input-restricted and output-restricted deques.</summary><p>A deque allows insertion and deletion at both ends. Input-restricted: insertion at one end only, deletion at both. Output-restricted: deletion at one end only, insertion at both.</p></details>
+  <details><summary>5. Why is collections.deque preferred over list for queues in Python?</summary><p>deque.popleft() is O(1), while list.pop(0) shifts all remaining elements, which is O(n).</p></details>
+
+  <h3>B. Programming exercises</h3>
+  <ol>
+    <li>Add a <code>size()</code> method to the simple queue of Program 1 using front and rear.</li>
+    <li>Implement a queue using two stacks.</li>
+    <li>Implement a stack using two queues.</li>
+    <li>Reverse the first k elements of a queue using a stack.</li>
+    <li>Using a deque, find the maximum of every window of size k in an array.</li>
+    <li>Simulate a bank with two counters: customers join the shorter queue.</li>
+  </ol>
+
+  <h3>C. Predict the output</h3>
+  <div class="grid2">
+    <div>
+<pre><code>from collections import deque
+q = deque([1, 2, 3])
+q.append(4)
+q.popleft()
+q.append(q.popleft())
+print(list(q))</code></pre>
+      <details><summary>Show answer</summary><p><code>[3, 4, 2]</code><br>1 is dequeued; then 2 is dequeued and immediately enqueued again at the rear.</p></details>
+    </div>
+    <div>
+<pre><code>MAX = 5
+front, rear = 3, 1
+if rear >= front:
+    size = rear - front + 1
+else:
+    size = MAX - front + rear + 1
+print(size)</code></pre>
+      <details><summary>Show answer</summary><p><code>4</code><br>The queue has wrapped: indices 3, 4, 0, 1.</p></details>
+    </div>
+    <div>
+<pre><code>from collections import deque
+d = deque()
+d.append(1); d.appendleft(2)
+d.append(3); d.appendleft(4)
+print(d.pop(), d.popleft(), list(d))</code></pre>
+      <details><summary>Show answer</summary><p><code>3 4 [2, 1]</code><br>The deque is [4, 2, 1, 3]; pop() takes the rear (3), popleft() the front (4).</p></details>
+    </div>
+    <div>
+<pre><code>q = [10, 20, 30]
+q.pop()          # meant to dequeue
+print(q)</code></pre>
+      <details><summary>Show answer</summary><p><code>[10, 20]</code><br><code>pop()</code> removes the <em>last</em> element (stack behaviour). A dequeue should remove 10: <code>pop(0)</code> or, better, <code>deque.popleft()</code>.</p></details>
+    </div>
+  </div>
+
+  <h3>D. Trace-based question</h3>
+  <p>A circular queue has MAX = 5 and is initially empty (front = rear = −1). Trace: enqueue A, B, C, D; dequeue twice; enqueue E, F, G, H. Give front, rear and the array after each step.</p>
+  <details><summary>Show solution</summary>
+    <div class="tbl-wrap"><table>
+      <tr><th>Operation</th><th>front</th><th>rear</th><th>Array [0..4]</th><th>Note</th></tr>
+      <tr><td>enqueue A</td><td>0</td><td>0</td><td>A _ _ _ _</td><td>first element: front ← 0</td></tr>
+      <tr><td>enqueue B, C, D</td><td>0</td><td>3</td><td>A B C D _</td><td></td></tr>
+      <tr><td>dequeue → A</td><td>1</td><td>3</td><td>_ B C D _</td><td></td></tr>
+      <tr><td>dequeue → B</td><td>2</td><td>3</td><td>_ _ C D _</td><td></td></tr>
+      <tr><td>enqueue E</td><td>2</td><td>4</td><td>_ _ C D E</td><td></td></tr>
+      <tr><td>enqueue F</td><td>2</td><td>0</td><td>F _ C D E</td><td>(4 + 1) mod 5 = 0: wrap</td></tr>
+      <tr><td>enqueue G</td><td>2</td><td>1</td><td>F G C D E</td><td></td></tr>
+      <tr><td>enqueue H</td><td>2</td><td>1</td><td>F G C D E</td><td>(1 + 1) mod 5 = 2 = front → OVERFLOW</td></tr>
+    </table></div>
+    <p>Queue order (front → rear): C, D, E, F, G.</p>
+  </details>
+
+  <h3>E. Diagram identification</h3>
+  <p><strong>Q1.</strong> Is this circular queue full? How many elements does it hold, and which will be dequeued first?</p>
+  <div class="fig" style="max-width:420px"><svg class="qfig" data-k="cq" data-v="60,70,,40,50,55" data-f="3" data-r="1"></svg></div>
+  <details><summary>Show answer</summary><p><strong>Not full</strong>: (rear + 1) mod 6 = 2 ≠ front (3), so index 2 is still free. Size = MAX − front + rear + 1 = 6 − 3 + 1 + 1 = <strong>5</strong>, in queue order 40, 50, 55, 60, 70. The element at front, <strong>40</strong>, will be dequeued first.</p></details>
+
+  <p style="margin-top:16px"><strong>Q2.</strong> Which operation changed the deque on the left into the one on the right?</p>
+  <div class="fig-row"><div><div class="fig"><svg class="qfig" data-k="dq" data-v="15,25,35,,," data-f="0" data-r="2"></svg></div></div><div><div class="fig"><svg class="qfig" data-k="dq" data-v="15,25,35,,,5" data-f="5" data-r="2" data-hl="5:new"></svg></div></div></div>
+  <details><summary>Show answer</summary><p><strong>insert_front(5)</strong>: front moved from 0 to (0 − 1 + 6) mod 6 = 5.</p></details>
+
+  <h3>F. Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="btn acc" type="button" data-go="qu-quiz">Go to the final quiz →</button></p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="qu-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="qu-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: the clinic token system</h2></div></div>
+  <p>At a busy clinic, patients take a token at the reception, and the doctor calls them in token order. The reception software keeps the waiting patients in a queue.</p>
+  <pre id="qu-apply-code"><code>from collections import deque
+opd = deque()
+for p in ["Asha", "Ravi", "Meena"]:
+    opd.append(p)            # patients take tokens
+print(opd.popleft())         # the doctor calls the next patient
+opd.append("Imran")          # a new patient takes a token
+print(list(opd))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">Asha
+['Ravi', 'Meena', 'Imran']</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A queue is <strong>fair</strong>: whoever comes first is served first. Insert at the <strong>rear</strong>, delete at the <strong>front</strong>, and both take <strong>O(1)</strong> time. A circular queue reuses freed cells, and a deque works at both ends.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>FIFO</h4><p>First In, First Out: enqueue at the rear, dequeue at the front.</p></div>
+    <div class="mini"><h4>False overflow</h4><p>A simple queue is "full" when rear = MAX − 1, even if cells at the front are free.</p></div>
+    <div class="mini"><h4>Circular queue</h4><p>rear ← (rear + 1) mod MAX. Full when (rear + 1) mod MAX = front.</p></div>
+    <div class="mini"><h4>In Python</h4><p>Use collections.deque: append and popleft are O(1). list.pop(0) is O(n).</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Queues · Next topic: Infix, Prefix &amp; Postfix Expressions</div>

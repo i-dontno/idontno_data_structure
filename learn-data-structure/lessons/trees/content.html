@@ -1,0 +1,196 @@
+<!-- TREES: lesson content. Built into trees.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="tr-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>Trees: data that branches</h1>
+  <p>Data Structures with Python &middot; Module III. Click, step through and break the trees below. Then test yourself with the final quiz.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="tr-s1"><span class="ov-n">1</span><b>Meet the Tree Data Structure</b><small>A tree is a non-linear structure of nodes joined by edges, with…</small></button>
+    <button class="ov" data-go="tr-s2"><span class="ov-n">2</span><b>Kinds of binary trees</b><small>A binary tree allows every node at most 2 children (left and right).</small></button>
+    <button class="ov" data-go="tr-s3"><span class="ov-n">3</span><b>Tree traversal, step by step</b><small>Traversal = visiting every node exactly once.</small></button>
+    <button class="ov" data-go="tr-s4"><span class="ov-n">4</span><b>Binary Search Tree lab</b><small>BST rule: for every node, all keys in its left subtree are smaller…</small></button>
+    <button class="ov" data-go="tr-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="tr-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>The folders on your phone</h2></div></div>
+  <p>Open the Files app on a phone. Inside <strong>Internal storage</strong> there are folders, and inside those folders there are more folders.</p>
+  <pre id="tr-warm-fig"><code>Internal storage
+├── DCIM
+├── Downloads
+└── WhatsApp
+    └── Media
+        ├── Images
+        └── Video</code></pre>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="tr-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. MEET THE TREE DATA STRUCTURE ======================= -->
+<section class="sec page" id="tr-s1" data-label="Terms" data-sub="Meet the Tree Data Structure">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>Meet the Tree Data Structure</h2></div></div>
+  
+  <p class="sub">A tree is a non-linear structure of nodes joined by edges, with exactly one path between any two nodes. Click any node to inspect it.</p>
+  <div class="a-grid">
+    <div class="a-card"><svg class="t" id="lab"></svg>
+      <div class="legend">Yellow = selected &middot; green = ancestors &middot; blue = descendants &middot; red dashed = siblings</div></div>
+    <div class="a-card info" id="labinfo"></div>
+  </div>
+  <div class="a-stats" id="labstats"></div>
+  <ul class="n">
+    <li><b>Edges:</b> a tree with N nodes always has N &minus; 1 edges.</li>
+    <li><b>Level / depth</b> of a node = number of edges from the root (root is level 0). <b>Height</b> of the tree = depth of its deepest node.</li>
+    <li><b>Degree</b> of a node = number of children. Degree of the tree = largest node degree. Leaf degree = 0.</li>
+    <li><b>Ancestors</b> of a node are every node on the path up to the root (its parent, grandparent, ...). <b>Subtree</b> = a node plus all its descendants.</li>
+    <li><b>Where trees appear:</b> file systems, the HTML DOM, organisation charts, database indexes.</li>
+  </ul>
+  <details><summary>Python: a node of a general tree</summary>
+<pre>class Node:
+    def __init__(self, x):
+        self.data = x
+        self.children = []   # any number of children</pre></details>
+  <div class="t-act" data-act="terms"></div>
+</section>
+
+<!-- ======================= 2. KINDS OF BINARY TREES ======================= -->
+<section class="sec page" id="tr-s2" data-label="Tree types" data-sub="Kinds of binary trees">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Kinds of binary trees</h2></div></div>
+  
+  <p class="sub">A binary tree allows every node at most 2 children (left and right). Pick a type to see it and its rules.</p>
+  <div class="row" id="tabs"></div>
+  <div class="a-grid">
+    <div class="a-card"><svg class="t" id="typesvg"></svg></div>
+    <div class="a-card info" id="typeinfo"></div>
+  </div>
+  <div class="a-card" style="margin-top:16px">
+    <b>Formula playground: perfect tree of height h</b>
+    <div class="row"><input type="range" id="hs" min="0" max="6" value="2"><span class="chip" id="hv"></span></div>
+    <div class="a-msg" id="hout"></div>
+  </div>
+  <p class="legend"><b>Note:</b> perfect &#8658; complete &#8658; (not necessarily full). A complete tree fills levels top to bottom, left to right. All leaves on one level describes a <i>perfect</i> tree, not a complete one.</p>
+  <div class="t-act" data-act="kinds"></div>
+</section>
+
+<!-- ======================= 3. TREE TRAVERSAL, STEP BY STEP ======================= -->
+<section class="sec page" id="tr-s3" data-label="Traversals" data-sub="Tree traversal, step by step">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Tree traversal, step by step</h2></div></div>
+  
+  <p class="sub">Traversal = visiting every node exactly once. DFS goes deep first (pre, in, post). BFS goes level by level.</p>
+  <div class="row" id="tmodes"></div>
+  <div class="a-grid">
+    <div class="a-card"><svg class="t" id="trav"></svg>
+      <div class="row"><button class="b pri" id="tstep">Step</button><button class="b" id="tplay">Play</button><button class="b" id="treset">Reset</button></div>
+      <div class="a-msg" id="tmsg"></div>
+      <div class="a-stats" id="tout"></div></div>
+    <div class="a-card info"><div id="tdesc"></div><pre id="tcode"></pre></div>
+  </div>
+  <table><tr><th>Traversal</th><th>Order</th><th>Typical use</th></tr>
+  <tr><td>Preorder</td><td>Root, Left, Right</td><td>Copy a tree, prefix expression</td></tr>
+  <tr><td>Inorder</td><td>Left, Root, Right</td><td>BST keys in sorted order, infix expression</td></tr>
+  <tr><td>Postorder</td><td>Left, Right, Root</td><td>Delete a tree, postfix expression, evaluate an expression tree</td></tr>
+  <tr><td>Level order</td><td>Level by level (queue)</td><td>Shortest path in a tree, printing by level</td></tr></table>
+  <div class="t-act" data-act="trav"></div>
+</section>
+
+<!-- ======================= 4. BINARY SEARCH TREE LAB ======================= -->
+<section class="sec page" id="tr-s4" data-label="BST lab" data-sub="Binary Search Tree lab">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Binary Search Tree lab</h2></div></div>
+  
+  <p class="sub">BST rule: for <b>every</b> node, all keys in its left subtree are smaller and all keys in its right subtree are larger (not just its direct children).</p>
+  <div class="a-card"><svg class="t" id="bst"></svg>
+    <div class="row"><input type="number" id="bv" placeholder="number">
+      <button class="b pri" id="bins">Insert</button><button class="b" id="bsea">Search</button><button class="b" id="bino">Inorder</button></div>
+    <div class="row"><button class="b" id="bpre">Load class example</button><button class="b" id="bskew">Insert 1 to 6 in order</button><button class="b" id="bclr">Clear</button></div>
+    <div class="a-msg" id="bmsg"></div><div class="a-stats" id="bstat"></div></div>
+  <table><tr><th>Operation</th><th>Balanced / average</th><th>Skewed (worst)</th></tr>
+  <tr><td>Search</td><td>O(log n)</td><td>O(n)</td></tr><tr><td>Insert</td><td>O(log n)</td><td>O(n)</td></tr><tr><td>Inorder traversal</td><td>O(n)</td><td>O(n)</td></tr></table>
+  <ul class="n">
+    <li><b>Skewed tree:</b> sorted input makes the tree a linked list, so search drops to O(n). Try the button above.</li>
+    <li><b>Balanced BST:</b> height difference of left and right subtrees is 0, 1 or &minus;1 at <b>every</b> node. Fixed by rotations: LL, RR, LR, RL.</li>
+    <li><b>Self-balancing BSTs:</b> AVL, Red-Black, Splay. (B and B+ trees are balanced search trees but are multiway, not binary.)</li>
+    <li><b>Basic operations:</b> create, insert, search, delete, traversal.</li>
+  </ul>
+  <details><summary>Python: BST insert and search</summary>
+<pre id="bcode">class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+    if key &lt; root.data:
+        root.left = insert(root.left, key)
+    elif key &gt; root.data:
+        root.right = insert(root.right, key)
+    return root
+
+def search(root, key):
+    if root is None or root.data == key:
+        return root
+    if key &lt; root.data:
+        return search(root.left, key)
+    return search(root.right, key)</pre>
+  <div class="row"><button class="b" id="copy">Copy code</button></div></details>
+  <div class="t-act" data-act="bst"></div>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="tr-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="tr-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: the college library catalogue</h2></div></div>
+  <p>The college library gives every book an accession number. The librarian’s program keeps the numbers in a binary search tree, so that any book can be found quickly and a sorted list can be printed for the stock register.</p>
+  <pre id="tr-apply-code"><code>class Node:
+    def __init__(self, key): self.key, self.left, self.right = key, None, None
+
+def insert(root, key):
+    if root is None: return Node(key)
+    if key &lt; root.key: root.left = insert(root.left, key)
+    else: root.right = insert(root.right, key)
+    return root
+
+def inorder(root):
+    return inorder(root.left) + [root.key] + inorder(root.right) if root else []
+
+root = None
+for book in [512, 305, 720, 150, 410, 860]:
+    root = insert(root, book)
+print(inorder(root))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">[150, 305, 410, 512, 720, 860]</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A tree stores data that <strong>branches</strong>, with exactly one path from the root to every node. A <strong>binary search tree</strong> keeps smaller keys on the left and larger keys on the right, so a search throws away half the tree at each step, as long as the tree stays <strong>balanced</strong>.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Words</h4><p>Root, parent, child, leaf, level, height, degree. N nodes always have N − 1 edges.</p></div>
+    <div class="mini"><h4>Binary tree types</h4><p>Full: 0 or 2 children. Complete: filled level by level, left to right. Perfect: full and every leaf on one level.</p></div>
+    <div class="mini"><h4>Traversals</h4><p>Preorder: root first. Inorder: root in the middle. Postorder: root last. Level order: level by level, with a queue.</p></div>
+    <div class="mini"><h4>BST</h4><p>Search and insert are O(log n) when balanced, O(n) when skewed. Inorder prints the keys in sorted order.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · Trees</div>

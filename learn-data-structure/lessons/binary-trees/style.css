@@ -1,0 +1,43 @@
+/* ==========================================================================
+   BINARY TREES: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   Converted from the original article page: its colour names (--a-*) map to theme roles.
+   ========================================================================== */
+#dsa-bt{--a-ink:var(--theme-ink);--a-moss:var(--theme-dark);--a-navy:var(--theme-dark);--a-leaf:var(--theme-dark);--a-teal:var(--theme-dark);--a-blue:var(--theme-dark);--a-ember:var(--theme-dark);--a-paper:var(--theme-surface);--a-sand:var(--theme-surface);--a-sun:var(--theme-accent);--a-gold:var(--theme-accent);--a-sky:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));--a-mint:var(--theme-ok-bg);--a-line:var(--theme-line);--a-rose:var(--theme-bad);--a-coral:var(--theme-bad);--a-ok:var(--theme-ok);--a-amb:var(--theme-accent-soft);--a-red:var(--theme-bad-bg);--a-cream:var(--theme-accent-soft)}
+#dsa-bt.dsa .b{font:inherit;font-size:14px;border:1.5px solid var(--a-blue);background:var(--theme-surface);color:var(--a-navy);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-bt.dsa .b:hover{background:var(--a-sky)}
+#dsa-bt.dsa .b.on{background:var(--a-blue);color:var(--theme-on-dark)}
+#dsa-bt.dsa .b.pri{background:var(--a-navy);color:var(--theme-on-dark);border-color:var(--a-navy)}
+#dsa-bt.dsa .b:focus-visible,#dsa-bt.dsa input:focus-visible{outline:3px solid var(--a-sun)}
+#dsa-bt.dsa .a-card{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:14px;padding:14px}
+#dsa-bt.dsa svg.t{width:100%;height:auto;max-height:340px;display:block}
+#dsa-bt.dsa .nd circle{fill:var(--theme-surface);stroke:var(--a-blue);stroke-width:2.2}
+#dsa-bt.dsa .nd{cursor:pointer}
+#dsa-bt.dsa .nd text{font:600 13px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink);pointer-events:none}
+#dsa-bt.dsa .gh circle{fill:none;stroke:var(--theme-muted);stroke-dasharray:4 3}
+#dsa-bt.dsa .gh text{fill:var(--theme-muted);font-size:18px}
+#dsa-bt.dsa .edge{stroke:var(--theme-muted);stroke-width:2}
+#dsa-bt.dsa .a-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+#dsa-bt.dsa .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:720px){
+  #dsa-bt.dsa .a-grid,#dsa-bt.dsa .two{grid-template-columns:1fr}
+}
+#dsa-bt.dsa .info div{padding:4px 0;border-bottom:1px dashed var(--a-line);font-size:15px}
+#dsa-bt.dsa .badge{display:inline-block;font:600 12px var(--font-code);padding:1px 9px;border-radius:99px;margin-right:6px;color:var(--theme-on-dark)}
+#dsa-bt.dsa .badge.y{background:var(--a-ok)}
+#dsa-bt.dsa .badge.n{background:var(--a-rose)}
+#dsa-bt.dsa .chip{display:inline-block;background:var(--theme-surface);border:1px solid var(--a-line);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font:600 13px var(--font-code)}
+#dsa-bt.dsa .legend{font-size:13px;color:var(--theme-muted);margin-top:6px}
+#dsa-bt.dsa ul.n{margin:14px 0 0;padding-left:20px}
+#dsa-bt.dsa ul.n li{margin:4px 0}
+#dsa-bt.dsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#dsa-bt.dsa input[type=number]{font:inherit;width:110px;padding:6px 10px;border:1.5px solid var(--a-blue);border-radius:10px}
+#dsa-bt.dsa .res{background:var(--a-navy);color:var(--theme-on-dark);border-radius:12px;padding:12px 16px;margin-top:10px}
+#dsa-bt.dsa .res b{color:var(--a-sun)}
+#dsa-bt.dsa .res div{padding:3px 0}
+#dsa-bt.dsa .a-msg{min-height:26px;font-weight:600;color:var(--a-navy)}
+#dsa-bt.dsa .bad{color:var(--a-rose)}
+#dsa-bt.dsa .wrap{overflow-x:auto}
+#dsa-bt.dsa .stp{padding:8px 14px;border-left:4px solid var(--a-blue);background:var(--theme-surface);margin:6px 0;border-radius:0 10px 10px 0}
+#dsa-bt.dsa .stp.last{border-color:var(--a-ok);background:var(--theme-on-dark)}
+#dsa-bt.dsa .stp .m{display:block;text-align:center;font:600 15px var(--font-code);margin:5px 0;color:var(--a-navy);overflow-x:auto}
+#dsa-bt.dsa .stp small{color:var(--theme-muted)}

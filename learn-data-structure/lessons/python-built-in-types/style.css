@@ -1,0 +1,71 @@
+/* ==========================================================================
+   PYTHON BUILT-IN TYPES: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   ========================================================================== */
+#dsa-py .hero-chain{display:flex;align-items:center;gap:8px;margin-top:22px;flex-wrap:wrap;font-family:var(--font-code)}
+#dsa-py .hc-head{background:var(--theme-veil);border:1px solid var(--theme-dark-3);border-radius:7px;padding:6px 10px;color:var(--theme-accent);font-size:.85em}
+#dsa-py .hc-ar{color:var(--code-comment)}
+#dsa-py .hc-n{display:inline-flex;border:2px solid var(--theme-dark-3);border-radius:8px;overflow:hidden}
+#dsa-py .hc-n b{padding:9px 14px;color:var(--theme-on-dark);font-weight:500}
+#dsa-py .hc-n i{padding:9px 10px;border-left:2px solid var(--theme-dark-3);color:var(--theme-accent);font-style:normal}
+#dsa-py .hc-n.hot{border-color:var(--accent);background:var(--accent)}
+#dsa-py .hc-n.hot b,#dsa-py .hc-n.hot i{border-color:var(--theme-accent-edge);color:var(--theme-on-accent)}
+#dsa-py .hc-null{color:var(--code-comment);font-size:.85em}
+#dsa-py .lfig svg{display:block;width:100%;height:auto}
+#dsa-py .lfig{background:var(--soft);border-radius:12px;padding:6px 8px;margin:10px 0 4px;overflow-x:auto;min-height:60px}
+#dsa-py .fig-row{display:grid;grid-template-columns:1fr;gap:2px}
+#dsa-py .fig-lbl{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-top:8px}
+#dsa-py .op{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 10px;margin:16px 0;background:var(--card)}
+#dsa-py .op h4{margin:0 0 6px;font-size:1.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsa-py .op h4 .bx{font-family:var(--font-code);font-size:.7em;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal)}
+#dsa-py .op p{font-size:.95em}
+#dsa-py .op-grp{font-size:.8em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin:26px 0 0}
+#dsa-py .ll-stage{background:var(--soft);border-radius:12px;padding:6px;overflow-x:auto}
+#dsa-py .ll-stage svg{display:block;width:100%;min-width:600px;height:auto}
+#dsa-py .memlab svg{display:block;width:100%;min-width:640px;height:auto}
+#dsa-py .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+#dsa-py .seg button{font-family:var(--font-body);font-weight:700;font-size:.88em;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+#dsa-py .seg button+button{border-left:1.5px solid var(--ink)}
+#dsa-py .seg button.on{background:var(--ink);color:var(--theme-on-dark)}
+#dsa-py .btn-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+#dsa-py .btn.sm{padding:7px 12px;font-size:.85em}
+#dsa-py .chk{display:inline-flex;align-items:center;gap:6px;font-size:.85em;font-weight:700;color:var(--ink2)}
+#dsa-py .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78em;color:var(--ink2);margin-top:8px}
+#dsa-py .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+#dsa-py .ntable td,#dsa-py .ntable th{font-family:var(--font-code);font-size:.85em;padding:6px 10px}
+#dsa-py .ntable tr.on td{background:var(--theme-accent-soft) !important}
+#dsa-py .struct{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+#dsa-py .struct pre{font-size:.76em;margin:6px 0 0}
+#dsa-py .algo-note{font-size:.85em;color:var(--ink2);margin:-4px 0 10px}
+@media (max-width:720px){
+  #dsa-py .fig-row,#dsa-py .struct{grid-template-columns:1fr}
+  #dsa-py .lfig svg{min-width:480px}
+  #dsa-py .seg button{padding:7px 10px;font-size:.82em}
+}
+#dsa-py .hero-types{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-family:var(--font-code)}
+#dsa-py .hero-types span{border:2px solid var(--theme-dark-3);border-radius:8px;padding:7px 12px;color:var(--theme-on-dark);font-size:.88em}
+#dsa-py .hero-types span small{display:block;font-size:.7em;color:var(--code-comment)}
+#dsa-py .hero-types span.hot{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-py .hero-types span.hot small{color:var(--theme-on-accent)}
+#dsa-py .op h4 code{background:none;padding:0;color:var(--ink);font-size:1em}
+#dsa-py .op h4 .bx.slow{background:var(--theme-accent-soft);color:var(--theme-ink)}
+#dsa-py .typ-grp{font-size:.8em;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);margin:26px 0 0}
+#dsa-py .res{background:var(--soft);border-radius:10px;padding:12px 16px;font-family:var(--font-code);font-size:.85em;margin-top:12px;line-height:1.9;overflow-x:auto}
+#dsa-py .res b{color:var(--ink)}
+#dsa-py .res .good{color:var(--teal)}
+#dsa-py .res .badc{color:var(--red)}
+#dsa-py .pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+#dsa-py input.wide{width:min(100%,360px)}
+#dsa-py select.wide{width:min(100%,260px)}
+#dsa-py .wrongright{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0}
+#dsa-py .wrongright>*{min-width:0}
+#dsa-py .wrongright h4{margin:0 0 4px;font-size:.85em;text-transform:uppercase;letter-spacing:.06em}
+#dsa-py .wrongright .w h4{color:var(--red)}
+#dsa-py .wrongright .r h4{color:var(--teal)}
+#dsa-py .tbl-wrap table.cmp td:first-child{font-family:var(--font-code);font-weight:600;color:var(--ink)}
+#dsa-py .tbl-wrap table.cmp td{font-size:.95em}
+#dsa-py .qa-item{margin:10px 0}
+#dsa-py .exer{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 8px;margin:16px 0;background:var(--theme-surface)}
+#dsa-py .exer h4{margin:0 0 6px}
+@media (max-width:720px){
+  #dsa-py .wrongright{grid-template-columns:1fr}
+}

@@ -1,0 +1,1283 @@
+<!-- EXPRESSION TREES AND HUFFMAN CODING: lesson content. Built into expression-trees-huffman.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<section class="page" id="et-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Unit: Binary Tree Applications</span>
+  <h1>Expression Trees &amp; Huffman Coding in Data Structures</h1>
+  <p>Two classic applications of binary trees, explained from scratch with Python. Part 1 shows how an arithmetic expression becomes a tree you can traverse and evaluate. Part 2 shows how the greedy Huffman algorithm builds a tree that compresses text without losing a single character. Includes two live labs, dry runs, tested code and practice problems.</p>
+  <div class="hero-types" aria-hidden="true">
+    <span>(A+B)*(C−D)<small>infix</small></span><span>* + A B − C D<small>prefix</small></span><span class="hot">A B + C D − *<small>postfix</small></span>
+    <span>A:5 → 11<small>Huffman</small></span><span>B:3 → 01<small>code</small></span><span>13 → 29 bits<small>vs 104</small></span>
+  </div>
+</header>
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <p class="algo-note" style="margin:0 0 8px"><strong>Part 1: Expression trees</strong></p>
+  <div class="ov-grid">
+    <button class="ov" data-go="et-s1"><span class="ov-n">1</span><b>Introduction &amp; structure</b><small>What an expression tree is, parts of the tree</small></button>
+    <button class="ov" data-go="et-s2"><span class="ov-n">2</span><b>Notations</b><small>Infix, prefix, postfix, comparison</small></button>
+    <button class="ov" data-go="et-s3"><span class="ov-n">3</span><b>Construction</b><small>From postfix, prefix and infix, with stack dry runs</small></button>
+    <button class="ov" data-go="et-s4"><span class="ov-n">4</span><b>Traversal &amp; evaluation</b><small>Inorder, preorder, postorder, (5+3)*(10−2)</small></button>
+    <button class="ov" data-go="et-s5"><span class="ov-n">5</span><b>Python implementation</b><small>Node class, builders, traversals, evaluator, errors, lab</small></button>
+    <button class="ov" data-go="et-s6"><span class="ov-n">6</span><b>Applications &amp; complexity</b><small>Compilers, calculators, symbolic maths, O(n)</small></button>
+  </div>
+  <p class="algo-note" style="margin:18px 0 8px"><strong>Part 2: Huffman coding</strong></p>
+  <div class="ov-grid">
+    <button class="ov" data-go="et-s7"><span class="ov-n">7</span><b>Introduction &amp; concepts</b><small>Lossless compression, prefix-free codes, greedy</small></button>
+    <button class="ov" data-go="et-s8"><span class="ov-n">8</span><b>How it works</b><small>Step-by-step tree construction for AAAAABBBCCDDE</small></button>
+    <button class="ov" data-go="et-s9"><span class="ov-n">9</span><b>Codes, encoding, decoding</b><small>Code table, bit string, decoding walk-through</small></button>
+    <button class="ov" data-go="et-s10"><span class="ov-n">10</span><b>Python implementation</b><small>heapq, full program, edge cases, lab</small></button>
+    <button class="ov" data-go="et-s11"><span class="ov-n">11</span><b>Greedy, uses &amp; complexity</b><small>Why it is optimal, applications, pros and cons</small></button>
+  </div>
+  <p class="algo-note" style="margin:18px 0 8px"><strong>Part 3: Compare and practise</strong></p>
+  <div class="ov-grid">
+    <button class="ov" data-go="et-s12"><span class="ov-n">12</span><b>Compare, mistakes, interview</b><small>Two trees side by side, 9 mistakes, 15 questions</small></button>
+    <button class="ov" data-go="et-s13"><span class="ov-n">13</span><b>Practice &amp; wrap-up</b><small>10 problems, FAQ, takeaways</small></button>
+    <button class="ov" data-go="et-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="et-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Short codes for a slow connection</h2></div></div>
+  <p>Meera’s grandparents live in a village with a very slow internet connection, and every character she sends costs time. Meera and her grandmother agree to replace some words with short codes. Their messages are mostly about <strong>“ok”</strong>, <strong>“food”</strong> and <strong>“medicine”</strong>; words like <strong>“anniversary”</strong> appear once a year.</p>
+  <div class="grid2">
+    <div class="mini"><h4>📱 Every day</h4><p>“ok”, “food”, “medicine”, “sleep”</p></div>
+    <div class="mini"><h4>🗓️ Once in a while</h4><p>“anniversary”, “passport”, “electricity bill”</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="et-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+<section class="sec page" id="et-s1" data-label="Introduction &amp; structure" data-sub="Part 1 · What is an expression tree?"><span class="part">PART 1 · EXPRESSION TREES</span><div class="sec-head"><div class="sec-num">1</div><h2>Introduction to Expression Trees</h2></div><div class="box def"><span class="box-title">Definition</span><p>An <strong>expression tree</strong> is a <strong>binary tree</strong> that represents a mathematical expression. Every <strong>leaf</strong> holds an <strong>operand</strong> (a number or variable) and every <strong>internal node</strong> holds an <strong>operator</strong>. The tree's shape shows exactly which operation happens first, so no parentheses are needed.</p></div><h3>Operands and operators</h3><div class="grid2"><div class="mini pro"><h4>Operands</h4><p>The values being worked on: <code>5</code>, <code>3.14</code>, <code>A</code>, <code>x</code>. They are stored in <strong>leaf nodes</strong>.</p></div><div class="mini pro"><h4>Operators</h4><p>The actions: <code>+ - * / ^</code>. They are stored in <strong>internal nodes</strong>, each with a left and a right child.</p></div></div><h3>A first diagram</h3><p>The expression <code>(A + B) * (C - D)</code> as a tree. Yellow nodes are operators and green nodes are operands.</p><div class="diagram"><svg viewBox="0 0 326 216" width="326" role="img"><line x1="140.0" y1="38" x2="72.0" y2="76" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="140.0" y1="38" x2="208.0" y2="76" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="72.0" y1="100" x2="38.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="72.0" y1="100" x2="106.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="208.0" y1="100" x2="174.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="208.0" y1="100" x2="242.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="114.0" y="13" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="140.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><rect x="46.0" y="75" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="72.0" y="92" text-anchor="middle" font-size="13" font-weight="600">+</text><rect x="12.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="38.0" y="154" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="80.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="106.0" y="154" text-anchor="middle" font-size="13" font-weight="600">B</text><rect x="182.0" y="75" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="208.0" y="92" text-anchor="middle" font-size="13" font-weight="600">-</text><rect x="148.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="174.0" y="154" text-anchor="middle" font-size="13" font-weight="600">C</text><rect x="216.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="242.0" y="154" text-anchor="middle" font-size="13" font-weight="600">D</text></svg><div class="cap">Expression tree for (A + B) * (C - D). The parentheses are not stored: the tree shape replaces them.</div></div><h3>Why use expression trees?</h3><ul><li><strong>No ambiguity:</strong> the structure fixes the order of evaluation.</li><li><strong>Easy evaluation:</strong> a simple recursive postorder walk computes the value.</li><li><strong>Easy conversion:</strong> the three traversals give infix, prefix and postfix forms.</li><li><strong>Transformable:</strong> compilers can simplify or optimise a tree before generating code.</li></ul><h3>Relationship with binary trees</h3><p>An expression tree is a special <strong>full binary tree</strong>: every node has either <strong>0 children</strong> (operand) or <strong>exactly 2 children</strong> (binary operator). It uses the same <code>Node</code> structure (value, left, right) as any binary tree, and the same traversals.</p><h3>Structure of an expression tree</h3><div class="diagram"><svg viewBox="0 0 326 216" width="326" role="img"><line x1="140.0" y1="38" x2="72.0" y2="76" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="140.0" y1="38" x2="208.0" y2="76" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="72.0" y1="100" x2="38.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="72.0" y1="100" x2="106.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="208.0" y1="100" x2="174.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="208.0" y1="100" x2="242.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="114.0" y="13" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-dark);stroke:var(--theme-dark)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="140.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><text x="171.0" y="30" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">root</text><rect x="46.0" y="75" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="72.0" y="92" text-anchor="middle" font-size="13" font-weight="600">+</text><text x="103.0" y="92" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">internal</text><rect x="12.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="38.0" y="154" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="80.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="106.0" y="154" text-anchor="middle" font-size="13" font-weight="600">B</text><rect x="182.0" y="75" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="208.0" y="92" text-anchor="middle" font-size="13" font-weight="600">-</text><text x="239.0" y="92" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">internal</text><rect x="148.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="174.0" y="154" text-anchor="middle" font-size="13" font-weight="600">C</text><rect x="216.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="242.0" y="154" text-anchor="middle" font-size="13" font-weight="600">D</text><text x="273.0" y="154" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">leaf</text></svg><div class="cap">Labelled tree for (A + B) * (C - D): the root is the operator that runs last; leaves are operands.</div></div><div class="tbl-wrap"><table class=""><thead><tr><th>Component</th><th>In (A + B) * (C − D)</th><th>Role</th></tr></thead><tbody><tr><td>Root node</td><td><code>*</code></td><td>The operator evaluated <strong>last</strong>; it represents the whole expression.</td></tr><tr><td>Internal nodes</td><td><code>+</code>, <code>-</code></td><td>Operators with two children; each is the root of a sub-expression.</td></tr><tr><td>Leaf nodes</td><td><code>A, B, C, D</code></td><td>Operands; they have no children and are evaluated first.</td></tr><tr><td>Left child</td><td><code>+</code> (of <code>*</code>), <code>A</code> (of <code>+</code>) ...</td><td>The <strong>first</strong> operand of the operator.</td></tr><tr><td>Right child</td><td><code>-</code> (of <code>*</code>), <code>B</code> (of <code>+</code>) ...</td><td>The <strong>second</strong> operand. Order matters for <code>-</code> and <code>/</code>.</td></tr></tbody></table></div><div class="box tip"><span class="box-title">Reading a tree</span><p>Work from the bottom: the deepest operators run first. In this tree <code>A + B</code> and <code>C - D</code> are computed first, and their results are multiplied last.</p></div><h3>Real-world applications</h3><ul><li>Compilers and interpreters (parsing code into an abstract syntax tree)</li><li>Scientific calculators and spreadsheet formulas</li><li>Database query processing (query plans are trees)</li><li>Computer algebra systems (simplifying and differentiating formulas)</li></ul></section><section class="sec page" id="et-s2" data-label="Notations" data-sub="Infix, prefix and postfix"><div class="sec-head"><div class="sec-num">2</div><h2>Types of Expression Notations</h2></div><p>The same expression can be written in three ways. They differ only in <strong>where the operator is placed</strong>.</p><h3>A. Infix notation</h3><p>The operator is <strong>between</strong> its operands: <code>A + B</code>. This is the everyday way we write maths. It needs <strong>precedence</strong> and <strong>associativity</strong> rules, plus parentheses.</p><div class="tbl-wrap"><table class=""><thead><tr><th>Operator</th><th>Precedence</th><th>Associativity</th></tr></thead><tbody><tr><td><code>^</code></td><td>Highest (3)</td><td>Right to left: <code>2^3^2 = 2^(3^2) = 512</code></td></tr><tr><td><code>*</code>, <code>/</code></td><td>Middle (2)</td><td>Left to right: <code>8/4/2 = (8/4)/2 = 1</code></td></tr><tr><td><code>+</code>, <code>-</code></td><td>Lowest (1)</td><td>Left to right: <code>10-4-3 = (10-4)-3 = 3</code></td></tr></tbody></table></div><h3>B. Prefix notation (Polish notation)</h3><p>The operator comes <strong>before</strong> its operands: <code>+ A B</code>. No parentheses are needed. Evaluate by scanning <em>right to left</em>.</p><h3>C. Postfix notation (Reverse Polish notation)</h3><p>The operator comes <strong>after</strong> its operands: <code>A B +</code>. No parentheses needed. Evaluate by scanning <em>left to right</em> with a stack. Many calculators use it.</p><h3>The same expression in all three</h3><p>Using the tree of <code>(A + B) * (C - D)</code>:</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+print(&quot;infix  :&quot;, inorder(tree))
+print(&quot;prefix :&quot;, &quot; &quot;.join(preorder(tree)))
+print(&quot;postfix:&quot;, &quot; &quot;.join(postorder(tree)))</code></pre></div><div class="out-label">Output</div><pre class="out">infix  : ((A + B) * (C - D))
+prefix : * + A B - C D
+postfix: A B + C D - *</pre><div class="tbl-wrap"><table class=""><thead><tr><th>Notation</th><th>Operator position</th><th>Example</th><th>Parentheses?</th><th>Evaluate with</th><th>Traversal that produces it</th></tr></thead><tbody><tr><td>Infix</td><td>Between operands</td><td><code>(A + B) * (C - D)</code></td><td>Yes</td><td>Precedence rules</td><td>Inorder</td></tr><tr><td>Prefix</td><td>Before operands</td><td><code>* + A B - C D</code></td><td>No</td><td>Stack, right to left</td><td>Preorder</td></tr><tr><td>Postfix</td><td>After operands</td><td><code>A B + C D - *</code></td><td>No</td><td>Stack, left to right</td><td>Postorder</td></tr></tbody></table></div><p>More examples:</p><div class="tbl-wrap"><table class=""><thead><tr><th>Infix</th><th>Prefix</th><th>Postfix</th></tr></thead><tbody><tr><td><code>A + B * C</code></td><td><code>+ A * B C</code></td><td><code>A B C * +</code></td></tr><tr><td><code>(A + B) * C</code></td><td><code>* + A B C</code></td><td><code>A B + C *</code></td></tr><tr><td><code>A - B - C</code></td><td><code>- - A B C</code></td><td><code>A B - C -</code></td></tr><tr><td><code>A ^ B ^ C</code></td><td><code>^ A ^ B C</code></td><td><code>A B C ^ ^</code></td></tr></tbody></table></div><div class="box warn"><span class="box-title">Identify the notation</span><p>Look at the first and last tokens. If the expression <strong>starts with an operator</strong> it is prefix. If it <strong>ends with an operator</strong> it is postfix. Otherwise it is infix.</p></div><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>for expr in [&quot;A + B&quot;, &quot;+ A B&quot;, &quot;A B +&quot;]:
+    tokens = expr.split()
+    if tokens[0] in &quot;+-*/^&quot;:
+        kind = &quot;prefix&quot;
+    elif tokens[-1] in &quot;+-*/^&quot;:
+        kind = &quot;postfix&quot;
+    else:
+        kind = &quot;infix&quot;
+    print(f&quot;{expr!r:10} -&gt; {kind}&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">&#x27;A + B&#x27;    -&gt; infix
+&#x27;+ A B&#x27;    -&gt; prefix
+&#x27;A B +&#x27;    -&gt; postfix</pre>
+  <div class="t-act" data-act="nota"></div>
+</section><section class="sec page" id="et-s3" data-label="Construction" data-sub="Building a tree from postfix, prefix, infix"><div class="sec-head"><div class="sec-num">3</div><h2>Constructing an Expression Tree</h2></div><h3>A. From postfix notation</h3><div class="box def"><span class="box-title">Algorithm</span><p>Scan the tokens <strong>left to right</strong> with a stack of trees.<br>1. <strong>Operand</strong> → make a leaf node and push it.<br>2. <strong>Operator</strong> → pop two nodes: the <strong>first pop is the right child</strong>, the second pop is the left child. Make a new operator node with these children and push it.<br>3. At the end, exactly <strong>one</strong> node remains: the root.</p></div><p>Dry run for <code>A B + C D - *</code>. The stack holds <em>whole subtrees</em>; here they are shown as text:</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tokens = &quot;A B + C D - *&quot;.split()
+stack = []
+for t in tokens:
+    if t in &quot;+-*/&quot;:
+        right = stack.pop()
+        left = stack.pop()
+        stack.append(f&quot;({left} {t} {right})&quot;)     # shown as text; a real tree node in the program
+    else:
+        stack.append(t)
+    print(f&quot;read {t!r:4} -&gt; stack: {stack}&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">read &#x27;A&#x27;  -&gt; stack: [&#x27;A&#x27;]
+read &#x27;B&#x27;  -&gt; stack: [&#x27;A&#x27;, &#x27;B&#x27;]
+read &#x27;+&#x27;  -&gt; stack: [&#x27;(A + B)&#x27;]
+read &#x27;C&#x27;  -&gt; stack: [&#x27;(A + B)&#x27;, &#x27;C&#x27;]
+read &#x27;D&#x27;  -&gt; stack: [&#x27;(A + B)&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+read &#x27;-&#x27;  -&gt; stack: [&#x27;(A + B)&#x27;, &#x27;(C - D)&#x27;]
+read &#x27;*&#x27;  -&gt; stack: [&#x27;((A + B) * (C - D))&#x27;]</pre><p>The same run as pictures (the stack holds the trees shown at each step, bottom of the stack on the left):</p><div class="dgrid"><div><div class="fig-lbl">Step 1: read <code>A</code></div><div class="diagram"><svg viewBox="0 0 86 80" width="86" role="img"><rect x="12.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="30" text-anchor="middle" font-size="13" font-weight="600">A</text></svg></div></div><div><div class="fig-lbl">Step 2: read <code>B</code></div><div class="diagram"><svg viewBox="0 0 152 80" width="152" role="img"><rect x="12.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="30" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="78.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="95.0" y="30" text-anchor="middle" font-size="13" font-weight="600">B</text></svg></div></div><div><div class="fig-lbl">Step 3: read <code>+</code></div><div class="diagram"><svg viewBox="0 0 130 130" width="130" role="img"><line x1="51.0" y1="38" x2="29.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="51.0" y1="38" x2="73.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="34.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="51.0" y="30" text-anchor="middle" font-size="13" font-weight="600">+</text><rect x="12.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="80" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="56.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="73.0" y="80" text-anchor="middle" font-size="13" font-weight="600">B</text></svg></div></div><div><div class="fig-lbl">Step 4: read <code>C</code></div><div class="diagram"><svg viewBox="0 0 196 130" width="196" role="img"><line x1="51.0" y1="38" x2="29.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="51.0" y1="38" x2="73.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="34.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="51.0" y="30" text-anchor="middle" font-size="13" font-weight="600">+</text><rect x="12.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="80" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="56.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="73.0" y="80" text-anchor="middle" font-size="13" font-weight="600">B</text><rect x="122.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="139.0" y="30" text-anchor="middle" font-size="13" font-weight="600">C</text></svg></div></div><div><div class="fig-lbl">Step 5: read <code>D</code></div><div class="diagram"><svg viewBox="0 0 262 130" width="262" role="img"><line x1="51.0" y1="38" x2="29.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="51.0" y1="38" x2="73.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="34.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="51.0" y="30" text-anchor="middle" font-size="13" font-weight="600">+</text><rect x="12.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="80" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="56.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="73.0" y="80" text-anchor="middle" font-size="13" font-weight="600">B</text><rect x="122.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="139.0" y="30" text-anchor="middle" font-size="13" font-weight="600">C</text><rect x="188.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="205.0" y="30" text-anchor="middle" font-size="13" font-weight="600">D</text></svg></div></div><div><div class="fig-lbl">Step 6: read <code>-</code></div><div class="diagram"><svg viewBox="0 0 240 130" width="240" role="img"><line x1="51.0" y1="38" x2="29.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="51.0" y1="38" x2="73.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="161.0" y1="38" x2="139.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="161.0" y1="38" x2="183.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="34.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="51.0" y="30" text-anchor="middle" font-size="13" font-weight="600">+</text><rect x="12.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="80" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="56.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="73.0" y="80" text-anchor="middle" font-size="13" font-weight="600">B</text><rect x="144.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="161.0" y="30" text-anchor="middle" font-size="13" font-weight="600">-</text><rect x="122.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="139.0" y="80" text-anchor="middle" font-size="13" font-weight="600">C</text><rect x="166.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="183.0" y="80" text-anchor="middle" font-size="13" font-weight="600">D</text></svg></div></div><div><div class="fig-lbl">Step 7: read <code>*</code></div><div class="diagram"><svg viewBox="0 0 218 180" width="218" role="img"><line x1="95.0" y1="38" x2="51.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="95.0" y1="38" x2="139.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="51.0" y1="88" x2="29.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="51.0" y1="88" x2="73.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="139.0" y1="88" x2="117.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="139.0" y1="88" x2="161.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="78.0" y="13" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="95.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><rect x="34.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="51.0" y="80" text-anchor="middle" font-size="13" font-weight="600">+</text><rect x="12.0" y="113" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="29.0" y="130" text-anchor="middle" font-size="13" font-weight="600">A</text><rect x="56.0" y="113" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="73.0" y="130" text-anchor="middle" font-size="13" font-weight="600">B</text><rect x="122.0" y="63" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="139.0" y="80" text-anchor="middle" font-size="13" font-weight="600">-</text><rect x="100.0" y="113" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="117.0" y="130" text-anchor="middle" font-size="13" font-weight="600">C</text><rect x="144.0" y="113" width="34" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="161.0" y="130" text-anchor="middle" font-size="13" font-weight="600">D</text></svg></div></div></div><h3>B. From prefix notation</h3><p>Scan <strong>right to left</strong>. The logic is the same, but the <strong>first pop is now the left child</strong>, because the operands were read in reverse.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tokens = &quot;* + A B - C D&quot;.split()
+stack = []
+for t in reversed(tokens):
+    if t in &quot;+-*/&quot;:
+        left = stack.pop()
+        right = stack.pop()
+        stack.append(f&quot;({left} {t} {right})&quot;)
+    else:
+        stack.append(t)
+    print(f&quot;read {t!r:4} -&gt; stack: {stack}&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">read &#x27;D&#x27;  -&gt; stack: [&#x27;D&#x27;]
+read &#x27;C&#x27;  -&gt; stack: [&#x27;D&#x27;, &#x27;C&#x27;]
+read &#x27;-&#x27;  -&gt; stack: [&#x27;(C - D)&#x27;]
+read &#x27;B&#x27;  -&gt; stack: [&#x27;(C - D)&#x27;, &#x27;B&#x27;]
+read &#x27;A&#x27;  -&gt; stack: [&#x27;(C - D)&#x27;, &#x27;B&#x27;, &#x27;A&#x27;]
+read &#x27;+&#x27;  -&gt; stack: [&#x27;(C - D)&#x27;, &#x27;(A + B)&#x27;]
+read &#x27;*&#x27;  -&gt; stack: [&#x27;((A + B) * (C - D))&#x27;]</pre><h3>C. From infix notation</h3><p>Infix cannot be scanned directly because of precedence and parentheses. First <strong>convert it to postfix</strong> with the <strong>shunting-yard algorithm</strong>, then build the tree as in part A.</p><div class="box def"><span class="box-title">Infix → postfix rules</span><p>1. <strong>Operand</strong> → send to the output.<br>2. <strong>(</strong> → push on the stack.<br>3. <strong>)</strong> → pop to the output until <code>(</code> is found; discard it.<br>4. <strong>Operator</strong> → pop operators of <em>higher or equal</em> precedence (for <code>^</code>: only higher) to the output, then push the new operator.<br>5. At the end, pop everything left to the output.</p></div><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>expr = &quot;(A + B) * (C - D)&quot;
+prec = {&quot;+&quot;: 1, &quot;-&quot;: 1, &quot;*&quot;: 2, &quot;/&quot;: 2}
+output, stack = [], []
+print(f&quot;{&#x27;token&#x27;:6}{&#x27;stack&#x27;:8}output&quot;)
+for t in expr.replace(&quot;(&quot;, &quot; ( &quot;).replace(&quot;)&quot;, &quot; ) &quot;).split():
+    if t == &quot;(&quot;:
+        stack.append(t)
+    elif t == &quot;)&quot;:
+        while stack[-1] != &quot;(&quot;:
+            output.append(stack.pop())
+        stack.pop()
+    elif t in prec:
+        while stack and stack[-1] != &quot;(&quot; and prec[stack[-1]] &gt;= prec[t]:
+            output.append(stack.pop())
+        stack.append(t)
+    else:
+        output.append(t)
+    print(f&quot;{t:6}{&#x27; &#x27;.join(stack):8}{&#x27; &#x27;.join(output)}&quot;)
+while stack:
+    output.append(stack.pop())
+print(&quot;postfix:&quot;, &quot; &quot;.join(output))</code></pre></div><div class="out-label">Output</div><pre class="out">token stack   output
+(     (       
+A     (       A
++     ( +     A
+B     ( +     A B
+)             A B +
+*     *       A B +
+(     * (     A B +
+C     * (     A B + C
+-     * ( -   A B + C
+D     * ( -   A B + C D
+)     *       A B + C D -
+postfix: A B + C D - *</pre><h4>Handling precedence and parentheses</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>for expr in [&quot;2 + 3 * 4&quot;, &quot;(2 + 3) * 4&quot;, &quot;10 - 4 - 3&quot;, &quot;2 ^ 3 ^ 2&quot;]:
+    postfix = infix_to_postfix(expr)
+    print(f&quot;{expr:14} -&gt; {&#x27; &#x27;.join(postfix):12} = {evaluate(build_from_postfix(postfix))}&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">2 + 3 * 4      -&gt; 2 3 4 * +    = 14
+(2 + 3) * 4    -&gt; 2 3 + 4 *    = 20
+10 - 4 - 3     -&gt; 10 4 - 3 -   = 3
+2 ^ 3 ^ 2      -&gt; 2 3 2 ^ ^    = 512</pre><div class="box tip"><span class="box-title">Role of the stack</span><p>In postfix construction the stack holds <strong>finished subtrees</strong> waiting for their operator. In infix → postfix the stack holds <strong>operators and parentheses</strong> waiting for their turn. Both rely on last-in, first-out order.</p></div>
+  <div class="t-act" data-act="build"></div>
+</section><section class="sec page" id="et-s4" data-label="Traversal &amp; evaluation" data-sub="Inorder, preorder, postorder, evaluation"><div class="sec-head"><div class="sec-num">4</div><h2>Expression Tree Traversal &amp; Evaluation</h2></div><p>Visiting the nodes of the tree in different orders produces the three notations. The red numbers show the <strong>visit order</strong>.</p><div class="dgrid"><div><div class="fig-lbl">A. Inorder (Left, Root, Right)</div><div class="diagram"><svg viewBox="0 0 254 198" width="254" role="img"><line x1="110.0" y1="38" x2="58.0" y2="70" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="110.0" y1="38" x2="162.0" y2="70" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="58.0" y1="94" x2="32.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="58.0" y1="94" x2="84.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="162.0" y1="94" x2="136.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="162.0" y1="94" x2="188.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="90.0" y="13" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-dark);stroke:var(--theme-dark)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="110.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><circle cx="92.0" cy="11" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="92.0" y="15" text-anchor="middle" font-size="11" font-weight="700">4</text><rect x="38.0" y="69" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="58.0" y="86" text-anchor="middle" font-size="13" font-weight="600">+</text><circle cx="40.0" cy="67" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="40.0" y="71" text-anchor="middle" font-size="11" font-weight="700">2</text><rect x="12.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="32.0" y="142" text-anchor="middle" font-size="13" font-weight="600">A</text><circle cx="14.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="14.0" y="127" text-anchor="middle" font-size="11" font-weight="700">1</text><rect x="64.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="84.0" y="142" text-anchor="middle" font-size="13" font-weight="600">B</text><circle cx="66.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="66.0" y="127" text-anchor="middle" font-size="11" font-weight="700">3</text><rect x="142.0" y="69" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="162.0" y="86" text-anchor="middle" font-size="13" font-weight="600">-</text><circle cx="144.0" cy="67" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="144.0" y="71" text-anchor="middle" font-size="11" font-weight="700">6</text><rect x="116.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="136.0" y="142" text-anchor="middle" font-size="13" font-weight="600">C</text><circle cx="118.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="118.0" y="127" text-anchor="middle" font-size="11" font-weight="700">5</text><rect x="168.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="188.0" y="142" text-anchor="middle" font-size="13" font-weight="600">D</text><circle cx="170.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="170.0" y="127" text-anchor="middle" font-size="11" font-weight="700">7</text></svg></div></div><div><div class="fig-lbl">B. Preorder (Root, Left, Right)</div><div class="diagram"><svg viewBox="0 0 254 198" width="254" role="img"><line x1="110.0" y1="38" x2="58.0" y2="70" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="110.0" y1="38" x2="162.0" y2="70" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="58.0" y1="94" x2="32.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="58.0" y1="94" x2="84.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="162.0" y1="94" x2="136.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="162.0" y1="94" x2="188.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="90.0" y="13" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-dark);stroke:var(--theme-dark)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="110.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><circle cx="92.0" cy="11" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="92.0" y="15" text-anchor="middle" font-size="11" font-weight="700">1</text><rect x="38.0" y="69" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="58.0" y="86" text-anchor="middle" font-size="13" font-weight="600">+</text><circle cx="40.0" cy="67" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="40.0" y="71" text-anchor="middle" font-size="11" font-weight="700">2</text><rect x="12.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="32.0" y="142" text-anchor="middle" font-size="13" font-weight="600">A</text><circle cx="14.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="14.0" y="127" text-anchor="middle" font-size="11" font-weight="700">3</text><rect x="64.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="84.0" y="142" text-anchor="middle" font-size="13" font-weight="600">B</text><circle cx="66.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="66.0" y="127" text-anchor="middle" font-size="11" font-weight="700">4</text><rect x="142.0" y="69" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="162.0" y="86" text-anchor="middle" font-size="13" font-weight="600">-</text><circle cx="144.0" cy="67" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="144.0" y="71" text-anchor="middle" font-size="11" font-weight="700">5</text><rect x="116.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="136.0" y="142" text-anchor="middle" font-size="13" font-weight="600">C</text><circle cx="118.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="118.0" y="127" text-anchor="middle" font-size="11" font-weight="700">6</text><rect x="168.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="188.0" y="142" text-anchor="middle" font-size="13" font-weight="600">D</text><circle cx="170.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="170.0" y="127" text-anchor="middle" font-size="11" font-weight="700">7</text></svg></div></div><div><div class="fig-lbl">C. Postorder (Left, Right, Root)</div><div class="diagram"><svg viewBox="0 0 254 198" width="254" role="img"><line x1="110.0" y1="38" x2="58.0" y2="70" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="110.0" y1="38" x2="162.0" y2="70" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="58.0" y1="94" x2="32.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="58.0" y1="94" x2="84.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="162.0" y1="94" x2="136.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="162.0" y1="94" x2="188.0" y2="126" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="90.0" y="13" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-dark);stroke:var(--theme-dark)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="110.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><circle cx="92.0" cy="11" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="92.0" y="15" text-anchor="middle" font-size="11" font-weight="700">7</text><rect x="38.0" y="69" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="58.0" y="86" text-anchor="middle" font-size="13" font-weight="600">+</text><circle cx="40.0" cy="67" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="40.0" y="71" text-anchor="middle" font-size="11" font-weight="700">3</text><rect x="12.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="32.0" y="142" text-anchor="middle" font-size="13" font-weight="600">A</text><circle cx="14.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="14.0" y="127" text-anchor="middle" font-size="11" font-weight="700">1</text><rect x="64.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="84.0" y="142" text-anchor="middle" font-size="13" font-weight="600">B</text><circle cx="66.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="66.0" y="127" text-anchor="middle" font-size="11" font-weight="700">2</text><rect x="142.0" y="69" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="162.0" y="86" text-anchor="middle" font-size="13" font-weight="600">-</text><circle cx="144.0" cy="67" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="144.0" y="71" text-anchor="middle" font-size="11" font-weight="700">6</text><rect x="116.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="136.0" y="142" text-anchor="middle" font-size="13" font-weight="600">C</text><circle cx="118.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="118.0" y="127" text-anchor="middle" font-size="11" font-weight="700">4</text><rect x="168.0" y="125" width="40" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="188.0" y="142" text-anchor="middle" font-size="13" font-weight="600">D</text><circle cx="170.0" cy="123" r="9" style="fill:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="170.0" y="127" text-anchor="middle" font-size="11" font-weight="700">5</text></svg></div></div></div><div class="tbl-wrap"><table class=""><thead><tr><th>Traversal</th><th>Order</th><th>Visit sequence</th><th>Result</th><th>Notation</th></tr></thead><tbody><tr><td>Inorder</td><td>Left → Root → Right</td><td>A, +, B, *, C, -, D</td><td><code>(A + B) * (C - D)</code></td><td>Infix</td></tr><tr><td>Preorder</td><td>Root → Left → Right</td><td>*, +, A, B, -, C, D</td><td><code>* + A B - C D</code></td><td>Prefix</td></tr><tr><td>Postorder</td><td>Left → Right → Root</td><td>A, B, +, C, D, -, *</td><td><code>A B + C D - *</code></td><td>Postfix</td></tr></tbody></table></div><div class="box warn"><span class="box-title">Why inorder needs parentheses</span><p>Plain inorder of this tree prints <code>A + B * C - D</code>, which means something different. The tree shape decided the grouping, so when printing infix you must <strong>add parentheses around every operator node</strong> (the programs below do this).</p></div><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+print(&quot;inorder  :&quot;, inorder(tree))
+print(&quot;preorder :&quot;, &quot; &quot;.join(preorder(tree)))
+print(&quot;postorder:&quot;, &quot; &quot;.join(postorder(tree)))</code></pre></div><div class="out-label">Output</div><pre class="out">inorder  : ((A + B) * (C - D))
+preorder : * + A B - C D
+postorder: A B + C D - *</pre><h3>Evaluating an expression tree</h3><div class="box def"><span class="box-title">Recursive rule</span><p><strong>Leaf</strong> → return its value.<br><strong>Operator node</strong> → evaluate the left subtree, evaluate the right subtree, then apply the operator to the two results.<br>This is a <strong>postorder</strong> process: children first, operator last.</p></div><p>Example: <code>(5 + 3) * (10 - 2)</code>. The red note beside each node is its computed value.</p><div class="diagram"><svg viewBox="0 0 326 216" width="326" role="img"><line x1="140.0" y1="38" x2="72.0" y2="76" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="140.0" y1="38" x2="208.0" y2="76" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="72.0" y1="100" x2="38.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="72.0" y1="100" x2="106.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="208.0" y1="100" x2="174.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="208.0" y1="100" x2="242.0" y2="138" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="114.0" y="13" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-dark);stroke:var(--theme-dark)"/><text style="font-family:var(--font-code);fill:var(--theme-surface)" x="140.0" y="30" text-anchor="middle" font-size="13" font-weight="600">*</text><text x="171.0" y="30" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 64</text><rect x="46.0" y="75" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="72.0" y="92" text-anchor="middle" font-size="13" font-weight="600">+</text><text x="103.0" y="92" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 8</text><rect x="12.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="38.0" y="154" text-anchor="middle" font-size="13" font-weight="600">5</text><text x="69.0" y="154" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 5</text><rect x="80.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="106.0" y="154" text-anchor="middle" font-size="13" font-weight="600">3</text><text x="137.0" y="154" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 3</text><rect x="182.0" y="75" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="208.0" y="92" text-anchor="middle" font-size="13" font-weight="600">-</text><text x="239.0" y="92" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 8</text><rect x="148.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="174.0" y="154" text-anchor="middle" font-size="13" font-weight="600">10</text><text x="205.0" y="154" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 10</text><rect x="216.0" y="137" width="52" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="242.0" y="154" text-anchor="middle" font-size="13" font-weight="600">2</text><text x="273.0" y="154" font-family="Bricolage Grotesque,sans-serif" font-size="11.5" font-weight="700" style="fill:var(--theme-bad)">= 2</text></svg><div class="cap">Evaluation: 5 + 3 = 8, 10 − 2 = 8, then 8 × 8 = 64.</div></div><div class="tbl-wrap"><table class=""><thead><tr><th>Step</th><th>Node processed</th><th>Computation</th><th>Result</th></tr></thead><tbody><tr><td>1</td><td>leaf 5</td><td>-</td><td>5</td></tr><tr><td>2</td><td>leaf 3</td><td>-</td><td>3</td></tr><tr><td>3</td><td>operator +</td><td>5 + 3</td><td>8</td></tr><tr><td>4</td><td>leaf 10</td><td>-</td><td>10</td></tr><tr><td>5</td><td>leaf 2</td><td>-</td><td>2</td></tr><tr><td>6</td><td>operator -</td><td>10 - 2</td><td>8</td></tr><tr><td>7</td><td>root *</td><td>8 × 8</td><td><strong>64</strong></td></tr></tbody></table></div><p>The same walk in code, printing each computation (indentation shows the depth):</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def evaluate_verbose(node, depth=0):
+    pad = &quot;  &quot; * depth
+    if node.left is None and node.right is None:
+        print(f&quot;{pad}leaf {node.value} -&gt; {node.value}&quot;)
+        return int(node.value)
+    a = evaluate_verbose(node.left, depth + 1)       # left subtree first
+    b = evaluate_verbose(node.right, depth + 1)      # then right subtree
+    result = {&quot;+&quot;: a + b, &quot;-&quot;: a - b, &quot;*&quot;: a * b}[node.value]   # operator last: postorder
+    print(f&quot;{pad}{a} {node.value} {b} = {result}&quot;)
+    return result
+
+print(&quot;Answer:&quot;, evaluate_verbose(build_from_postfix(&quot;5 3 + 10 2 - *&quot;.split())))</code></pre></div><div class="out-label">Output</div><pre class="out">    leaf 5 -&gt; 5
+    leaf 3 -&gt; 3
+  5 + 3 = 8
+    leaf 10 -&gt; 10
+    leaf 2 -&gt; 2
+  10 - 2 = 8
+8 * 8 = 64
+Answer: 64</pre>
+  <div class="t-act" data-act="eval"></div>
+</section><section class="sec page" id="et-s5" data-label="Python implementation" data-sub="Complete, tested code"><div class="sec-head"><div class="sec-num">5</div><h2>Python Implementation of Expression Trees</h2></div><p>The complete module is split into tabs. Every tab runs on top of the same <code>Node</code> class and helper functions, shown in full in tab 8. The outputs are real.</p><div class="tabs" data-tabs="et-c"><button class="tab-btn on" data-pane="et-c1">1 · Node &amp; tree</button><button class="tab-btn" data-pane="et-c2">2 · Build from postfix</button><button class="tab-btn" data-pane="et-c3">3 · Build from prefix</button><button class="tab-btn" data-pane="et-c4">4 · Infix → postfix</button><button class="tab-btn" data-pane="et-c5">5 · Traversals</button><button class="tab-btn" data-pane="et-c6">6 · Evaluate</button><button class="tab-btn" data-pane="et-c7">7 · Invalid input</button><button class="tab-btn" data-pane="et-c8">8 · Full module</button></div><div class="tab-pane on" id="et-c1"><p>Each node stores a <code>value</code> and two links, exactly like any binary tree node. Here the tree for <code>(A + B) * (C - D)</code> is built by hand.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value
+        self.left = left
+        self.right = right
+
+# Build  (A + B) * (C - D)  by hand
+tree = Node(&quot;*&quot;, Node(&quot;+&quot;, Node(&quot;A&quot;), Node(&quot;B&quot;)), Node(&quot;-&quot;, Node(&quot;C&quot;), Node(&quot;D&quot;)))
+print(tree.value, tree.left.value, tree.right.value)
+print(tree.left.left.value, tree.left.right.value)</code></pre></div><div class="out-label">Output</div><pre class="out">* + -
+A B</pre></div><div class="tab-pane" id="et-c2"><p><strong>Logic:</strong> a stack of nodes. Operand → push a leaf. Operator → pop right, pop left, push a new node. Validate the counts.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def build_from_postfix(tokens):
+    stack = []
+    for token in tokens:
+        if token in OPERATORS:
+            if len(stack) &lt; 2:
+                raise ValueError(f&quot;Invalid expression: operator &#x27;{token}&#x27; needs two operands&quot;)
+            right = stack.pop()           # the LAST operand pushed is the right child
+            left = stack.pop()
+            stack.append(Node(token, left, right))
+        else:
+            stack.append(Node(token))     # operand -&gt; leaf node
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression: operands and operators do not match&quot;)
+    return stack[0]</code></pre></div><p>Sample input <code>A B + C D - *</code>:</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+print(tree.value, &quot;|&quot;, tree.left.value, tree.right.value, &quot;|&quot;, tree.left.left.value, tree.left.right.value, tree.right.left.value, tree.right.right.value)</code></pre></div><div class="out-label">Output</div><pre class="out">* | + - | A B C D</pre><p><strong>Execution:</strong> push A, push B, <code>+</code> pops B then A → node(+, A, B). Push C, push D, <code>-</code> pops D then C → node(-, C, D). <code>*</code> pops node(-) then node(+) → root(*, +, -). One node left: done.</p></div><div class="tab-pane" id="et-c3"><p><strong>Logic:</strong> scan the tokens in <em>reverse</em>. Because order is reversed, the first pop is the left child.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def build_from_prefix(tokens):
+    stack = []
+    for token in reversed(tokens):        # scan from right to left
+        if token in OPERATORS:
+            if len(stack) &lt; 2:
+                raise ValueError(f&quot;Invalid expression: operator &#x27;{token}&#x27; needs two operands&quot;)
+            left = stack.pop()            # scanning right-to-left: first popped is the LEFT child
+            right = stack.pop()
+            stack.append(Node(token, left, right))
+        else:
+            stack.append(Node(token))
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression: operands and operators do not match&quot;)
+    return stack[0]</code></pre></div><p>Sample input <code>* + A B - C D</code>:</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>postfix_tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+prefix_tree = build_from_prefix(&quot;* + A B - C D&quot;.split())
+print(inorder(postfix_tree))
+print(inorder(prefix_tree))
+print(inorder(postfix_tree) == inorder(prefix_tree))</code></pre></div><div class="out-label">Output</div><pre class="out">((A + B) * (C - D))
+((A + B) * (C - D))
+True</pre><p><strong>Execution:</strong> reading right to left: D, C pushed; <code>-</code> pops C (left), D (right) → node(-, C, D). B, A pushed; <code>+</code> pops A, B → node(+, A, B). <code>*</code> pops node(+) then node(-). Both builders give the same tree.</p></div><div class="tab-pane" id="et-c4"><p><strong>Logic:</strong> the shunting-yard algorithm from Section 3. <code>tokenize</code> splits the string into numbers, names, operators and brackets.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>PRECEDENCE = {&quot;+&quot;: 1, &quot;-&quot;: 1, &quot;*&quot;: 2, &quot;/&quot;: 2, &quot;^&quot;: 3}
+RIGHT_ASSOCIATIVE = {&quot;^&quot;}
+
+def tokenize(expr):
+    return re.findall(r&quot;\d+\.?\d*|[A-Za-z_]\w*|[-+*/^()]&quot;, expr)
+
+def infix_to_postfix(expr):
+    output, stack = [], []
+    for token in tokenize(expr):
+        if token == &quot;(&quot;:
+            stack.append(token)
+        elif token == &quot;)&quot;:
+            while stack and stack[-1] != &quot;(&quot;:
+                output.append(stack.pop())
+            if not stack:
+                raise ValueError(&quot;Mismatched parentheses&quot;)
+            stack.pop()                    # discard the &quot;(&quot;
+        elif token in PRECEDENCE:
+            while (stack and stack[-1] != &quot;(&quot; and
+                   (PRECEDENCE[stack[-1]] &gt; PRECEDENCE[token] or
+                    (PRECEDENCE[stack[-1]] == PRECEDENCE[token] and token not in RIGHT_ASSOCIATIVE))):
+                output.append(stack.pop())
+            stack.append(token)
+        else:
+            output.append(token)           # operand goes straight to the output
+    while stack:
+        top = stack.pop()
+        if top == &quot;(&quot;:
+            raise ValueError(&quot;Mismatched parentheses&quot;)
+        output.append(top)
+    return output</code></pre></div><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>print(infix_to_postfix(&quot;(A + B) * (C - D)&quot;))
+print(infix_to_postfix(&quot;3 + 4 * 2 / ( 1 - 5 ) ^ 2 ^ 3&quot;))</code></pre></div><div class="out-label">Output</div><pre class="out">[&#x27;A&#x27;, &#x27;B&#x27;, &#x27;+&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;-&#x27;, &#x27;*&#x27;]
+[&#x27;3&#x27;, &#x27;4&#x27;, &#x27;2&#x27;, &#x27;*&#x27;, &#x27;1&#x27;, &#x27;5&#x27;, &#x27;-&#x27;, &#x27;2&#x27;, &#x27;3&#x27;, &#x27;^&#x27;, &#x27;^&#x27;, &#x27;/&#x27;, &#x27;+&#x27;]</pre></div><div class="tab-pane" id="et-c5"><p><strong>Logic:</strong> three short recursive functions that differ only in <em>when</em> the node itself is visited. The base case is an empty subtree. <code>inorder</code> adds parentheses around every operator node.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def inorder(node):                          # Left, Root, Right
+    if node is None:
+        return &quot;&quot;
+    if node.left is None and node.right is None:
+        return str(node.value)
+    return &quot;(&quot; + inorder(node.left) + &quot; &quot; + node.value + &quot; &quot; + inorder(node.right) + &quot;)&quot;
+
+def preorder(node):                         # Root, Left, Right
+    if node is None:
+        return []
+    return [node.value] + preorder(node.left) + preorder(node.right)
+
+def postorder(node):                        # Left, Right, Root
+    if node is None:
+        return []
+    return postorder(node.left) + postorder(node.right) + [node.value]</code></pre></div><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+print(&quot;inorder  :&quot;, inorder(tree))
+print(&quot;preorder :&quot;, &quot; &quot;.join(preorder(tree)))
+print(&quot;postorder:&quot;, &quot; &quot;.join(postorder(tree)))</code></pre></div><div class="out-label">Output</div><pre class="out">inorder  : ((A + B) * (C - D))
+preorder : * + A B - C D
+postorder: A B + C D - *</pre></div><div class="tab-pane" id="et-c6"><p><strong>Logic:</strong> postorder recursion. Leaves are converted to numbers (or looked up in a <code>variables</code> dictionary); operator nodes combine the two child results.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def evaluate(node, variables=None):
+    if node is None:
+        raise ValueError(&quot;Cannot evaluate an empty tree&quot;)
+    if node.left is None and node.right is None:             # leaf: an operand
+        token = node.value
+        if variables and token in variables:
+            return variables[token]
+        try:
+            return float(token) if &quot;.&quot; in token else int(token)
+        except ValueError:
+            raise ValueError(f&quot;Unknown operand: {token!r}&quot;)
+    a = evaluate(node.left, variables)                        # evaluate left subtree
+    b = evaluate(node.right, variables)                       # evaluate right subtree
+    if node.value == &quot;+&quot;: return a + b
+    if node.value == &quot;-&quot;: return a - b
+    if node.value == &quot;*&quot;: return a * b
+    if node.value == &quot;/&quot;:
+        if b == 0:
+            raise ZeroDivisionError(&quot;Division by zero in expression&quot;)
+        return a / b
+    if node.value == &quot;^&quot;: return a ** b
+    raise ValueError(f&quot;Unknown operator: {node.value!r}&quot;)</code></pre></div><p>Sample inputs:</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;5 3 + 10 2 - *&quot;.split())
+print(evaluate(tree))
+print(evaluate(build_from_postfix(&quot;A B + C D - *&quot;.split()), {&quot;A&quot;: 1, &quot;B&quot;: 2, &quot;C&quot;: 9, &quot;D&quot;: 4}))
+print(evaluate(build_from_postfix(&quot;8 2 /&quot;.split())))
+print(evaluate(build_from_postfix(&quot;2 3 ^&quot;.split())))</code></pre></div><div class="out-label">Output</div><pre class="out">64
+15
+4.0
+8</pre></div><div class="tab-pane" id="et-c7"><p><strong>Logic:</strong> the builders raise <code>ValueError</code> when an operator lacks operands or when the final stack does not contain exactly one tree. The evaluator reports unknown operands and division by zero.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tests = [(&quot;A B + +&quot;, &quot;postfix&quot;), (&quot;A B&quot;, &quot;postfix&quot;), (&quot;&quot;, &quot;postfix&quot;), (&quot;+ A&quot;, &quot;prefix&quot;)]
+for text, kind in tests:
+    try:
+        builder = build_from_postfix if kind == &quot;postfix&quot; else build_from_prefix
+        builder(text.split())
+        print(&quot;built OK:&quot;, text)
+    except ValueError as e:
+        print(f&quot;{text!r:10} -&gt; ValueError: {e}&quot;)
+
+for expr in [&quot;(1 + 2&quot;, &quot;1 + 2)&quot;]:
+    try:
+        infix_to_postfix(expr)
+    except ValueError as e:
+        print(f&quot;{expr!r:10} -&gt; ValueError: {e}&quot;)
+
+try:
+    evaluate(build_from_postfix(&quot;4 0 /&quot;.split()))
+except ZeroDivisionError as e:
+    print(&quot;4 0 /      -&gt; ZeroDivisionError:&quot;, e)
+
+try:
+    evaluate(build_from_postfix(&quot;X 1 +&quot;.split()))
+except ValueError as e:
+    print(&quot;X 1 +      -&gt; ValueError:&quot;, e)</code></pre></div><div class="out-label">Output</div><pre class="out">&#x27;A B + +&#x27;  -&gt; ValueError: Invalid expression: operator &#x27;+&#x27; needs two operands
+&#x27;A B&#x27;      -&gt; ValueError: Invalid expression: operands and operators do not match
+&#x27;&#x27;         -&gt; ValueError: Invalid expression: operands and operators do not match
+&#x27;+ A&#x27;      -&gt; ValueError: Invalid expression: operator &#x27;+&#x27; needs two operands
+&#x27;(1 + 2&#x27;   -&gt; ValueError: Mismatched parentheses
+&#x27;1 + 2)&#x27;   -&gt; ValueError: Mismatched parentheses
+4 0 /      -&gt; ZeroDivisionError: Division by zero in expression
+X 1 +      -&gt; ValueError: Unknown operand: &#x27;X&#x27;</pre></div><div class="tab-pane" id="et-c8"><p>All the code of this section in one block. Copy it into a file to experiment.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import re
+
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value        # an operator or an operand
+        self.left = left          # left child
+        self.right = right        # right child
+
+OPERATORS = {&quot;+&quot;, &quot;-&quot;, &quot;*&quot;, &quot;/&quot;, &quot;^&quot;}
+
+def build_from_postfix(tokens):
+    stack = []
+    for token in tokens:
+        if token in OPERATORS:
+            if len(stack) &lt; 2:
+                raise ValueError(f&quot;Invalid expression: operator &#x27;{token}&#x27; needs two operands&quot;)
+            right = stack.pop()           # the LAST operand pushed is the right child
+            left = stack.pop()
+            stack.append(Node(token, left, right))
+        else:
+            stack.append(Node(token))     # operand -&gt; leaf node
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression: operands and operators do not match&quot;)
+    return stack[0]
+
+def build_from_prefix(tokens):
+    stack = []
+    for token in reversed(tokens):        # scan from right to left
+        if token in OPERATORS:
+            if len(stack) &lt; 2:
+                raise ValueError(f&quot;Invalid expression: operator &#x27;{token}&#x27; needs two operands&quot;)
+            left = stack.pop()            # scanning right-to-left: first popped is the LEFT child
+            right = stack.pop()
+            stack.append(Node(token, left, right))
+        else:
+            stack.append(Node(token))
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression: operands and operators do not match&quot;)
+    return stack[0]
+
+PRECEDENCE = {&quot;+&quot;: 1, &quot;-&quot;: 1, &quot;*&quot;: 2, &quot;/&quot;: 2, &quot;^&quot;: 3}
+RIGHT_ASSOCIATIVE = {&quot;^&quot;}
+
+def tokenize(expr):
+    return re.findall(r&quot;\d+\.?\d*|[A-Za-z_]\w*|[-+*/^()]&quot;, expr)
+
+def infix_to_postfix(expr):
+    output, stack = [], []
+    for token in tokenize(expr):
+        if token == &quot;(&quot;:
+            stack.append(token)
+        elif token == &quot;)&quot;:
+            while stack and stack[-1] != &quot;(&quot;:
+                output.append(stack.pop())
+            if not stack:
+                raise ValueError(&quot;Mismatched parentheses&quot;)
+            stack.pop()                    # discard the &quot;(&quot;
+        elif token in PRECEDENCE:
+            while (stack and stack[-1] != &quot;(&quot; and
+                   (PRECEDENCE[stack[-1]] &gt; PRECEDENCE[token] or
+                    (PRECEDENCE[stack[-1]] == PRECEDENCE[token] and token not in RIGHT_ASSOCIATIVE))):
+                output.append(stack.pop())
+            stack.append(token)
+        else:
+            output.append(token)           # operand goes straight to the output
+    while stack:
+        top = stack.pop()
+        if top == &quot;(&quot;:
+            raise ValueError(&quot;Mismatched parentheses&quot;)
+        output.append(top)
+    return output
+
+def inorder(node):                          # Left, Root, Right
+    if node is None:
+        return &quot;&quot;
+    if node.left is None and node.right is None:
+        return str(node.value)
+    return &quot;(&quot; + inorder(node.left) + &quot; &quot; + node.value + &quot; &quot; + inorder(node.right) + &quot;)&quot;
+
+def preorder(node):                         # Root, Left, Right
+    if node is None:
+        return []
+    return [node.value] + preorder(node.left) + preorder(node.right)
+
+def postorder(node):                        # Left, Right, Root
+    if node is None:
+        return []
+    return postorder(node.left) + postorder(node.right) + [node.value]
+
+def evaluate(node, variables=None):
+    if node is None:
+        raise ValueError(&quot;Cannot evaluate an empty tree&quot;)
+    if node.left is None and node.right is None:             # leaf: an operand
+        token = node.value
+        if variables and token in variables:
+            return variables[token]
+        try:
+            return float(token) if &quot;.&quot; in token else int(token)
+        except ValueError:
+            raise ValueError(f&quot;Unknown operand: {token!r}&quot;)
+    a = evaluate(node.left, variables)                        # evaluate left subtree
+    b = evaluate(node.right, variables)                       # evaluate right subtree
+    if node.value == &quot;+&quot;: return a + b
+    if node.value == &quot;-&quot;: return a - b
+    if node.value == &quot;*&quot;: return a * b
+    if node.value == &quot;/&quot;:
+        if b == 0:
+            raise ZeroDivisionError(&quot;Division by zero in expression&quot;)
+        return a / b
+    if node.value == &quot;^&quot;: return a ** b
+    raise ValueError(f&quot;Unknown operator: {node.value!r}&quot;)
+
+tree = build_from_postfix(infix_to_postfix(&quot;(5 + 3) * (10 - 2)&quot;))
+print(inorder(tree), &quot;=&quot;, evaluate(tree))</code></pre></div><div class="out-label">Output</div><pre class="out">((5 + 3) * (10 - 2)) = 64</pre></div><h3>Print the tree sideways</h3><p>A tiny helper to <em>see</em> a tree in the terminal (the right subtree is printed on top).</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def show(node, depth=0):                 # prints the tree rotated 90 degrees
+    if node:
+        show(node.right, depth + 1)
+        print(&quot;    &quot; * depth + str(node.value))
+        show(node.left, depth + 1)
+
+show(build_from_postfix(&quot;A B + C D - *&quot;.split()))</code></pre></div><div class="out-label">Output</div><pre class="out">        D
+    -
+        C
+*
+        B
+    +
+        A</pre>
+<div class="lab">
+  <div class="lab-head"><b>Expression tree lab</b><span>build · traverse · evaluate</span></div>
+  <div class="lab-body">
+    <div class="controls">
+      <label class="fld">Expression<input type="text" class="wide" id="et-lab-in" value="(5 + 3) * (10 - 2)" spellcheck="false" autocomplete="off"></label>
+      <label class="fld">Notation<select id="et-lab-mode"><option value="infix">Infix</option><option value="postfix">Postfix</option><option value="prefix">Prefix</option></select></label>
+      <button class="btn acc" id="et-lab-go">Build tree</button>
+    </div>
+    <div class="pick" id="et-lab-pick"></div>
+    <div class="msg" id="et-lab-msg"></div>
+    <div class="tvis" id="et-lab-svg"></div>
+    <div class="res" id="et-lab-out"></div>
+  </div>
+</div>
+</section><section class="sec page" id="et-s6" data-label="Applications &amp; complexity" data-sub="Where they are used, and how fast"><div class="sec-head"><div class="sec-num">6</div><h2>Applications &amp; Complexity of Expression Trees</h2></div><h3>A. Applications</h3><div class="grid3"><div class="mini"><h4>Expression evaluation</h4><p>Evaluate formulas safely without using <code>eval()</code>.</p></div><div class="mini"><h4>Compilers &amp; interpreters</h4><p>Source code is parsed into an abstract syntax tree, a generalised expression tree.</p></div><div class="mini"><h4>Language parsing</h4><p>Parsers turn token streams into trees that show structure.</p></div><div class="mini"><h4>Query processing</h4><p>Database engines represent filter conditions and query plans as trees.</p></div><div class="mini"><h4>Calculators</h4><p>Scientific and graphing calculators parse infix, then evaluate postfix or a tree.</p></div><div class="mini"><h4>Symbolic maths</h4><p>Algebra systems differentiate, simplify and expand formulas by rewriting trees.</p></div></div><h3>B. Time and space complexity</h3><p>Let <strong>n</strong> be the number of tokens (nodes in the tree). With m operands there are m - 1 binary operators, so a tree has <strong>2m − 1 = n</strong> nodes.</p><div class="tbl-wrap"><table class="ct"><thead><tr><th>Operation</th><th>Time</th><th>Extra space</th><th>Why</th></tr></thead><tbody><tr><td>Tree construction (postfix / prefix)</td><td>O(n)</td><td>O(n)</td><td>Each token is pushed and popped once; the tree has n nodes.</td></tr><tr><td>Infix → postfix</td><td>O(n)</td><td>O(n)</td><td>Each token is pushed and popped at most once.</td></tr><tr><td>Any traversal</td><td>O(n)</td><td>O(h) stack</td><td>Every node is visited once; recursion depth is the height h.</td></tr><tr><td>Evaluation</td><td>O(n)</td><td>O(h) stack</td><td>One postorder pass; each node does constant work.</td></tr><tr><td>Storing the nodes</td><td>-</td><td>O(n)</td><td>n nodes (2m − 1), each with a value and two links.</td></tr></tbody></table></div><p><strong>Recursive stack usage:</strong> the stack depth equals the <strong>height h</strong> of the tree. For a balanced expression tree h ≈ log₂ n; for a long chain like <code>1+2+3+...</code> written left to right, h is about n, so the worst case is O(n).</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;1 2 + 3 4 + * 5 6 + *&quot;.split())
+def count(node):
+    return 0 if node is None else 1 + count(node.left) + count(node.right)
+def height(node):
+    return 0 if node is None else 1 + max(height(node.left), height(node.right))
+print(&quot;operands = 6, operators = 5, nodes =&quot;, count(tree), &quot;(2*6 - 1 = 11)&quot;)
+print(&quot;height =&quot;, height(tree))</code></pre></div><div class="out-label">Output</div><pre class="out">operands = 6, operators = 5, nodes = 11 (2*6 - 1 = 11)
+height = 4</pre></section><section class="sec page" id="et-s7" data-label="Huffman: intro &amp; concepts" data-sub="Part 2 · Lossless compression"><span class="part">PART 2 · HUFFMAN CODING</span><div class="sec-head"><div class="sec-num">7</div><h2>Introduction to Huffman Coding</h2></div><div class="box def"><span class="box-title">Definition</span><p><strong>Huffman coding</strong> is a <strong>lossless data compression</strong> algorithm that gives <strong>shorter binary codes to frequent characters</strong> and longer codes to rare ones. It builds the best possible set of such codes (an optimal prefix code) from the character frequencies, using a binary tree.</p></div><h3>Real-world intuition</h3><p>Think of Morse code: the common letter <strong>E</strong> is a single dot, while the rare <strong>Q</strong> is four symbols. Messages become shorter because frequent letters are cheap. Huffman coding does the same with bits, but calculates the best codes for <em>your</em> data.</p><h3>Why is it needed?</h3><p>Normally every character takes a fixed <strong>8 bits</strong> (ASCII). The text <code>AAAAABBBCCDDE</code> has 13 characters, so it needs <strong>104 bits</strong>. If A (very frequent) gets a 2-bit code and E (rare) a 3-bit code, the same text needs only <strong>29 bits</strong>.</p><h3>Key terms</h3><ul><li><strong>Lossless compression:</strong> the original data can be rebuilt <em>exactly</em> from the compressed data.</li><li><strong>Fixed-length encoding:</strong> every symbol uses the same number of bits (ASCII: 8).</li><li><strong>Variable-length encoding:</strong> different symbols use different numbers of bits.</li><li><strong>Frequency-based encoding:</strong> frequent symbols get shorter codes, so the <em>average</em> length drops.</li></ul><h3>Basic concepts</h3><div class="tbl-wrap"><table class=""><thead><tr><th>Concept</th><th>Meaning</th><th>Simple example</th></tr></thead><tbody><tr><td>Character frequency</td><td>How many times a character occurs</td><td>In <code>AAAAABBBCCDDE</code>, A occurs 5 times</td></tr><tr><td>Frequency table</td><td>List of every character with its frequency</td><td>A:5, B:3, C:2, D:2, E:1</td></tr><tr><td>Binary encoding</td><td>Writing each character as a string of 0s and 1s</td><td>A → <code>11</code></td></tr><tr><td>Prefix-free code</td><td>No code is the start of another code</td><td><code>0</code>, <code>10</code>, <code>11</code> is fine; <code>0</code>, <code>01</code> is not</td></tr><tr><td>Huffman tree</td><td>Binary tree whose leaves are characters</td><td>Built by repeatedly merging the two lightest nodes</td></tr><tr><td>Left / right branches</td><td>Left edge = bit <code>0</code>, right edge = bit <code>1</code></td><td>Path left, right = <code>01</code></td></tr><tr><td>Greedy algorithm</td><td>Takes the best local choice at each step</td><td>Always merge the two smallest frequencies</td></tr><tr><td>Weighted path length</td><td>Σ (frequency × code length) = total bits</td><td>5×2 + 3×2 + 2×3 + 2×2 + 1×3 = 29</td></tr></tbody></table></div><div class="box tip"><span class="box-title">Why prefix-free matters</span><p>With codes <code>A=0, B=01, C=1</code> the string <code>01</code> could be <em>B</em> or <em>AC</em>. A prefix-free code removes this ambiguity: you always know when a code ends. Huffman trees guarantee it because <strong>characters sit only on leaves</strong>.</p></div></section><section class="sec page" id="et-s8" data-label="Huffman: how it works" data-sub="Step-by-step construction"><div class="sec-head"><div class="sec-num">8</div><h2>How Huffman Coding Works</h2></div><h3>The algorithm</h3><ol><li>Count the <strong>frequency</strong> of every character.</li><li>Create a <strong>leaf node</strong> for each character.</li><li>Put all nodes in a <strong>min-priority queue</strong> ordered by frequency.</li><li>Remove the <strong>two nodes with the lowest frequency</strong>.</li><li>Create a <strong>parent node</strong> whose frequency is their sum (the two removed nodes become its children).</li><li><strong>Insert</strong> the parent back into the queue.</li><li><strong>Repeat</strong> steps 4 to 6 until one node remains: the root.</li><li><strong>Walk the tree</strong> to assign codes: left = 0, right = 1.</li></ol><h3>Worked example: <code>"AAAAABBBCCDDE"</code></h3><h4>1. Frequency table</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>from collections import Counter
+text = &quot;AAAAABBBCCDDE&quot;
+freq = Counter(text)
+print(dict(freq))
+print(&quot;total characters:&quot;, len(text))
+for ch, f in sorted(freq.items(), key=lambda kv: (kv[1], kv[0])):
+    print(f&quot;{ch}: {f}&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">{&#x27;A&#x27;: 5, &#x27;B&#x27;: 3, &#x27;C&#x27;: 2, &#x27;D&#x27;: 2, &#x27;E&#x27;: 1}
+total characters: 13
+E: 1
+C: 2
+D: 2
+B: 3
+A: 5</pre><div class="tbl-wrap"><table class=""><thead><tr><th>Character</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>Frequency</td><td>5</td><td>3</td><td>2</td><td>2</td><td>1</td></tr></tbody></table></div><h4>2. Merging, step by step</h4><p>The code below prints the queue after every merge. The tie-breaker rule used here is: <em>among equal frequencies, the node that was inserted first goes first</em>.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+from collections import Counter
+
+text = &quot;AAAAABBBCCDDE&quot;
+freq = Counter(text)
+heap = [(f, i, ch) for i, (ch, f) in enumerate(freq.items())]   # (frequency, tie-breaker, label)
+heapq.heapify(heap)
+order = len(heap)
+print(&quot;start :&quot;, sorted((f, lab) for f, _, lab in heap))
+step = 1
+while len(heap) &gt; 1:
+    f1, _, a = heapq.heappop(heap)                 # smallest
+    f2, _, b = heapq.heappop(heap)                 # second smallest
+    print(f&quot;step {step}: merge {a}({f1}) + {b}({f2}) -&gt; {f1 + f2}&quot;)
+    heapq.heappush(heap, (f1 + f2, order, a + b))  # label is just the letters it contains
+    order += 1
+    print(&quot;        queue:&quot;, sorted((f, lab) for f, _, lab in heap))
+    step += 1</code></pre></div><div class="out-label">Output</div><pre class="out">start : [(1, &#x27;E&#x27;), (2, &#x27;C&#x27;), (2, &#x27;D&#x27;), (3, &#x27;B&#x27;), (5, &#x27;A&#x27;)]
+step 1: merge E(1) + C(2) -&gt; 3
+        queue: [(2, &#x27;D&#x27;), (3, &#x27;B&#x27;), (3, &#x27;EC&#x27;), (5, &#x27;A&#x27;)]
+step 2: merge D(2) + B(3) -&gt; 5
+        queue: [(3, &#x27;EC&#x27;), (5, &#x27;A&#x27;), (5, &#x27;DB&#x27;)]
+step 3: merge EC(3) + A(5) -&gt; 8
+        queue: [(5, &#x27;DB&#x27;), (8, &#x27;ECA&#x27;)]
+step 4: merge DB(5) + ECA(8) -&gt; 13
+        queue: [(13, &#x27;DBECA&#x27;)]</pre><h4>3. The same steps as diagrams</h4><p>The queue (sorted by frequency) after each step. Every box is a node: leaves show <code>character:frequency</code>, merged nodes show the combined frequency.</p><div class="dgrid"><div><div class="fig-lbl">Step 0: five leaf nodes (queue sorted by frequency)</div><div class="diagram"><svg viewBox="0 0 425 80" width="425" role="img"><rect x="12.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="34.0" y="30" text-anchor="middle" font-size="13" font-weight="600">E:1</text><rect x="93.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="115.0" y="30" text-anchor="middle" font-size="13" font-weight="600">C:2</text><rect x="174.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="196.0" y="30" text-anchor="middle" font-size="13" font-weight="600">D:2</text><rect x="255.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="277.0" y="30" text-anchor="middle" font-size="13" font-weight="600">B:3</text><rect x="336.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="358.0" y="30" text-anchor="middle" font-size="13" font-weight="600">A:5</text></svg></div></div><div><div class="fig-lbl">Step 1: merge E:1 + C:2 → 3</div><div class="diagram"><svg viewBox="0 0 398 130" width="398" role="img"><line x1="223.0" y1="38" x2="196.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="223.0" y1="38" x2="250.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="12.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="34.0" y="30" text-anchor="middle" font-size="13" font-weight="600">D:2</text><rect x="93.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="115.0" y="30" text-anchor="middle" font-size="13" font-weight="600">B:3</text><rect x="201.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="223.0" y="30" text-anchor="middle" font-size="13" font-weight="600">3</text><rect x="174.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="196.0" y="80" text-anchor="middle" font-size="13" font-weight="600">E:1</text><rect x="228.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="250.0" y="80" text-anchor="middle" font-size="13" font-weight="600">C:2</text><rect x="309.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="331.0" y="30" text-anchor="middle" font-size="13" font-weight="600">A:5</text></svg></div></div><div><div class="fig-lbl">Step 2: merge D:2 + B:3 → 5</div><div class="diagram"><svg viewBox="0 0 371 130" width="371" role="img"><line x1="61.0" y1="38" x2="34.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="61.0" y1="38" x2="88.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="277.0" y1="38" x2="250.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="277.0" y1="38" x2="304.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="39.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="61.0" y="30" text-anchor="middle" font-size="13" font-weight="600">3</text><rect x="12.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="34.0" y="80" text-anchor="middle" font-size="13" font-weight="600">E:1</text><rect x="66.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="88.0" y="80" text-anchor="middle" font-size="13" font-weight="600">C:2</text><rect x="147.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="169.0" y="30" text-anchor="middle" font-size="13" font-weight="600">A:5</text><rect x="255.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="277.0" y="30" text-anchor="middle" font-size="13" font-weight="600">5</text><rect x="228.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="250.0" y="80" text-anchor="middle" font-size="13" font-weight="600">D:2</text><rect x="282.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="304.0" y="80" text-anchor="middle" font-size="13" font-weight="600">B:3</text></svg></div></div><div><div class="fig-lbl">Step 3: merge 3 + A:5 → 8</div><div class="diagram"><svg viewBox="0 0 344 180" width="344" role="img"><line x1="61.0" y1="38" x2="34.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="61.0" y1="38" x2="88.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="236.5" y1="38" x2="196.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="236.5" y1="38" x2="277.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="196.0" y1="88" x2="169.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="196.0" y1="88" x2="223.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="39.0" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="61.0" y="30" text-anchor="middle" font-size="13" font-weight="600">5</text><rect x="12.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="34.0" y="80" text-anchor="middle" font-size="13" font-weight="600">D:2</text><rect x="66.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="88.0" y="80" text-anchor="middle" font-size="13" font-weight="600">B:3</text><rect x="214.5" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="236.5" y="30" text-anchor="middle" font-size="13" font-weight="600">8</text><rect x="174.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="196.0" y="80" text-anchor="middle" font-size="13" font-weight="600">3</text><rect x="147.0" y="113" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="169.0" y="130" text-anchor="middle" font-size="13" font-weight="600">E:1</text><rect x="201.0" y="113" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="223.0" y="130" text-anchor="middle" font-size="13" font-weight="600">C:2</text><rect x="255.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="277.0" y="80" text-anchor="middle" font-size="13" font-weight="600">A:5</text></svg></div></div><div><div class="fig-lbl">Step 4: merge 5 + 8 → 13</div><div class="diagram"><svg viewBox="0 0 317 230" width="317" role="img"><line x1="135.2" y1="38" x2="61.0" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="135.2" y1="38" x2="209.5" y2="64" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="61.0" y1="88" x2="34.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="61.0" y1="88" x2="88.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="209.5" y1="88" x2="169.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="209.5" y1="88" x2="250.0" y2="114" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="169.0" y1="138" x2="142.0" y2="164" stroke-width="2" style="stroke:var(--theme-muted)"/><line x1="169.0" y1="138" x2="196.0" y2="164" stroke-width="2" style="stroke:var(--theme-muted)"/><rect x="113.2" y="13" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="135.2" y="30" text-anchor="middle" font-size="13" font-weight="600">13</text><rect x="39.0" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="61.0" y="80" text-anchor="middle" font-size="13" font-weight="600">5</text><rect x="12.0" y="113" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="34.0" y="130" text-anchor="middle" font-size="13" font-weight="600">D:2</text><rect x="66.0" y="113" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="88.0" y="130" text-anchor="middle" font-size="13" font-weight="600">B:3</text><rect x="187.5" y="63" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="209.5" y="80" text-anchor="middle" font-size="13" font-weight="600">8</text><rect x="147.0" y="113" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="169.0" y="130" text-anchor="middle" font-size="13" font-weight="600">3</text><rect x="120.0" y="163" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="142.0" y="180" text-anchor="middle" font-size="13" font-weight="600">E:1</text><rect x="174.0" y="163" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="196.0" y="180" text-anchor="middle" font-size="13" font-weight="600">C:2</text><rect x="228.0" y="113" width="44" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="250.0" y="130" text-anchor="middle" font-size="13" font-weight="600">A:5</text></svg></div></div></div><h4>4. The final Huffman tree</h4><div class="diagram"><svg viewBox="0 0 372 294" width="372" role="img"><line x1="157.0" y1="38" x2="69.0" y2="80" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="104.0" y="63" text-anchor="middle" font-size="13" font-weight="700">0</text><line x1="157.0" y1="38" x2="245.0" y2="80" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="210.0" y="63" text-anchor="middle" font-size="13" font-weight="700">1</text><line x1="69.0" y1="104" x2="37.0" y2="146" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="44.0" y="129" text-anchor="middle" font-size="13" font-weight="700">0</text><line x1="69.0" y1="104" x2="101.0" y2="146" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="94.0" y="129" text-anchor="middle" font-size="13" font-weight="700">1</text><line x1="245.0" y1="104" x2="197.0" y2="146" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="212.0" y="129" text-anchor="middle" font-size="13" font-weight="700">0</text><line x1="245.0" y1="104" x2="293.0" y2="146" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="278.0" y="129" text-anchor="middle" font-size="13" font-weight="700">1</text><line x1="197.0" y1="170" x2="165.0" y2="212" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="172.0" y="195" text-anchor="middle" font-size="13" font-weight="700">0</text><line x1="197.0" y1="170" x2="229.0" y2="212" stroke-width="2" style="stroke:var(--theme-muted)"/><text style="font-family:var(--font-code);fill:var(--theme-bad)" x="222.0" y="195" text-anchor="middle" font-size="13" font-weight="700">1</text><rect x="132.0" y="13" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="157.0" y="30" text-anchor="middle" font-size="13" font-weight="600">13</text><rect x="44.0" y="79" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="69.0" y="96" text-anchor="middle" font-size="13" font-weight="600">5</text><rect x="12.0" y="145" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="37.0" y="162" text-anchor="middle" font-size="13" font-weight="600">D:2</text><rect x="76.0" y="145" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="101.0" y="162" text-anchor="middle" font-size="13" font-weight="600">B:3</text><rect x="220.0" y="79" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="245.0" y="96" text-anchor="middle" font-size="13" font-weight="600">8</text><rect x="172.0" y="145" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-accent-soft);stroke:var(--theme-pen)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="197.0" y="162" text-anchor="middle" font-size="13" font-weight="600">3</text><rect x="140.0" y="211" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="165.0" y="228" text-anchor="middle" font-size="13" font-weight="600">E:1</text><rect x="204.0" y="211" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="229.0" y="228" text-anchor="middle" font-size="13" font-weight="600">C:2</text><rect x="268.0" y="145" width="50" height="26" rx="8" stroke-width="2.2" style="fill:var(--theme-ok-bg);stroke:var(--theme-ok)"/><text style="font-family:var(--font-code);fill:var(--theme-dark)" x="293.0" y="162" text-anchor="middle" font-size="13" font-weight="600">A:5</text></svg><div class="cap">Final tree for AAAAABBBCCDDE. Left edges are 0, right edges are 1. Reading the bits from the root to a leaf gives that character's code.</div></div><div class="box warn"><span class="box-title">Ties: more than one correct answer</span><p>If several nodes share the same frequency (here C and D, both 2), you may pick either first. Different choices give <strong>different trees and different codes</strong>, but the total encoded length is always the same optimal value (29 bits here). Don't be alarmed if your answer differs from this page's.</p></div>
+  <div class="t-act" data-act="huff"></div>
+</section><section class="sec page" id="et-s9" data-label="Huffman: codes &amp; decoding" data-sub="Code table, encoding, decoding"><div class="sec-head"><div class="sec-num">9</div><h2>Generating Codes, Encoding &amp; Decoding</h2></div><h3>A. Generating the codes</h3><p>Start at the <strong>root</strong> with an empty string. Going <strong>left</strong> appends <code>0</code>, going <strong>right</strong> appends <code>1</code>. When you reach a leaf, the string collected is that character's code.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+from collections import Counter
+
+class HuffNode:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char          # None for internal nodes
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+def build_huffman_tree(text):
+    if not text:
+        return None
+    freq = Counter(text)                                   # B. frequency table
+    heap = []
+    for order, (ch, f) in enumerate(freq.items()):         # C. min-priority queue
+        heapq.heappush(heap, (f, order, HuffNode(ch, f)))
+    order = len(heap)                                      # tie-breaker keeps nodes from being compared
+    while len(heap) &gt; 1:                                   # D. greedy merging
+        f1, _, left = heapq.heappop(heap)                  # smallest
+        f2, _, right = heapq.heappop(heap)                 # second smallest
+        heapq.heappush(heap, (f1 + f2, order, HuffNode(None, f1 + f2, left, right)))
+        order += 1
+    return heap[0][2]
+
+def generate_codes(node, prefix=&quot;&quot;, codes=None):           # E. code generation
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+    if node.left is None and node.right is None:           # leaf
+        codes[node.char] = prefix or &quot;0&quot;                   # single-character input gets code &quot;0&quot;
+        return codes
+    generate_codes(node.left, prefix + &quot;0&quot;, codes)         # left branch = 0
+    generate_codes(node.right, prefix + &quot;1&quot;, codes)        # right branch = 1
+    return codes
+
+def encode(text, codes):                                   # F. encoding
+    return &quot;&quot;.join(codes[ch] for ch in text)
+
+def decode(bits, root):                                    # G. decoding
+    if root is None:
+        return &quot;&quot;
+    if root.left is None and root.right is None:           # only one distinct character
+        return root.char * len(bits)
+    result, node = [], root
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:       # reached a leaf
+            result.append(node.char)
+            node = root                                    # go back to the root
+    return &quot;&quot;.join(result)
+
+text = &quot;AAAAABBBCCDDE&quot;
+root = build_huffman_tree(text)
+codes = generate_codes(root)
+freq = Counter(text)
+print(f&quot;{&#x27;char&#x27;:5}{&#x27;freq&#x27;:6}{&#x27;code&#x27;:6}length&quot;)
+total = 0
+for ch in sorted(codes, key=lambda c: (len(codes[c]), c)):
+    print(f&quot;{ch:5}{freq[ch]:&lt;6}{codes[ch]:6}{len(codes[ch])}&quot;)
+    total += freq[ch] * len(codes[ch])
+print(&quot;total bits:&quot;, total)</code></pre></div><div class="out-label">Output</div><pre class="out">char freq  code  length
+A    5     11    2
+B    3     01    2
+D    2     00    2
+C    2     101   3
+E    1     100   3
+total bits: 29</pre><div class="tbl-wrap"><table class=""><thead><tr><th>Character</th><th>Frequency</th><th>Huffman code</th><th>Code length</th><th>Frequency × length</th></tr></thead><tbody><tr><td><code>A</code></td><td>5</td><td><code>11</code></td><td>2</td><td>10</td></tr><tr><td><code>B</code></td><td>3</td><td><code>01</code></td><td>2</td><td>6</td></tr><tr><td><code>D</code></td><td>2</td><td><code>00</code></td><td>2</td><td>4</td></tr><tr><td><code>C</code></td><td>2</td><td><code>101</code></td><td>3</td><td>6</td></tr><tr><td><code>E</code></td><td>1</td><td><code>100</code></td><td>3</td><td>3</td></tr><tr><td><strong>Total</strong></td><td>13</td><td></td><td></td><td><strong>29 bits</strong></td></tr></tbody></table></div><div class="box tip"><span class="box-title">Why the codes are prefix-free</span><p>Characters are stored <strong>only at leaves</strong>. The path to one leaf can never pass through another leaf, so no code can be the beginning of another code.</p></div><h3>B. Encoding</h3><p>Replace every character of the text by its code and join the results.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+from collections import Counter
+
+class HuffNode:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char          # None for internal nodes
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+def build_huffman_tree(text):
+    if not text:
+        return None
+    freq = Counter(text)                                   # B. frequency table
+    heap = []
+    for order, (ch, f) in enumerate(freq.items()):         # C. min-priority queue
+        heapq.heappush(heap, (f, order, HuffNode(ch, f)))
+    order = len(heap)                                      # tie-breaker keeps nodes from being compared
+    while len(heap) &gt; 1:                                   # D. greedy merging
+        f1, _, left = heapq.heappop(heap)                  # smallest
+        f2, _, right = heapq.heappop(heap)                 # second smallest
+        heapq.heappush(heap, (f1 + f2, order, HuffNode(None, f1 + f2, left, right)))
+        order += 1
+    return heap[0][2]
+
+def generate_codes(node, prefix=&quot;&quot;, codes=None):           # E. code generation
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+    if node.left is None and node.right is None:           # leaf
+        codes[node.char] = prefix or &quot;0&quot;                   # single-character input gets code &quot;0&quot;
+        return codes
+    generate_codes(node.left, prefix + &quot;0&quot;, codes)         # left branch = 0
+    generate_codes(node.right, prefix + &quot;1&quot;, codes)        # right branch = 1
+    return codes
+
+def encode(text, codes):                                   # F. encoding
+    return &quot;&quot;.join(codes[ch] for ch in text)
+
+def decode(bits, root):                                    # G. decoding
+    if root is None:
+        return &quot;&quot;
+    if root.left is None and root.right is None:           # only one distinct character
+        return root.char * len(bits)
+    result, node = [], root
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:       # reached a leaf
+            result.append(node.char)
+            node = root                                    # go back to the root
+    return &quot;&quot;.join(result)
+
+text = &quot;AAAAABBBCCDDE&quot;
+codes = generate_codes(build_huffman_tree(text))
+for ch in &quot;ABCDE&quot;:
+    print(ch, &quot;-&gt;&quot;, codes[ch])
+encoded = encode(text, codes)
+print(encoded)
+print(len(encoded), &quot;bits  vs  &quot;, len(text) * 8, &quot;bits in 8-bit ASCII&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">A -&gt; 11
+B -&gt; 01
+C -&gt; 101
+D -&gt; 00
+E -&gt; 100
+11111111110101011011010000100
+29 bits  vs   104 bits in 8-bit ASCII</pre><div class="tbl-wrap"><table class=""><thead><tr><th>Character</th><th>A</th><th>A</th><th>A</th><th>A</th><th>A</th><th>B</th><th>B</th><th>B</th><th>C</th><th>C</th><th>D</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>Code</td><td><code>11</code></td><td><code>11</code></td><td><code>11</code></td><td><code>11</code></td><td><code>11</code></td><td><code>01</code></td><td><code>01</code></td><td><code>01</code></td><td><code>101</code></td><td><code>101</code></td><td><code>00</code></td><td><code>00</code></td><td><code>100</code></td></tr></tbody></table></div><p>The compressed message is <code>11111111110101011011010000100</code>: <strong>29 bits instead of 104</strong>, a saving of about 72%.</p><h3>C. Decoding</h3><p>Start at the root. Read one bit at a time: <code>0</code> → go left, <code>1</code> → go right. When you arrive at a <strong>leaf</strong>, output its character and <strong>return to the root</strong> for the next character.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+from collections import Counter
+
+class HuffNode:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char          # None for internal nodes
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+def build_huffman_tree(text):
+    if not text:
+        return None
+    freq = Counter(text)                                   # B. frequency table
+    heap = []
+    for order, (ch, f) in enumerate(freq.items()):         # C. min-priority queue
+        heapq.heappush(heap, (f, order, HuffNode(ch, f)))
+    order = len(heap)                                      # tie-breaker keeps nodes from being compared
+    while len(heap) &gt; 1:                                   # D. greedy merging
+        f1, _, left = heapq.heappop(heap)                  # smallest
+        f2, _, right = heapq.heappop(heap)                 # second smallest
+        heapq.heappush(heap, (f1 + f2, order, HuffNode(None, f1 + f2, left, right)))
+        order += 1
+    return heap[0][2]
+
+def generate_codes(node, prefix=&quot;&quot;, codes=None):           # E. code generation
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+    if node.left is None and node.right is None:           # leaf
+        codes[node.char] = prefix or &quot;0&quot;                   # single-character input gets code &quot;0&quot;
+        return codes
+    generate_codes(node.left, prefix + &quot;0&quot;, codes)         # left branch = 0
+    generate_codes(node.right, prefix + &quot;1&quot;, codes)        # right branch = 1
+    return codes
+
+def encode(text, codes):                                   # F. encoding
+    return &quot;&quot;.join(codes[ch] for ch in text)
+
+def decode(bits, root):                                    # G. decoding
+    if root is None:
+        return &quot;&quot;
+    if root.left is None and root.right is None:           # only one distinct character
+        return root.char * len(bits)
+    result, node = [], root
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:       # reached a leaf
+            result.append(node.char)
+            node = root                                    # go back to the root
+    return &quot;&quot;.join(result)
+
+text = &quot;AAAAABBBCCDDE&quot;
+root = build_huffman_tree(text)
+bits = encode(text, generate_codes(root))
+# step-by-step decoding of the first few symbols
+node, out, shown = root, [], 0
+for bit in bits:
+    node = node.left if bit == &quot;0&quot; else node.right
+    if node.left is None and node.right is None:
+        out.append(node.char)
+        if shown &lt; 6:
+            print(f&quot;leaf reached -&gt; &#x27;{node.char}&#x27;, back to the root&quot;)
+            shown += 1
+        node = root
+print(&quot;decoded:&quot;, &quot;&quot;.join(out))
+print(decode(bits, root) == text)</code></pre></div><div class="out-label">Output</div><pre class="out">leaf reached -&gt; &#x27;A&#x27;, back to the root
+leaf reached -&gt; &#x27;A&#x27;, back to the root
+leaf reached -&gt; &#x27;A&#x27;, back to the root
+leaf reached -&gt; &#x27;A&#x27;, back to the root
+leaf reached -&gt; &#x27;A&#x27;, back to the root
+leaf reached -&gt; &#x27;B&#x27;, back to the root
+decoded: AAAAABBBCCDDE
+True</pre><h4>Walk-through of the first symbols</h4><div class="tbl-wrap"><table class=""><thead><tr><th>Bits read</th><th>Path</th><th>Leaf reached</th><th>Output so far</th></tr></thead><tbody><tr><td><code>11</code></td><td>right → right</td><td>A</td><td>A</td></tr><tr><td><code>11</code></td><td>same path again</td><td>A</td><td>AA</td></tr><tr><td>... (3 more A)</td><td></td><td>A</td><td>AAAAA</td></tr><tr><td><code>01</code></td><td>left → right</td><td>B</td><td>AAAAAB</td></tr></tbody></table></div>
+  <div class="t-act" data-act="codes"></div>
+</section><section class="sec page" id="et-s10" data-label="Huffman: Python" data-sub="heapq, full program, edge cases"><div class="sec-head"><div class="sec-num">10</div><h2>Python Implementation of Huffman Coding</h2></div><h3>A. Node class</h3><p>Each node stores a character (<code>None</code> for internal nodes), its frequency, and two children.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>class HuffNode:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char          # None for internal nodes
+        self.freq = freq
+        self.left = left
+        self.right = right</code></pre></div><h3>B-D. Frequency, heap and tree</h3><p><code>Counter</code> counts characters. <code>heapq</code> is Python's min-heap: <code>heappush</code> and <code>heappop</code> cost O(log k). The heap holds tuples <code>(frequency, order, node)</code>; the unique <code>order</code> breaks ties so Python never has to compare two node objects. Each loop pops the two smallest, merges them, and pushes the parent.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def build_huffman_tree(text):
+    if not text:
+        return None
+    freq = Counter(text)                                   # B. frequency table
+    heap = []
+    for order, (ch, f) in enumerate(freq.items()):         # C. min-priority queue
+        heapq.heappush(heap, (f, order, HuffNode(ch, f)))
+    order = len(heap)                                      # tie-breaker keeps nodes from being compared
+    while len(heap) &gt; 1:                                   # D. greedy merging
+        f1, _, left = heapq.heappop(heap)                  # smallest
+        f2, _, right = heapq.heappop(heap)                 # second smallest
+        heapq.heappush(heap, (f1 + f2, order, HuffNode(None, f1 + f2, left, right)))
+        order += 1
+    return heap[0][2]</code></pre></div><h3>E. Code generation</h3><p>A recursive walk: left adds <code>0</code>, right adds <code>1</code>; at a leaf, store the code. A single-character input would produce an empty code, so it gets <code>0</code>.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def generate_codes(node, prefix=&quot;&quot;, codes=None):           # E. code generation
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+    if node.left is None and node.right is None:           # leaf
+        codes[node.char] = prefix or &quot;0&quot;                   # single-character input gets code &quot;0&quot;
+        return codes
+    generate_codes(node.left, prefix + &quot;0&quot;, codes)         # left branch = 0
+    generate_codes(node.right, prefix + &quot;1&quot;, codes)        # right branch = 1
+    return codes</code></pre></div><h3>F-G. Encode and decode</h3><p>Encoding joins the code of every character. Decoding walks the tree bit by bit and returns to the root after every leaf.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def encode(text, codes):                                   # F. encoding
+    return &quot;&quot;.join(codes[ch] for ch in text)
+
+def decode(bits, root):                                    # G. decoding
+    if root is None:
+        return &quot;&quot;
+    if root.left is None and root.right is None:           # only one distinct character
+        return root.char * len(bits)
+    result, node = [], root
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:       # reached a leaf
+            result.append(node.char)
+            node = root                                    # go back to the root
+    return &quot;&quot;.join(result)</code></pre></div><h3>Complete program</h3><p>All pieces together with a demo on two inputs.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+from collections import Counter
+
+class HuffNode:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+def build_huffman_tree(text):
+    if not text:
+        return None
+    freq = Counter(text)
+    heap = []
+    for order, (ch, f) in enumerate(freq.items()):
+        heapq.heappush(heap, (f, order, HuffNode(ch, f)))
+    order = len(heap)
+    while len(heap) &gt; 1:
+        f1, _, left = heapq.heappop(heap)
+        f2, _, right = heapq.heappop(heap)
+        heapq.heappush(heap, (f1 + f2, order, HuffNode(None, f1 + f2, left, right)))
+        order += 1
+    return heap[0][2]
+
+def generate_codes(node, prefix=&quot;&quot;, codes=None):
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+    if node.left is None and node.right is None:
+        codes[node.char] = prefix or &quot;0&quot;
+        return codes
+    generate_codes(node.left, prefix + &quot;0&quot;, codes)
+    generate_codes(node.right, prefix + &quot;1&quot;, codes)
+    return codes
+
+def encode(text, codes):
+    return &quot;&quot;.join(codes[ch] for ch in text)
+
+def decode(bits, root):
+    if root is None:
+        return &quot;&quot;
+    if root.left is None and root.right is None:
+        return root.char * len(bits)
+    result, node = [], root
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:
+            result.append(node.char)
+            node = root
+    return &quot;&quot;.join(result)
+
+def huffman_demo(text):
+    root = build_huffman_tree(text)
+    codes = generate_codes(root)
+    bits = encode(text, codes)
+    back = decode(bits, root)
+    print(f&quot;Input   : {text!r}&quot;)
+    print(f&quot;Freq    : {dict(Counter(text))}&quot;)
+    print(f&quot;Codes   : {codes}&quot;)
+    print(f&quot;Encoded : {bits if bits else &#x27;(empty)&#x27;}&quot;)
+    print(f&quot;Decoded : {back!r}  (matches: {back == text})&quot;)
+    print(f&quot;Size    : {len(text) * 8} bits -&gt; {len(bits)} bits&quot;)
+    print()
+
+huffman_demo(&quot;AAAAABBBCCDDE&quot;)
+huffman_demo(&quot;huffman coding&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">Input   : &#x27;AAAAABBBCCDDE&#x27;
+Freq    : {&#x27;A&#x27;: 5, &#x27;B&#x27;: 3, &#x27;C&#x27;: 2, &#x27;D&#x27;: 2, &#x27;E&#x27;: 1}
+Codes   : {&#x27;D&#x27;: &#x27;00&#x27;, &#x27;B&#x27;: &#x27;01&#x27;, &#x27;E&#x27;: &#x27;100&#x27;, &#x27;C&#x27;: &#x27;101&#x27;, &#x27;A&#x27;: &#x27;11&#x27;}
+Encoded : 11111111110101011011010000100
+Decoded : &#x27;AAAAABBBCCDDE&#x27;  (matches: True)
+Size    : 104 bits -&gt; 29 bits
+
+Input   : &#x27;huffman coding&#x27;
+Freq    : {&#x27;h&#x27;: 1, &#x27;u&#x27;: 1, &#x27;f&#x27;: 2, &#x27;m&#x27;: 1, &#x27;a&#x27;: 1, &#x27;n&#x27;: 2, &#x27; &#x27;: 1, &#x27;c&#x27;: 1, &#x27;o&#x27;: 1, &#x27;d&#x27;: 1, &#x27;i&#x27;: 1, &#x27;g&#x27;: 1}
+Codes   : {&#x27;i&#x27;: &#x27;000&#x27;, &#x27;g&#x27;: &#x27;001&#x27;, &#x27;f&#x27;: &#x27;010&#x27;, &#x27;n&#x27;: &#x27;011&#x27;, &#x27;h&#x27;: &#x27;1000&#x27;, &#x27;u&#x27;: &#x27;1001&#x27;, &#x27;m&#x27;: &#x27;1010&#x27;, &#x27;a&#x27;: &#x27;1011&#x27;, &#x27; &#x27;: &#x27;1100&#x27;, &#x27;c&#x27;: &#x27;1101&#x27;, &#x27;o&#x27;: &#x27;1110&#x27;, &#x27;d&#x27;: &#x27;1111&#x27;}
+Encoded : 10001001010010101010110111100110111101111000011001
+Decoded : &#x27;huffman coding&#x27;  (matches: True)
+Size    : 112 bits -&gt; 50 bits</pre><h3>Edge cases</h3><p>Empty input, a single character, repeated characters and equal frequencies are all handled.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def demo(text):
+    root = build_huffman_tree(text)
+    codes = generate_codes(root)
+    bits = encode(text, codes)
+    print(f&quot;{text!r:8} codes={codes} bits={bits!r} decoded={decode(bits, root)!r}&quot;)
+
+demo(&quot;&quot;)              # empty input
+demo(&quot;A&quot;)             # single character
+demo(&quot;AAAA&quot;)          # repeated single character
+demo(&quot;ABAB&quot;)          # equal frequencies
+demo(&quot;ABCD&quot;)          # all frequencies equal</code></pre></div><div class="out-label">Output</div><pre class="out">&#x27;&#x27;       codes={} bits=&#x27;&#x27; decoded=&#x27;&#x27;
+&#x27;A&#x27;      codes={&#x27;A&#x27;: &#x27;0&#x27;} bits=&#x27;0&#x27; decoded=&#x27;A&#x27;
+&#x27;AAAA&#x27;   codes={&#x27;A&#x27;: &#x27;0&#x27;} bits=&#x27;0000&#x27; decoded=&#x27;AAAA&#x27;
+&#x27;ABAB&#x27;   codes={&#x27;A&#x27;: &#x27;0&#x27;, &#x27;B&#x27;: &#x27;1&#x27;} bits=&#x27;0101&#x27; decoded=&#x27;ABAB&#x27;
+&#x27;ABCD&#x27;   codes={&#x27;A&#x27;: &#x27;00&#x27;, &#x27;B&#x27;: &#x27;01&#x27;, &#x27;C&#x27;: &#x27;10&#x27;, &#x27;D&#x27;: &#x27;11&#x27;} bits=&#x27;00011011&#x27; decoded=&#x27;ABCD&#x27;</pre>
+<div class="lab">
+  <div class="lab-head"><b>Huffman lab</b><span>frequency · tree · codes · encode · decode</span></div>
+  <div class="lab-body">
+    <div class="controls">
+      <label class="fld">Text (max 40 characters)<input type="text" class="wide" id="hf-in" value="AAAAABBBCCDDE" maxlength="40" spellcheck="false" autocomplete="off"></label>
+      <button class="btn acc" id="hf-go">Build Huffman tree</button>
+    </div>
+    <div class="pick" id="hf-pick"></div>
+    <div class="msg" id="hf-msg"></div>
+    <div class="tvis" id="hf-svg"></div>
+    <div class="tbl-wrap"><table id="hf-table"></table></div>
+    <div class="res" id="hf-out"></div>
+    <div class="controls" style="margin-top:12px">
+      <label class="fld">Decode a bit string with this tree<input type="text" class="wide" id="hf-bits" placeholder="e.g. 1111" spellcheck="false" autocomplete="off"></label>
+      <button class="btn tl" id="hf-dec">Decode</button>
+    </div>
+    <div class="res" id="hf-dec-out"></div>
+  </div>
+</div>
+</section><section class="sec page" id="et-s11" data-label="Greedy, uses &amp; complexity" data-sub="Optimality, applications, complexity, pros and cons"><div class="sec-head"><div class="sec-num">11</div><h2>Greedy Approach, Applications, Complexity &amp; Trade-offs</h2></div><h3>A. Why Huffman coding is greedy</h3><div class="box def"><span class="box-title">Greedy algorithm</span><p>A <strong>greedy algorithm</strong> builds a solution step by step, always taking the choice that looks best <em>right now</em>, and never undoes it. It works when the local best choice also leads to a global best answer.</p></div><p>Huffman's local choice: <strong>merge the two nodes with the smallest frequencies</strong>. They are the rarest symbols, so they should get the longest codes, deep at the bottom of the tree. Merging them costs the least extra weight.</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+def merge_cost(freqs):
+    heap = list(freqs)
+    heapq.heapify(heap)
+    total = 0
+    while len(heap) &gt; 1:
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        print(f&quot;  merge {a} + {b} = {a + b}&quot;)
+        total += a + b                 # each merge adds its weight to the total cost
+        heapq.heappush(heap, a + b)
+    return total
+
+freqs = [5, 3, 2, 2, 1]
+print(&quot;Greedy (two smallest first):&quot;)
+print(&quot;total merge cost =&quot;, merge_cost(freqs))</code></pre></div><div class="out-label">Output</div><pre class="out">Greedy (two smallest first):
+  merge 1 + 2 = 3
+  merge 2 + 3 = 5
+  merge 3 + 5 = 8
+  merge 5 + 8 = 13
+total merge cost = 29</pre><p>Compare with a non-greedy choice (merging the two <em>largest</em>):</p><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def merge_cost_two_largest(freqs):
+    items = sorted(freqs)
+    total = 0
+    while len(items) &gt; 1:
+        a = items.pop()                # largest
+        b = items.pop()                # second largest
+        total += a + b
+        items.append(a + b)
+        items.sort()
+    return total
+
+print(&quot;merging the two LARGEST each time:&quot;, merge_cost_two_largest([5, 3, 2, 2, 1]))
+print(&quot;merging the two SMALLEST each time: 29  (the Huffman choice)&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">merging the two LARGEST each time: 43
+merging the two SMALLEST each time: 29  (the Huffman choice)</pre><h4>Why the result is optimal</h4><ul><li><strong>Exchange argument:</strong> in an optimal tree the two rarest symbols can be swapped to the deepest level as siblings without making the total worse. So some optimal tree has them as siblings.</li><li>After merging them into one node, the remaining problem is the <em>same kind</em> of problem with one fewer symbol, so the argument repeats.</li><li>Therefore the greedy choice at every step is safe, and the final code has the minimum possible total length for prefix codes.</li></ul><p><strong>How it differs from other greedy algorithms:</strong> Kruskal and Prim also pick the cheapest edge each time, and activity selection picks the earliest finishing job. Huffman instead repeatedly <em>combines items bottom-up</em> into a tree, and its measure of cost is the weighted path length.</p><h3>B. Applications</h3><div class="grid3"><div class="mini"><h4>File and text compression</h4><p>Huffman coding is a core step in tools like gzip and ZIP (inside the DEFLATE method).</p></div><div class="mini"><h4>Image compression</h4><p>PNG uses DEFLATE; JPEG uses Huffman codes to store quantised coefficients.</p></div><div class="mini"><h4>Multimedia</h4><p>Audio formats such as MP3 use Huffman tables for the final encoding step.</p></div><div class="mini"><h4>Data transmission</h4><p>Fewer bits to send means faster transfers and lower bandwidth.</p></div><div class="mini"><h4>Communication systems</h4><p>Frequency-aware codes reduce traffic for messages with skewed symbol frequencies.</p></div><div class="mini"><h4>Compression pipelines</h4><p>Often paired with LZ77 or transforms; Huffman is one component, not the whole method.</p></div></div><div class="box warn"><span class="box-title">A component, not the whole story</span><p>Real formats rarely use Huffman coding alone. JPEG first applies a transform and quantisation (which is <em>lossy</em>) and then uses Huffman coding on the result. ZIP and PNG first find repeated strings (LZ77) and then Huffman-code them. The Huffman step itself is always lossless.</p></div><h3>C. Time and space complexity</h3><p><strong>n</strong> = length of the text, <strong>k</strong> = number of <em>distinct</em> characters (k ≤ n).</p><div class="tbl-wrap"><table class=""><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Explanation</th></tr></thead><tbody><tr><td>Frequency calculation</td><td>O(n)</td><td>O(k)</td><td>One pass over the text.</td></tr><tr><td>Build the priority queue</td><td>O(k)</td><td>O(k)</td><td><code>heapify</code> of k leaves (or k pushes: O(k log k)).</td></tr><tr><td>Construct the Huffman tree</td><td>O(k log k)</td><td>O(k)</td><td>k − 1 merges, each with 2 pops and 1 push at O(log k).</td></tr><tr><td>Generate codes</td><td>O(k)</td><td>O(k)</td><td>Visits all 2k − 1 nodes; recursion depth up to k − 1.</td></tr><tr><td>Encoding</td><td>O(n)</td><td>O(n)</td><td>One dictionary lookup per character; output has the encoded length.</td></tr><tr><td>Decoding</td><td>O(L)</td><td>O(n)</td><td>One step per encoded bit (L bits).</td></tr><tr><td><strong>Whole algorithm</strong></td><td><strong>O(n + k log k)</strong></td><td><strong>O(n + k)</strong></td><td>Dominated by reading the text and by the heap work.</td></tr></tbody></table></div><p>The tree has <strong>2k − 1 nodes</strong>. When k is small (like 26 letters) the heap work is tiny and the O(n) passes dominate. The depth of the tree (the longest code) is at most k − 1.</p><h3>D. Advantages and disadvantages</h3><div class="tbl-wrap"><table class=""><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td><strong>Lossless:</strong> original data is recovered exactly.</td><td><strong>Needs frequencies</strong> first: two passes over the data (or a stored table).</td></tr><tr><td><strong>Efficient</strong> variable-length codes: frequent symbols are short.</td><td><strong>Extra storage</strong>: the tree or code table must be sent with the data.</td></tr><tr><td><strong>Optimal</strong> among prefix codes for the given frequencies.</td><td><strong>Depends on the distribution:</strong> if all symbols are equally likely, there is little gain.</td></tr><tr><td><strong>Unambiguous</strong> decoding because codes are prefix-free.</td><td><strong>Little benefit</strong> for tiny inputs or already compressed / random data.</td></tr></tbody></table></div></section><section class="sec page" id="et-s12" data-label="Compare, mistakes, interview" data-sub="Part 3 · Comparison, mistakes, interview"><span class="part">PART 3 · COMPARE &amp; PRACTISE</span><div class="sec-head"><div class="sec-num">12</div><h2>Comparison, Common Mistakes &amp; Interview Questions</h2></div><h3>A. Expression trees vs Huffman trees</h3><div class="tbl-wrap"><table class=""><thead><tr><th>Feature</th><th>Expression tree</th><th>Huffman tree</th></tr></thead><tbody><tr><td>Purpose</td><td>Represent and evaluate an arithmetic expression</td><td>Generate optimal prefix codes for compression</td></tr><tr><td>Structure</td><td>Full binary tree</td><td>Full binary tree (every internal node has 2 children)</td></tr><tr><td>Node values</td><td>Operators (internal), operands (leaves)</td><td>Frequencies (internal), characters with frequencies (leaves)</td></tr><tr><td>Construction method</td><td>Stack scan of postfix or prefix tokens</td><td>Greedy merging with a min-priority queue</td></tr><tr><td>Traversal</td><td>Inorder, preorder, postorder give the three notations</td><td>Root-to-leaf walk produces codes; walks decode bits</td></tr><tr><td>Applications</td><td>Compilers, calculators, parsers, symbolic maths</td><td>File, image and data compression</td></tr><tr><td>Role of the binary tree</td><td>Encodes precedence and evaluation order</td><td>Encodes the code of each symbol as its path</td></tr><tr><td>Algorithmic approach</td><td>Stack-based parsing and recursion</td><td>Greedy algorithm with a heap</td></tr></tbody></table></div><p><strong>Similarities:</strong> both are binary trees built bottom-up, both keep data only where it belongs (operands, characters) at the <em>leaves</em>, both are built in about O(n) or O(k log k) time and processed by recursive traversals. <strong>Differences:</strong> an expression tree is built from <em>given structure</em> (the expression) while a Huffman tree is built from <em>statistics</em> (frequencies); internal nodes mean operations in one and merged weights in the other.</p><h3>B. Common beginner mistakes</h3><div class="op"><h4>1. Confusing infix, prefix and postfix</h4><p>Reading a postfix expression with the prefix rules gives errors or a wrong tree. Check where the operator sits: <em>between</em> (infix), <em>before</em> (prefix), <em>after</em> (postfix).</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>try:
+    build_from_prefix(&quot;3 4 +&quot;.split())          # &quot;3 4 +&quot; is POSTFIX, not prefix
+except ValueError as e:
+    print(&quot;Error:&quot;, e)</code></pre></div><div class="out-label">Output</div><pre class="out">Error: Invalid expression: operator &#x27;+&#x27; needs two operands</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;3 4 +&quot;.split())     # use the right builder
+print(inorder(tree), &quot;=&quot;, evaluate(tree))</code></pre></div><div class="out-label">Output</div><pre class="out">(3 + 4) = 7</pre></div></div></div><div class="op"><h4>2. Swapping the left and right operands</h4><p>When you pop from the stack, the <strong>first pop is the right child</strong> (postfix). Swapping them breaks non-commutative operators like <code>-</code> and <code>/</code>.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def wrong_postfix(tokens):
+    stack = []
+    for t in tokens:
+        if t in OPERATORS:
+            left = stack.pop()          # wrong order!
+            right = stack.pop()
+            stack.append(Node(t, left, right))
+        else:
+            stack.append(Node(t))
+    return stack[0]
+
+print(&quot;10 2 - gives&quot;, evaluate(wrong_postfix(&quot;10 2 -&quot;.split())))</code></pre></div><div class="out-label">Output</div><pre class="out">10 2 - gives -8</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>print(&quot;10 2 - gives&quot;, evaluate(build_from_postfix(&quot;10 2 -&quot;.split())))</code></pre></div><div class="out-label">Output</div><pre class="out">10 2 - gives 8</pre></div></div></div><div class="op"><h4>3. Ignoring operator precedence</h4><p>Evaluating infix from left to right treats <code>2 + 3 * 4</code> as <code>(2 + 3) * 4</code>. Convert to postfix first so precedence is respected.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tokens = &quot;2 + 3 * 4&quot;.split()
+result = int(tokens[0])
+for op, num in zip(tokens[1::2], tokens[2::2]):     # naive left-to-right
+    result = result + int(num) if op == &quot;+&quot; else result * int(num)
+print(&quot;naive result:&quot;, result)</code></pre></div><div class="out-label">Output</div><pre class="out">naive result: 20</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>postfix = infix_to_postfix(&quot;2 + 3 * 4&quot;)
+print(postfix, &quot;=&quot;, evaluate(build_from_postfix(postfix)))</code></pre></div><div class="out-label">Output</div><pre class="out">[&#x27;2&#x27;, &#x27;3&#x27;, &#x27;4&#x27;, &#x27;*&#x27;, &#x27;+&#x27;] = 14</pre></div></div></div><div class="op"><h4>4. Using the wrong traversal order</h4><p>Each traversal gives a different notation. Postorder gives postfix, not preorder.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+print(&quot;postfix expected, preorder used:&quot;, &quot; &quot;.join(preorder(tree)))</code></pre></div><div class="out-label">Output</div><pre class="out">postfix expected, preorder used: * + A B - C D</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;A B + C D - *&quot;.split())
+print(&quot;postorder gives postfix:&quot;, &quot; &quot;.join(postorder(tree)))</code></pre></div><div class="out-label">Output</div><pre class="out">postorder gives postfix: A B + C D - *</pre></div></div></div><div class="op"><h4>5. Not checking the stack at the end</h4><p>A valid expression leaves exactly <strong>one</strong> tree on the stack. Without the check, bad input is silently accepted.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def sloppy_postfix(tokens):
+    stack = []
+    for t in tokens:
+        if t in &quot;+-*/&quot;:
+            right, left = stack.pop(), stack.pop()
+            stack.append(f&quot;({left} {t} {right})&quot;)
+        else:
+            stack.append(t)
+    return stack[-1]                      # no length check!
+
+print(sloppy_postfix(&quot;3 4 5 +&quot;.split()))   # extra operand &quot;3&quot; is silently lost</code></pre></div><div class="out-label">Output</div><pre class="out">(4 + 5)</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def checked_postfix(tokens):
+    stack = []
+    for t in tokens:
+        if t in &quot;+-*/&quot;:
+            right, left = stack.pop(), stack.pop()
+            stack.append(f&quot;({left} {t} {right})&quot;)
+        else:
+            stack.append(t)
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression&quot;)
+    return stack[0]
+
+try:
+    checked_postfix(&quot;3 4 5 +&quot;.split())
+except ValueError as e:
+    print(&quot;Error:&quot;, e)</code></pre></div><div class="out-label">Output</div><pre class="out">Error: Invalid expression</pre></div></div></div><div class="op"><h4>6. Merging the wrong nodes in Huffman's algorithm</h4><p>Always merge the <strong>two smallest</strong> frequencies. Merging the largest gives a longer encoding.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def merge_cost_two_largest(freqs):
+    items = sorted(freqs)
+    total = 0
+    while len(items) &gt; 1:
+        a = items.pop()                # largest
+        b = items.pop()                # second largest
+        total += a + b
+        items.append(a + b)
+        items.sort()
+    return total
+
+print(&quot;merging the two LARGEST each time:&quot;, merge_cost_two_largest([5, 3, 2, 2, 1]))
+print(&quot;merging the two SMALLEST each time: 29  (the Huffman choice)&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">merging the two LARGEST each time: 43
+merging the two SMALLEST each time: 29  (the Huffman choice)</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+freqs = [5, 3, 2, 2, 1]
+heapq.heapify(freqs)
+total = 0
+while len(freqs) &gt; 1:
+    a, b = heapq.heappop(freqs), heapq.heappop(freqs)
+    total += a + b
+    heapq.heappush(freqs, a + b)
+print(&quot;merging the two SMALLEST:&quot;, total)</code></pre></div><div class="out-label">Output</div><pre class="out">merging the two SMALLEST: 29</pre></div></div></div><div class="op"><h4>7. Generating codes that are not prefix-free</h4><p>If one code is the start of another, the bit string can be decoded in more than one way.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>codes = {&quot;A&quot;: &quot;0&quot;, &quot;B&quot;: &quot;01&quot;, &quot;C&quot;: &quot;1&quot;}          # &quot;0&quot; is a prefix of &quot;01&quot;
+def decodings(bits):
+    if not bits:
+        return [&quot;&quot;]
+    out = []
+    for ch, c in codes.items():
+        if bits.startswith(c):
+            out += [ch + rest for rest in decodings(bits[len(c):])]
+    return out
+print(&quot;01 can be decoded as:&quot;, decodings(&quot;01&quot;))</code></pre></div><div class="out-label">Output</div><pre class="out">01 can be decoded as: [&#x27;AC&#x27;, &#x27;B&#x27;]</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>codes = generate_codes(build_huffman_tree(&quot;AAAAABBBCCDDE&quot;))
+clash = [(a, b) for a in codes.values() for b in codes.values() if a != b and b.startswith(a)]
+print(&quot;codes:&quot;, codes)
+print(&quot;any code a prefix of another?&quot;, bool(clash))</code></pre></div><div class="out-label">Output</div><pre class="out">codes: {&#x27;D&#x27;: &#x27;00&#x27;, &#x27;B&#x27;: &#x27;01&#x27;, &#x27;E&#x27;: &#x27;100&#x27;, &#x27;C&#x27;: &#x27;101&#x27;, &#x27;A&#x27;: &#x27;11&#x27;}
+any code a prefix of another? False</pre></div></div></div><div class="op"><h4>8. Not returning to the root while decoding</h4><p>After reaching a leaf you must go back to the root for the next character.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>text = &quot;AAAAABBBCCDDE&quot;
+root = build_huffman_tree(text)
+bits = encode(text, generate_codes(root))
+node, out = root, []
+try:
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:
+            out.append(node.char)           # forgot: node = root
+    print(&quot;&quot;.join(out))
+except AttributeError:
+    print(&quot;AttributeError: walked past a leaf&quot;)</code></pre></div><div class="out-label">Output</div><pre class="out">AttributeError: walked past a leaf</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>text = &quot;AAAAABBBCCDDE&quot;
+root = build_huffman_tree(text)
+bits = encode(text, generate_codes(root))
+print(decode(bits, root))</code></pre></div><div class="out-label">Output</div><pre class="out">AAAAABBBCCDDE</pre></div></div></div><div class="op"><h4>9. Forgetting edge cases</h4><p>A text with one distinct character produces a tree with a single leaf, so the naive code is an <em>empty string</em>.</p><div class="wrongright"><div class="w"><h4>✗ Wrong</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def naive_codes(node, prefix=&quot;&quot;):
+    if node.left is None and node.right is None:
+        return {node.char: prefix}            # prefix is &quot;&quot; for a single leaf
+    return {**naive_codes(node.left, prefix + &quot;0&quot;), **naive_codes(node.right, prefix + &quot;1&quot;)}
+
+class L:
+    def __init__(self, ch): self.char, self.left, self.right = ch, None, None
+
+codes = naive_codes(L(&quot;A&quot;))
+print(codes, &quot;-&gt; encoded &#x27;AAAA&#x27; =&quot;, repr(&quot;&quot;.join(codes[c] for c in &quot;AAAA&quot;)))</code></pre></div><div class="out-label">Output</div><pre class="out">{&#x27;A&#x27;: &#x27;&#x27;} -&gt; encoded &#x27;AAAA&#x27; = &#x27;&#x27;</pre></div><div class="r"><h4>✓ Correct</h4><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>codes = generate_codes(build_huffman_tree(&quot;AAAA&quot;))
+print(codes, &quot;-&gt; encoded &#x27;AAAA&#x27; =&quot;, repr(encode(&quot;AAAA&quot;, codes)))</code></pre></div><div class="out-label">Output</div><pre class="out">{&#x27;A&#x27;: &#x27;0&#x27;} -&gt; encoded &#x27;AAAA&#x27; = &#x27;0000&#x27;</pre></div></div></div><h3>C. 15 interview questions</h3><details><summary>Q1. What is an expression tree?</summary><p>A binary tree that represents an arithmetic expression: <strong>leaf nodes are operands</strong> (numbers or variables) and <strong>internal nodes are operators</strong>. The structure itself encodes precedence, so no parentheses are needed.</p></details><details><summary>Q2. How is an expression tree constructed?</summary><p>From postfix: scan left to right, push operands as leaf nodes, and when you see an operator pop two nodes (first pop = right child, second = left child), make a new node and push it. From prefix: scan right to left with the left/right order swapped. From infix: convert to postfix first (shunting-yard), then build.</p></details><details><summary>Q3. What is the relationship between tree traversals and notations?</summary><p>Inorder gives infix (with parentheses), preorder gives prefix, and postorder gives postfix.</p></details><details><summary>Q4. How do you evaluate an expression tree?</summary><p>Recursively: a leaf returns its value; an operator node evaluates its left and right subtrees and applies the operator. This is a postorder traversal and takes O(n) time.</p></details><details><summary>Q5. Why are stacks used to build expression trees?</summary><p>Operands must wait until their operator arrives, and the operator always uses the <em>most recently</em> built subtrees. That last-in, first-out behaviour is exactly a stack.</p></details><details><summary>Q6. Why does infix need parentheses but postfix and prefix do not?</summary><p>In infix the order of evaluation depends on precedence and associativity, so parentheses override it. In prefix and postfix the position of each operator already fixes the evaluation order.</p></details><details><summary>Q7. What is Huffman coding?</summary><p>A lossless compression technique that gives <strong>shorter binary codes to frequent characters</strong> and longer codes to rare ones. It builds an optimal prefix code from character frequencies using a binary tree.</p></details><details><summary>Q8. Why is Huffman coding called a greedy algorithm?</summary><p>At every step it makes the locally best choice (merge the two lowest-frequency nodes) and never reconsiders it. This choice is provably optimal for building a prefix code.</p></details><details><summary>Q9. What is a prefix-free code?</summary><p>A set of codes in which no code is the beginning of another. Because of this, a bit string can be decoded in exactly one way without separators.</p></details><details><summary>Q10. Why is a min-heap used in Huffman coding?</summary><p>We repeatedly need the two smallest frequencies. A min-heap gives each in O(log k) instead of sorting again and again.</p></details><details><summary>Q11. How does Huffman decoding work?</summary><p>Start at the root. Read bits: 0 means go left, 1 means go right. When you reach a leaf, output its character and return to the root.</p></details><details><summary>Q12. Is Huffman coding lossless?</summary><p>Yes. Decoding gives back exactly the original data, provided the decoder has the same tree or code table.</p></details><details><summary>Q13. What happens when two characters have equal frequencies?</summary><p>Either may be picked first, so several different Huffman trees and code sets are possible. All of them are optimal: the total encoded length is the same.</p></details><details><summary>Q14. What is the time complexity of Huffman tree construction?</summary><p>O(k log k), where k is the number of distinct characters: k - 1 merges, each with heap operations costing O(log k). Counting frequencies adds O(n).</p></details><details><summary>Q15. Which is better for a single-character input and why does it need special handling?</summary><p>The tree has just one leaf, so the usual rule gives an empty code. Assign it the code <code>0</code> so that the encoded length is not zero and decoding still works.</p></details></section><section class="sec page" id="et-s13" data-label="Practice &amp; wrap-up" data-sub="Problems, FAQ, quiz, summary"><div class="sec-head"><div class="sec-num">13</div><h2>Practice, FAQ &amp; Conclusion</h2></div><h3>A. Ten practice problems</h3><p>Try each problem <strong>before</strong> opening the solutions. Solutions use the helper code shown first in the solutions list.</p><div class="exer"><h4>Problem 1: Identify the notation <span class="lvl b">Beginner</span></h4><p>For each expression, say whether it is infix, prefix or postfix.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>A + B,  + A B,  A B +</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">&#x27;A + B&#x27;    -&gt; infix
+&#x27;+ A B&#x27;    -&gt; prefix
+&#x27;A B +&#x27;    -&gt; postfix</pre></div></div><details><summary>Show hint</summary><p>Look at where the operator is: between, before or after the operands.</p></details></div><div class="exer"><h4>Problem 2: Draw an expression tree <span class="lvl b">Beginner</span></h4><p>Print the expression tree of <code>(A + B) * (C - D) / E</code> rotated 90 degrees.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>(A + B) * (C - D) / E</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">    E
+/
+            D
+        -
+            C
+    *
+            B
+        +
+            A</pre></div></div><details><summary>Show hint</summary><p>Convert to postfix, build the tree, then print right subtree first with indentation.</p></details></div><div class="exer"><h4>Problem 3: Three traversals <span class="lvl b">Beginner</span></h4><p>Print inorder, preorder and postorder for the tree of <code>5 3 + 10 2 - *</code>.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>5 3 + 10 2 - *</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">((5 + 3) * (10 - 2))
+* + 5 3 - 10 2
+5 3 + 10 2 - *</pre></div></div><details><summary>Show hint</summary><p>Inorder needs parentheses to stay unambiguous.</p></details></div><div class="exer"><h4>Problem 4: Evaluate a simple tree <span class="lvl b">Beginner</span></h4><p>Build the tree for <code>(5 + 3) * (10 - 2)</code> by hand with Node objects and evaluate it.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>Node(&#x27;*&#x27;, Node(&#x27;+&#x27;, 5, 3), Node(&#x27;-&#x27;, 10, 2))</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">64</pre></div></div><details><summary>Show hint</summary><p>Evaluate leaves, then each operator in postorder.</p></details></div><div class="exer"><h4>Problem 5: Postfix to tree <span class="lvl i">Intermediate</span></h4><p>Construct the tree for postfix <code>2 3 1 * + 9 -</code>; print its infix form and value.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>2 3 1 * + 9 -</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">((2 + (3 * 1)) - 9) = -4</pre></div></div><details><summary>Show hint</summary><p>Push operands; on an operator pop right, then left.</p></details></div><div class="exer"><h4>Problem 6: Prefix to tree <span class="lvl i">Intermediate</span></h4><p>Construct the tree for prefix <code>- + 7 * 4 5 + 2 0</code>; print its infix form and value.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>- + 7 * 4 5 + 2 0</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">((7 + (4 * 5)) - (2 + 0)) = 25</pre></div></div><details><summary>Show hint</summary><p>Scan from right to left; first pop is the left child.</p></details></div><div class="exer"><h4>Problem 7: Huffman tree from a frequency table <span class="lvl i">Intermediate</span></h4><p>Given the frequencies below, build a Huffman tree and print the codes (ties may give different valid codes).</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>a:45, b:13, c:12, d:16, e:9, f:5</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">a 45 0
+b 13 101
+c 12 100
+d 16 111
+e 9 1101
+f 5 1100
+total bits: 224</pre></div></div><details><summary>Show hint</summary><p>Put (frequency, order, node) tuples in a heap; merge the two smallest.</p></details></div><div class="exer"><h4>Problem 8: Complete expression evaluator <span class="lvl a">Advanced</span></h4><p>Evaluate an infix expression string with precedence, parentheses and <code>^</code> (right-associative).</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>3 + 4 * 2 / ( 1 - 5 ) ^ 2 ^ 3</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">3.0001220703125
+64</pre></div></div><details><summary>Show hint</summary><p>infix → postfix → tree → evaluate.</p></details></div><div class="exer"><h4>Problem 9: Huffman encode and decode <span class="lvl a">Advanced</span></h4><p>Encode <code>'huffman coding'</code>, then decode it and check the result matches.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>huffman coding</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">10001001010010101010110111100110111101111000011001
+huffman coding
+True</pre></div></div><details><summary>Show hint</summary><p>Use the build / generate_codes / encode / decode functions of Section 10.</p></details></div><div class="exer"><h4>Problem 10: Compare sizes <span class="lvl a">Advanced</span></h4><p>Compare the original size (8 bits per character) with the Huffman-encoded size for <code>AAAAABBBCCDDE</code>.</p><div class="io"><div><div class="fig-lbl">Example input</div><pre><code>AAAAABBBCCDDE</code></pre></div><div><div class="fig-lbl">Expected output</div><pre class="out">Original : 104 bits
+Encoded  : 29 bits
+Saved    : 72.1%</pre></div></div><details><summary>Show hint</summary><p>Original = 8 × length. Encoded = length of the bit string.</p></details></div><h3>B. Solutions (attempt first)</h3><details><summary>Helper code used by the solutions (expression-tree functions)</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import re
+
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value = value        # an operator or an operand
+        self.left = left          # left child
+        self.right = right        # right child
+
+OPERATORS = {&quot;+&quot;, &quot;-&quot;, &quot;*&quot;, &quot;/&quot;, &quot;^&quot;}
+
+def build_from_postfix(tokens):
+    stack = []
+    for token in tokens:
+        if token in OPERATORS:
+            if len(stack) &lt; 2:
+                raise ValueError(f&quot;Invalid expression: operator &#x27;{token}&#x27; needs two operands&quot;)
+            right = stack.pop()           # the LAST operand pushed is the right child
+            left = stack.pop()
+            stack.append(Node(token, left, right))
+        else:
+            stack.append(Node(token))     # operand -&gt; leaf node
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression: operands and operators do not match&quot;)
+    return stack[0]
+
+def build_from_prefix(tokens):
+    stack = []
+    for token in reversed(tokens):        # scan from right to left
+        if token in OPERATORS:
+            if len(stack) &lt; 2:
+                raise ValueError(f&quot;Invalid expression: operator &#x27;{token}&#x27; needs two operands&quot;)
+            left = stack.pop()            # scanning right-to-left: first popped is the LEFT child
+            right = stack.pop()
+            stack.append(Node(token, left, right))
+        else:
+            stack.append(Node(token))
+    if len(stack) != 1:
+        raise ValueError(&quot;Invalid expression: operands and operators do not match&quot;)
+    return stack[0]
+
+PRECEDENCE = {&quot;+&quot;: 1, &quot;-&quot;: 1, &quot;*&quot;: 2, &quot;/&quot;: 2, &quot;^&quot;: 3}
+RIGHT_ASSOCIATIVE = {&quot;^&quot;}
+
+def tokenize(expr):
+    return re.findall(r&quot;\d+\.?\d*|[A-Za-z_]\w*|[-+*/^()]&quot;, expr)
+
+def infix_to_postfix(expr):
+    output, stack = [], []
+    for token in tokenize(expr):
+        if token == &quot;(&quot;:
+            stack.append(token)
+        elif token == &quot;)&quot;:
+            while stack and stack[-1] != &quot;(&quot;:
+                output.append(stack.pop())
+            if not stack:
+                raise ValueError(&quot;Mismatched parentheses&quot;)
+            stack.pop()                    # discard the &quot;(&quot;
+        elif token in PRECEDENCE:
+            while (stack and stack[-1] != &quot;(&quot; and
+                   (PRECEDENCE[stack[-1]] &gt; PRECEDENCE[token] or
+                    (PRECEDENCE[stack[-1]] == PRECEDENCE[token] and token not in RIGHT_ASSOCIATIVE))):
+                output.append(stack.pop())
+            stack.append(token)
+        else:
+            output.append(token)           # operand goes straight to the output
+    while stack:
+        top = stack.pop()
+        if top == &quot;(&quot;:
+            raise ValueError(&quot;Mismatched parentheses&quot;)
+        output.append(top)
+    return output
+
+def inorder(node):                          # Left, Root, Right
+    if node is None:
+        return &quot;&quot;
+    if node.left is None and node.right is None:
+        return str(node.value)
+    return &quot;(&quot; + inorder(node.left) + &quot; &quot; + node.value + &quot; &quot; + inorder(node.right) + &quot;)&quot;
+
+def preorder(node):                         # Root, Left, Right
+    if node is None:
+        return []
+    return [node.value] + preorder(node.left) + preorder(node.right)
+
+def postorder(node):                        # Left, Right, Root
+    if node is None:
+        return []
+    return postorder(node.left) + postorder(node.right) + [node.value]
+
+def evaluate(node, variables=None):
+    if node is None:
+        raise ValueError(&quot;Cannot evaluate an empty tree&quot;)
+    if node.left is None and node.right is None:             # leaf: an operand
+        token = node.value
+        if variables and token in variables:
+            return variables[token]
+        try:
+            return float(token) if &quot;.&quot; in token else int(token)
+        except ValueError:
+            raise ValueError(f&quot;Unknown operand: {token!r}&quot;)
+    a = evaluate(node.left, variables)                        # evaluate left subtree
+    b = evaluate(node.right, variables)                       # evaluate right subtree
+    if node.value == &quot;+&quot;: return a + b
+    if node.value == &quot;-&quot;: return a - b
+    if node.value == &quot;*&quot;: return a * b
+    if node.value == &quot;/&quot;:
+        if b == 0:
+            raise ZeroDivisionError(&quot;Division by zero in expression&quot;)
+        return a / b
+    if node.value == &quot;^&quot;: return a ** b
+    raise ValueError(f&quot;Unknown operator: {node.value!r}&quot;)</code></pre></div></details><details><summary>Helper code used by the solutions (Huffman functions)</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+from collections import Counter
+
+class HuffNode:
+    def __init__(self, char, freq, left=None, right=None):
+        self.char = char          # None for internal nodes
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+def build_huffman_tree(text):
+    if not text:
+        return None
+    freq = Counter(text)                                   # B. frequency table
+    heap = []
+    for order, (ch, f) in enumerate(freq.items()):         # C. min-priority queue
+        heapq.heappush(heap, (f, order, HuffNode(ch, f)))
+    order = len(heap)                                      # tie-breaker keeps nodes from being compared
+    while len(heap) &gt; 1:                                   # D. greedy merging
+        f1, _, left = heapq.heappop(heap)                  # smallest
+        f2, _, right = heapq.heappop(heap)                 # second smallest
+        heapq.heappush(heap, (f1 + f2, order, HuffNode(None, f1 + f2, left, right)))
+        order += 1
+    return heap[0][2]
+
+def generate_codes(node, prefix=&quot;&quot;, codes=None):           # E. code generation
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+    if node.left is None and node.right is None:           # leaf
+        codes[node.char] = prefix or &quot;0&quot;                   # single-character input gets code &quot;0&quot;
+        return codes
+    generate_codes(node.left, prefix + &quot;0&quot;, codes)         # left branch = 0
+    generate_codes(node.right, prefix + &quot;1&quot;, codes)        # right branch = 1
+    return codes
+
+def encode(text, codes):                                   # F. encoding
+    return &quot;&quot;.join(codes[ch] for ch in text)
+
+def decode(bits, root):                                    # G. decoding
+    if root is None:
+        return &quot;&quot;
+    if root.left is None and root.right is None:           # only one distinct character
+        return root.char * len(bits)
+    result, node = [], root
+    for bit in bits:
+        node = node.left if bit == &quot;0&quot; else node.right
+        if node.left is None and node.right is None:       # reached a leaf
+            result.append(node.char)
+            node = root                                    # go back to the root
+    return &quot;&quot;.join(result)</code></pre></div></details><details><summary>Solution 1: Identify the notation</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>for expr in [&quot;A + B&quot;, &quot;+ A B&quot;, &quot;A B +&quot;]:
+    tokens = expr.split()
+    if tokens[0] in &quot;+-*/^&quot;:
+        kind = &quot;prefix&quot;
+    elif tokens[-1] in &quot;+-*/^&quot;:
+        kind = &quot;postfix&quot;
+    else:
+        kind = &quot;infix&quot;
+    print(f&quot;{expr!r:10} -&gt; {kind}&quot;)</code></pre></div></details><details><summary>Solution 2: Draw an expression tree</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def show(node, depth=0):
+    if node:
+        show(node.right, depth + 1)
+        print(&quot;    &quot; * depth + str(node.value))
+        show(node.left, depth + 1)
+
+show(build_from_postfix(infix_to_postfix(&quot;(A + B) * (C - D) / E&quot;)))</code></pre></div></details><details><summary>Solution 3: Three traversals</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;5 3 + 10 2 - *&quot;.split())
+print(inorder(tree))
+print(&quot; &quot;.join(preorder(tree)))
+print(&quot; &quot;.join(postorder(tree)))</code></pre></div></details><details><summary>Solution 4: Evaluate a simple tree</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = Node(&quot;*&quot;, Node(&quot;+&quot;, Node(&quot;5&quot;), Node(&quot;3&quot;)), Node(&quot;-&quot;, Node(&quot;10&quot;), Node(&quot;2&quot;)))
+print(evaluate(tree))</code></pre></div></details><details><summary>Solution 5: Postfix to tree</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_postfix(&quot;2 3 1 * + 9 -&quot;.split())
+print(inorder(tree), &quot;=&quot;, evaluate(tree))</code></pre></div></details><details><summary>Solution 6: Prefix to tree</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>tree = build_from_prefix(&quot;- + 7 * 4 5 + 2 0&quot;.split())
+print(inorder(tree), &quot;=&quot;, evaluate(tree))</code></pre></div></details><details><summary>Solution 7: Huffman tree from a frequency table</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>import heapq
+freqs = {&quot;a&quot;: 45, &quot;b&quot;: 13, &quot;c&quot;: 12, &quot;d&quot;: 16, &quot;e&quot;: 9, &quot;f&quot;: 5}
+heap = [(f, i, ch) for i, (ch, f) in enumerate(freqs.items())]
+heapq.heapify(heap)
+order = len(heap)
+while len(heap) &gt; 1:
+    f1, _, a = heapq.heappop(heap)
+    f2, _, b = heapq.heappop(heap)
+    heapq.heappush(heap, (f1 + f2, order, (a, b)))
+    order += 1
+
+codes = {}
+def walk(node, prefix=&quot;&quot;):
+    if isinstance(node, str):
+        codes[node] = prefix
+    else:
+        walk(node[0], prefix + &quot;0&quot;)
+        walk(node[1], prefix + &quot;1&quot;)
+walk(heap[0][2])
+for ch in freqs:
+    print(ch, freqs[ch], codes[ch])
+print(&quot;total bits:&quot;, sum(freqs[c] * len(codes[c]) for c in freqs))</code></pre></div></details><details><summary>Solution 8: Complete expression evaluator</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>def calculate(expr):
+    return evaluate(build_from_postfix(infix_to_postfix(expr)))
+
+print(calculate(&quot;3 + 4 * 2 / ( 1 - 5 ) ^ 2 ^ 3&quot;))
+print(calculate(&quot;(5 + 3) * (10 - 2)&quot;))</code></pre></div></details><details><summary>Solution 9: Huffman encode and decode</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>text = &quot;huffman coding&quot;
+root = build_huffman_tree(text)
+codes = generate_codes(root)
+bits = encode(text, codes)
+print(bits)
+print(decode(bits, root))
+print(decode(bits, root) == text)</code></pre></div></details><details><summary>Solution 10: Compare sizes</summary><div class="code-wrap"><button class="copy-btn">Copy</button><pre><code>text = &quot;AAAAABBBCCDDE&quot;
+root = build_huffman_tree(text)
+bits = encode(text, generate_codes(root))
+original = len(text) * 8
+print(&quot;Original :&quot;, original, &quot;bits&quot;)
+print(&quot;Encoded  :&quot;, len(bits), &quot;bits&quot;)
+print(f&quot;Saved    : {100 * (1 - len(bits) / original):.1f}%&quot;)</code></pre></div></details><h3>C. Frequently asked questions</h3><details><summary>What is an expression tree in data structures?</summary><p>An expression tree is a binary tree that represents an arithmetic expression. Operands are stored in leaf nodes and operators in internal nodes, so the shape of the tree shows the order of evaluation.</p></details><details><summary>How do I build an expression tree in Python?</summary><p>Convert the expression to postfix, then scan it with a stack: push each operand as a leaf, and for each operator pop two nodes, make them the children of a new operator node and push that node back. The last node left is the root.</p></details><details><summary>What is Huffman coding used for?</summary><p>Huffman coding is a lossless compression algorithm. It assigns shorter bit codes to frequent characters and is used inside systems such as DEFLATE (ZIP, gzip, PNG) and JPEG, usually together with other techniques.</p></details><details><summary>Why is Huffman coding a greedy algorithm?</summary><p>Because it always merges the two nodes with the smallest frequencies. This locally best choice can be proved to give an optimal prefix code, so no backtracking is needed.</p></details><details><summary>What is the time complexity of the Huffman coding algorithm?</summary><p>Building the tree takes O(k log k) for k distinct characters, counting frequencies takes O(n), and encoding takes O(n), so the whole process is about O(n + k log k).</p></details><h3>D. Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="btn acc" type="button" data-go="et-quiz">Go to the final quiz →</button></p><h3>E. Key takeaways</h3><div class="box tip"><span class="box-title">Remember</span><ul><li><strong>Expression tree:</strong> a full binary tree; operands are leaves, operators are internal nodes.</li><li><strong>Notations:</strong> inorder → infix (needs parentheses), preorder → prefix, postorder → postfix.</li><li><strong>Construction:</strong> scan postfix left to right (or prefix right to left) with a stack; pop right child first for postfix.</li><li><strong>Evaluation:</strong> recursive postorder: children first, operator last. O(n) time.</li><li><strong>Huffman tree:</strong> repeatedly merge the two lowest-frequency nodes using a min-heap; left = 0, right = 1.</li><li><strong>Greedy and prefix-free:</strong> the local choice is optimal, and codes on leaves never clash, so decoding is unambiguous.</li><li><strong>Lossless:</strong> Huffman decoding recreates the exact original. Real systems use it as one stage of a larger method.</li></ul></div><h3>F. Conclusion</h3><p>Expression trees and Huffman coding show how much work a simple binary tree can do. One tree turns a line of text into something a computer can evaluate, optimise and translate. The other turns raw character counts into a compact, decodable code. Together they use stacks, heaps, recursion and traversals, the building blocks of nearly every DSA topic.</p><p>Mastering them prepares you for <strong>compilers and parsing</strong> (abstract syntax trees), <strong>greedy algorithms</strong> and <strong>priority queues</strong> (Dijkstra, Prim, Kruskal), and <strong>data compression</strong>. Next, continue with <strong>Graphs</strong>, where trees become one special case of a much bigger idea.</p></section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="et-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="et-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: a weather station’s SMS alert</h2></div></div>
+  <p>A weather station sends short alerts to farmers over a very slow link. A Huffman tree, built from how often each character appears in past alerts, gave these codes.</p>
+  <pre id="et-apply-code"><code>codes = {"R": "00", "A": "01", "I": "10", "N": "110", " ": "111"}
+msg = "RAIN RAIN"
+bits = "".join(codes[ch] for ch in msg)
+print(bits, len(bits), 8 * len(msg))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">000110110111000110110 21 72</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A binary tree can hold <strong>structure</strong>. In an expression tree the shape decides the order of operations; in a Huffman tree the path to each leaf is that character’s code. Both are built <strong>bottom-up</strong> and read with traversals.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Expression trees</h4><p>Operands are leaves, operators are internal nodes. Inorder gives infix, preorder prefix, postorder postfix.</p></div>
+    <div class="mini"><h4>Build and evaluate</h4><p>Postfix: scan left to right with a stack; the first pop is the right child. Evaluate in postorder.</p></div>
+    <div class="mini"><h4>Huffman coding</h4><p>Merge the two smallest frequencies with a min-heap. Left = 0, right = 1. Codes are prefix-free.</p></div>
+    <div class="mini"><h4>Cost</h4><p>Expression trees: O(n). Huffman tree: O(k log k) for k distinct characters, plus O(n) to read the text.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Expression Trees &amp; Huffman Coding · Next topic: Graphs</div>

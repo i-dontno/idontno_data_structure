@@ -1,0 +1,72 @@
+/* ==========================================================================
+   SITE THEME: the ONLY file in the project that contains colour codes.
+   --------------------------------------------------------------------------
+   Every page, the teacher engine and the Blogger exports read these
+   variables. To switch theme, change SITE_THEME in theme-config.js.
+   To add a theme, copy one of the blocks below (see README.md).
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap');
+
+/* ---------- NorthFall (default) ---------- */
+:root, [data-theme="northfall"] {
+  --theme-dark: #2c3540;      /* Storm Gray: header, code, dark panels, headings */
+  --theme-light: #dce7f0;     /* Pale Style: page background, soft cards        */
+  --theme-accent: #ffd21f;    /* Sun Yellow: buttons, progress, highlights      */
+  --theme-on-accent: #2c3540; /* text on the accent                             */
+  --theme-on-dark: #dce7f0;   /* text on dark panels                            */
+  --theme-surface: #ffffff;   /* cards                                          */
+  --theme-ink: #1f262e;       /* body text                                      */
+  --theme-muted: #5a6776;     /* secondary text                                 */
+  --theme-ok: #1d7a50;   --theme-ok-bg: #e2f3ea;
+  --theme-bad: #b3372f;  --theme-bad-bg: #fbe6e4;
+  --theme-pen: #ff5b3a;       /* red pen for annotations                        */
+  --code-number: #9fd3ff; --code-string: #ffe680; --code-keyword: #ffb38a; --code-comment: #8fa0b2;
+  --code-output: #b9f0c9;     /* program output, function names on dark         */
+  --code-error: #ff9d93;      /* error messages on dark                         */
+  /* chart series (lines and bars on a white chart; always shown with a legend) */
+  --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a;
+  --chart-4: #eda100; --chart-5: #e87ba4; --chart-6: #008300;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+  --radius: 16px;
+}
+
+/* ---------- Chalk Mint ---------- */
+[data-theme="chalk-mint"] {
+  --theme-dark: #1e3a5f;
+  --theme-light: #f6f4ee;
+  --theme-accent: #7fd8be;
+  --theme-on-accent: #1e3a5f;
+  --theme-on-dark: #f6f4ee;
+  --code-comment: #a9b8c8;   /* lighter, to keep 4.5:1 on this darker panel */
+}
+
+/* ---------- Forest Lab ---------- */
+[data-theme="forest-lab"] {
+  --theme-dark: #1f3d36;
+  --theme-light: #e6efe9;
+  --theme-accent: #f4b942;
+  --theme-on-accent: #1f3d36;
+  --theme-on-dark: #e6efe9;
+  --code-comment: #a9b8c8;   /* lighter, to keep 4.5:1 on this darker panel */
+}
+
+/* ---------- Derived shades ----------
+   Worked out from the colours above, so a new theme never has to set them.
+   They are declared on every element that carries data-theme, so they
+   always follow that element's own theme. Do not put colour codes here. */
+:root, [data-theme] {
+  --theme-dark-2: color-mix(in srgb, var(--theme-dark) 91%, var(--theme-surface));   /* raised dark panel */
+  --theme-dark-3: color-mix(in srgb, var(--theme-dark) 80%, var(--theme-surface));   /* borders on dark   */
+  --theme-soft: color-mix(in srgb, var(--theme-light) 50%, var(--theme-surface));    /* softer than light */
+  --theme-line: color-mix(in srgb, var(--theme-light) 86%, var(--theme-dark));       /* hairlines         */
+  --theme-accent-2: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-surface)); /* hover accent   */
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-surface)); /* tinted box  */
+  --theme-accent-edge: color-mix(in srgb, var(--theme-accent) 76%, var(--theme-dark));    /* button edge */
+  --theme-ok-edge: color-mix(in srgb, var(--theme-ok) 30%, var(--theme-ok-bg));
+  --theme-bad-edge: color-mix(in srgb, var(--theme-bad) 30%, var(--theme-bad-bg));
+  --theme-highlight: color-mix(in srgb, var(--theme-accent) 75%, transparent);       /* highlighter pen (blended with multiply) */
+  --theme-shadow: color-mix(in srgb, var(--theme-dark) 45%, transparent);
+  --theme-veil: color-mix(in srgb, var(--theme-on-dark) 14%, transparent);          /* faint line on dark */
+}

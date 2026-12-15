@@ -1,0 +1,2590 @@
+<meta charset="utf-8">
+<!-- Heaps & heap sort · Learn Data Structures. Built by tools/build.py (theme: northfall).
+     Paste this whole file into a Blogger post, in HTML view. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap');
+/* theme: northfall */
+:root{
+  --theme-dark: #2c3540;
+  --theme-light: #dce7f0;
+  --theme-accent: #ffd21f;
+  --theme-on-accent: #2c3540;
+  --theme-on-dark: #dce7f0;
+  --theme-surface: #ffffff;
+  --theme-ink: #1f262e;
+  --theme-muted: #5a6776;
+  --theme-ok: #1d7a50;
+  --theme-ok-bg: #e2f3ea;
+  --theme-bad: #b3372f;
+  --theme-bad-bg: #fbe6e4;
+  --theme-pen: #ff5b3a;
+  --code-number: #9fd3ff;
+  --code-string: #ffe680;
+  --code-keyword: #ffb38a;
+  --code-comment: #8fa0b2;
+  --code-output: #b9f0c9;
+  --code-error: #ff9d93;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+  --radius: 16px;
+}
+:root{
+  --theme-dark-2: color-mix(in srgb, var(--theme-dark) 91%, var(--theme-surface));
+  --theme-dark-3: color-mix(in srgb, var(--theme-dark) 80%, var(--theme-surface));
+  --theme-soft: color-mix(in srgb, var(--theme-light) 50%, var(--theme-surface));
+  --theme-line: color-mix(in srgb, var(--theme-light) 86%, var(--theme-dark));
+  --theme-accent-2: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-surface));
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-surface));
+  --theme-accent-edge: color-mix(in srgb, var(--theme-accent) 76%, var(--theme-dark));
+  --theme-ok-edge: color-mix(in srgb, var(--theme-ok) 30%, var(--theme-ok-bg));
+  --theme-bad-edge: color-mix(in srgb, var(--theme-bad) 30%, var(--theme-bad-bg));
+  --theme-highlight: color-mix(in srgb, var(--theme-accent) 75%, transparent);
+  --theme-shadow: color-mix(in srgb, var(--theme-dark) 45%, transparent);
+  --theme-veil: color-mix(in srgb, var(--theme-on-dark) 14%, transparent);
+}
+
+/* ---- shared lesson styles ---- */
+/* ==========================================================================
+   SHARED LESSON STYLES: used by every lesson built from templates/lesson.html.
+   Scoped to the lesson root (#dsa-hp.dsa). Colours come only from the theme
+   (assets/theme/theme.css). A lesson's own extra styles live in
+   lessons/<slug>/style.css.
+   ========================================================================== */
+#dsa-hp.dsa{
+  --ink:var(--theme-dark); --ink2:var(--theme-muted); --paper:var(--theme-light); --card:var(--theme-surface); --soft:var(--theme-soft);
+  --line:var(--theme-line); --accent:var(--theme-accent); --accent-soft:var(--theme-accent-soft); --teal:var(--theme-ok); --teal-soft:var(--theme-ok-bg);
+  --red:var(--theme-bad); --red-soft:var(--theme-bad-bg);
+  --code-bg:var(--theme-dark); --code-ink:var(--theme-on-dark);
+  font-family:var(--font-body); color:var(--theme-ink); background:var(--paper);
+  line-height:1.7; font-size:17px; max-width:none; width:100%; margin:0; padding:0 0 40px; box-sizing:border-box;
+}
+#dsa-hp.dsa *,#dsa-hp.dsa *::before,#dsa-hp.dsa *::after{box-sizing:border-box}
+#dsa-hp.dsa h1,#dsa-hp.dsa h2,#dsa-hp.dsa h3,#dsa-hp.dsa h4{font-family:var(--font-body);color:var(--ink);line-height:1.25;margin:0;border:0;padding:0;background:none;text-transform:none;letter-spacing:normal}
+#dsa-hp.dsa p{margin:0 0 14px}
+#dsa-hp.dsa a:not(.t-link){color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+#dsa-hp.dsa code{font-family:var(--font-code);font-size:.86em;background:var(--paper);padding:1px 6px;border-radius:5px;color:var(--ink)}
+#dsa-hp.dsa ul,#dsa-hp.dsa ol{margin:0 0 14px;padding-left:22px}
+#dsa-hp.dsa li{margin:4px 0}
+#dsa-hp.dsa strong{color:var(--ink)}
+
+/* ---------- hero ---------- */
+#dsa-hp.dsa .hero{background:var(--ink);color:var(--theme-on-dark);border-radius:18px;padding:40px 34px 34px;position:relative;overflow:hidden;margin-bottom:26px}
+#dsa-hp.dsa .hero h1{color:var(--theme-surface);font-size:2.5em;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+#dsa-hp.dsa .hero p{color:var(--theme-on-dark);max-width:640px;font-size:1.05em}
+#dsa-hp.dsa .hero .tag{display:inline-block;font-family:var(--font-code);font-size:.75em;color:var(--accent);border:1px solid var(--theme-dark-3);border-radius:30px;padding:3px 12px;margin-bottom:14px}
+
+/* ---------- sections ---------- */
+#dsa-hp.dsa section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 30px 18px;margin-bottom:28px}
+#dsa-hp.dsa .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#dsa-hp.dsa .sec-num{flex:0 0 46px;height:46px;border-radius:12px;background:var(--ink);color:var(--accent);font-weight:800;font-size:1.3em;display:flex;align-items:center;justify-content:center}
+#dsa-hp.dsa .sec-head h2{font-size:1.65em;font-weight:800;letter-spacing:-.01em}
+#dsa-hp.dsa h3{font-size:1.25em;font-weight:700;margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--accent)}
+#dsa-hp.dsa h4{font-size:1.05em;font-weight:700;margin:18px 0 8px}
+
+/* ---------- callouts ---------- */
+#dsa-hp.dsa .box{border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid}
+#dsa-hp.dsa .box p:last-child,#dsa-hp.dsa .box ul:last-child{margin-bottom:0}
+#dsa-hp.dsa .box-title{font-weight:700;font-size:.9em;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:block}
+#dsa-hp.dsa .def{background:var(--soft);border-color:var(--line);border-left:5px solid var(--ink)}
+#dsa-hp.dsa .def .box-title{color:var(--ink)}
+#dsa-hp.dsa .tip{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-hp.dsa .tip .box-title{color:var(--teal)}
+#dsa-hp.dsa .warn{background:var(--red-soft);border-color:var(--theme-bad-edge)}
+#dsa-hp.dsa .warn .box-title{color:var(--red)}
+#dsa-hp.dsa .exam{background:var(--accent-soft);border-color:var(--theme-accent-2);border-left:5px solid var(--accent)}
+#dsa-hp.dsa .exam .box-title{color:var(--ink)}
+
+/* ---------- grids / cards ---------- */
+#dsa-hp.dsa .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+#dsa-hp.dsa .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+/* let grid columns shrink on phones (wide code scrolls inside its own box) */
+#dsa-hp.dsa .grid2>*,#dsa-hp.dsa .grid3>*{min-width:0}
+#dsa-hp.dsa .mini{background:var(--soft);border-radius:12px;padding:14px 16px}
+#dsa-hp.dsa .mini h4{margin:0 0 6px;font-size:1em}
+#dsa-hp.dsa .mini p{margin:0;font-size:.93em;color:var(--ink2)}
+#dsa-hp.dsa .mini .ico{font-size:1.5em;line-height:1;margin-bottom:6px;display:block}
+#dsa-hp.dsa .pro{border-left:4px solid var(--teal)}
+#dsa-hp.dsa .con{border-left:4px solid var(--red)}
+
+/* ---------- tables ---------- */
+#dsa-hp.dsa .tbl-wrap{overflow-x:auto;margin:14px 0}
+#dsa-hp.dsa table{border-collapse:collapse;width:100%;font-size:.93em;background:var(--card);border:0}
+#dsa-hp.dsa th,#dsa-hp.dsa td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+#dsa-hp.dsa th{background:var(--ink);color:var(--theme-on-dark);font-weight:600}
+#dsa-hp.dsa tr:nth-child(even) td{background:var(--soft)}
+#dsa-hp.dsa td.o1{color:var(--teal);font-family:var(--font-code);font-weight:500}
+#dsa-hp.dsa td.on{color:var(--red);font-family:var(--font-code);font-weight:500}
+#dsa-hp.dsa .cap{font-size:.85em;color:var(--ink2);margin-bottom:14px}
+
+/* ---------- code ---------- */
+#dsa-hp.dsa pre{font-family:var(--font-code);background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:.84em;line-height:1.6;margin:10px 0;white-space:pre;border:0;max-height:none}
+#dsa-hp.dsa pre code{background:none;color:inherit;padding:0;font-size:1em}
+#dsa-hp.dsa pre.pseudo{background:var(--card);color:var(--theme-ink);border:1px solid var(--line);border-left:4px solid var(--accent)}
+#dsa-hp.dsa pre.out{background:var(--theme-dark-2);color:var(--code-output);font-size:.8em}
+#dsa-hp.dsa .out-label{font-size:.78em;font-family:var(--font-code);color:var(--ink2);margin-top:6px}
+#dsa-hp.dsa .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;border-bottom:2px solid var(--line)}
+#dsa-hp.dsa .tab-btn{font-family:var(--font-body);font-size:.92em;font-weight:700;border:0;background:none;padding:9px 14px;cursor:pointer;color:var(--ink2);border-bottom:4px solid transparent;margin-bottom:-2px}
+#dsa-hp.dsa .tab-btn.on{color:var(--ink);border-bottom-color:var(--accent)}
+#dsa-hp.dsa .tab-pane{display:none;padding-top:10px}
+#dsa-hp.dsa .tab-pane.on{display:block}
+#dsa-hp.dsa .code-wrap{position:relative}
+#dsa-hp.dsa .copy-btn{position:absolute;top:8px;right:8px;font-family:var(--font-code);font-size:.72em;background:var(--theme-veil);color:var(--theme-on-dark);border:1px solid var(--theme-dark-3);border-radius:6px;padding:4px 10px;cursor:pointer}
+#dsa-hp.dsa .copy-btn:hover{background:var(--accent);color:var(--theme-on-accent);border-color:var(--accent)}
+
+/* ---------- buttons / inputs ---------- */
+#dsa-hp.dsa .btn{font-family:var(--font-body);font-weight:700;font-size:.92em;border:0;border-radius:9px;padding:9px 15px;cursor:pointer;background:var(--ink);color:var(--theme-on-dark);transition:transform .1s,opacity .2s}
+#dsa-hp.dsa .btn:hover{transform:translateY(-1px)}
+#dsa-hp.dsa .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#dsa-hp.dsa .btn.acc{background:var(--accent);color:var(--theme-on-accent)}
+#dsa-hp.dsa .btn.tl{background:var(--teal);color:var(--theme-surface)}
+#dsa-hp.dsa .btn.rd{background:var(--red);color:var(--theme-surface)}
+#dsa-hp.dsa .btn.gh{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#dsa-hp.dsa .btn:focus-visible,#dsa-hp.dsa .tab-btn:focus-visible,#dsa-hp.dsa .ov:focus-visible,#dsa-hp.dsa .seg button:focus-visible,#dsa-hp.dsa .copy-btn:focus-visible,#dsa-hp.dsa summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#dsa-hp.dsa input[type=number],#dsa-hp.dsa input[type=text],#dsa-hp.dsa select:not(.t-sel){font-family:var(--font-code);font-size:.9em;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;width:84px;background:var(--card);color:var(--theme-ink)}
+#dsa-hp.dsa input:focus-visible,#dsa-hp.dsa select:not(.t-sel):focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#dsa-hp.dsa label.fld{display:inline-flex;flex-direction:column;font-size:.75em;font-weight:700;color:var(--ink2);gap:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- lab / visualizer ---------- */
+#dsa-hp.dsa .lab{border:2px solid var(--ink);border-radius:16px;overflow:hidden;margin:20px 0}
+#dsa-hp.dsa .lab-head{background:var(--ink);color:var(--theme-on-dark);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#dsa-hp.dsa .lab-head b{font-size:1.05em}
+#dsa-hp.dsa .lab-head span{font-family:var(--font-code);font-size:.75em;color:var(--accent)}
+#dsa-hp.dsa .lab-body{padding:18px;background:var(--card)}
+#dsa-hp.dsa .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+#dsa-hp.dsa .pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--font-code);font-size:.78em;min-height:150px;overflow-x:auto}
+#dsa-hp.dsa .pc div{padding:1px 14px;white-space:pre}
+#dsa-hp.dsa .pc div.on{background:var(--accent-soft);color:var(--ink);font-weight:600;border-left:4px solid var(--accent)}
+#dsa-hp.dsa .log{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 14px;font-family:var(--font-code);font-size:.76em;height:190px;overflow-y:auto}
+#dsa-hp.dsa .log div{margin:2px 0}
+#dsa-hp.dsa .log .ok{color:var(--code-output)}
+#dsa-hp.dsa .log .bad{color:var(--code-error)}
+#dsa-hp.dsa .log .hd{color:var(--accent)}
+#dsa-hp.dsa .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#dsa-hp.dsa .stat{background:var(--soft);border-radius:10px;padding:6px 14px;font-size:.85em}
+#dsa-hp.dsa .stat b{font-family:var(--font-code);color:var(--ink)}
+#dsa-hp.dsa .msg{margin-top:10px;font-weight:600;min-height:1.5em}
+#dsa-hp.dsa .msg.bad{color:var(--red)}
+#dsa-hp.dsa .msg.ok{color:var(--teal)}
+
+/* practice */
+#dsa-hp.dsa details{background:var(--soft);border-radius:10px;padding:10px 16px;margin:10px 0}
+#dsa-hp.dsa details summary{cursor:pointer;font-weight:600}
+#dsa-hp.dsa details[open] summary{margin-bottom:8px}
+#dsa-hp.dsa .footer{text-align:center;color:var(--ink2);font-size:.85em;margin-top:24px}
+#dsa-hp.dsa .page{scroll-margin-top:80px}
+
+/* home overview */
+#dsa-hp.dsa .overview{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:28px}
+#dsa-hp.dsa .overview h4{font-size:.85em;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:0 0 12px}
+#dsa-hp.dsa .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#dsa-hp.dsa .ov{font-family:var(--font-body);text-align:left;background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);transition:all .15s}
+#dsa-hp.dsa .ov:hover{border-color:var(--ink);background:var(--accent-soft);transform:translateY(-2px)}
+#dsa-hp.dsa .ov-n{display:inline-flex;width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--theme-on-accent);font-weight:800;align-items:center;justify-content:center;font-size:.85em;margin-bottom:6px}
+#dsa-hp.dsa .ov b{display:block;font-size:1.02em}
+#dsa-hp.dsa .ov small{display:block;color:var(--ink2);font-size:.82em;line-height:1.4;margin-top:3px}
+#dsa-hp.dsa .ov-hint{font-size:.85em;color:var(--ink2);margin:14px 0 0}
+
+@media (max-width:720px){
+  #dsa-hp.dsa{font-size:16px}
+  #dsa-hp.dsa section.sec{padding:22px 16px 10px}
+  #dsa-hp.dsa .hero{padding:28px 20px}
+  #dsa-hp.dsa .hero h1{font-size:1.9em}
+  #dsa-hp.dsa .grid2,#dsa-hp.dsa .grid3{grid-template-columns:1fr}
+}
+
+
+/* numbered list (used in activities) */
+#dsa-hp.dsa .steps-list{counter-reset:s;list-style:none;padding:0}
+#dsa-hp.dsa .steps-list li{counter-increment:s;display:flex;gap:10px;align-items:baseline}
+#dsa-hp.dsa .steps-list li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--accent);font-weight:800;display:inline-grid;place-items:center;font-size:.85em}
+
+/* ---------- array & memory pictures (arrays, searching, sorting, hashing …) ---------- */
+#dsa-hp.dsa .hero-strip{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+#dsa-hp.dsa .hero-strip div{width:54px;height:54px;border:2px solid var(--theme-dark-3);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:1em;color:var(--theme-on-dark)}
+#dsa-hp.dsa .hero-strip div small{font-size:.6em;color:var(--code-comment)}
+#dsa-hp.dsa .hero-strip div.hot{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-hp.dsa .hero-strip div.hot small{color:var(--theme-on-accent)}
+#dsa-hp.dsa .formula{font-family:var(--font-code);background:var(--ink);color:var(--theme-on-dark);border-radius:10px;padding:14px 18px;margin:12px 0;font-size:.95em;overflow-x:auto;white-space:nowrap}
+#dsa-hp.dsa .formula b{color:var(--theme-accent);font-weight:500}
+#dsa-hp.dsa .mem{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 6px;font-family:var(--font-code)}
+#dsa-hp.dsa .mem .c{width:64px;text-align:center}
+#dsa-hp.dsa .mem .c .v{height:52px;border:2px solid var(--ink);border-right-width:0;display:flex;align-items:center;justify-content:center;font-size:1.05em;background:var(--card)}
+#dsa-hp.dsa .mem .c:last-child .v{border-right-width:2px}
+#dsa-hp.dsa .mem .c .i{font-size:.75em;color:var(--ink);font-weight:700;margin-top:3px}
+#dsa-hp.dsa .mem .c .a{font-size:.68em;color:var(--ink2)}
+#dsa-hp.dsa .mem .c.hl .v{background:var(--accent-soft);color:var(--ink);font-weight:700}
+#dsa-hp.dsa .mem .c.new .v{background:var(--teal-soft);color:var(--teal);font-weight:600}
+#dsa-hp.dsa .mem .c.gone .v{background:var(--red-soft);color:var(--red);text-decoration:line-through}
+#dsa-hp.dsa .mem .c.empty .v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:var(--ink2)}
+#dsa-hp.dsa .arrow-row{font-family:var(--font-code);font-size:.85em;color:var(--ink);font-weight:600;margin:-2px 0 8px}
+#dsa-hp.dsa .stage{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:22px 6px 10px;background:var(--soft);border-radius:12px;min-height:130px;position:relative}
+#dsa-hp.dsa .cell{width:62px;text-align:center;font-family:var(--font-code);position:relative}
+#dsa-hp.dsa .cell .box-v{height:56px;border:2px solid var(--ink);border-right-width:0;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.1em;transition:background .25s,color .25s,transform .25s}
+#dsa-hp.dsa .cell:last-child .box-v{border-right-width:2px}
+#dsa-hp.dsa .cell .idx{font-size:.75em;color:var(--ink);font-weight:700;margin-top:4px}
+#dsa-hp.dsa .cell .adr{font-size:.66em;color:var(--ink2)}
+#dsa-hp.dsa .cell.empty .box-v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:transparent}
+#dsa-hp.dsa .cell.cur .box-v{background:var(--theme-accent-2);transform:translateY(-6px)}
+#dsa-hp.dsa .cell.shift .box-v{background:var(--theme-light);color:var(--ink);transform:translateY(-6px)}
+#dsa-hp.dsa .cell.ins .box-v{background:var(--teal-soft);color:var(--teal);transform:translateY(-10px)}
+#dsa-hp.dsa .cell.del .box-v{background:var(--red-soft);color:var(--red)}
+#dsa-hp.dsa .cell.done .box-v{background:var(--teal-soft)}
+#dsa-hp.dsa .cell .ptr{position:absolute;top:-22px;left:0;right:0;font-size:.7em;color:var(--ink);font-weight:700}
+#dsa-hp.dsa .viz-split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+#dsa-hp.dsa .viz-split>*{min-width:0}
+#dsa-hp.dsa .calc-out{background:var(--soft);border-radius:10px;padding:12px 16px;font-family:var(--font-code);font-size:.85em;margin-top:12px;line-height:1.9;overflow-x:auto}
+#dsa-hp.dsa .calc-out b{color:var(--ink)}
+#dsa-hp.dsa .mgrid{display:inline-grid;gap:4px;margin:14px 0 4px}
+#dsa-hp.dsa .mgrid div{width:74px;height:54px;border:1.5px solid var(--line);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:.72em;background:var(--card);transition:background .2s}
+#dsa-hp.dsa .mgrid div small{color:var(--ink2);font-size:.85em}
+#dsa-hp.dsa .mgrid.small div{width:54px;height:46px;font-size:.9em}
+#dsa-hp.dsa .mgrid div.hd{background:transparent;border:0;color:var(--ink);font-weight:700}
+#dsa-hp.dsa .mgrid div.tg{background:var(--accent);color:var(--theme-on-accent);border-color:var(--theme-accent-edge)}
+#dsa-hp.dsa .mgrid div.tg small{color:var(--theme-on-accent)}
+#dsa-hp.dsa .mgrid div.seen{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-hp.dsa .mgrid div.now{background:var(--theme-accent-2)}
+#dsa-hp.dsa .seq{font-family:var(--font-code);font-size:.8em;color:var(--ink2);margin-top:6px;min-height:1.4em;word-break:break-word}
+@media (max-width:720px){
+  #dsa-hp.dsa .viz-split{grid-template-columns:1fr}
+  #dsa-hp.dsa .cell{width:44px}
+  #dsa-hp.dsa .cell .box-v{height:46px;font-size:.95em}
+  #dsa-hp.dsa .cell .adr{display:none}
+  #dsa-hp.dsa .mem .c{width:50px}
+  #dsa-hp.dsa .mgrid div{width:56px;font-size:.62em}
+}
+
+/* ---- heaps styles ---- */
+/* ==========================================================================
+   HEAPS: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   Converted from the original article page: its colour names (--a-*) map to theme roles.
+   ========================================================================== */
+#dsa-hp{--a-ink:var(--theme-ink);--a-moss:var(--theme-dark);--a-navy:var(--theme-dark);--a-leaf:var(--theme-dark);--a-teal:var(--theme-dark);--a-blue:var(--theme-dark);--a-ember:var(--theme-dark);--a-paper:var(--theme-surface);--a-sand:var(--theme-surface);--a-sun:var(--theme-accent);--a-gold:var(--theme-accent);--a-sky:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));--a-mint:var(--theme-ok-bg);--a-line:var(--theme-line);--a-rose:var(--theme-bad);--a-coral:var(--theme-bad);--a-ok:var(--theme-ok);--a-amb:var(--theme-accent-soft);--a-red:var(--theme-bad-bg);--a-cream:var(--theme-accent-soft)}
+#dsa-hp.dsa .b{font:inherit;font-size:14px;border:1.5px solid var(--a-ember);background:var(--theme-surface);color:var(--a-ink);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-hp.dsa .b:hover{background:var(--a-cream)}
+#dsa-hp.dsa .b.on{background:var(--a-ember);color:var(--theme-on-dark)}
+#dsa-hp.dsa .b.pri{background:var(--a-ink);color:var(--theme-on-dark);border-color:var(--a-ink)}
+#dsa-hp.dsa .b:disabled{opacity:.45;cursor:default}
+#dsa-hp.dsa .b:focus-visible,#dsa-hp.dsa input:focus-visible{outline:3px solid var(--a-sun)}
+#dsa-hp.dsa h3{margin:18px 0 4px;font-size:18px;color:var(--a-ember)}
+#dsa-hp.dsa .a-card{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:14px;padding:14px;margin-top:10px}
+#dsa-hp.dsa .a-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){
+  #dsa-hp.dsa .a-grid{grid-template-columns:1fr}
+}
+#dsa-hp.dsa .card{background:var(--theme-surface);border:1px solid var(--a-line);border-top:4px solid var(--a-ember);border-radius:12px;padding:12px 14px}
+#dsa-hp.dsa .card.min{border-top-color:var(--a-blue)}
+#dsa-hp.dsa svg.t{width:100%;height:auto;max-height:340px;display:block}
+#dsa-hp.dsa .nd circle{fill:var(--theme-surface);stroke:var(--a-ember);stroke-width:2.2;transition:fill .25s}
+#dsa-hp.dsa .nd{cursor:pointer}
+#dsa-hp.dsa .nd.hi circle{fill:var(--a-sun)}
+#dsa-hp.dsa .nd.sel circle{stroke:var(--a-ink);stroke-width:4}
+#dsa-hp.dsa .nd.bad circle{fill:var(--theme-bad-bg);stroke:var(--a-rose)}
+#dsa-hp.dsa .nd text{font:600 13px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink);pointer-events:none}
+#dsa-hp.dsa .nd .ix{font-size:9px;fill:var(--theme-muted)}
+#dsa-hp.dsa .edge{stroke:var(--theme-muted);stroke-width:2}
+#dsa-hp.dsa .arr{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0 4px}
+#dsa-hp.dsa .ac{width:40px;text-align:center;cursor:pointer}
+#dsa-hp.dsa .cv{border:1.5px solid var(--a-line);border-radius:7px;background:var(--theme-surface);font:600 13px var(--font-code);height:34px;line-height:31px}
+#dsa-hp.dsa .ci{font:10px var(--font-code);color:var(--theme-muted)}
+#dsa-hp.dsa .ac.hi .cv{background:var(--a-sun);border-color:var(--a-ember)}
+#dsa-hp.dsa .ac.sel .cv{border-color:var(--a-ink);border-width:3px}
+#dsa-hp.dsa .ac.srt .cv{background:var(--theme-ok-bg);border-color:var(--a-ok)}
+#dsa-hp.dsa .ac.bad .cv{background:var(--theme-bad-bg);border-color:var(--a-rose)}
+#dsa-hp.dsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#dsa-hp.dsa input[type=number],#dsa-hp.dsa input[type=text]{font:600 14px var(--font-code);padding:6px 10px;border:1.5px solid var(--a-ember);border-radius:10px;width:140px}
+#dsa-hp.dsa input[type=text].w{width:min(100%,300px)}
+#dsa-hp.dsa input[type=range]{accent-color:var(--a-ember);width:220px}
+#dsa-hp.dsa .chip{display:inline-block;background:var(--theme-surface);border:1px solid var(--a-line);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font:600 13px var(--font-code)}
+#dsa-hp.dsa .chip.g{background:var(--theme-ok-bg)}
+#dsa-hp.dsa .chip.r{background:var(--theme-bad-bg)}
+#dsa-hp.dsa .res{background:var(--a-ink);color:var(--theme-on-dark);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:15px;min-height:46px}
+#dsa-hp.dsa .res b{color:var(--a-sun)}
+#dsa-hp.dsa .a-msg{min-height:26px;font-weight:600}
+#dsa-hp.dsa .bd{color:var(--a-rose)}
+#dsa-hp.dsa ul.n,#dsa-hp.dsa ol.n{margin:12px 0 0;padding-left:22px}
+#dsa-hp.dsa ul.n li,#dsa-hp.dsa ol.n li{margin:4px 0}
+#dsa-hp.dsa .wrap{overflow-x:auto}
+#dsa-hp.dsa .fm{background:var(--a-ink);color:var(--theme-on-dark);border-radius:10px;padding:9px 14px;font:600 14px var(--font-code);text-align:center;overflow-x:auto;margin:8px 0}
+#dsa-hp.dsa .note{background:var(--theme-accent-soft);border:1px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+@keyframes hpf{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes hpb{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+/* the small "Heap or not?" quiz on the Uses slide */
+#dsa-hp.dsa .q{margin:0 0 14px}
+#dsa-hp.dsa .q p{margin:0 0 6px;font-weight:600}
+#dsa-hp.dsa .q .b{display:block;width:100%;text-align:left;border-radius:10px;margin:4px 0}
+#dsa-hp.dsa .q .ok{background:var(--theme-ok-bg);border-color:var(--theme-ok)}
+#dsa-hp.dsa .q .no{background:var(--theme-bad-bg);border-color:var(--theme-bad)}
+#dsa-hp.dsa .q small{display:block;color:var(--theme-muted);margin-top:2px}
+
+/* ---- teacher engine styles ---- */
+/* ==========================================================================
+   TEACHER ENGINE STYLES: slides, progress, activities, feedback, pen marks,
+   sticky notes, chalkboard, caption bar and Listen buttons.
+   Every rule is scoped under #dsa-hp.lesson and every class starts with "t-", so
+   nothing here can clash with a lesson's own styles. Colours come only
+   from assets/theme/theme.css.
+   ========================================================================== */
+
+#dsa-hp.lesson .t-hide{display:none!important}
+
+/* ---------- top tools: progress, voice, speed ---------- */
+#dsa-hp.lesson .t-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:14px;padding:12px 16px;margin:0 0 10px;font-family:var(--font-body)}
+#dsa-hp.lesson .t-prog{flex:1 1 240px;min-width:0}
+#dsa-hp.lesson .t-prog-label{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+#dsa-hp.lesson .t-track{height:10px;background:var(--theme-dark-2);border-radius:999px;overflow:hidden}
+#dsa-hp.lesson .t-track i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:999px;transition:width .5s ease}
+#dsa-hp.lesson .t-audio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0;color:var(--theme-on-dark);text-transform:none;letter-spacing:0}
+#dsa-hp.lesson .t-audio select{font-family:var(--font-body);font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);width:auto;max-width:220px;text-overflow:ellipsis}
+#dsa-hp.lesson .t-tools{display:flex;gap:8px;flex-wrap:wrap}
+#dsa-hp.lesson .t-tool{font-family:var(--font-body);font-size:13px;font-weight:700;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);border-radius:9px;padding:6px 11px;cursor:pointer}
+#dsa-hp.lesson .t-tool:hover,#dsa-hp.lesson .t-tool.on{background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
+#dsa-hp.lesson.t-no-tts .t-audio{display:none}
+
+/* ---------- step buttons ---------- */
+#dsa-hp.lesson .t-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:0 0 16px;background:var(--theme-light);border-bottom:1px solid var(--theme-line);position:sticky;top:0;z-index:40;scrollbar-width:thin}
+#dsa-hp.lesson .t-step{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);color:var(--theme-dark);background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:999px;padding:4px 12px 4px 5px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.3}
+#dsa-hp.lesson .t-step b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:999px;background:var(--theme-light);font-size:12px}
+#dsa-hp.lesson .t-step:hover{border-color:var(--theme-dark)}
+#dsa-hp.lesson .t-step.done b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-step.here{background:var(--theme-dark);color:var(--theme-on-dark);border-color:var(--theme-dark)}
+#dsa-hp.lesson .t-step.here b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-step.locked{opacity:.45;cursor:not-allowed}
+
+/* ---------- slides ---------- */
+#dsa-hp.lesson .t-slide{position:relative;scroll-margin-top:70px}
+#dsa-hp.lesson:not(.t-all) .t-slide{display:none}
+#dsa-hp.lesson:not(.t-all) .t-slide.t-cur{display:block;animation:tSlide .35s ease}
+@keyframes tSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#dsa-hp.lesson .t-head{display:flex;justify-content:flex-end;margin:0 0 10px}
+#dsa-hp.lesson .t-has-listen{flex-wrap:wrap;row-gap:10px}
+#dsa-hp.lesson:fullscreen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-hp.lesson:-webkit-full-screen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-hp.lesson.t-pseudo-fs{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;max-width:none;margin:0;background:var(--theme-light);padding:0 12px 30px}
+#dsa-hp.lesson .t-eyebrow{font-family:var(--font-body);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--theme-muted);margin:0 0 2px}
+
+/* ---------- Listen / Start over ---------- */
+#dsa-hp.lesson .t-listen-wrap{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+#dsa-hp.lesson .t-listen{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);background:var(--theme-light);color:var(--theme-dark);font-weight:800;font-size:14px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;transition:background .2s;line-height:1.2}
+#dsa-hp.lesson .t-listen:hover{background:var(--theme-accent-2)}
+#dsa-hp.lesson .t-listen.on{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-listen svg{width:18px;height:18px;flex:none}
+#dsa-hp.lesson .t-listen.t-restart{background:var(--theme-surface);border:2px solid var(--theme-light);padding:6px 10px}
+#dsa-hp.lesson .t-listen.t-restart:hover{border-color:var(--theme-accent-2)}
+
+/* ---------- buttons & feedback ---------- */
+#dsa-hp.lesson .t-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-size:16px;line-height:1.3;background:var(--theme-accent);color:var(--theme-on-accent);font-weight:800;padding:11px 20px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 3px 0 var(--theme-accent-edge);transition:transform .1s,box-shadow .1s}
+#dsa-hp.lesson .t-btn:hover{transform:translateY(-1px)}
+#dsa-hp.lesson .t-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--theme-accent-edge)}
+#dsa-hp.lesson .t-btn.ghost{background:var(--theme-light);color:var(--theme-dark);box-shadow:0 3px 0 var(--theme-line)}
+#dsa-hp.lesson .t-btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+#dsa-hp.lesson .t-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#dsa-hp.lesson .t-fb{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:600;line-height:1.55}
+#dsa-hp.lesson .t-fb.show{display:block;animation:tPop .3s ease}
+#dsa-hp.lesson .t-fb.ok{background:var(--theme-ok-bg);color:var(--theme-ok);border:1px solid var(--theme-ok-edge)}
+#dsa-hp.lesson .t-fb.bad{background:var(--theme-bad-bg);color:var(--theme-bad);border:1px solid var(--theme-bad-edge)}
+#dsa-hp.lesson .t-fb.info{background:var(--theme-soft);color:var(--theme-dark);border:1px solid var(--theme-line)}
+@keyframes tPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#dsa-hp.lesson .t-ask{font-family:var(--font-body);font-size:19px;font-weight:700;color:var(--theme-dark);margin:14px 0 4px}
+#dsa-hp.lesson .t-count{font-size:14px;font-weight:700;color:var(--theme-muted);margin-top:8px}
+#dsa-hp.lesson .t-act{margin:18px 0 6px;padding:18px;border:2px dashed var(--theme-line);border-radius:var(--radius);background:var(--theme-surface)}
+#dsa-hp.lesson .t-act-title{font-family:var(--font-body);font-weight:800;font-size:17px;color:var(--theme-dark);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+#dsa-hp.lesson .t-act-title span{background:var(--theme-accent);color:var(--theme-on-accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 10px}
+#dsa-hp.lesson .t-act-intro{color:var(--theme-muted);font-size:15px;margin:0 0 8px}
+
+/* ---------- code inside activities ---------- */
+#dsa-hp.lesson .t-code{background:var(--theme-dark);color:var(--theme-on-dark);border-radius:12px;padding:14px 16px;margin:10px 0 0;overflow-x:auto;font-family:var(--font-code);font-size:15px;line-height:1.75;white-space:pre}
+#dsa-hp.lesson .t-code .ln{display:block;white-space:pre}
+#dsa-hp.lesson .t-code .n{color:var(--code-number)}
+#dsa-hp.lesson .t-code .s{color:var(--code-string)}
+#dsa-hp.lesson .t-code .k{color:var(--code-keyword)}
+#dsa-hp.lesson .t-code .c{color:var(--code-comment)}
+#dsa-hp.lesson .t-code .f,#dsa-hp.lesson .t-code .okc{color:var(--code-output)}
+#dsa-hp.lesson .t-code .err{color:var(--theme-bad-bg)}
+
+/* ---------- learning goals ---------- */
+#dsa-hp.lesson .t-goals{display:block;margin:6px 0 0;padding:0}
+#dsa-hp.lesson .t-goal{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--theme-line);font-size:17px}
+#dsa-hp.lesson .t-goal:last-child{border:0}
+#dsa-hp.lesson .t-tick{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--theme-dark-3);display:grid;place-items:center;font-size:15px;color:transparent;transition:all .3s}
+#dsa-hp.lesson .t-goal.done .t-tick{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-goal small{display:block;color:var(--theme-muted);font-size:14px}
+
+/* ---------- options (warm-up and quiz) ---------- */
+#dsa-hp.lesson .t-opts{display:grid;gap:10px;margin-top:12px}
+#dsa-hp.lesson .t-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font-family:var(--font-body);font-size:16px;line-height:1.35;background:var(--theme-soft);border:2px solid transparent;color:var(--theme-ink);padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer;margin:0;transition:border-color .15s,background .15s}
+#dsa-hp.lesson .t-opt>span:not(.lt){min-width:0;overflow-wrap:anywhere}
+#dsa-hp.lesson .t-opt:hover{border-color:var(--theme-dark-3)}
+#dsa-hp.lesson .t-opt .lt{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--theme-surface);display:grid;place-items:center;font-weight:800;color:var(--theme-dark)}
+#dsa-hp.lesson .t-opt.sel{border-color:var(--theme-dark);background:var(--theme-surface)}
+#dsa-hp.lesson .t-opt.sel .lt{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-hp.lesson .t-opt.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-hp.lesson .t-opt.right .lt{background:var(--theme-ok);color:var(--theme-surface)}
+#dsa-hp.lesson .t-opt.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-hp.lesson .t-opt.wrong .lt{background:var(--theme-bad);color:var(--theme-surface)}
+#dsa-hp.lesson .t-opt[disabled]{cursor:default}
+
+/* ---------- accordion ---------- */
+#dsa-hp.lesson .t-acc{border:1px solid var(--theme-line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--theme-surface)}
+#dsa-hp.lesson .t-acc-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-family:var(--font-body);background:var(--theme-soft);color:var(--theme-dark);padding:13px 16px;font-weight:800;font-size:17px;border:0;cursor:pointer;line-height:1.3}
+#dsa-hp.lesson .t-acc-btn .ico{flex:0 0 auto;min-width:36px;height:36px;padding:0 4px;border-radius:10px;background:var(--theme-dark);color:var(--theme-accent);display:grid;place-items:center;font-size:14px;font-family:var(--font-code)}
+#dsa-hp.lesson .t-acc-btn .sub{font-weight:600;font-size:14px;color:var(--theme-muted);display:block}
+#dsa-hp.lesson .t-acc-btn .chev{margin-left:auto;transition:transform .25s;font-size:18px}
+#dsa-hp.lesson .t-acc-btn[aria-expanded="true"]{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-acc-btn[aria-expanded="true"] .sub{color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#dsa-hp.lesson .t-acc-panel{display:none;padding:14px 16px;font-size:16px}
+#dsa-hp.lesson .t-acc-panel.open{display:block;animation:tPop .25s ease}
+#dsa-hp.lesson .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dsa-hp.lesson .t-box{border-radius:12px;padding:12px 14px;background:var(--theme-soft);border:1px solid var(--theme-line);font-size:15px}
+#dsa-hp.lesson .t-box b{display:block;color:var(--theme-dark);margin-bottom:2px}
+#dsa-hp.lesson .t-box.alt{background:var(--theme-accent-soft);border-color:var(--theme-accent-2)}
+
+/* ---------- hotspots ---------- */
+#dsa-hp.lesson .t-hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+#dsa-hp.lesson .t-hs{position:relative;font-family:var(--font-body);background:var(--theme-dark);color:var(--theme-on-dark);border:0;border-radius:14px;padding:18px 10px;font-size:16px;font-weight:700;text-align:center;cursor:pointer;line-height:1.3;transition:transform .15s}
+#dsa-hp.lesson .t-hs .em{display:block;font-size:26px;margin-bottom:4px}
+#dsa-hp.lesson .t-hs:hover{transform:translateY(-2px)}
+#dsa-hp.lesson .t-hs::after{content:"";position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--theme-accent);box-shadow:0 0 0 0 var(--theme-highlight);animation:tPulse 1.8s infinite}
+#dsa-hp.lesson .t-hs.seen::after{animation:none;background:var(--theme-dark-3);box-shadow:none}
+#dsa-hp.lesson .t-hs.active{outline:3px solid var(--theme-accent);outline-offset:2px}
+@keyframes tPulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+#dsa-hp.lesson .t-hs-detail{background:var(--theme-soft);border-radius:14px;padding:16px 18px;min-height:110px;font-size:16px}
+#dsa-hp.lesson .t-hs-detail .empty{color:var(--theme-muted);font-weight:600;text-align:center;padding:22px 0}
+#dsa-hp.lesson .t-hs-detail .ttl{font-family:var(--font-body);font-size:19px;font-weight:800;color:var(--theme-dark);margin:8px 0 6px}
+#dsa-hp.lesson .t-pill{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;margin:0 6px 4px 0;background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-hp.lesson .t-pill.acc{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-hp.lesson .t-facts{display:grid;gap:6px;margin-top:8px}
+#dsa-hp.lesson .t-facts div{display:flex;gap:10px;align-items:baseline}
+#dsa-hp.lesson .t-facts b{flex:0 0 64px;font-family:var(--font-code);font-size:14px;color:var(--theme-dark)}
+
+/* ---------- predict, then reveal ---------- */
+#dsa-hp.lesson .t-stepper{background:var(--theme-soft);border-radius:14px;padding:16px 18px}
+#dsa-hp.lesson .t-st-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800;color:var(--theme-muted);font-size:14px}
+#dsa-hp.lesson .t-dots{display:flex;gap:6px}
+#dsa-hp.lesson .t-dots i{width:10px;height:10px;border-radius:50%;background:var(--theme-line)}
+#dsa-hp.lesson .t-dots i.cur{background:var(--theme-dark)}
+#dsa-hp.lesson .t-dots i.ans{background:var(--theme-accent)}
+#dsa-hp.lesson .t-st-q{font-weight:700;color:var(--theme-dark);margin:12px 0 0}
+#dsa-hp.lesson .t-pchips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+#dsa-hp.lesson .t-pchip{font-family:var(--font-code);font-size:15px;font-weight:600;background:var(--theme-surface);border:2px solid var(--theme-line);color:var(--theme-dark);border-radius:10px;padding:8px 14px;cursor:pointer;line-height:1.3}
+#dsa-hp.lesson .t-pchip:hover{border-color:var(--theme-dark)}
+#dsa-hp.lesson .t-pchip.right{border-color:var(--theme-ok);background:var(--theme-ok-bg);color:var(--theme-ok)}
+#dsa-hp.lesson .t-pchip.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg);color:var(--theme-bad)}
+#dsa-hp.lesson .t-out{margin-top:12px;display:none}
+#dsa-hp.lesson .t-out.show{display:block;animation:tPop .3s ease}
+
+/* ---------- matching ---------- */
+#dsa-hp.lesson .t-match{display:grid;gap:10px;margin-top:12px}
+#dsa-hp.lesson .t-mrow{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--theme-soft);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+#dsa-hp.lesson .t-mrow .val{justify-self:start;font-weight:700;color:var(--theme-dark);font-size:16px;line-height:1.4}
+#dsa-hp.lesson .t-mrow .val code{white-space:normal}
+#dsa-hp.lesson .t-mrow select.t-sel{font-family:var(--font-body);font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--theme-line);background:var(--theme-surface);color:var(--theme-ink);width:100%;margin:0;height:auto}
+#dsa-hp.lesson .t-mrow .st{font-size:20px;text-align:center;font-weight:800}
+#dsa-hp.lesson .t-mrow.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-hp.lesson .t-mrow.right .st{color:var(--theme-ok)}
+#dsa-hp.lesson .t-mrow.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-hp.lesson .t-mrow.wrong .st{color:var(--theme-bad)}
+#dsa-hp.lesson .t-mrow .hint{grid-column:1/-1;font-size:14px;font-weight:600;display:none;color:var(--theme-bad)}
+#dsa-hp.lesson .t-mrow.wrong .hint,#dsa-hp.lesson .t-mrow.right .hint{display:block}
+#dsa-hp.lesson .t-mrow.right .hint{color:var(--theme-ok)}
+#dsa-hp.lesson .t-score{font-weight:800;color:var(--theme-dark)}
+
+/* ---------- final quiz ---------- */
+#dsa-hp.lesson .t-q{border:1px solid var(--theme-line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--theme-surface)}
+#dsa-hp.lesson .t-q-n{font-size:13px;font-weight:800;color:var(--theme-muted);text-transform:uppercase;letter-spacing:.06em}
+#dsa-hp.lesson .t-q-t{font-size:18px;font-weight:700;color:var(--theme-dark);margin:4px 0 0;line-height:1.45}
+#dsa-hp.lesson .t-result{display:none;text-align:center;border-radius:16px;padding:24px;margin-bottom:18px}
+#dsa-hp.lesson .t-result.show{display:block;animation:tPop .35s ease}
+#dsa-hp.lesson .t-result.pass{background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-hp.lesson .t-result.fail{background:var(--theme-accent-soft);color:var(--theme-dark);border:1px solid var(--theme-accent-2)}
+#dsa-hp.lesson .t-result .big{font-size:40px;font-weight:800;line-height:1.15}
+#dsa-hp.lesson .t-result.pass .big{color:var(--theme-accent)}
+#dsa-hp.lesson .t-result .t-rp{margin:8px 0 0}
+#dsa-hp.lesson .t-result a.t-link{color:inherit;font-weight:800;text-decoration:underline}
+#dsa-hp.lesson .t-ring{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--theme-accent) var(--pct,0%),var(--theme-veil) 0)}
+#dsa-hp.lesson .t-result.fail .t-ring{background:conic-gradient(var(--theme-dark) var(--pct,0%),var(--theme-accent-2) 0)}
+#dsa-hp.lesson .t-ring span{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800}
+#dsa-hp.lesson .t-result.pass .t-ring span{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-hp.lesson .t-result.fail .t-ring span{background:var(--theme-accent-soft)}
+
+/* ---------- lesson-complete banner ---------- */
+#dsa-hp.lesson .t-done{display:none;margin-top:18px;text-align:center;background:var(--theme-accent);color:var(--theme-on-accent);border-radius:14px;padding:16px;font-weight:800;font-size:18px}
+#dsa-hp.lesson .t-done.show{display:block;animation:tPop .35s ease}
+
+/* ---------- teacher pen, sticky notes, chalkboard ---------- */
+/* no z-index: the layer must not isolate itself, so the highlighter can blend with the text below */
+#dsa-hp.lesson .t-ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#dsa-hp.lesson .t-ink svg{position:absolute;overflow:visible}
+#dsa-hp.lesson .t-ink path{fill:none;stroke:var(--theme-pen);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 var(--theme-shadow))}
+#dsa-hp.lesson .t-ink rect.hl{fill:var(--theme-highlight);transform-box:fill-box;transform-origin:left center;animation:tHl .45s ease-out}
+/* like a real highlighter: colours the paper, keeps the ink dark */
+#dsa-hp.lesson .t-ink svg[data-kind="h"]{mix-blend-mode:multiply}
+/* on dark code panels multiply would vanish: use a soft tint with an outline instead */
+#dsa-hp.lesson .t-ink svg.on-dark{mix-blend-mode:normal}
+#dsa-hp.lesson .t-ink svg.on-dark rect.hl{fill:color-mix(in srgb, var(--theme-accent) 24%, transparent);stroke:var(--theme-accent);stroke-width:1.5}
+@keyframes tHl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#dsa-hp.lesson .t-sticky{position:absolute;background:var(--theme-accent);color:var(--theme-on-accent);font-family:var(--font-hand);font-size:23px;font-weight:700;line-height:1.15;padding:6px 12px 8px;border-radius:3px 3px 14px 3px;box-shadow:0 8px 16px -8px var(--theme-shadow);transform:rotate(-2deg);max-width:290px;white-space:pre-wrap;animation:tPop .25s ease}
+#dsa-hp.lesson .t-sticky .r,#dsa-hp.lesson .t-board .r{visibility:hidden}
+#dsa-hp.lesson .t-board{background:var(--theme-dark);color:var(--theme-on-dark);border:6px solid var(--theme-dark-3);border-radius:12px;padding:10px 18px 12px;margin:0 0 16px;font-family:var(--font-hand);font-size:24px;line-height:1.35;box-shadow:inset 0 0 30px var(--theme-shadow);animation:tPop .3s ease}
+#dsa-hp.lesson .t-board .bt{color:var(--theme-accent);font-size:27px;font-weight:700;border-bottom:2px dashed var(--theme-veil);margin-bottom:4px;padding-bottom:2px}
+#dsa-hp.lesson .t-board .bl{white-space:pre-wrap}
+
+/* ---------- caption + Back / Next dock ---------- */
+/* pinned to the bottom edge of the screen; teacher.js lines it up with the lesson column */
+#dsa-hp.lesson .t-dock{position:fixed;bottom:0;left:0;right:0;z-index:45;margin:0}
+#dsa-hp.lesson .t-dock-space{display:none}
+#dsa-hp.lesson:fullscreen .t-dock-space,#dsa-hp.lesson.t-pseudo-fs .t-dock-space{display:block}
+#dsa-hp.lesson .t-caption{display:none;align-items:flex-start;gap:10px;background:var(--theme-surface);color:var(--theme-dark);border:2px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin:0 10px 8px;font-family:var(--font-body);font-weight:700;font-size:16px;line-height:1.45;box-shadow:0 10px 24px -14px var(--theme-shadow)}
+#dsa-hp.lesson .t-caption.show{display:flex;animation:tPop .25s ease}
+#dsa-hp.lesson .t-cap-ico{font-size:22px;line-height:1}
+#dsa-hp.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
+#dsa-hp.lesson .t-nav .t-btn.ghost{background:var(--theme-dark-2);color:var(--theme-on-dark);box-shadow:0 3px 0 var(--theme-shadow)}
+#dsa-hp.lesson .t-mid{text-align:center;flex:1;min-width:0}
+#dsa-hp.lesson .t-count-s{font-weight:800;font-size:15px}
+#dsa-hp.lesson .t-hint{font-size:13px;opacity:.85;min-height:18px}
+#dsa-hp.lesson.t-all .t-dock .t-nav{display:none}
+
+/* ---------- focus ---------- */
+#dsa-hp.lesson .t-btn:focus-visible,#dsa-hp.lesson .t-step:focus-visible,#dsa-hp.lesson .t-listen:focus-visible,#dsa-hp.lesson .t-opt:focus-visible,
+#dsa-hp.lesson .t-acc-btn:focus-visible,#dsa-hp.lesson .t-hs:focus-visible,#dsa-hp.lesson .t-pchip:focus-visible,#dsa-hp.lesson .t-tool:focus-visible,
+#dsa-hp.lesson .t-sel:focus-visible,#dsa-hp.lesson .t-audio select:focus-visible,#dsa-hp.lesson a.t-link:focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px;box-shadow:0 0 0 6px var(--theme-dark)}
+
+/* ---------- phones ---------- */
+@media (max-width:600px){
+  #dsa-hp.lesson .t-bar{padding:10px 12px;gap:10px}
+  #dsa-hp.lesson .t-audio select{max-width:150px}
+  #dsa-hp.lesson .t-caption{font-size:15px;padding:8px 10px}
+  #dsa-hp.lesson .t-sticky{font-size:20px;max-width:200px}
+  #dsa-hp.lesson .t-board{font-size:20px;padding:8px 12px;border-width:4px}
+  #dsa-hp.lesson .t-board .bt{font-size:23px}
+  #dsa-hp.lesson .t-nav{padding:8px;gap:8px}
+  #dsa-hp.lesson .t-nav .t-btn{padding:9px 12px;font-size:15px}
+  #dsa-hp.lesson .t-listen-wrap{margin-left:0;justify-content:flex-start;flex-basis:100%}
+  #dsa-hp.lesson .t-two{grid-template-columns:1fr}
+  #dsa-hp.lesson .t-act{padding:14px 12px}
+  #dsa-hp.lesson .t-mrow{grid-template-columns:1fr 30px}
+  #dsa-hp.lesson .t-mrow select.t-sel{grid-column:1/2}
+  #dsa-hp.lesson .t-mrow .st{grid-row:1/3;grid-column:2}
+  #dsa-hp.lesson .t-result .big{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  #dsa-hp.lesson .t-slide,#dsa-hp.lesson .t-slide *,#dsa-hp.lesson .t-ink *,#dsa-hp.lesson .t-fb,#dsa-hp.lesson .t-sticky,#dsa-hp.lesson .t-board,#dsa-hp.lesson .t-caption{animation:none!important;transition:none!important}
+}
+</style>
+<div id="dsa-hp" class="dsa">
+<!-- ======================= HOME ======================= -->
+<section class="page" id="hp-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module III</span>
+  <h1>Heaps: always one step from the top</h1>
+  <p>In a heap, you can quickly reach the most important value, because it is always at the top.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="hp-s1"><span class="ov-n">1</span><b>What is a heap?</b><small>A heap is a tree that follows two rules.</small></button>
+    <button class="ov" data-go="hp-s2"><span class="ov-n">2</span><b>Properties of a heap</b><small>Eight properties and a height calculator</small></button>
+    <button class="ov" data-go="hp-s3"><span class="ov-n">3</span><b>Array representation</b><small>Type some numbers.</small></button>
+    <button class="ov" data-go="hp-s4"><span class="ov-n">4</span><b>Heap playground</b><small>Insert a value, remove the top, or build a heap.</small></button>
+    <button class="ov" data-go="hp-s5"><span class="ov-n">5</span><b>Insertion (sift-up)</b><small>Put the new value at the end, then move it up until the order is…</small></button>
+    <button class="ov" data-go="hp-s6"><span class="ov-n">6</span><b>Deleting the top (sift-down)</b><small>When the top is removed, there is an empty place.</small></button>
+    <button class="ov" data-go="hp-s7"><span class="ov-n">7</span><b>Heapify and building a heap</b><small>Heapify fixes one node when both of its subtrees are already heaps.</small></button>
+    <button class="ov" data-go="hp-s8"><span class="ov-n">8</span><b>Heap sort</b><small>First build a max heap.</small></button>
+    <button class="ov" data-go="hp-s9"><span class="ov-n">9</span><b>Python programs</b><small>These programs use plain Python lists and index formulas, so you…</small></button>
+    <button class="ov" data-go="hp-s10"><span class="ov-n">10</span><b>Complexity</b><small>Time of every operation; why build-heap is O(n)</small></button>
+    <button class="ov" data-go="hp-s11"><span class="ov-n">11</span><b>Applications, advantages and disadvantages of heap</b><small>A heap is used when you need the biggest or smallest value again…</small></button>
+    <button class="ov" data-go="hp-s12"><span class="ov-n">12</span><b>Max heap vs min heap, and mistakes</b><small>Side-by-side table, common mistakes, uses</small></button>
+    <button class="ov" data-go="hp-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="hp-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>The hospital emergency room</h2></div></div>
+  <p>It is a busy evening at the emergency room of a city hospital. Patients keep arriving, and there is only one doctor free.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🕖 7:00 pm</h4><p>A student with a sprained ankle.</p></div>
+    <div class="mini"><h4>🕖 7:05 pm</h4><p>A man with a small cut on his finger.</p></div>
+    <div class="mini"><h4>🕖 7:10 pm</h4><p>An elderly woman with severe chest pain.</p></div>
+    <div class="mini"><h4>🩺 7:11 pm</h4><p>The doctor is ready for the next patient.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="hp-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS A HEAP? ======================= -->
+<section class="sec page" id="hp-s1" data-label="What is a heap" data-sub="What is a heap?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is a heap?</h2></div></div>
+  
+  <p class="sub">A heap is a tree that follows <b>two</b> rules.</p>
+  <div class="a-grid">
+    <div class="card"><b>Shape rule</b><br>It is a type of <b>complete binary tree</b>. Every level is full, except maybe the last level. The last level is filled from left to right.</div>
+    <div class="card"><b>Order rule (how the nodes are arranged)</b><br>A parent is always bigger than or equal to its children (max heap), or always smaller than or equal to its children (min heap).</div>
+  </div>
+  <div class="a-grid" style="margin-top:14px">
+    <div class="card"><b>Max heap</b> &nbsp;<span class="chip">90, 70, 80, 40, 50, 60</span><br>The biggest value is at the top.</div>
+    <div class="card min"><b>Min heap</b> &nbsp;<span class="chip">10, 20, 15, 30, 40, 25</span><br>The smallest value is at the top.</div>
+  </div>
+  <div class="note"><b>A heap is not a BST.</b> In a BST, everything on the left is smaller and everything on the right is bigger than the parent. In a heap, only a parent and its own children are compared. Example: in the max heap above, 80 is on the right side of 90 even though 80 is smaller. That is fine in a heap, but not in a BST.</div>
+  <ul class="n"><li>A heap is usually stored in an <b>array</b>. No pointers are needed (see section 3).</li>
+  <li>Heaps are used for priority queues, heap sort, shortest-path algorithms and scheduling.</li></ul>
+  <div class="t-act" data-act="heapq"></div>
+</section>
+
+<!-- ======================= 2. PROPERTIES OF A HEAP ======================= -->
+<section class="sec page" id="hp-s2" data-label="Properties" data-sub="Properties of a heap">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Properties of a heap</h2></div></div>
+  
+  <div class="wrap"><table><tr><th>#</th><th>Property</th><th>Meaning</th></tr>
+  <tr><td>1</td><td>Complete binary tree</td><td>All levels are full, except maybe the last. The last level fills from left to right.</td></tr>
+  <tr><td>2</td><td>Heap-order</td><td>Parent &ge; children (max) or parent &le; children (min)</td></tr>
+  <tr><td>3</td><td>Root property</td><td>The top is the biggest (max heap) or the smallest (min heap)</td></tr>
+  <tr><td>4</td><td>No order between siblings</td><td>The left child can be bigger or smaller than the right child</td></tr>
+  <tr><td>5</td><td>Small height</td><td>With n nodes, the height is &lfloor;log<sub>2</sub> n&rfloor;</td></tr>
+  <tr><td>6</td><td>Array-friendly</td><td>Complete shape means no gaps in the array</td></tr>
+  <tr><td>7</td><td>Not fully sorted</td><td>Only a parent and its children are in order. The whole heap is not sorted.</td></tr>
+  <tr><td>8</td><td>Duplicates allowed</td><td>The same value can appear more than once</td></tr></table></div>
+  <h3>Height calculator</h3>
+  <div class="a-card"><div class="fm">h = &lfloor;log&#8322; n&rfloor; &nbsp; (height is counted in edges; the root is at level 0)</div>
+    <div class="row"><label>Number of nodes n <input type="number" id="hn" value="15" min="1" max="100000"></label></div>
+    <div class="res" id="hout"></div></div>
+  <ul class="n"><li>A binary tree of height h has at most 2<sup>h+1</sup> &minus; 1 nodes. Level l holds at most 2<sup>l</sup> nodes. A <b>complete</b> tree of height h has at least 2<sup>h</sup> nodes.</li>
+  <li>These formulas count height in edges and need at least one node.</li>
+  <li>If there is a gap on the left of the last level but a node on its right, the tree is <b>not</b> complete. So it cannot be a heap.</li></ul>
+</section>
+
+<!-- ======================= 3. ARRAY REPRESENTATION ======================= -->
+<section class="sec page" id="hp-s3" data-label="Array form" data-sub="Array representation">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Array representation</h2></div></div>
+  
+  <p class="sub">Type some numbers. The page draws them as a tree and checks if they form a heap. Click any cell to explore.</p>
+  <div class="row"><input type="text" class="w" id="exin" value="90, 70, 80, 40, 50, 60"><button class="b on" id="b0">0-based index</button><button class="b" id="b1">1-based index</button></div>
+  <div class="a-grid"><div class="a-card"><svg class="t" id="exsv"></svg><div class="arr" id="exar"></div></div>
+  <div><div class="a-card" id="exinfo"></div><div class="a-card" id="exchk"></div></div></div>
+  <div class="wrap"><table><tr><th>Relation</th><th>0-based</th><th>1-based</th></tr>
+  <tr><td>Parent</td><td>&lfloor;(i &minus; 1)/2&rfloor; (if i &gt; 0)</td><td>&lfloor;i/2&rfloor;</td></tr>
+  <tr><td>Left child</td><td>2i + 1</td><td>2i</td></tr>
+  <tr><td>Right child</td><td>2i + 2</td><td>2i + 1</td></tr></table></div>
+  <ul class="n"><li>Click a node or a cell to see its parent and children. Pink nodes show a parent and child that break the heap rule.</li>
+  <li>Any list of numbers forms a complete tree. It is a <i>heap</i> only if the order rule also holds.</li></ul>
+  <div class="t-act" data-act="idx"></div>
+</section>
+
+<!-- ======================= 4. HEAP PLAYGROUND ======================= -->
+<section class="sec page" id="hp-s4" data-label="Playground" data-sub="Heap playground">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Heap playground</h2></div></div>
+  
+  <p class="sub">Insert a value, remove the top, or build a heap. Then go through the steps with <b>Back</b> and <b>Next</b>, or press Auto-play. The tree and the array always show the same data.</p>
+  <div class="row"><button class="b on" id="mx">Max heap</button><button class="b" id="mn">Min heap</button>
+    <input type="number" id="pv" placeholder="value"><button class="b pri" id="pi">Insert</button><button class="b" id="pd">Remove top</button></div>
+  <div class="row"><input type="text" class="w" id="pb" placeholder="build from: 4, 10, 3, 5, 1"><button class="b" id="pbb">Build heap</button><button class="b" id="pr">Random 8</button><button class="b" id="pc">Clear</button></div>
+  <div class="a-card"><svg class="t" id="psv"></svg><div class="arr" id="par"></div><div class="res" id="pnote">Insert a value to start.</div>
+    <div class="row"><button class="b" id="pbk">&larr; Back</button><button class="b pri" id="pnx">Next &rarr;</button><button class="b" id="pap">Auto-play</button><button class="b" id="pend">Skip to result</button><span class="chip" id="pst"></span></div><div class="legend" id="pinfo" style="font-size:13px;margin-top:6px;color:var(--theme-muted)">Click a node or cell to see its parent and children (up to 31 values).</div></div>
+  <ul class="n"><li><b>How to use:</b> choose an operation, then press Next to see each comparison and swap. Press Back to read an earlier step again. A new operation starts from the result of the last one.</li>
+  <li><b>Try this:</b> insert 10, 20, 30, 40, 50 into a max heap and watch each value move up. Then press Remove top again and again. The values come out from biggest to smallest. This is the idea of heap sort.</li>
+  <li>If you switch between Max and Min, the page rearranges your numbers to match.</li></ul>
+</section>
+
+<!-- ======================= 5. INSERTION (SIFT-UP) ======================= -->
+<section class="sec page" id="hp-s5" data-label="Insert" data-sub="Insertion (sift-up)">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Insertion (sift-up)</h2></div></div>
+  
+  <p class="sub">Put the new value at the end, then move it up until the order is correct.</p>
+  <ol class="n"><li>Put the new value at the end of the array.</li><li>Find its parent at index &lfloor;(i &minus; 1)/2&rfloor;.</li><li>If the new value is bigger than its parent (max heap), swap them.</li><li>Repeat until the parent is bigger or equal, or the value reaches the top.</li></ol>
+  <h3>Worked example: insert 60 into [50, 30, 40, 10, 20]</h3>
+  <div class="sx" data-k="ins"></div>
+  <div class="note"><b>Time:</b> O(log n), because the value moves up at most as many levels as the height. This is also called sift-up or bubble-up.</div>
+  <div class="t-act" data-act="up"></div>
+</section>
+
+<!-- ======================= 6. DELETING THE TOP (SIFT-DOWN) ======================= -->
+<section class="sec page" id="hp-s6" data-label="Delete top" data-sub="Deleting the top (sift-down)">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Deleting the top (sift-down)</h2></div></div>
+  
+  <p class="sub">When the top is removed, there is an empty place. Move the last value to the top, then push it down.</p>
+  <ol class="n"><li>Check that the heap is not empty. Save the top value.</li><li>Move the last value to the top and remove the last place.</li><li>Compare the new top with its two children.</li><li>Swap it with the <b>bigger</b> child (max heap) if that child is bigger.</li><li>Keep moving down until the order is correct. Then return the saved value.</li></ol>
+  <h3>Worked example: delete 90 from [90, 70, 80, 40, 50, 60]</h3>
+  <div class="sx" data-k="del"></div>
+  <div class="wrap"><table><tr><th></th><th>Insertion</th><th>Delete root</th></tr>
+  <tr><td>First action</td><td>Add at the end</td><td>Move last value to the top</td></tr><tr><td>Direction</td><td>Upward (sift-up)</td><td>Downward (sift-down)</td></tr>
+  <tr><td>Worst case</td><td>O(log n)</td><td>O(log n)</td></tr></table></div>
+  <div class="t-act" data-act="down"></div>
+</section>
+
+<!-- ======================= 7. HEAPIFY AND BUILDING A HEAP ======================= -->
+<section class="sec page" id="hp-s7" data-label="Heapify" data-sub="Heapify and building a heap">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Heapify and building a heap</h2></div></div>
+  
+  <p class="sub">Heapify fixes one node when both of its subtrees are already heaps. Build-heap uses heapify on many nodes to turn any list into a heap.</p>
+  <h3>Max-heapify of [40, 70, 60, 10, 20]</h3>
+  <ol class="n"><li>Assume the node itself is the biggest: <code>largest = i</code>. Find the left child (2i + 1) and the right child (2i + 2).</li><li>If the left child exists and is bigger, it becomes <code>largest</code>. Do the same for the right child.</li><li>If <code>largest</code> is not i, swap them. Then repeat for the child that changed.</li></ol>
+  <div class="sx" data-k="hfy"></div>
+  <h3>Building a heap from [4, 10, 3, 5, 1]</h3>
+  <p>Start at the <b>last node that has children</b>, index &lfloor;n/2&rfloor; &minus; 1 (here 1). Then go backwards to index 0. Leaves have no children, so they are already fine. Working from the bottom up means the subtrees below are already heaps when we fix a parent.</p>
+  <div class="sx" data-k="bld"></div>
+  <div class="note"><b>Build-heap takes O(n) time, not O(n log n).</b> Most nodes are near the bottom, so they move very little. See the calculator in section 10.</div>
+  <h3>Two ways to build a heap from an array</h3>
+  <div class="wrap"><table><tr><th></th><th>Method 1: insert one by one</th><th>Method 2: bottom-up build-heap</th></tr>
+  <tr><td>Idea</td><td>Start with an empty heap. Insert each value, and move it up (sift-up).</td><td>Treat the whole array as a tree. Fix the nodes from index &lfloor;n/2&rfloor; &minus; 1 back to 0, moving values down (sift-down).</td></tr>
+  <tr><td>Time</td><td>O(n log n)</td><td><b>O(n)</b></td></tr>
+  <tr><td>Extra space</td><td>A new heap is built</td><td>None (done in place)</td></tr>
+  <tr><td>Why</td><td>Many nodes are near the bottom and can move up a long way</td><td>Many nodes are near the bottom and can move down only a little</td></tr></table></div>
+  <p>Type an array and press <b>Compare</b>. Step through both methods and look at the final arrays.</p>
+  <div class="row"><input type="text" class="w" id="tw" value="1, 2, 3, 4, 5"><button class="b on" id="tmx">Max heap</button><button class="b" id="tmn">Min heap</button><button class="b pri" id="tgo">Compare</button></div>
+  <div class="a-grid"><div><b>Method 1: insert one by one</b><div id="twa"></div></div><div><b>Method 2: bottom-up build-heap</b><div id="twb"></div></div></div>
+  <div class="res" id="twr"></div>
+  <ul class="n"><li>Both results are <b>valid heaps</b>, but the arrays can be different. A heap is not unique for the same numbers. Only the shape rule and the order rule must hold.</li>
+  <li>Sorting the array also gives a heap (an ascending array is a valid min heap), but sorting costs O(n log n), so it is not a good way to build one.</li></ul>
+</section>
+
+<!-- ======================= 8. HEAP SORT ======================= -->
+<section class="sec page" id="hp-s8" data-label="Heap sort" data-sub="Heap sort">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Heap sort</h2></div></div>
+  
+  <p class="sub">First build a max heap. Then swap the top with the last value of the heap, and make the heap one smaller. The sorted part (green) grows from the right.</p>
+  <ol class="n"><li>Build a max heap.</li><li>Swap the top (the biggest) with the last value in the heap.</li><li>Make the heap one smaller.</li><li>Fix the top using heapify.</li><li>Repeat until one value is left.</li></ol>
+  <div class="sx" data-k="srt"></div>
+  <div class="wrap"><table><tr><th>Case</th><th>Time</th></tr><tr><td>Best / average / worst</td><td>O(n log n)</td></tr><tr><td>Extra space (done in place)</td><td>O(1)</td></tr></table></div>
+  <ul class="n"><li>For small-to-big order, use a max heap. For big-to-small order, use a min heap.</li><li>Heap sort works in place, but it is <b>not stable</b>. Equal values may change their order.</li></ul>
+</section>
+
+<!-- ======================= 9. PYTHON PROGRAMS ======================= -->
+<section class="sec page" id="hp-s9" data-label="Python" data-sub="Python programs">
+  <div class="sec-head"><div class="sec-num">9</div><div><h2>Python programs</h2></div></div>
+  
+  <p class="sub">These programs use plain Python lists and index formulas, so you can see how it works.</p>
+  <div class="row"><button class="b on" data-t="0">Max heap class</button><button class="b" data-t="1">Build and heap sort</button><button class="b" data-t="2">Using heapq</button><button class="b pri" id="cp">Copy</button></div>
+<pre id="c0">class MaxHeap:
+    def __init__(self):
+        self.heap = []
+
+    def insert(self, value):
+        self.heap.append(value)                  # add at the end
+        i = len(self.heap) - 1
+        while i &gt; 0:                             # sift up
+            parent = (i - 1) // 2
+            if self.heap[i] &gt; self.heap[parent]:
+                self.heap[i], self.heap[parent] = self.heap[parent], self.heap[i]
+                i = parent
+            else:
+                break
+
+    def heapify_down(self, i):
+        n = len(self.heap)
+        while True:
+            largest = i
+            left, right = 2 * i + 1, 2 * i + 2
+            if left &lt; n and self.heap[left] &gt; self.heap[largest]:
+                largest = left
+            if right &lt; n and self.heap[right] &gt; self.heap[largest]:
+                largest = right
+            if largest == i:
+                break
+            self.heap[i], self.heap[largest] = self.heap[largest], self.heap[i]
+            i = largest
+
+    def delete_max(self):
+        if not self.heap:
+            raise IndexError("heap is empty")
+        root = self.heap[0]
+        last = self.heap.pop()
+        if self.heap:
+            self.heap[0] = last                  # last element becomes root
+            self.heapify_down(0)                 # sift down
+        return root
+
+h = MaxHeap()
+for x in [50, 30, 40, 10, 20, 60]:
+    h.insert(x)
+print("After insertion:")
+print("Heap array:", h.heap)            # [60, 30, 50, 10, 20, 40]
+print("Deleted maximum:", h.delete_max())   # 60
+print("After deletion:")
+print("Heap array:", h.heap)            # [50, 30, 40, 10, 20]</pre>
+<pre id="c1" style="display:none">def heapify(arr, n, i):
+    largest = i
+    left, right = 2 * i + 1, 2 * i + 2
+    if left &lt; n and arr[left] &gt; arr[largest]:
+        largest = left
+    if right &lt; n and arr[right] &gt; arr[largest]:
+        largest = right
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)
+
+def build_max_heap(arr):
+    n = len(arr)
+    for i in range(n // 2 - 1, -1, -1):          # from the last node with children up to the top
+        heapify(arr, n, i)
+
+def heap_sort(arr):
+    n = len(arr)
+    build_max_heap(arr)
+    print("Max heap:", arr)
+    for i in range(n - 1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]          # move the biggest value to its final place
+        heapify(arr, i, 0)                       # active heap is now size i
+        print("After extraction:", arr)
+    print("Sorted array:", arr)
+
+heap_sort([4, 10, 3, 5, 1])
+# Max heap: [10, 5, 3, 4, 1]
+# After extraction: [5, 4, 3, 1, 10]
+# After extraction: [4, 1, 3, 5, 10]
+# After extraction: [3, 1, 4, 5, 10]
+# After extraction: [1, 3, 4, 5, 10]
+# Sorted array: [1, 3, 4, 5, 10]</pre>
+<pre id="c2" style="display:none">import heapq                       # Python's built-in heap is a MIN heap
+
+h = []
+for x in [50, 30, 40, 10, 20, 60]:
+    heapq.heappush(h, x)
+print(heapq.heappop(h))            # 10, the smallest
+
+# Trick for a max heap: store negatives
+m = []
+for x in [50, 30, 40, 10, 20, 60]:
+    heapq.heappush(m, -x)
+print(-heapq.heappop(m))           # 60, the largest
+
+heapq.heapify([4, 10, 3, 5, 1])    # build a min heap in O(n)</pre>
+</section>
+
+<!-- ======================= 10. COMPLEXITY ======================= -->
+<section class="sec page" id="hp-s10" data-label="Complexity" data-sub="Complexity">
+  <div class="sec-head"><div class="sec-num">10</div><div><h2>Complexity</h2></div></div>
+  
+  <div class="wrap"><table><tr><th>Operation</th><th>Time</th><th>Reason</th></tr>
+  <tr><td>Find max (max heap) / min (min heap)</td><td>O(1)</td><td>It is at the top</td></tr>
+  <tr><td>Insert</td><td>O(log n)</td><td>May move up from the bottom to the top</td></tr>
+  <tr><td>Delete root</td><td>O(log n)</td><td>May move down from the top to the bottom</td></tr>
+  <tr><td>Heapify one node</td><td>O(log n)</td><td>At most the height</td></tr>
+  <tr><td>Build heap</td><td>O(n)</td><td>Bottom-up, most nodes barely move</td></tr>
+  <tr><td>Search an arbitrary value</td><td>O(n)</td><td>The heap is not fully sorted</td></tr>
+  <tr><td>Heap sort</td><td>O(n log n)</td><td>n removals, each O(log n)</td></tr></table></div>
+  <h3>Why is build-heap O(n)?</h3>
+  <p>Look at a full tree of height h. A node at level l can move down at most h &minus; l levels, and level l has 2<sup>l</sup> nodes. Drag the slider to see the total work.</p>
+  <div class="a-card"><div class="row"><input type="range" id="bh" min="1" max="8" value="4"><span class="chip" id="bhv"></span></div>
+    <div class="wrap"><table id="bht"></table></div><div class="res" id="bho"></div></div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 11. APPLICATIONS, ADVANTAGES AND DISADVANTAGES OF HEAP ======================= -->
+<section class="sec page" id="hp-s11" data-label="Uses" data-sub="Applications, advantages and disadvantages of heap">
+  <div class="sec-head"><div class="sec-num">11</div><div><h2>Applications, advantages and disadvantages of heap</h2></div></div>
+  
+  <p class="sub">A heap is used when you need the <b>biggest or smallest value again and again</b>, quickly. Click an application to see how a heap helps.</p>
+  <div class="row" id="aptabs"></div>
+  <div class="a-card" id="apdet" style="border-left:6px solid var(--ember)"></div>
+
+  <h3>Summary of applications</h3>
+  <div class="wrap"><table>
+    <tr><th>Application</th><th>Type of heap</th><th>Time</th></tr>
+    <tr><td>Priority queue</td><td>Max or min</td><td>O(log n) per insert or remove</td></tr>
+    <tr><td>Heap sort</td><td>Max heap</td><td>O(n log n)</td></tr>
+    <tr><td>Dijkstra and Prim</td><td>Min heap</td><td>O(E log V)</td></tr>
+    <tr><td>Top k biggest values</td><td>Min heap of size k</td><td>O(n log k)</td></tr>
+    <tr><td>Median of a stream</td><td>One max heap and one min heap</td><td>O(log n) per new number</td></tr>
+    <tr><td>Merge k sorted lists</td><td>Min heap of size k</td><td>O(N log k)</td></tr>
+    <tr><td>Huffman coding</td><td>Min heap</td><td>O(n log n)</td></tr>
+  </table></div>
+
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid">
+    <div class="card" style="border-top-color:var(--ok)"><b style="color:var(--ok)">Advantages</b>
+      <ul class="n">
+        <li><b>Fast access to the top.</b> The biggest (max heap) or smallest (min heap) value is always at index 0. Time: O(1).</li>
+        <li><b>Fast insert and remove-top.</b> Both take O(log n) because the tree is short.</li>
+        <li><b>Fast build.</b> Any array becomes a heap in O(n) time with bottom-up build-heap.</li>
+        <li><b>Saves memory.</b> It is stored in an array. No pointers are needed and there are no gaps.</li>
+        <li><b>Always balanced.</b> The shape is a complete binary tree, so it can never turn into a long chain like a BST can.</li>
+        <li><b>Safe heap sort.</b> Heap sort is O(n log n) even in the worst case, and it needs no extra array.</li>
+        <li><b>Easy to write.</b> You only need index formulas and a swap.</li>
+      </ul></div>
+    <div class="card" style="border-top-color:var(--rose)"><b style="color:var(--rose)">Disadvantages</b>
+      <ul class="n">
+        <li><b>Slow search.</b> Finding a given value takes O(n), because only a parent and its children are in order.</li>
+        <li><b>Not sorted.</b> To get the values in sorted order, you must remove them one by one, which costs O(n log n).</li>
+        <li><b>Only one end is fast.</b> A min heap gives the minimum quickly, but finding its maximum takes O(n).</li>
+        <li><b>Changing a value in the middle is hard.</b> You must first find its index. Updating priorities needs extra index tracking.</li>
+        <li><b>Not good for neighbours or ranges.</b> Questions like "next bigger value" or "all values between 10 and 20" suit a BST better.</li>
+        <li><b>Heap sort is not stable.</b> Equal values may change their order. It is also often slower than quicksort in practice, because it jumps around the array.</li>
+        <li><b>Resizing cost.</b> With a fixed array, growing it means copying all the values.</li>
+      </ul></div>
+  </div>
+
+  <h3>Heap vs other structures</h3>
+  <div class="wrap"><table>
+    <tr><th>Task</th><th>Heap</th><th>Balanced BST</th><th>Sorted array</th></tr>
+    <tr><td>Find min or max</td><td>O(1) (one of them)</td><td>O(log n)</td><td>O(1)</td></tr>
+    <tr><td>Insert</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Remove min or max</td><td>O(log n)</td><td>O(log n)</td><td>O(1) at one end, O(n) at the other</td></tr>
+    <tr><td>Search any value</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+    <tr><td>Output in sorted order</td><td>O(n log n)</td><td>O(n)</td><td>O(n)</td></tr>
+  </table></div>
+
+  <h3>Heap or not? Test yourself</h3>
+  <div id="apquiz"></div><div class="a-msg" id="apscore"></div>
+</section>
+
+<!-- ======================= 12. MAX HEAP VS MIN HEAP, AND MISTAKES ======================= -->
+<section class="sec page" id="hp-s12" data-label="Max vs min" data-sub="Max heap vs min heap, and mistakes">
+  <div class="sec-head"><div class="sec-num">12</div><div><h2>Max heap vs min heap, and mistakes</h2></div></div>
+  
+  <div class="wrap"><table><tr><th></th><th>Max heap</th><th>Min heap</th></tr>
+  <tr><td>Order</td><td>Parent &ge; children</td><td>Parent &le; children</td></tr><tr><td>Root</td><td>Maximum</td><td>Minimum</td></tr>
+  <tr><td>Insert moves up if</td><td>greater than parent</td><td>smaller than parent</td></tr><tr><td>Delete swaps with</td><td>larger child</td><td>smaller child</td></tr>
+  <tr><td>Priority queue</td><td>Highest first</td><td>Lowest first</td></tr><tr><td>Heap sort gives</td><td>Ascending</td><td>Descending</td></tr></table></div>
+  <h3>Common mistakes</h3>
+  <ul class="n"><li>Thinking a heap is a BST. The two children of a node can be in any order.</li><li>Breaking the shape. Always insert at the end, and move the last value to the top when removing.</li>
+  <li>Using wrong child formulas. With 0-based indexing, left = 2i + 1 and right = 2i + 2.</li><li>Swapping with the wrong child. Choose the bigger child (max heap) or the smaller child (min heap).</li>
+  <li>Starting build-heap from the top. Start from index n // 2 &minus; 1 instead.</li><li>Forgetting to make the heap smaller in heap sort.</li><li>Thinking a heap is sorted. Only parents and children are in order.</li></ul>
+  <h3>Where heaps are used</h3>
+  <ul class="n"><li><b>Priority queues:</b> the operating system picks the next task, and a hospital sees the most urgent patient first.</li><li><b>Graph algorithms:</b> Dijkstra and Prim pick the smallest option at each step.</li>
+  <li><b>Top-k:</b> keep a min heap of size k to find the k biggest values in a list.</li><li><b>Middle value (median):</b> use a max heap for the smaller half and a min heap for the bigger half.</li></ul>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="hp-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="hp-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: the emergency room, in code</h2></div></div>
+  <p>The hospital’s software gives every patient a priority number (1 = most urgent) and keeps them in Python’s <code>heapq</code>, so the doctor always sees the most urgent patient next.</p>
+  <pre id="hp-apply-code"><code>import heapq
+er = []                                    # (priority, patient): 1 = most urgent
+heapq.heappush(er, (3, "Sprained ankle"))
+heapq.heappush(er, (1, "Chest pain"))
+heapq.heappush(er, (2, "High fever"))
+heapq.heappush(er, (5, "Minor cut"))
+print(heapq.heappop(er))                   # the doctor calls the next patient
+print(er[0])                               # who is waiting at the top now?</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">(1, 'Chest pain')
+(2, 'High fever')</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A heap keeps the <strong>most important</strong> value at the top, and keeps the tree <strong>complete</strong> so it fits in an array. Peeking is O(1); inserting and removing the top are O(log n).</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Two rules</h4><p>Shape: a complete binary tree. Order: parent ≥ children (max heap) or parent ≤ children (min heap).</p></div>
+    <div class="mini"><h4>Array formulas</h4><p>0-based: left = 2i + 1, right = 2i + 2, parent = (i − 1) // 2.</p></div>
+    <div class="mini"><h4>Insert and delete</h4><p>Insert at the end and sift up. Delete the top: move the last value up and sift down.</p></div>
+    <div class="mini"><h4>Build and sort</h4><p>Bottom-up build-heap is O(n). Heap sort is O(n log n) in every case and works in place.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Module III · Heaps</div>
+</div>
+<script>
+//<![CDATA[
+/* ---- heaps script ---- */
+/* HEAPS: labs, visualisers and figures for this lesson (runs before the teacher engine). */
+(function(){
+var $=function(i){return document.getElementById(i)};
+var A=[
+ ['Priority queue','Some jobs must be handled before others, such as the most urgent patient or the next task for the CPU.','A max heap (or min heap) keeps the highest-priority item at the top. A new job is inserted in O(log n). The top job is removed in O(log n).','Operating system schedulers, hospital waiting lists, print queues.','insert O(log n) | remove top O(log n)'],
+ ['Heap sort','We want to sort an array without using extra memory.','Build a max heap. Then swap the top with the last value, make the heap one smaller, and fix the top. Repeat. The biggest values move to the end.','Sorting when the worst-case time must be guaranteed.','O(n log n) | extra space O(1)'],
+ ['Dijkstra and Prim','Find the shortest path, or the cheapest network, in a graph.','A min heap holds the candidate nodes or edges. At every step the smallest one is removed in O(log n), and its neighbours are inserted.','GPS routes, computer networks, cable planning.','O(E log V)'],
+ ['Top k values','Find the k biggest values in a very long list, for example the top 10 scores out of a million.','Keep a min heap of size k. For each new value, if it is bigger than the top (the smallest of the k), replace the top. At the end the heap holds the k biggest values.','Leaderboards, trending items, most frequent words.','O(n log k) | space O(k)'],
+ ['Median of a stream','Numbers keep arriving and we need the middle value at any time.','Use two heaps. A max heap holds the smaller half and a min heap holds the bigger half. Keep their sizes equal (or different by one). The median is at the top of one heap, or the average of both tops.','Live statistics, sensor data.','O(log n) per new value | median in O(1)'],
+ ['Merge k sorted lists','Combine many sorted lists or files into one sorted list.','Put the first value of each list in a min heap. Remove the smallest, write it to the output, and insert the next value from the same list.','Sorting very large files, merging search results.','O(N log k) for N total values'],
+ ['Huffman coding','Compress text by giving short codes to common letters.','Put all letter frequencies in a min heap. Remove the two smallest, join them into one node, and insert it back. Repeat until one tree is left.','File compression such as ZIP.','O(n log n)']
+];
+function show(i){var a=A[i];Array.prototype.forEach.call($('aptabs').children,function(b,k){b.className='b'+(k===i?' on':'')});
+  $('apdet').innerHTML='<b style="font-size:18px">'+a[0]+'</b><p style="margin:6px 0"><b>Problem:</b> '+a[1]+'</p><p style="margin:6px 0"><b>How a heap helps:</b> '+a[2]+'</p><p style="margin:6px 0"><b>Real uses:</b> '+a[3]+'</p><span class="chip">'+a[4]+'</span>'}
+A.forEach(function(a,i){var b=document.createElement('button');b.className='b';b.textContent=a[0];b.onclick=function(){show(i)};$('aptabs').appendChild(b)});
+show(0);
+
+var Q=[
+ ['Always process the most urgent task first.',0,'Yes. A heap gives the top-priority task in O(1) and removes it in O(log n).'],
+ ['Check if the value 42 is stored in the data.',1,'Use something else. A heap searches in O(n). A hash table, a BST or binary search on a sorted array is better.'],
+ ['Find the 10 biggest numbers out of one million numbers.',0,'Yes. Keep a min heap of size 10. The cost is about n log 10.'],
+ ['Find the next bigger value after 50 (the successor).',1,'Use something else. A heap has no order between neighbours. A balanced BST finds the successor in O(log n).'],
+ ['Get both the smallest and the largest value quickly at the same time.',1,'Not with one simple heap. A balanced BST works, or you can keep a min heap and a max heap together.'],
+ ['Keep removing the smallest value while new values keep arriving.',0,'Yes. This is exactly what a min heap does: remove the top and insert, each in O(log n).']
+],O=['Use a heap','Use something else'],sc=0,an=0;
+Q.forEach(function(q,qi){var d=document.createElement('div');d.className='q';d.innerHTML='<p>'+(qi+1)+'. '+q[0]+'</p>';
+  O.forEach(function(o,oi){var b=document.createElement('button');b.className='b';b.textContent=o;
+    b.onclick=function(){if(d.done)return;d.done=1;an++;var bs=d.querySelectorAll('button');
+      if(oi===q[1]){b.className='b ok';sc++}else{b.className='b no';bs[q[1]].className='b ok'}
+      d.insertAdjacentHTML('beforeend','<small>'+q[2]+'</small>');
+      $('apscore').textContent='Score: '+sc+' / '+an+(an===Q.length?(sc===Q.length?'. Perfect!':'. Read the advantages and disadvantages again.'):'')};
+    d.appendChild(b)});$('apquiz').appendChild(d)});
+})();
+(function(){
+var $=function(i){return document.getElementById(i)};
+
+function dp(i){var d=0,x=i+1;while(x>1){x=x>>1;d++}return d}
+function lg(n){var k=0;while(Math.pow(2,k+1)<=n)k++;return k}
+
+/* ---- drawing ---- */
+function drawHeap(svg,a,n,o){
+  o=o||{};var hi=o.hi||[],bad=o.bad||[],ofs=o.base||0,s='',i,D,W,Hh,p,x,y,pp;
+  if(!n){svg.setAttribute('viewBox','0 0 300 70');svg.innerHTML='<text x="150" y="38" text-anchor="middle" style="fill:var(--theme-muted)" font-size="14">Empty heap</text>';return}
+  D=dp(n-1);W=Math.max((1<<D)*58+20,260);Hh=(D+1)*62+26;
+  function P(i){var d=dp(i),k=i+1-(1<<d);return [(k+0.5)*W/(1<<d),28+d*62]}
+  for(i=1;i<n;i++){p=P((i-1)>>1);x=P(i);s+='<line class="edge" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+x[0]+'" y2="'+x[1]+'"/>'}
+  for(i=0;i<n;i++){x=P(i);s+='<g class="nd'+(hi.indexOf(i)>-1?' hi':'')+(o.sel===i?' sel':'')+(bad.indexOf(i)>-1?' bad':'')+'" data-i="'+i+'"><circle cx="'+x[0]+'" cy="'+x[1]+'" r="18"/><text x="'+x[0]+'" y="'+x[1]+'">'+a[i]+'</text><text class="ix" x="'+(x[0]+19)+'" y="'+(x[1]+20)+'">'+(i+ofs)+'</text></g>'}
+  svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.innerHTML=s;
+}
+function drawArr(el,a,n,o){o=o||{};var hi=o.hi||[],bad=o.bad||[],ofs=o.base||0,h='',i;
+  for(i=0;i<a.length;i++)h+='<div class="ac'+(i>=n?' srt':'')+(hi.indexOf(i)>-1?' hi':'')+(o.sel===i?' sel':'')+(bad.indexOf(i)>-1?' bad':'')+'" data-i="'+i+'"><div class="cv">'+a[i]+'</div><div class="ci">'+(i+ofs)+'</div></div>';
+  el.innerHTML=h}
+
+/* ---- frame generators (the real algorithms) ---- */
+function bt(a,b,M){return M==='max'?a>b:a<b}
+function sdF(a,n,i,F,M){var l,r,lg2,kids,rel=M==='max'?'bigger':'smaller';
+  for(;;){l=2*i+1;r=2*i+2;lg2=i;
+    if(l<n&&bt(a[l],a[lg2],M))lg2=l;if(r<n&&bt(a[r],a[lg2],M))lg2=r;
+    kids=l>=n?'no children':'children '+a[l]+(r<n?' and '+a[r]:'');
+    if(lg2===i){F.push({a:a.slice(),n:n,hi:[i],note:'Node <b>'+a[i]+'</b> (index '+i+') has '+kids+'. It is already in the right place, so we stop.'});break}
+    var v=a[i],c=a[lg2];a[i]=c;a[lg2]=v;
+    F.push({a:a.slice(),n:n,hi:[i,lg2],note:'Node <b>'+v+'</b> (index '+i+') has '+kids+'. The '+rel+' child is <b>'+c+'</b>, so swap them.'});i=lg2}}
+function insF(a0,v,M,first){var a=a0.slice(),F=[],n,i=a.length,p,old;
+  if(first)F.push({a:a.slice(),n:a.length,hi:[],note:'Starting heap.'});
+  a.push(v);n=a.length;
+  F.push({a:a.slice(),n:n,hi:[i],note:'Insert <b>'+v+'</b> at the end (index '+i+')'+(i>0?'. Its parent index is &lfloor;('+i+' &minus; 1)/2&rfloor; = '+((i-1)>>1)+', holding '+a[(i-1)>>1]+'.':'. It is the only node.')});
+  while(i>0){p=(i-1)>>1;
+    if(bt(a[i],a[p],M)){old=a[p];a[p]=a[i];a[i]=old;F.push({a:a.slice(),n:n,hi:[p,i],note:'Compare <b>'+v+'</b> with parent <b>'+old+'</b>: '+v+' is '+(M==='max'?'greater':'smaller')+', so swap.'});i=p}
+    else{F.push({a:a.slice(),n:n,hi:[i],note:'Parent <b>'+a[p]+'</b> is '+(M==='max'?'bigger than or equal to':'smaller than or equal to')+' <b>'+v+'</b>, so the order is correct. Stop.'});break}}
+  if(i===0&&n>1)F.push({a:a.slice(),n:n,hi:[0],note:'<b>'+v+'</b> reached the top (root).'});
+  F.push({a:a.slice(),n:n,hi:[],note:'Insertion complete. The heap is correct again.'});return F}
+function delF(a0,M){var a=a0.slice(),F=[],root=a[0],last;
+  F.push({a:a.slice(),n:a.length,hi:[0],note:'The top value <b>'+root+'</b> is the '+(M==='max'?'maximum':'minimum')+', and we will remove it.'});
+  last=a.pop();
+  if(a.length){a[0]=last;F.push({a:a.slice(),n:a.length,hi:[0],note:'Move the last value <b>'+last+'</b> to the top and make the array one smaller. Now move it down.'});sdF(a,a.length,0,F,M)}
+  F.push({a:a.slice(),n:a.length,hi:[],note:'Deletion complete. Removed <b>'+root+'</b>.'});return {F:F,root:root}}
+function bldF(a0,M,first,x){var a=a0.slice(),F=[],n=a.length,i;
+  F.push({a:a.slice(),n:n,hi:[],note:x||'This array will be turned into a '+M+' heap. We start from index &lfloor;'+n+'/2&rfloor; &minus; 1 = '+((n>>1)-1)+', the last node that has children.'});
+  for(i=(n>>1)-1;i>=0;i--){F.push({a:a.slice(),n:n,hi:[i],note:'Heapify index <b>'+i+'</b> (value '+a[i]+').'});sdF(a,n,i,F,M)}
+  F.push({a:a.slice(),n:n,hi:[],note:'Done: the array is now a valid '+M+' heap.'});return F}
+function srtF(a0){var a=a0.slice(),F=bldF(a,'max'),n=a.length,i,t;
+  a=F[F.length-1].a.slice();
+  for(i=n-1;i>0;i--){t=a[0];a[0]=a[i];a[i]=t;
+    F.push({a:a.slice(),n:i,hi:[0],note:'Swap the top value <b>'+a[i]+'</b> with the last value of the heap. <b>'+a[i]+'</b> is now in its final place (green).'});
+    sdF(a,i,0,F,'max')}
+  F.push({a:a.slice(),n:1,hi:[],note:'Sorted array: <b>'+a.join(', ')+'</b>'});return F}
+function hfyF(){var a=[40,70,60,10,20],F=[];
+  F.push({a:a.slice(),n:5,hi:[0],note:'The top value <b>40</b> breaks the max-heap rule because its child 70 is bigger. Both subtrees below are already heaps, so heapify can fix it.'});
+  sdF(a,5,0,F,'max');F.push({a:a.slice(),n:5,hi:[],note:'Final max heap: '+a.join(', ')});return F}
+
+/* ---- stepper component ---- */
+function stepper(el,F){
+  el.innerHTML='<div class="a-card"><svg class="t"></svg><div class="arr"></div><div class="res"></div><div class="row"><button class="b">Back</button><button class="b pri">Next</button><button class="b">Auto-play</button><button class="b">Restart</button><span class="chip"></span></div></div>';
+  var sv=el.querySelector('svg'),ar=el.querySelector('.arr'),rs=el.querySelector('.res'),bs=el.querySelectorAll('button'),ch=el.querySelector('.chip'),i=0,tm=null;
+  function go(){var f=F[i];drawHeap(sv,f.a,f.n,{hi:f.hi});drawArr(ar,f.a,f.n,{hi:f.hi});rs.innerHTML='<b>Step '+(i+1)+' of '+F.length+':</b> '+f.note;ch.textContent=(i+1)+' / '+F.length;bs[0].disabled=i===0;bs[1].disabled=i===F.length-1}
+  function stop(){clearInterval(tm);bs[2].textContent='Auto-play'}
+  bs[0].onclick=function(){stop();if(i>0){i--;go()}};bs[1].onclick=function(){stop();if(i<F.length-1){i++;go()}};
+  bs[3].onclick=function(){stop();i=0;go()};
+  bs[2].onclick=function(){if(bs[2].textContent==='Pause'){stop();return}if(i>=F.length-1)i=0;bs[2].textContent='Pause';go();tm=setInterval(function(){if(i<F.length-1){i++;go()}else stop()},1300)};
+  go()}
+var EX={ins:function(){return insF([50,30,40,10,20],60,'max',true)},del:function(){return delF([90,70,80,40,50,60],'max').F},hfy:hfyF,bld:function(){return bldF([4,10,3,5,1],'max')},srt:function(){return srtF([4,10,3,5,1])}};
+Array.prototype.forEach.call(document.querySelectorAll('#dsa-hp .sx'),function(el){stepper(el,EX[el.getAttribute('data-k')]())});
+
+/* ---- height calculator ---- */
+function hcalc(){var n=parseInt($('hn').value,10);if(!(n>=1)){$('hout').textContent='Enter n of at least 1.';return}
+  var h=lg(n);$('hout').innerHTML='h = &lfloor;log&#8322; '+n+'&rfloor; = <b>'+h+'</b> &middot; levels = '+(h+1)+'<br>Last level (level '+h+') holds '+(n-(Math.pow(2,h)-1))+' of its possible '+Math.pow(2,h)+' nodes.<br>A tree of height '+h+' has between <b>'+Math.pow(2,h)+'</b> (complete) and <b>'+(Math.pow(2,h+1)-1)+'</b> (perfect) nodes.'}
+$('hn').oninput=hcalc;hcalc();
+
+/* ---- array explorer ---- */
+var ex=[],exSel=0,base=0;
+function parse(s,max){return s.split(/[\s,]+/).filter(function(x){return x!==''}).map(Number).filter(function(x){return !isNaN(x)}).slice(0,max)}
+function viol(a,M){var b=[],i,p;for(i=1;i<a.length;i++){p=(i-1)>>1;if(M==='max'?a[p]<a[i]:a[p]>a[i]){b.push(p);b.push(i)}}return b}
+function exr(){
+  ex=parse($('exin').value,15);var mx=viol(ex,'max'),mn=viol(ex,'min'),bad=mx.length&&mn.length?mx:[];
+  if(exSel>=ex.length)exSel=0;
+  var o={sel:exSel,bad:bad,base:base};drawHeap($('exsv'),ex,ex.length,o);drawArr($('exar'),ex,ex.length,o);
+  var i=exSel,k=i+base,v=ex[i],h='',p,l,r;
+  if(ex.length){
+    p=base?(k>>1):((i-1)>>1);l=base?2*k:2*i+1;r=base?2*k+1:2*i+2;
+    function nm(idx){var j=idx-base;return j>=0&&j<ex.length?'index '+idx+' (value <b>'+ex[j]+'</b>)':'none (outside the array)'}
+    h='<b>Selected: index '+k+', value '+v+'</b><br>Parent = '+(base?'&lfloor;'+k+'/2&rfloor;':'&lfloor;('+k+' &minus; 1)/2&rfloor;')+' = '+(i===0?'none (root)':nm(p))+'<br>Left = '+(base?'2&times;'+k:'2&times;'+k+' + 1')+' = '+nm(l)+'<br>Right = '+(base?'2&times;'+k+' + 1':'2&times;'+k+' + 2')+' = '+nm(r)}
+  else h='Enter some numbers.';
+  $('exinfo').innerHTML=h;
+  $('exchk').innerHTML=ex.length?'<span class="chip '+(mx.length?'r':'g')+'">max heap: '+(mx.length?'NO':'YES')+'</span><span class="chip '+(mn.length?'r':'g')+'">min heap: '+(mn.length?'NO':'YES')+'</span>'+(bad.length?'<div style="margin-top:6px;font-size:14px">Pink nodes show parent-child pairs that break the max-heap rule.</div>':''):'';
+}
+function exClick(e){var g=e.target.closest('.nd,.ac');if(g){exSel=+g.getAttribute('data-i');exr()}}
+$('exsv').addEventListener('click',exClick);$('exar').addEventListener('click',exClick);$('exin').oninput=function(){exSel=0;exr()};
+$('b0').onclick=function(){base=0;$('b0').className='b on';$('b1').className='b';exr()};$('b1').onclick=function(){base=1;$('b1').className='b on';$('b0').className='b';exr()};exr();
+
+/* ---- playground (step by step) ---- */
+var H=[],M='max',sel=-1,PF=[],PI=0,ptm=null;
+function pshow(a,n,hi,note){drawHeap($('psv'),a,n,{hi:hi,sel:sel});drawArr($('par'),a,n,{hi:hi,sel:sel});if(note!==undefined)$('pnote').innerHTML=note}
+function pinfo(){var f=PF[PI];if(!f||sel<0||sel>=f.a.length)return;var i=sel,a=f.a;function nm(j){return j>=0&&j<f.n?j+' ('+a[j]+')':'none'}
+  $('pinfo').innerHTML='<b>Index '+i+' = '+a[i]+'</b> &middot; parent '+(i?nm((i-1)>>1):'none (root)')+' &middot; left '+nm(2*i+1)+' &middot; right '+nm(2*i+2)}
+function pctl(){var n=PF.length;$('pbk').disabled=!n||PI===0;$('pnx').disabled=!n||PI===n-1;$('pend').disabled=!n||PI===n-1;$('pap').disabled=!n;$('pst').textContent=n?(PI+1)+' / '+n:''}
+function pgo(){var f=PF[PI];pshow(f.a,f.n,f.hi,'<b>Step '+(PI+1)+' of '+PF.length+':</b> '+f.note);pctl();pinfo()}
+function pstop(){clearInterval(ptm);$('pap').textContent='Auto-play'}
+function run(F){pstop();PF=F;PI=0;H=F[F.length-1].a.slice();pgo()}
+$('pnx').onclick=function(){pstop();if(PI<PF.length-1){PI++;pgo()}};
+$('pbk').onclick=function(){pstop();if(PI>0){PI--;pgo()}};
+$('pend').onclick=function(){pstop();PI=PF.length-1;pgo()};
+$('pap').onclick=function(){if($('pap').textContent==='Pause'){pstop();return}if(PI>=PF.length-1){PI=0;pgo()}$('pap').textContent='Pause';ptm=setInterval(function(){if(PI<PF.length-1){PI++;pgo()}else pstop()},1300)};
+function pclick(e){var g=e.target.closest('.nd,.ac');if(!g||!PF.length)return;sel=+g.getAttribute('data-i');var f=PF[PI];pshow(f.a,f.n,f.hi);pinfo()}
+$('psv').addEventListener('click',pclick);$('par').addEventListener('click',pclick);
+$('pi').onclick=function(){var v=parseInt($('pv').value,10);if(isNaN(v)){$('pnote').textContent='Type a number first.';return}if(H.length>=31){$('pnote').textContent='Limit of 31 values reached.';return}sel=-1;run(insF(H,v,M,true));$('pv').value=''};
+$('pd').onclick=function(){if(!H.length){$('pnote').textContent='The heap is empty.';return}sel=-1;run(delF(H,M).F)};
+function bload(a,t){if(!a.length)return;sel=-1;run(bldF(a,M,true,t))}
+$('pbb').onclick=function(){var a=parse($('pb').value,31);if(!a.length){$('pnote').textContent='Enter numbers separated by commas.';return}bload(a)};
+$('pr').onclick=function(){var a=[],i;for(i=0;i<8;i++)a.push(1+Math.floor(Math.random()*99));bload(a,'A random array. Step through to see build-heap turn it into a '+M+' heap.')};
+$('pc').onclick=function(){pstop();H=[];PF=[];PI=0;sel=-1;pshow([],0,[],'Cleared. Insert a value to start.');pctl();$('pinfo').textContent='Click a node or cell to see its parent and children (up to 31 values).'};
+function setM(m){M=m;$('mx').className='b'+(m==='max'?' on':'');$('mn').className='b'+(m==='min'?' on':'');if(H.length>1)bload(H.slice(),'Switched to a '+m+' heap: the numbers are rearranged to match.')}
+$('mx').onclick=function(){setM('max')};$('mn').onclick=function(){setM('min')};
+pshow([],0,[]);pctl();
+
+/* ---- tabs for code ---- */
+var curT=0;Array.prototype.forEach.call(document.querySelectorAll('#dsa-hp [data-t]'),function(b){b.onclick=function(){curT=+b.getAttribute('data-t');[0,1,2].forEach(function(k){$('c'+k).style.display=k===curT?'block':'none'});Array.prototype.forEach.call(document.querySelectorAll('#dsa-hp [data-t]'),function(x){x.className='b'+(x===b?' on':'')})}});
+$('cp').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText($('c'+curT).textContent);$('cp').textContent='Copied'};
+
+/* ---- why O(n) ---- */
+function bh(){var h=+$('bh').value,l,t='<tr><th>Level l</th><th>Nodes 2^l</th><th>Most moves down (h &minus; l)</th><th>Work</th></tr>',dn=0,up=0,n=Math.pow(2,h+1)-1;
+  for(l=0;l<=h;l++){t+='<tr><td>'+l+'</td><td>'+Math.pow(2,l)+'</td><td>'+(h-l)+'</td><td>'+Math.pow(2,l)*(h-l)+'</td></tr>';dn+=Math.pow(2,l)*(h-l);up+=Math.pow(2,l)*l}
+  $('bhv').textContent='h = '+h+', n = '+n;$('bht').innerHTML=t;
+  $('bho').innerHTML='Building the heap bottom-up: at most <b>'+dn+'</b> swaps (close to n = '+n+').<br>Inserting the same '+n+' values one by one: up to <b>'+up+'</b> swaps (close to n log n).'}
+$('bh').oninput=bh;bh();
+
+/* ---- two ways to build ---- */
+var TM='max';
+function oneByOne(arr,M){var F=[{a:[],n:0,hi:[],note:'Start with an empty heap. Insert the values one by one, from left to right.'}],cur=[];
+  arr.forEach(function(v,i){var t=insF(cur,v,M,false);t.forEach(function(f){f.note='<b>Value '+(i+1)+' of '+arr.length+':</b> '+f.note});F=F.concat(t);cur=t[t.length-1].a.slice()});return F}
+function sw(F){return F.filter(function(f){return f.hi.length===2}).length}
+function twoWays(){var a=parse($('tw').value,15);if(a.length<2){$('twr').textContent='Enter at least two numbers.';return}
+  var FA=oneByOne(a,TM),FB=bldF(a,TM,false,'This array will be turned into a '+TM+' heap in place. We start from index &lfloor;'+a.length+'/2&rfloor; &minus; 1 = '+((a.length>>1)-1)+', the last node that has children.');
+  stepper($('twa'),FA);stepper($('twb'),FB);
+  var ra=FA[FA.length-1].a,rb=FB[FB.length-1].a,same=ra.join()===rb.join();
+  $('twr').innerHTML='Method 1 result: <b>['+ra.join(', ')+']</b> with '+sw(FA)+' swap(s).<br>Method 2 result: <b>['+rb.join(', ')+']</b> with '+sw(FB)+' swap(s).<br>'+(same?'Both methods gave the same array this time.':'The arrays are different, but <b>both are valid '+TM+' heaps</b>.')}
+function setT(m){TM=m;$('tmx').className='b'+(m==='max'?' on':'');$('tmn').className='b'+(m==='min'?' on':'');twoWays()}
+$('tmx').onclick=function(){setT('max')};$('tmn').onclick=function(){setT('min')};$('tgo').onclick=twoWays;twoWays();
+
+
+})();
+/* ---- heaps teacher data ---- */
+/* ==========================================================================
+   LESSON DATA: Heaps
+   Read by assets/teacher/teacher.js. Contains this lesson's slide list,
+   learning goals, activities, final quiz and teacher explanations.
+   Format: see assets/teacher/README.md
+   ========================================================================== */
+(window.IDN_TEACH = window.IDN_TEACH || {}).lesson = {
+  root: 'dsa-hp',
+
+  /* ---------- slides, in order ---------- */
+  slides: [
+    { id: 'hp-home',  label: 'Home',           badge: '⌂' },
+    { id: 'hp-warm',  label: 'Warm-up',        badge: '★', task: 'warm' },
+    { id: 'hp-goals', label: 'Goals',          badge: '🎯' },
+    { id: 'hp-s1',    label: 'What is a heap', task: 'heapq' },
+    { id: 'hp-s2',    label: 'Properties' },
+    { id: 'hp-s3',    label: 'Array form',     task: 'idx' },
+    { id: 'hp-s4',    label: 'Playground' },
+    { id: 'hp-s5',    label: 'Insert',         task: 'up' },
+    { id: 'hp-s6',    label: 'Delete top',     task: 'down' },
+    { id: 'hp-s7',    label: 'Heapify' },
+    { id: 'hp-s8',    label: 'Heap sort' },
+    { id: 'hp-s9',    label: 'Python' },
+    { id: 'hp-s10',   label: 'Complexity',     task: 'cx' },
+    { id: 'hp-s11',   label: 'Uses' },
+    { id: 'hp-s12',   label: 'Max vs min' },
+    { id: 'hp-quiz',  label: 'Quiz',           badge: '✓', task: 'quiz' },
+    { id: 'hp-apply', label: 'Use it',         badge: '→', task: 'apply' }
+  ],
+
+  /* ---------- learning goals (tick when the matching activity is done) ---------- */
+  goals: [
+    { act: 'heapq', t: 'Decide whether an array is a <b>max heap</b>, a <b>min heap</b> or <b>not a heap</b>.', sub: 'Ticks when you sort all 6 arrays on the “What is a heap” slide.' },
+    { act: 'idx',   t: 'Find a node’s <b>parent and children</b> in the heap array.', sub: 'Ticks when you make all 5 predictions on the “Array form” slide.' },
+    { act: 'up',    t: 'Trace <b>insertion</b> with sift-up.', sub: 'Ticks when you make all 5 predictions on the “Insert” slide.' },
+    { act: 'down',  t: 'Trace <b>deleting the top</b> with sift-down.', sub: 'Ticks when you make all 5 predictions on the “Delete top” slide.' },
+    { act: 'cx',    t: 'State the <b>time complexity</b> of every heap operation.', sub: 'Ticks when you match all 6 operations on the “Complexity” slide.' }
+  ],
+
+  doneText: '🏁 Lesson complete! You have finished every activity on heaps. Well done!',
+
+  /* ---------- activities ---------- */
+  activities: {
+
+    warm: {
+      type: 'warmup', tag: 'Think', title: 'Who does the doctor see first?',
+      gateMsg: 'Find the right answer to continue',
+      q: 'The doctor is free at 7:11 pm. Who should be seen first?',
+      options: [
+        { t: 'The student with the sprained ankle, because she came first', ok: false,
+          why: 'In a normal queue, yes. But an emergency room does not serve in order of arrival: a life may depend on it.' },
+        { t: 'The elderly woman with chest pain, because she is the most urgent', ok: true,
+          why: 'Correct! The emergency room always picks the most urgent patient, wherever that patient is in the line. A heap is built to do exactly this: give you the most important item in one step.' },
+        { t: 'The man with the small cut, because it will be quick', ok: false,
+          why: 'Quick is not the same as urgent. The doctor must treat the most serious case first.' }
+      ]
+    },
+
+    heapq: {
+      type: 'match', tag: 'Practice', title: 'Heap or not?',
+      intro: 'Each array is a complete tree stored level by level. Check every parent against its children: index i has children 2i + 1 and 2i + 2.',
+      gateMsg: 'Sort all 6 arrays to continue',
+      options: ['Max heap', 'Min heap', 'Not a heap'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! Only a parent and its own children are compared. Siblings can be in any order.',
+      items: [
+        { v: '<code>[90, 70, 80, 40, 50, 60]</code>', a: 'Max heap',
+          why: '90 ≥ 70, 80; 70 ≥ 40, 50; 80 ≥ 60.', hint: 'Is every parent bigger than its children?' },
+        { v: '<code>[10, 20, 15, 30, 40, 25]</code>', a: 'Min heap',
+          why: '10 ≤ 20, 15; 20 ≤ 30, 40; 15 ≤ 25.', hint: 'Is every parent smaller than its children?' },
+        { v: '<code>[50, 30, 60, 10]</code>', a: 'Not a heap',
+          why: '60 is bigger than its parent 50, but 30 is smaller: neither rule holds everywhere.', hint: 'Compare index 2 with index 0.' },
+        { v: '<code>[1, 2, 3, 4, 5]</code>', a: 'Min heap',
+          why: 'A sorted ascending array is always a valid min heap.', hint: 'Check index 1 against indices 3 and 4.' },
+        { v: '<code>[9, 4, 7, 1, 2, 6]</code>', a: 'Max heap',
+          why: '9 ≥ 4, 7; 4 ≥ 1, 2; 7 ≥ 6.', hint: 'Check every parent from index 0 to index 2.' },
+        { v: '<code>[10, 30, 20, 15]</code>', a: 'Not a heap',
+          why: '15 is smaller than its parent 30, so it is not a min heap; 30 is bigger than 10, so it is not a max heap.', hint: 'Which index is the parent of index 3?' }
+      ]
+    },
+
+    idx: {
+      type: 'predict', tag: 'Predict', title: 'Parents and children in the array',
+      intro: 'Use the formula table on this slide. Indices are 0-based unless the step says otherwise.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['0-based:  left(i) = 2i + 1', 'i = 3'],
+          q: 'What is the index of the left child?', options: ['6', '7', '8'], a: 1,
+          out: ['left(3) = 2 × 3 + 1 = 7'],
+          why: 'Double the index and add one.' },
+        { prompt: ['0-based:  right(i) = 2i + 2', 'i = 2'],
+          q: 'What is the index of the right child?', options: ['5', '6', '4'], a: 1,
+          out: ['right(2) = 2 × 2 + 2 = 6'],
+          why: 'Double the index and add two.' },
+        { prompt: ['0-based:  parent(i) = (i − 1) // 2', 'i = 6'],
+          q: 'What is the index of the parent?', options: ['2', '3', '5'], a: 0,
+          out: ['parent(6) = 5 // 2 = 2'],
+          why: 'Subtract one, then halve, rounding down.' },
+        { prompt: ['1-based:  left(i) = 2i', 'i = 3'],
+          q: 'What is the index of the left child in a 1-based array?', options: ['6', '7', '4'], a: 0,
+          out: ['left(3) = 2 × 3 = 6'],
+          why: 'With 1-based indexing the formulas lose the “+ 1”.' },
+        { prompt: ['heap = [90, 70, 80, 40, 50, 60]   (0-based)', 'value 50 is at index 4'],
+          q: 'What is the value of its parent?', options: ['90', '70', '80'], a: 1,
+          out: ['parent(4) = 3 // 2 = 1', 'heap[1] = 70'],
+          why: 'First find the index, then read the value there.' }
+      ]
+    },
+
+    up: {
+      type: 'predict', tag: 'Predict', title: 'Trace sift-up',
+      intro: 'Max heap. Insert 60 into [50, 30, 40, 10, 20]. Predict each step, then compare with the worked example above.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['heap = [50, 30, 40, 10, 20]', 'insert 60'],
+          q: 'At which index is 60 placed first?', options: ['0', '2', '5'], a: 2,
+          out: ['[50, 30, 40, 10, 20, 60]   (index 5, the end)'],
+          why: 'A new value always goes at the end, so the shape stays complete.' },
+        { prompt: ['[50, 30, 40, 10, 20, 60]', '60 is at index 5'],
+          q: 'Which value is its parent?', options: ['30', '40', '50'], a: 1,
+          out: ['parent(5) = 4 // 2 = 2', 'heap[2] = 40'],
+          why: 'Use parent(i) = (i − 1) // 2.' },
+        { prompt: [['# 60 > 40, so they swap', 'c'], 'array after the first swap = ?'],
+          q: 'What is the array after the first swap?', options: ['[50, 30, 60, 10, 20, 40]', '[60, 30, 40, 10, 20, 50]', '[50, 60, 40, 10, 20, 30]'], a: 0,
+          out: ['[50, 30, 60, 10, 20, 40]   (60 now at index 2)'],
+          why: 'Only the new value and its parent change places.' },
+        { prompt: ['[50, 30, 60, 10, 20, 40]', '60 at index 2, parent 50 at index 0'],
+          q: 'Does 60 move up again?', options: ['Yes, 60 > 50', 'No, it stops here'], a: 0,
+          out: ['swap  →  [60, 30, 50, 10, 20, 40]', '60 is at the top: stop'],
+          why: 'Keep swapping while the value is bigger than its parent.' },
+        { prompt: [['# the whole insertion', 'c'], 'swaps = ?'],
+          q: 'How many swaps did the insertion need?', options: ['1', '2', '3'], a: 1,
+          out: ['40 ↔ 60, then 50 ↔ 60  →  2 swaps', 'at most the height: O(log n)'],
+          why: 'The value can climb at most the height of the tree.' }
+      ]
+    },
+
+    down: {
+      type: 'predict', tag: 'Predict', title: 'Trace sift-down',
+      intro: 'Max heap. Delete the top from [90, 70, 80, 40, 50, 60].',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['heap = [90, 70, 80, 40, 50, 60]', 'delete the top'],
+          q: 'Which value is moved to the top first?', options: ['80, the bigger child', '60, the last value', '40, the smallest'], a: 1,
+          out: ['save 90', 'move 60 to the top  →  [60, 70, 80, 40, 50]'],
+          why: 'Moving the last value keeps the shape complete. The order is fixed next.' },
+        { prompt: ['[60, 70, 80, 40, 50]', 'children of index 0: 70 and 80'],
+          q: 'Which child does 60 swap with?', options: ['70', '80', 'Neither'], a: 1,
+          out: ['bigger child = 80  →  swap', '[80, 70, 60, 40, 50]'],
+          why: 'In a max heap, swap with the bigger child, so the new parent is bigger than both.' },
+        { prompt: ['[80, 70, 60, 40, 50]', '60 is now at index 2'],
+          q: 'What happens next?', options: ['60 swaps with 50', 'It stops: index 2 has no children', '60 swaps with 70'], a: 1,
+          out: ['children of index 2 would be 5 and 6: outside the heap', 'stop'],
+          why: 'A node with no children cannot move down any further.' },
+        { prompt: [['# the delete operation', 'c'], 'return value = ?'],
+          q: 'Which value does the delete return?', options: ['90', '80', '60'], a: 0,
+          out: ['returns 90 (the old top)', 'heap = [80, 70, 60, 40, 50]'],
+          why: 'The top was saved at the start, before it was overwritten.' },
+        { prompt: [['# the whole deletion', 'c'], 'swaps = ?'],
+          q: 'How many swaps did sift-down need here?', options: ['1', '2', '3'], a: 0,
+          out: ['60 ↔ 80  →  1 swap', 'at most the height: O(log n)'],
+          why: 'Here the value stopped after one level.' }
+      ]
+    },
+
+    cx: {
+      type: 'match', tag: 'Practice', title: 'How fast is it?',
+      intro: 'n is the number of values in the heap. Choose the time complexity.',
+      gateMsg: 'Match all 6 operations to continue',
+      options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! The top is free, one path costs O(log n), and only search and sorting touch everything.',
+      items: [
+        { v: 'Find the maximum in a max heap', a: 'O(1)',
+          why: 'It is always at index 0.', hint: 'Where is the biggest value kept?' },
+        { v: 'Insert a value', a: 'O(log n)',
+          why: 'It may climb from the bottom to the top.', hint: 'How tall is a heap?' },
+        { v: 'Delete the top', a: 'O(log n)',
+          why: 'The moved value may sink from the top to the bottom.', hint: 'Sift-down follows one path.' },
+        { v: 'Build a heap bottom-up from an array', a: 'O(n)',
+          why: 'Most nodes are near the bottom and barely move.', hint: 'Look at the calculator on this slide.' },
+        { v: 'Search for any given value', a: 'O(n)',
+          why: 'A heap is not sorted, so you may have to look everywhere.', hint: 'Can you choose left or right like in a BST?' },
+        { v: 'Heap sort', a: 'O(n log n)',
+          why: 'n removals, each O(log n).', hint: 'How many times do you remove the top?' }
+      ]
+    },
+
+    quiz: {
+      type: 'quiz', pass: 7,
+      gateMsg: 'Submit the quiz to continue',
+      questions: [
+        { q: 'Which value is always at the top (root) of a max heap?', o: ['Minimum', 'Maximum', 'Median', 'Last inserted'], a: 1, review: 'hp-s1',
+          why: 'Every parent is bigger than or equal to its children, so the biggest value is at the top.' },
+        { q: 'Worst-case time to insert into a heap?', o: ['O(1)', 'O(n)', 'O(log n)', 'O(n log n)'], a: 2, review: 'hp-s5',
+          why: 'The new value can move up at most as many levels as the height, which is ⌊log2 n⌋.' },
+        { q: 'Left child index in a 0-based heap array?', o: ['2*i', '2*i + 1', '2*i + 2', '(i - 1)//2'], a: 1, review: 'hp-s3',
+          why: 'Left = 2i + 1, right = 2i + 2, parent = (i − 1)//2.' },
+        { q: 'Time to build a heap bottom-up from an array?', o: ['O(log n)', 'O(n)', 'O(n log n)', 'O(n^2)'], a: 1, review: 'hp-s7',
+          why: 'Most nodes are near the bottom and move very little, so the total work is about n.' },
+        { q: 'Why does array storage work so well for heaps?', o: ['Every node has two children', 'The tree is complete, so there are no gaps', 'Values are sorted', 'Each node has a pointer'], a: 1, review: 'hp-s3',
+          why: 'A complete tree fills positions 0, 1, 2, … without holes.' },
+        { q: 'Is [50, 30, 60, 10] a valid max heap?', o: ['Yes', 'No, 60 is larger than its parent 50', 'No, it is not complete', 'Yes, but only as a min heap'], a: 1, review: 'hp-s3',
+          why: 'Index 2 (60) has parent index 0 (50). A max heap needs parent ≥ child.' },
+        { q: 'After deleting the root, which element replaces it first?', o: ['The smaller child', 'The larger child', 'The last element of the array', 'A random leaf'], a: 2, review: 'hp-s6',
+          why: 'The last value keeps the shape complete. Then sift-down fixes the order.' },
+        { q: 'In heap sort for ascending order, which heap do we build?', o: ['Min heap', 'Max heap', 'BST', 'Either, with no change'], a: 1, review: 'hp-s8',
+          why: 'The biggest value is moved to the end again and again, so the sorted part grows from the right.' },
+        { q: 'In a 0-based heap array, what is the parent index of index 9?', o: ['4', '5', '3', '8'], a: 0, review: 'hp-s3',
+          why: '(9 − 1) // 2 = 4.' },
+        { q: 'Which algorithm uses a min heap to pick the cheapest next step?', o: ['Binary search', 'Dijkstra’s shortest path', 'Inorder traversal', 'Linear search'], a: 1, review: 'hp-s11',
+          why: 'Dijkstra repeatedly removes the vertex with the smallest distance, which a min heap gives in O(log n).' }
+      ]
+    },
+
+    apply: {
+      type: 'match', mode: 'check', tag: 'Your turn', title: 'The emergency room queue',
+      intro: 'Use the code above. In <code>heapq</code>, tuples are compared by their first value: the priority.',
+      gateMsg: 'Answer every question correctly to finish',
+      placeholder: 'Choose…', checkLabel: 'Check my answers',
+      doneText: 'Perfect! heapq is a min heap, so the smallest priority number, the most urgent patient, is always at the top.',
+      items: [
+        { v: 'What kind of heap is <code>heapq</code>?', label: 'Kind of heap',
+          options: ['Max heap', 'Min heap'], a: 'Min heap',
+          why: 'heappop always returns the smallest value.', hint: 'Which priority number came out first?' },
+        { v: 'Who is seen first?', label: 'Seen first',
+          options: ['Sprained ankle', 'Chest pain', 'Minor cut'], a: 'Chest pain',
+          why: 'Priority 1 is the smallest.', hint: 'Look at the first output line.' },
+        { v: 'Who is at the top after that, in <code>er[0]</code>?', label: 'Next at the top',
+          options: ['High fever', 'Sprained ankle', 'Minor cut'], a: 'High fever',
+          why: 'Priority 2 is the smallest left.', hint: 'Look at the second output line.' },
+        { v: 'How long does <code>heappush</code> take?', label: 'heappush',
+          options: ['O(1)', 'O(log n)', 'O(n)'], a: 'O(log n)',
+          why: 'The new item may sift up the height of the heap.', hint: 'It is an insert.' },
+        { v: 'How long does reading <code>er[0]</code> take?', label: 'Peek',
+          options: ['O(1)', 'O(log n)', 'O(n)'], a: 'O(1)',
+          why: 'The top is always at index 0.', hint: 'Does reading change the heap?' },
+        { v: 'If nobody else arrives, who is seen last?', label: 'Seen last',
+          options: ['Sprained ankle', 'High fever', 'Minor cut'], a: 'Minor cut',
+          why: 'Priority 5 is the largest number.', hint: 'Which patient has the biggest priority number?' }
+      ]
+    }
+  },
+
+  /* ---------- teacher explanations ----------
+     A sentence is a plain string, or ["sentence", action, action, …].
+     Never give away quiz or practice answers here: clues only. */
+  explain: {
+    'hp-home': [
+      ['Hello, and welcome to this lesson on heaps.', { wt: 'Today: HEAPS ⛰️' }],
+      'A heap answers one question very fast: what is the most important item right now?',
+      ['The biggest value, or the smallest, is always at the top, one step away.', { w: 'the top is always one step away' }],
+      ['In this lesson you will learn the two rules of a heap, how it lives in an array, and how insert, delete, heapify and heap sort work.', { b: '#hp-home .ov-grid' }],
+      ['The heap playground lets you watch every comparison and swap.', { c: '#hp-home .ov[data-go="hp-s4"]' }],
+      ['At the end there is a short scored quiz. You need seven out of ten to pass.', { c: '#hp-home .ov[data-go="hp-quiz"]' }],
+      'On every slide, press Listen to hear me explain it, and watch the marks I draw on the screen.',
+      'Let us start with a quick warm-up. Press Next.'
+    ],
+
+    'hp-warm': [
+      ['Here is a small puzzle from a hospital.', { wt: 'Warm-up 🧠' }],
+      ['Three patients arrive at the emergency room, one after another.', { b: '#hp-warm .grid2' }],
+      'There is only one doctor free. A ticket queue would serve them in order of arrival.',
+      'But is order of arrival the right rule in an emergency room?',
+      ['Choose your answer below. This question is not scored, so take your time, and read the feedback for every option you try.', { b: '#hp-warm .t-opts' }]
+    ],
+
+    'hp-goals': [
+      ['Let us see what you will be able to do by the end of this lesson.', { wt: 'Your goals 🎯' }],
+      ['First, you will decide whether an array is a max heap, a min heap, or not a heap.', { h: '#hp-goals .t-goal:nth-child(1)' }],
+      ['Second, you will find any node’s parent and children in the array.', { h: '#hp-goals .t-goal:nth-child(2)' }],
+      ['Third and fourth, you will trace insertion and deletion, step by step.', { h: '#hp-goals .t-goal:nth-child(3)' }, { h: '#hp-goals .t-goal:nth-child(4)' }],
+      ['Sifting simply means moving a value up or down, one level at a time, until it is in the right place.', { keep: 1 }, { n: 'sift = move up or down', at: '#hp-goals .t-goal:nth-child(3)', p: 'tr' }],
+      ['And fifth, you will state how fast every heap operation is.', { h: '#hp-goals .t-goal:nth-child(5)' }],
+      ['Each goal gets a tick when you finish its activity. Let us begin.', { c: '#hp-goals .t-goal:nth-child(1) .t-tick' }, { n: 'gets a tick ✓', at: '#hp-goals .t-goal:nth-child(1) .t-tick', p: 'right' }]
+    ],
+
+    'hp-s1': [
+      ['A heap is a tree that follows two rules.', { wt: 'Two rules ✌️' }],
+      ['The shape rule: it is a complete binary tree, filled level by level, from left to right.', { b: '#hp-s1 > p.sub + .a-grid .card:nth-child(1)' }],
+      ['The order rule: every parent is bigger than or equal to its children in a max heap, or smaller than or equal in a min heap.', { b: '#hp-s1 > p.sub + .a-grid .card:nth-child(2)' }],
+      ['Here are two examples. In the max heap the biggest value is at the top; in the min heap, the smallest.', { b: '#hp-s1 > p.sub + .a-grid + .a-grid' }],
+      'Think of the head boy or head girl of a school house. They are senior to their own group, but nobody compares two groups with each other.',
+      ['That is why a heap is not a binary search tree. Only a parent and its own children are compared.', { b: '#hp-s1 .note' }],
+      ['A heap is usually stored in an array, with no pointers at all.', { h: '#hp-s1 ul.n li:nth-child(1)' }],
+      ['Now try the activity at the bottom. For each array, check every parent against its two children.', { b: '#hp-s1 [data-act="heapq"] .t-match' }]
+    ],
+
+    'hp-s2': [
+      ['This table lists eight properties of a heap. Let us look at the most important ones.', { wt: 'Properties 📋' }, { b: '#hp-s2 .wrap' }],
+      ['A heap is always a complete binary tree.', { h: '#hp-s2 .wrap tr:nth-child(2)' }],
+      ['There is no order between siblings. The left child can be bigger or smaller than the right child.', { h: '#hp-s2 .wrap tr:nth-child(5)' }],
+      ['Its height is small: the floor of log base two of n.', { h: '#hp-s2 .wrap tr:nth-child(6)' }],
+      ['And a heap is not fully sorted. Only parents and children are in order.', { h: '#hp-s2 .wrap tr:nth-child(8)' }],
+      'Think of a tournament ranking. You know who the champion is, but the other players are not in a strict order.',
+      ['Use this calculator to see the height for any number of nodes.', { c: '#hn' }, { b: '#hout' }],
+      ['Read the last note carefully: a gap on the left of the last level means the tree is not complete, so it cannot be a heap.', { h: '#hp-s2 ul.n li:nth-child(3)' }]
+    ],
+
+    'hp-s3': [
+      ['Because a heap is complete, it fits in an array with no gaps.', { wt: 'Heap in an array 🧮' }],
+      ['Type some numbers here. The page draws them as a tree, and checks whether they form a heap.', { c: '#exin' }],
+      ['Click any node or any cell to see its parent and its children.', { b: '#exsv' }],
+      ['The formulas are in this table. For index i, the left child is at two i plus one, and the right child at two i plus two.', { b: '#hp-s3 .wrap' }, { w: 'left = 2i + 1 · right = 2i + 2 · parent = (i − 1) // 2' }],
+      ['These buttons switch between zero-based and one-based indexing. The formulas change slightly.', { b: '#hp-s3 > p.sub + .row' }],
+      'It is like flats in a building. If you know the flat number, a simple rule tells you which flats are directly above and below.',
+      ['Pink nodes show a parent and child that break the heap rule.', { h: '#hp-s3 ul.n li:nth-child(1)' }],
+      ['Now try the prediction activity at the bottom. Use the formulas, not the picture.', { b: '#hp-s3 [data-act="idx"] .t-stepper' }]
+    ],
+
+    'hp-s4': [
+      ['This is the heap playground. Everything you learn in the next slides, you can try here.', { wt: 'Playground 🎮' }],
+      ['Choose a max heap or a min heap.', { b: '#hp-s4 > p.sub + .row' }],
+      ['Type a value and press Insert, or press Remove top.', { c: '#pi' }],
+      ['Then press Next to see each comparison and swap, one at a time, on the tree and on the array.', { c: '#pnx' }, { b: '#psv' }],
+      ['Or press Auto-play to watch it all.', { c: '#pap' }],
+      ['Try this: insert ten, twenty, thirty, forty, fifty into a max heap, then press Remove top again and again.', { h: '#hp-s4 ul.n li:nth-child(2)' }],
+      'Notice the order in which the values come out. That observation is the whole idea of heap sort.'
+    ],
+
+    'hp-s5': [
+      ['To insert a value, put it at the end, then move it up until the order is right.', { wt: 'Insert: sift up ⬆️' }],
+      ['Step one: place the new value at the end of the array, so the shape stays complete.', { h: '#hp-s5 ol.n li:nth-child(1)' }],
+      ['Step two: find its parent.', { h: '#hp-s5 ol.n li:nth-child(2)' }],
+      ['If the new value is bigger than its parent, in a max heap, swap them, and repeat.', { h: '#hp-s5 ol.n li:nth-child(3)' }, { h: '#hp-s5 ol.n li:nth-child(4)' }],
+      'It is like a new employee who is better than their boss. They get promoted one level at a time until they reach the right position.',
+      ['Here is a worked example. Step through it.', { b: '#hp-s5 .sx' }],
+      ['The value moves up at most the height of the tree, so insertion is O of log n.', { b: '#hp-s5 .note' }],
+      ['Now try the prediction activity at the bottom. Write the array after every step.', { b: '#hp-s5 [data-act="up"] .t-stepper' }]
+    ],
+
+    'hp-s6': [
+      ['Removing the top leaves a hole at the very top. How do we fill it?', { wt: 'Delete top: sift down ⬇️' }],
+      ['First save the top value. Then move the last value to the top, so the shape stays complete.', { h: '#hp-s6 ol.n li:nth-child(1)' }, { h: '#hp-s6 ol.n li:nth-child(2)' }],
+      ['Now compare the new top with its two children, and swap it with the bigger child.', { h: '#hp-s6 ol.n li:nth-child(3)' }, { h: '#hp-s6 ol.n li:nth-child(4)' }],
+      'Why the bigger child? Because the new parent must be bigger than both children. If you pick the smaller one, the rule breaks immediately.',
+      ['Here is the worked example. Step through it.', { b: '#hp-s6 .sx' }],
+      ['This table compares insertion and deletion: one moves up, the other moves down, and both are O of log n.', { b: '#hp-s6 .wrap' }],
+      ['Now try the prediction activity at the bottom.', { b: '#hp-s6 [data-act="down"] .t-stepper' }]
+    ],
+
+    'hp-s7': [
+      ['Heapify fixes one node when both of its subtrees are already heaps.', { wt: 'Heapify and build-heap 🏗️' }, { u: '#hp-s7 > p.sub' }],
+      ['Find the largest of the node and its two children. If it is not the node, swap, and continue down.', { b: '#hp-s7 > h3:nth-of-type(1) + ol.n' }],
+      ['Here is heapify, step by step.', { b: '#hp-s7 > h3:nth-of-type(1) + ol.n + .sx' }],
+      ['To build a heap from any array, start at the last node that has children, and heapify every node back to the root.', { b: '#hp-s7 > h3:nth-of-type(2) + p' }],
+      'Working from the bottom up means the subtrees below are always heaps already when we fix a parent.',
+      ['And here is the surprise: building a heap this way takes only O of n time.', { b: '#hp-s7 .note' }],
+      ['This table compares the two ways to build a heap.', { b: '#hp-s7 > h3:nth-of-type(3) + .wrap' }],
+      ['Type an array and press Compare, to see both methods side by side.', { c: '#tgo' }],
+      ['Notice that the two results can be different arrays. Both are valid heaps.', { h: '#hp-s7 ul.n li:nth-child(1)' }]
+    ],
+
+    'hp-s8': [
+      ['Heap sort uses a max heap to sort an array, in place.', { wt: 'Heap sort 🔢' }],
+      ['First build a max heap.', { h: '#hp-s8 ol.n li:nth-child(1)' }],
+      ['Then swap the top, the biggest value, with the last value of the heap, and make the heap one smaller.', { h: '#hp-s8 ol.n li:nth-child(2)' }, { h: '#hp-s8 ol.n li:nth-child(3)' }],
+      ['Fix the top with heapify, and repeat.', { h: '#hp-s8 ol.n li:nth-child(4)' }],
+      'It is like picking the tallest student from a class, sending them to the back of the line, and repeating until everyone is in order.',
+      ['Step through it here. The green sorted part grows from the right.', { b: '#hp-s8 .sx' }],
+      ['Heap sort is O of n log n in every case, and needs no extra array.', { b: '#hp-s8 .wrap' }],
+      ['But it is not stable: equal values may change their order.', { h: '#hp-s8 ul.n li:nth-child(2)' }]
+    ],
+
+    'hp-s9': [
+      ['Now let us see heaps in Python. There are three programs.', { wt: 'Heaps in Python 🐍' }],
+      ['Choose a program with these buttons.', { b: '#hp-s9 .row' }],
+      ['The first is a max heap class written from scratch, with insert and remove.', { b: '#c0' }],
+      'The second builds a heap and sorts with it. The third uses Python’s built-in heapq module, which is a min heap.',
+      'In real programs, use heapq. Write your own only to learn how it works, or in an exam.',
+      ['Use the copy button to paste a program into your own editor, and run it.', { c: '#cp' }]
+    ],
+
+    'hp-s10': [
+      ['How fast are heap operations? Let us read the table.', { wt: 'Complexity ⏱️' }, { b: '#hp-s10 .wrap' }],
+      ['Finding the top is O of one: it is always at index zero.', { h: '#hp-s10 .wrap tr:nth-child(2)' }],
+      ['Insert and delete the top are O of log n, because they follow one path.', { h: '#hp-s10 .wrap tr:nth-child(3)' }, { h: '#hp-s10 .wrap tr:nth-child(4)' }],
+      ['But searching for any value is O of n, because a heap is not sorted.', { h: '#hp-s10 .wrap tr:nth-child(7)' }],
+      ['Why is building a heap only O of n? Drag this slider to see the total work, level by level.', { c: '#bh' }, { b: '#bho' }],
+      'Half the nodes are leaves and do not move at all. Only a few nodes near the top can move far.',
+      ['Now try the matching activity at the bottom.', { b: '#hp-s10 [data-act="cx"] .t-match' }]
+    ],
+
+    'hp-s11': [
+      ['A heap is used whenever you need the biggest or smallest value again and again, quickly.', { wt: 'Where heaps are used 🌍' }],
+      ['Click an application to see how a heap helps.', { b: '#aptabs' }],
+      ['The details appear here.', { b: '#apdet' }],
+      ['This table sums up the applications and their costs.', { b: '#hp-s11 > h3:nth-of-type(1) + .wrap' }],
+      ['Now the advantages and disadvantages, side by side.', { b: '#hp-s11 .a-grid' }],
+      'The biggest advantage is fast access to the top. The biggest disadvantage is slow search for anything else.',
+      ['This table compares a heap with a balanced search tree and a sorted array.', { b: '#hp-s11 > h3:nth-of-type(3) + .wrap' }],
+      ['Finally, test yourself with these quick heap-or-not questions.', { b: '#apquiz' }]
+    ],
+
+    'hp-s12': [
+      ['Let us compare a max heap and a min heap side by side.', { wt: 'Max heap vs min heap 🔁' }, { b: '#hp-s12 .wrap' }],
+      ['In a max heap, an inserted value moves up if it is greater than its parent; in a min heap, if it is smaller.', { h: '#hp-s12 .wrap tr:nth-child(4)' }],
+      ['When deleting, a max heap swaps with the larger child, a min heap with the smaller child.', { h: '#hp-s12 .wrap tr:nth-child(5)' }],
+      ['Now the common mistakes. The first one is the most common: a heap is not a binary search tree.', { b: '#hp-s12 > h3:nth-of-type(1) + ul.n' }],
+      ['Another frequent mistake is starting build-heap from the top instead of the bottom.', { h: '#hp-s12 > h3:nth-of-type(1) + ul.n li:nth-child(5)' }],
+      ['And heaps are everywhere: priority queues, graph algorithms, and finding the top k values.', { b: '#hp-s12 > h3:nth-of-type(2) + ul.n' }],
+      'When you are ready, press Next for the final quiz.'
+    ],
+
+    'hp-quiz': [
+      ['Welcome to the final quiz. There are ten questions, and you need seven correct answers to pass.', { u: '#hp-quiz .t-eyebrow' }],
+      ['Before you start, let us quickly revise the main ideas, without giving away any answers.', { wt: 'Quick revision 📝' }],
+      ['A heap has two rules: complete shape, and parent before children.', { w: 'shape rule + order rule' }],
+      ['Know the index formulas by heart.', { w: 'left 2i + 1 · right 2i + 2 · parent (i − 1) // 2' }],
+      ['Insert at the end and sift up; delete the top by moving the last value up and sifting down.', { w: 'insert ⬆️ · delete ⬇️' }],
+      ['And remember which operations cost log n, and which cost n.', { w: 'one path = log n' }],
+      ['Read every question slowly.', { u: '#hp-quiz .t-q:nth-child(1) .t-q-t' }],
+      ['Choose one answer for each question, then press Submit answers at the bottom.', { c: '#hp-quiz .t-quiz-submit' }],
+      'After you submit, you will see the correct answer and a short explanation for every question.',
+      'If you do not pass the first time, do not worry. Review the slides it suggests, and try again. All the best!'
+    ],
+
+    'hp-apply': [
+      ['Let us go back to the emergency room, this time in code.', { wt: 'Heaps in a hospital 🏥' }],
+      ['The software keeps the patients in Python’s heapq, as pairs of priority and name. One means most urgent.', { h: '#hp-apply-code', line: [1, 2] }],
+      ['Four patients are added.', { h: '#hp-apply-code', line: [3, 6] }],
+      ['Then the doctor calls the next patient, and the program shows who is at the top now.', { h: '#hp-apply-code', line: [7, 8] }, { b: '#hp-apply pre.out' }, { n: 'smallest number first', at: '#hp-apply-code', p: 'tr' }],
+      ['Now answer the questions below. For each one, ask: is heapq a max heap or a min heap?', { b: '#hp-apply .t-match' }],
+      'Choose all the answers first, then press Check my answers. If something is wrong, read the hint and try again.',
+      ['Finally, read the big idea and the key takeaways. They are a perfect summary for your revision notes.', { b: '#hp-apply .box.exam' }],
+      'Well done for finishing this lesson. Next time you see a hospital triage desk, remember: it is a heap in action!'
+    ]
+  }
+};
+/* ---- teacher engine ---- */
+/* ==========================================================================
+   TEACHER ENGINE (shared by every lesson; contains no lesson content)
+   --------------------------------------------------------------------------
+   Reads window.IDN_TEACH.lesson (from the lesson's data file) and builds:
+   slide mode, step buttons, progress, learning goals, activities and quiz,
+   the spoken teacher explanation (Listen / Pause / Resume / Start over),
+   the caption bar and the on-screen pen annotations.
+   See assets/teacher/README.md for the lesson data format.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var NS = window.IDN_TEACH || {};
+  var L = NS.lesson;
+  if (!L) return;
+  var CFG = NS.config || {};
+  var root = document.getElementById(L.root);
+  if (!root) { if (window.console) console.warn('teacher: lesson root #' + L.root + ' not found'); return; }
+
+  /* LOCK_NEXT = true: each slide's activity must be finished before Next works. */
+  var LOCK_NEXT = ('LOCK_NEXT' in L) ? !!L.LOCK_NEXT : !!CFG.LOCK_NEXT;
+  var SENTENCE_GAP = 250;
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var P = L.root;
+
+  root.classList.add('lesson');
+
+  /* ---------- small helpers ---------- */
+  function $(s, c) { return (c || root).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || root).querySelectorAll(s)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function warn(what, sel) { if (window.console) console.warn('teacher: nothing to mark at', sel, '(' + what + ')'); }
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* ======================================================
+     SLIDES
+     ====================================================== */
+  var defs = [], slides = [];
+  (L.slides || []).forEach(function (d) {
+    var s = document.getElementById(d.id);
+    if (!s) { if (window.console) console.warn('teacher: slide #' + d.id + ' not found'); return; }
+    s.classList.add('t-slide');
+    defs.push(d); slides.push(s);
+  });
+  if (!slides.length) return;
+  function slideIndex(id) { for (var i = 0; i < defs.length; i++) if (defs[i].id === id) return i; return -1; }
+  function slideOf(node) { while (node && node !== root && !(node.classList && node.classList.contains('t-slide'))) node = node.parentNode; return node && node !== root ? node : null; }
+
+  /* ---------- activities found in the page, in slide order ---------- */
+  var mounts = $$('[data-act]');
+  var TASKS = [], taskSlide = {};
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') return;
+    if (!L.activities || !L.activities[k]) { if (window.console) console.warn('teacher: no activity data for', k); return; }
+    TASKS.push(k);
+    var s = slideOf(m); taskSlide[k] = s ? slides.indexOf(s) : -1;
+  });
+  var done = {};
+
+  /* ======================================================
+     BUILD THE CHROME: tools bar, step buttons, dock
+     ====================================================== */
+  var bar = el('div', 't-bar');
+  bar.innerHTML =
+    '<div class="t-prog"><div class="t-prog-label"><span>Your progress</span><span class="t-prog-txt" aria-live="polite"></span></div>' +
+    '<div class="t-track" role="progressbar" aria-label="Activities finished" aria-valuemin="0" aria-valuemax="' + TASKS.length + '" aria-valuenow="0"><i></i></div></div>' +
+    '<label class="t-audio t-voice-wrap">🎙 Voice <select class="t-voice t-sel" aria-label="Choose a voice"><option value="">Auto (best available)</option></select></label>' +
+    '<label class="t-audio">🔊 Speed <select class="t-rate t-sel" aria-label="Speaking speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></label>' +
+    '<div class="t-tools"><button type="button" class="t-tool t-all-btn">Show all slides</button><button type="button" class="t-tool t-fs-btn">⛶ Fullscreen</button></div>';
+  var steps = el('nav', 't-steps');
+  steps.setAttribute('aria-label', 'Lesson slides');
+  var pills = defs.map(function (d, i) {
+    var badge = d.badge;
+    if (!badge) { var n = slides[i].querySelector('.sec-num'); badge = n ? n.textContent.trim() : String(i + 1); }
+    var b = el('button', 't-step', '<b>' + esc(badge) + '</b>' + esc(d.label || ('Slide ' + (i + 1))));
+    b.type = 'button';
+    b.addEventListener('click', function () { goTo(i); });
+    steps.appendChild(b);
+    return b;
+  });
+  root.insertBefore(steps, root.firstChild);
+  root.insertBefore(bar, steps);
+
+  var dock = el('div', 't-dock');
+  dock.innerHTML =
+    '<div class="t-caption" aria-live="polite"><span class="t-cap-ico" aria-hidden="true">👩‍🏫</span><span class="t-cap-text"></span></div>' +
+    '<div class="t-nav"><button class="t-btn ghost t-prev" type="button">← Back</button>' +
+    '<div class="t-mid"><div class="t-count-s"></div><div class="t-hint" aria-live="polite"></div></div>' +
+    '<button class="t-btn t-next" type="button">Next →</button></div>';
+  var dockSpace = el('div', 't-dock-space');
+  root.appendChild(dockSpace);
+  root.appendChild(dock);
+  /* the dock is fixed to the bottom of the screen: line it up with the lesson column and
+     leave room under the page (and under the lesson in fullscreen) so nothing hides behind it */
+  // room goes on the page's <main> if there is one (so a sidebar still reaches the bottom), else on <body>
+  var padHost = (root.closest && root.closest('main')) || document.body;
+  var padBase = parseFloat(window.getComputedStyle(padHost).paddingBottom) || 0;
+  function placeDock() {
+    var r = root.getBoundingClientRect(), h = dock.offsetHeight;
+    dock.style.left = Math.max(0, r.left) + 'px';
+    dock.style.width = Math.min(r.width, window.innerWidth) + 'px';
+    dockSpace.style.height = h + 'px';
+    padHost.style.paddingBottom = (padBase + h) + 'px';
+  }
+  window.addEventListener('resize', placeDock);
+  document.addEventListener('fullscreenchange', function () { setTimeout(placeDock, 50); });
+  if (window.ResizeObserver) new ResizeObserver(placeDock).observe(dock);
+  var cap = $('.t-caption', dock), capText = $('.t-cap-text', dock);
+  var btnPrev = $('.t-prev', dock), btnNext = $('.t-next', dock);
+
+  /* ======================================================
+     PROGRESS
+     ====================================================== */
+  function updateProgress() {
+    var n = 0;
+    TASKS.forEach(function (t) { if (done[t]) n++; });
+    $('.t-track i', bar).style.width = (TASKS.length ? n / TASKS.length * 100 : 0) + '%';
+    $('.t-track', bar).setAttribute('aria-valuenow', n);
+    $('.t-prog-txt', bar).textContent = n + ' of ' + TASKS.length + ' activities';
+    pills.forEach(function (p, i) {
+      var mine = TASKS.filter(function (t) { return taskSlide[t] === i; });
+      p.classList.toggle('done', mine.length > 0 && mine.every(function (t) { return done[t]; }));
+    });
+    var banner = $('.t-done');
+    if (banner) banner.classList.toggle('show', TASKS.length > 0 && n === TASKS.length);
+  }
+  function markDone(k) {
+    if (done[k]) return;
+    done[k] = true;
+    $$('.t-goal[data-for="' + k + '"]').forEach(function (g) { g.classList.add('done'); });
+    updateProgress();
+    updateNav();
+  }
+
+  /* ======================================================
+     SLIDE NAVIGATION
+     ====================================================== */
+  var cur = 0, maxReached = LOCK_NEXT ? 0 : slides.length - 1;
+  var stopSpeech = function () {};
+  function gate(i) { return defs[i].task || null; }
+  function canLeave(i) { return !LOCK_NEXT || !gate(i) || done[gate(i)]; }
+  function slideHasOpenTask(i) { return TASKS.some(function (t) { return taskSlide[t] === i && !done[t]; }); }
+  function updateNav() {
+    var last = cur === slides.length - 1;
+    $('.t-count-s', dock).textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length;
+    btnPrev.disabled = cur === 0;
+    btnNext.style.visibility = last ? 'hidden' : 'visible';
+    btnNext.disabled = !canLeave(cur);
+    var hint;
+    if (!canLeave(cur)) hint = (L.activities[gate(cur)] && L.activities[gate(cur)].gateMsg) || 'Finish the activity on this slide to continue';
+    else if (last) hint = (TASKS.length && TASKS.every(function (t) { return done[t]; })) ? 'All done! 🎉' : '';
+    else hint = slideHasOpenTask(cur) ? 'Try the activity here, then press Next' : 'Ready! Press Next';
+    $('.t-hint', dock).textContent = hint;
+    pills.forEach(function (p, i) {
+      p.classList.toggle('here', i === cur);
+      if (i === cur) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current');
+      p.classList.toggle('locked', i > maxReached);
+      p.setAttribute('aria-disabled', i > maxReached ? 'true' : 'false');
+    });
+  }
+  function isFs() { return document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains('t-pseudo-fs'); }
+  function goTo(i) {
+    if (i < 0 || i >= slides.length || i > maxReached) return;
+    stopSpeech();
+    slides[cur].classList.remove('t-cur');
+    cur = i;
+    slides[cur].classList.add('t-cur');
+    updateNav();
+    if (root.classList.contains('t-all')) {
+      slides[cur].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (isFs()) {
+      root.scrollTop = 0;
+    } else {
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 10;
+      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    var pill = pills[cur];
+    steps.scrollLeft = pill.offsetLeft - steps.offsetLeft - 20;
+    reposition();
+  }
+  btnNext.addEventListener('click', function () {
+    if (!canLeave(cur)) return;
+    if (cur + 1 > maxReached) maxReached = cur + 1;
+    goTo(cur + 1);
+  });
+  btnPrev.addEventListener('click', function () { goTo(cur - 1); });
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-go], a.t-link') : null;
+    if (!t || !root.contains(t)) return;
+    var id = t.getAttribute('data-go') || (t.getAttribute('href') || '').replace(/^#/, '');
+    var i = slideIndex(id);
+    if (i < 0 && /^\d+$/.test(id)) i = parseInt(id, 10);
+    if (i < 0) return;
+    e.preventDefault();
+    if (i > maxReached) maxReached = i;
+    goTo(i);
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && root.classList.contains('t-pseudo-fs')) { pseudoFs(false); return; }
+    if (root.classList.contains('t-all')) return;
+    var r = root.getBoundingClientRect();
+    if (!isFs() && (r.bottom < 0 || r.top > window.innerHeight)) return;
+    if (e.key === 'ArrowRight') { if (canLeave(cur)) { if (cur + 1 > maxReached) maxReached = cur + 1; goTo(cur + 1); } }
+    else if (e.key === 'ArrowLeft') goTo(cur - 1);
+  });
+
+  /* show all / fullscreen */
+  var allBtn = $('.t-all-btn', bar), fsBtn = $('.t-fs-btn', bar);
+  allBtn.addEventListener('click', function () {
+    var on = !root.classList.contains('t-all');
+    root.classList.toggle('t-all', on);
+    allBtn.classList.toggle('on', on);
+    allBtn.textContent = on ? 'One slide at a time' : 'Show all slides';
+    goTo(cur);
+  });
+  function fsLabel() { fsBtn.textContent = isFs() ? '✕ Exit fullscreen' : '⛶ Fullscreen'; fsBtn.classList.toggle('on', isFs()); }
+  function pseudoFs(on) { root.classList.toggle('t-pseudo-fs', on); document.documentElement.style.overflow = on ? 'hidden' : ''; fsLabel(); setTimeout(placeDock, 50); }
+  fsBtn.addEventListener('click', function () {
+    if (isFs()) {
+      if (root.classList.contains('t-pseudo-fs')) pseudoFs(false);
+      else if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) { try { var r = req.call(root); if (r && r.catch) r.catch(function () { pseudoFs(true); }); } catch (err) { pseudoFs(true); } }
+      else pseudoFs(true);
+    }
+    setTimeout(fsLabel, 60);
+  });
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  /* ======================================================
+     LISTEN BUTTONS + VOICE
+     ====================================================== */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICON_RESTART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+  var tts = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var LABEL = tts ? 'Listen' : 'Explain';
+  var voice = null, rate = 1;
+
+  // mode: 'idle' | 'playing' | 'paused'
+  function setBtn(b, mode) {
+    b.classList.toggle('on', mode === 'playing');
+    if (mode === 'playing') { b.innerHTML = ICON_PAUSE + 'Pause'; b.title = 'Pause the explanation'; }
+    else if (mode === 'paused') { b.innerHTML = ICON_PLAY + 'Resume'; b.title = 'Continue from where you stopped'; }
+    else { b.innerHTML = ICON_PLAY + LABEL; b.title = 'Hear this slide explained by the teacher'; }
+    b.setAttribute('aria-label', b.title);
+    var rs = b.parentNode.querySelector('.t-restart');
+    if (rs) rs.classList.toggle('t-hide', mode === 'idle');
+  }
+  slides.forEach(function (s, i) {
+    var key = defs[i].id;
+    var head = null;
+    for (var c = 0; c < s.children.length; c++) if (s.children[c].classList.contains('sec-head')) { head = s.children[c]; break; }
+    if (!head) { head = el('div', 't-head'); s.insertBefore(head, s.firstChild); }
+    head.classList.add('t-has-listen');
+    s._tHead = head;
+    if (!L.explain || !L.explain[key]) return;
+    var wrap = el('span', 't-listen-wrap');
+    var b = el('button', 't-listen'); b.type = 'button'; b.setAttribute('data-say', key);
+    var rs = el('button', 't-listen t-restart', ICON_RESTART + 'Start over');
+    rs.type = 'button'; rs.title = 'Play the explanation from the beginning'; rs.setAttribute('aria-label', rs.title);
+    wrap.appendChild(b); wrap.appendChild(rs); head.appendChild(wrap);
+    setBtn(b, 'idle');
+  });
+
+  if (!tts) {
+    root.classList.add('t-no-tts');   // no voices: the explanation still plays as captions + annotations
+  } else {
+    /* Natural / neural voices first, then Online / Premium, then Google.
+       Inside each group: en-IN, then en-GB, then en-US. The choice is remembered. */
+    var VOICE_KEY = 'teacher-voice';
+    var voiceSel = $('.t-voice', bar), voiceWrap = $('.t-voice-wrap', bar);
+    var savedVoice = '';
+    try { savedVoice = window.localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+    var isNatural = function (v) { return /natural|neural|online|premium|enhanced|google/i.test(v.name); };
+    var scoreVoice = function (v) {
+      var lang = (v.lang || '').replace('_', '-').toLowerCase(), s = 0;
+      if (/natural|neural/i.test(v.name)) s += 100;
+      else if (/online|premium|enhanced/i.test(v.name)) s += 70;
+      else if (/google/i.test(v.name)) s += 50;
+      if (lang.indexOf('en-in') === 0) s += 30;
+      else if (lang.indexOf('en-gb') === 0) s += 15;
+      else if (lang.indexOf('en-us') === 0) s += 10;
+      return s;
+    };
+    var englishVoices = function () {
+      return (window.speechSynthesis.getVoices() || []).filter(function (v) {
+        return (v.lang || '').toLowerCase().indexOf('en') === 0;
+      }).sort(function (a, b) { return scoreVoice(b) - scoreVoice(a); });
+    };
+    var pickVoice = function () {
+      var vs = englishVoices();
+      if (!vs.length) { voiceWrap.classList.add('t-hide'); voice = null; return; }
+      voiceWrap.classList.remove('t-hide');
+      var html = '<option value="">Auto (best available)</option>';
+      vs.forEach(function (v) {
+        html += '<option value="' + esc(v.name) + '">' + (isNatural(v) ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+      });
+      voiceSel.innerHTML = html;
+      var chosen = null;
+      if (savedVoice) {
+        vs.forEach(function (v) { if (v.name === savedVoice) chosen = v; });
+        if (chosen) voiceSel.value = savedVoice;
+      }
+      voice = chosen || vs[0];
+    };
+    voiceSel.addEventListener('change', function () {
+      savedVoice = voiceSel.value;
+      try { window.localStorage.setItem(VOICE_KEY, savedVoice); } catch (e) {}
+      pickVoice();
+      stopSpeech();
+    });
+    pickVoice();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    else window.speechSynthesis.onvoiceschanged = pickVoice;
+    window.addEventListener('beforeunload', function () { window.speechSynthesis.cancel(); });
+  }
+  $('.t-rate', bar).addEventListener('change', function (e) { rate = parseFloat(e.target.value) || 1; });
+
+  /* ======================================================
+     THE PEN: circles, underlines, boxes, highlights, notes
+     ====================================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var inkItems = [], inkTimers = [];
+
+  function layerOf(card) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-ink')) return card.children[i];
+    var l = el('div', 't-ink'); l.setAttribute('aria-hidden', 'true');
+    card.appendChild(l);
+    return l;
+  }
+  function relRect(node, card) {
+    var r = node.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+  }
+  function parseLines(v) {
+    if (v === undefined || v === null) return null;
+    if (typeof v === 'number') return [v, v];
+    if (v.length === 2 && typeof v[0] === 'number') return [v[0], v[1]];
+    var m = String(v).split('-');
+    return [parseInt(m[0], 10), parseInt(m[1] || m[0], 10)];
+  }
+  /* rectangle of one line (or a range of lines) inside a <pre> */
+  function targetRect(item) {
+    var r = relRect(item.el, item.card);
+    if (!item.line) return r;
+    var cs = window.getComputedStyle(item.el);
+    var lh = parseFloat(cs.lineHeight);
+    if (isNaN(lh)) lh = parseFloat(cs.fontSize) * 1.25;
+    var pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+    var pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+    return { x: r.x + pl - 6, y: r.y + pt + (item.line[0] - 1) * lh - item.el.scrollTop, w: Math.max(40, r.w - 2 * pl + 12), h: (item.line[1] - item.line[0] + 1) * lh };
+  }
+  function topSafe() { return (isFs() ? root.getBoundingClientRect().top : 0) + steps.offsetHeight + 12; }
+  function bottomSafe() { return window.innerHeight - dock.offsetHeight - 24; }
+  function ensureVisible(card, rr) {
+    var c = card.getBoundingClientRect(), top = c.top + rr.y, bottom = top + rr.h;
+    if (top >= topSafe() && bottom <= bottomSafe()) return;
+    var target = top - (topSafe() + bottomSafe()) / 2 + Math.min(rr.h, 200) / 2;
+    if (isFs()) root.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+    else window.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function typeInto(node, text, timers) {
+    var t = node.querySelector('.t'), r = node.querySelector('.r'), i = 0;
+    if (reduced) { t.textContent = text; r.textContent = ''; return; }
+    var iv = setInterval(function () {
+      i += 1;
+      t.textContent = text.slice(0, i);
+      r.textContent = text.slice(i);
+      if (i >= text.length) clearInterval(iv);
+    }, 28);
+    if (timers) timers.push(iv);
+  }
+  // hand-drawn shapes (slightly wobbly, ends overlap like a real pen)
+  function circlePath(W, H) {
+    var cx = W / 2, cy = H / 2, rx = W / 2 - 3, ry = H / 2 - 3, d = '', n = 60, a0 = -2.3, a1 = a0 + Math.PI * 2 + 0.45;
+    for (var i = 0; i <= n; i++) {
+      var t = a0 + (a1 - a0) * i / n, k = 1 + 0.03 * Math.sin(3 * t) + 0.06 * i / n;
+      d += (i ? 'L' : 'M') + (cx + rx * k * Math.cos(t)).toFixed(1) + ',' + (cy + ry * k * Math.sin(t)).toFixed(1);
+    }
+    return d;
+  }
+  function boxPath(W, H) { return 'M3,5 L' + (W - 4) + ',2 L' + (W - 1) + ',' + (H - 4) + ' L4,' + (H - 1) + ' L1,6 L' + Math.min(30, W / 3) + ',3'; }
+  function underPath(W) { return 'M2,6 Q' + (W * 0.45) + ',11 ' + (W - 2) + ',3'; }
+
+  function place(item) {
+    if (!item.el.getBoundingClientRect().width) { item.node.style.display = 'none'; return; }
+    var r = targetRect(item);
+    item.node.style.display = '';
+    if (item.kind === 'n') { placeNote(item, r); return; }
+    var px = { c: 12, b: 7, u: 2, h: 3 }[item.kind], py = { c: 9, b: 6, u: 0, h: 1 }[item.kind];
+    var W = r.w + 2 * px, H = r.h + 2 * py, top = r.y - py;
+    if (item.kind === 'u') { H = 12; top = r.y + r.h - 3; }
+    var svg = item.node, sh = item.shape;
+    svg.style.left = (r.x - px) + 'px';
+    svg.style.top = top + 'px';
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    if (item.kind === 'h') {
+      sh.setAttribute('width', W); sh.setAttribute('height', H); sh.setAttribute('rx', 3);
+    } else {
+      sh.setAttribute('d', item.kind === 'c' ? circlePath(W, H) : item.kind === 'b' ? boxPath(W, H) : underPath(W));
+    }
+    if (!item.drawn && item.kind !== 'h' && !reduced) {
+      var len = sh.getTotalLength ? sh.getTotalLength() : 0;
+      if (len) {
+        sh.style.strokeDasharray = len;
+        sh.style.strokeDashoffset = len;
+        sh.getBoundingClientRect();
+        sh.style.transition = 'stroke-dashoffset .7s ease';
+        sh.style.strokeDashoffset = '0';
+        setTimeout(function () { sh.style.strokeDasharray = 'none'; sh.style.transition = ''; }, 800);
+      }
+    }
+    item.drawn = true;
+  }
+  function placeNote(item, r) {
+    var n = item.node, nw = n.offsetWidth, nh = n.offsetHeight, cw = item.card.clientWidth, pos = item.pos, Lx, T;
+    if (pos === 'right' && r.x + r.w + 14 + nw > cw - 6) pos = 'below';     // no room on the right
+    if (pos === 'right') { Lx = r.x + r.w + 14; T = r.y + r.h / 2 - nh / 2; }
+    else if (pos === 'above') { Lx = r.x; T = r.y - nh - 10; }
+    else if (pos === 'tr') { Lx = r.x + r.w - nw - 10; T = r.y + 8; }
+    else if (pos === 'br') { Lx = r.x + r.w - nw - 10; T = r.y + r.h - nh - 8; }
+    else { Lx = r.x; T = r.y + r.h + 10; }
+    Lx = Math.max(6, Math.min(Lx, cw - nw - 6));
+    T = Math.max(4, T);
+    n.style.left = Lx + 'px';
+    n.style.top = T + 'px';
+  }
+  function findTarget(sel, card, what) {
+    var node = null;
+    try { node = (card && card.querySelector(sel)) || root.querySelector(sel); } catch (e) { node = null; }
+    if (!node || !node.getBoundingClientRect().width) { warn(what, sel); return null; }
+    return node;
+  }
+  /* is the first solid background behind this element dark? (decides the highlighter style) */
+  function onDark(node) {
+    for (var n = node; n && n.nodeType === 1; n = n.parentNode) {
+      var c = window.getComputedStyle(n).backgroundColor || '', m, rgb = null, a = 1;
+      if ((m = c.match(/rgba?\(([^)]+)\)/))) { m = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); rgb = m.slice(0, 3); if (m.length > 3) a = m[3]; }
+      else if ((m = c.match(/color\(srgb ([^)]+)\)/))) { m = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); rgb = [m[0] * 255, m[1] * 255, m[2] * 255]; if (m.length > 3) a = m[3]; }
+      if (rgb && a > 0.5) return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.45;
+    }
+    return false;
+  }
+  /* record what each mark points at (used by the tests and handy when debugging) */
+  function tag(node, kind, sel, line) {
+    node.setAttribute('data-kind', kind);
+    node.setAttribute('data-for', sel);
+    var ln = parseLines(line);
+    if (ln) node.setAttribute('data-line', ln[0] + '-' + ln[1]);
+  }
+  function addMark(kind, sel, line, card) {
+    var node = findTarget(sel, card, kind);
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn(kind + ', outside any slide', sel); return; }
+    var svg = document.createElementNS(SVGNS, 'svg');
+    var sh = document.createElementNS(SVGNS, kind === 'h' ? 'rect' : 'path');
+    if (kind === 'h') { sh.setAttribute('class', 'hl'); if (onDark(node)) svg.setAttribute('class', 'on-dark'); }
+    tag(svg, kind, sel, line);
+    svg.appendChild(sh);
+    layerOf(c).appendChild(svg);
+    var item = { el: node, node: svg, shape: sh, kind: kind, card: c, drawn: false, line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+  }
+  function addNote(text, sel, pos, line, card) {
+    var node = findTarget(sel, card, 'note');
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn('note, outside any slide', sel); return; }
+    var n = el('div', 't-sticky', '<span class="t"></span><span class="r"></span>');
+    tag(n, 'n', sel, line);
+    n.querySelector('.r').textContent = text;
+    layerOf(c).appendChild(n);
+    var item = { el: node, node: n, kind: 'n', card: c, pos: pos || 'below', line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+    typeInto(n, text, inkTimers);
+  }
+  function clearInk(card) {
+    inkTimers.forEach(clearInterval); inkTimers = [];
+    inkItems = inkItems.filter(function (it) {
+      if (card && it.card !== card) return true;
+      if (it.node.parentNode) it.node.parentNode.removeChild(it.node);
+      return false;
+    });
+  }
+  function reposition() { inkItems.forEach(place); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { reposition(); });
+    slides.forEach(function (s) { ro.observe(s); });
+  }
+  // a scrolling box inside a slide (wide table, long code) moves its marks too
+  slides.forEach(function (s) { s.addEventListener('scroll', reposition, true); });
+  window.addEventListener('resize', reposition);
+
+  /* ---------- the chalkboard ---------- */
+  function boardOf(card, create) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-board')) return card.children[i];
+    if (!create) return null;
+    var b = el('div', 't-board');
+    b.setAttribute('role', 'note');
+    b.setAttribute('aria-label', 'Teacher notes');
+    var head = card._tHead;
+    if (head && head.parentNode === card) card.insertBefore(b, head.nextSibling); else card.insertBefore(b, card.firstChild);
+    return b;
+  }
+  function boardWrite(card, text, title) {
+    var b = boardOf(card, true);
+    var line = el('div', title ? 'bt' : 'bl', '<span class="t"></span><span class="r"></span>');
+    line.querySelector('.r').textContent = text;
+    b.appendChild(line);
+    var br = relRect(b, card);
+    ensureVisible(card, { x: br.x, y: br.y, w: br.w, h: Math.min(br.h, 160) });
+    typeInto(line, text, null);
+  }
+
+  /* ---------- teacher actions ---------- */
+  function openAcc(card, i) {
+    $$('.t-acc-btn', card).forEach(function (b, k) {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      if ((k === i && !open) || (k !== i && open)) b.click();
+    });
+  }
+  function openHs(card, i) {
+    var b = $$('.t-hs', card)[i];
+    if (b) b.click(); else warn('hotspot', i);
+  }
+  function openTab(card, sel) {
+    var b = findTarget(sel, card, 'tab');
+    if (b && !b.classList.contains('on') && b.getAttribute('aria-selected') !== 'true') b.click();
+  }
+  function runActs(acts, card) {
+    var marks = false, keep = false, i, a;
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.c || a.u || a.b || a.h || a.n) marks = true;
+      if (a.keep) keep = true;
+    }
+    if (marks && !keep) clearInk(card);
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.tab) openTab(card, a.tab);
+      if ('acc' in a) openAcc(card, a.acc);
+      if ('hs' in a) openHs(card, a.hs);
+    }
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.wt) boardWrite(card, a.wt, true);
+      if (a.w) boardWrite(card, a.w, false);
+      if (a.c) addMark('c', a.c, a.line, card);
+      if (a.u) addMark('u', a.u, a.line, card);
+      if (a.b) addMark('b', a.b, a.line, card);
+      if (a.h) addMark('h', a.h, a.line, card);
+      if (a.n) addNote(a.n, a.at, a.p, a.line, card);
+    }
+  }
+
+  /* ======================================================
+     THE PLAYER: one sentence at a time, in step with the pen
+     ====================================================== */
+  var play = { token: 0, key: null, btn: null, timer: null, u: null };
+  var placeOf = {};   // per slide: { i: sentence to continue from }
+
+  function halt() {
+    play.token++;
+    if (tts) window.speechSynthesis.cancel();
+    clearTimeout(play.timer);
+  }
+  // Pause keeps the place, the pen marks and the chalkboard.
+  function pausePlayer() {
+    if (!play.key) return;
+    halt();
+    setBtn(play.btn, 'paused');
+    capText.textContent = '⏸ Paused. Press Resume to continue, or Start over to begin again.';
+    play.key = null;
+    play.btn = null;
+  }
+  // Leaving the slide pauses it; the place is remembered for when the student comes back.
+  stopSpeech = function () { pausePlayer(); cap.classList.remove('show'); };
+
+  function say(text, cb) {
+    var fired = false, wd = null;
+    function finished() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    var est = text.length * 70 / rate;
+    if (!tts) { wd = setTimeout(finished, Math.max(1800, est)); return; }   // silent mode: captions only
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-IN'; }
+    u.rate = rate;
+    u.onend = finished;
+    u.onerror = finished;
+    play.u = u;                                // keep a reference so the browser doesn't drop it
+    window.speechSynthesis.speak(u);
+    wd = setTimeout(finished, est * 2.5 + 6000);  // watchdog in case "end" never fires
+  }
+
+  // resuming = true: the interrupted sentence's marks are already on screen, so don't draw them twice
+  function runFrom(key, btn, resuming) {
+    halt();
+    var my = play.token, items = L.explain[key] || [], card = slideOf(btn), st = placeOf[key], first = true;
+    play.key = key;
+    play.btn = btn;
+    setBtn(btn, 'playing');
+    cap.classList.add('show');
+    function next() {
+      if (my !== play.token) return;
+      if (st.i >= items.length) { finish(); return; }
+      var it = items[st.i];
+      var text = typeof it === 'string' ? it : it[0];
+      var acts = typeof it === 'string' ? [] : it.slice(1);
+      capText.textContent = text;
+      if (!(resuming && first)) runActs(acts, card);
+      first = false;
+      say(text, function () {
+        if (my !== play.token) return;
+        st.i++;
+        play.timer = setTimeout(next, SENTENCE_GAP);
+      });
+    }
+    function finish() {
+      delete placeOf[key];
+      setBtn(btn, 'idle');
+      play.key = null;
+      play.btn = null;
+      capText.textContent = '✓ That is the end of this explanation. Press ' + LABEL + ' to hear it again.';
+      play.timer = setTimeout(function () {
+        if (my === play.token) { cap.classList.remove('show'); clearInk(card); }
+      }, 4000);
+    }
+    next();
+  }
+  function startOver(key, btn) {
+    pausePlayer();
+    var card = slideOf(btn), old = boardOf(card, false);
+    clearInk(card);
+    if (old) old.parentNode.removeChild(old);
+    placeOf[key] = { i: 0 };
+    runFrom(key, btn, false);
+  }
+  $$('.t-listen-wrap').forEach(function (wrap) {
+    var b = wrap.querySelector('.t-listen:not(.t-restart)'), rs = wrap.querySelector('.t-restart');
+    var key = b.getAttribute('data-say');
+    b.addEventListener('click', function () {
+      if (play.btn === b) { pausePlayer(); return; }                          // playing → pause
+      if (placeOf[key]) { pausePlayer(); runFrom(key, b, true); return; }    // paused → resume
+      startOver(key, b);                                                      // idle → start
+    });
+    rs.addEventListener('click', function () { startOver(key, b); });
+  });
+
+  /* ======================================================
+     ACTIVITIES
+     ====================================================== */
+  function header(m, d) {
+    if (!d.title) return;
+    m.appendChild(el('div', 't-act-title', (d.tag ? '<span>' + esc(d.tag) + '</span>' : '') + d.title));
+    if (d.intro) m.appendChild(el('div', 't-act-intro', d.intro));
+  }
+  function fbBox() { var f = el('div', 't-fb'); f.setAttribute('aria-live', 'polite'); return f; }
+  function codeLines(lines) {
+    return '<div class="t-code">' + lines.map(function (l) {
+      var cls = typeof l === 'string' ? '' : (l[1] || ''), txt = typeof l === 'string' ? l : l[0];
+      return '<span class="ln' + (cls ? ' ' + cls : '') + '">' + (txt ? esc(txt) : ' ') + '</span>';
+    }).join('') + '</div>';
+  }
+
+  var BUILD = {};
+
+  /* Unscored warm-up question: feedback for each option, try again until right. */
+  BUILD.warmup = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-warm-body', d.html));
+    m.appendChild(el('div', 't-ask', d.q));
+    var opts = el('div', 't-opts'), fb = fbBox();
+    d.options.forEach(function (o, i) {
+      var b = el('button', 't-opt', '<span class="lt">' + LETTERS[i] + '</span><span>' + o.t + '</span>');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        b.classList.add(o.ok ? 'right' : 'wrong');
+        fb.className = 't-fb show ' + (o.ok ? 'ok' : 'bad');
+        fb.innerHTML = (o.ok ? '✓ ' : '✗ ') + o.why + (o.ok ? '' : ' Try again!');
+        if (o.ok) { $$('.t-opt', opts).forEach(function (x) { x.disabled = true; }); markDone(key); }
+      });
+      opts.appendChild(b);
+    });
+    m.appendChild(opts); m.appendChild(fb);
+  };
+
+  /* Accordion of concepts: counts how many cards have been opened. */
+  BUILD.accordion = function (m, d, key) {
+    header(m, d);
+    var seen = 0, n = d.cards.length, count = el('div', 't-count', 'Opened 0 of ' + n);
+    count.setAttribute('aria-live', 'polite');
+    d.cards.forEach(function (c, i) {
+      var box = el('div', 't-acc');
+      var pid = P + '-' + key + '-p' + i;
+      var b = el('button', 't-acc-btn', '<span class="ico">' + esc(c.ico || String(i + 1)) + '</span><span>' + c.title + (c.sub ? '<span class="sub">' + c.sub + '</span>' : '') + '</span><span class="chev" aria-hidden="true">▾</span>');
+      b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', pid);
+      var panel = el('div', 't-acc-panel', c.html); panel.id = pid;
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+        panel.classList.toggle('open', !open);
+        if (!open && !b.classList.contains('seen')) {
+          b.classList.add('seen'); seen++;
+          count.textContent = 'Opened ' + seen + ' of ' + n + (seen === n ? ' ✓ Great, you have opened every card!' : '');
+          if (seen === n) markDone(key);
+        }
+      });
+      box.appendChild(b); box.appendChild(panel); m.appendChild(box);
+    });
+    m.appendChild(count);
+  };
+
+  /* Hotspots: clickable items that reveal a detail panel. */
+  BUILD.hotspots = function (m, d, key) {
+    header(m, d);
+    var grid = el('div', 't-hs-grid'), detail = el('div', 't-hs-detail', '<p class="empty">' + (d.empty || '👆 Tap an item above to see the details.') + '</p>');
+    detail.setAttribute('aria-live', 'polite');
+    var seen = {}, cnt = 0, n = d.items.length, count = el('div', 't-count', 'Explored 0 of ' + n);
+    d.items.forEach(function (h, i) {
+      var b = el('button', 't-hs', (h.em ? '<span class="em" aria-hidden="true">' + h.em + '</span>' : '') + h.label);
+      b.type = 'button'; b.setAttribute('data-h', i);
+      b.addEventListener('click', function () {
+        $$('.t-hs', grid).forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active', 'seen');
+        detail.innerHTML = (h.pills || []).map(function (p, k) { return '<span class="t-pill' + (k === 0 ? ' acc' : '') + '">' + p + '</span>'; }).join('') +
+          '<div class="ttl">' + h.title + '</div>' + h.html;
+        if (!seen[i]) {
+          seen[i] = true; cnt++;
+          count.textContent = 'Explored ' + cnt + ' of ' + n + (cnt === n ? ' ✓ Nice work!' : '');
+          if (cnt === n) markDone(key);
+        }
+      });
+      grid.appendChild(b);
+    });
+    m.appendChild(grid); m.appendChild(detail); m.appendChild(count);
+  };
+
+  /* Predict, then reveal: guess first, then see the result and why. */
+  BUILD.predict = function (m, d, key) {
+    header(m, d);
+    var S = d.steps, i = 0, ans = {};
+    var box = el('div', 't-stepper');
+    box.innerHTML = '<div class="t-st-top"><span class="t-st-label"></span><span class="t-dots" aria-hidden="true"></span></div>' +
+      '<div class="t-st-prompt"></div><div class="t-st-q"></div><div class="t-pchips"></div>' +
+      '<div class="t-out"><div class="t-st-print"></div><div class="t-fb show" aria-live="polite"></div></div>' +
+      '<div class="t-row"><button class="t-btn ghost t-st-prev" type="button">← Back</button><button class="t-btn t-st-next" type="button">Next →</button></div>';
+    m.appendChild(box);
+    var dots = $('.t-dots', box);
+    S.forEach(function () { dots.appendChild(document.createElement('i')); });
+    function render() {
+      var s = S[i];
+      $('.t-st-label', box).textContent = 'Step ' + (i + 1) + ' of ' + S.length;
+      $('.t-st-prompt', box).innerHTML = codeLines(s.prompt);
+      $('.t-st-q', box).innerHTML = s.q || d.q || 'What happens?';
+      $$('i', dots).forEach(function (dt, k) { dt.className = k === i ? 'cur' : (ans[k] !== undefined ? 'ans' : ''); });
+      var chips = $('.t-pchips', box);
+      chips.innerHTML = '';
+      s.options.forEach(function (o, oi) {
+        var c = el('button', 't-pchip', esc(o)); c.type = 'button';
+        if (ans[i] !== undefined) {
+          c.disabled = true;
+          if (oi === s.a) c.classList.add('right'); else if (oi === ans[i]) c.classList.add('wrong');
+        }
+        c.addEventListener('click', function () { answer(oi); });
+        chips.appendChild(c);
+      });
+      var out = $('.t-out', box);
+      if (ans[i] === undefined) out.classList.remove('show');
+      else {
+        $('.t-st-print', box).innerHTML = codeLines(s.out);
+        var ok = ans[i] === s.a, f = $('.t-fb', out);
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Spot on! ' : '✗ You picked <b>' + esc(s.options[ans[i]]) + '</b>. ') + s.why;
+        out.classList.add('show');
+      }
+      $('.t-st-prev', box).disabled = i === 0;
+      $('.t-st-next', box).textContent = i === S.length - 1 ? 'Back to start ↺' : 'Next →';
+    }
+    function answer(oi) {
+      if (ans[i] !== undefined) return;
+      ans[i] = oi; render();
+      if (Object.keys(ans).length === S.length) markDone(key);
+    }
+    $('.t-st-prev', box).addEventListener('click', function () { if (i > 0) { i--; render(); } });
+    $('.t-st-next', box).addEventListener('click', function () { i = (i + 1) % S.length; render(); });
+    render();
+  };
+
+  /* Matching: drop-downs with right/wrong feedback, a hint for each wrong row,
+     a running score and a reset button. mode 'check' waits for a Check button. */
+  BUILD.match = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-match-body', d.html));
+    if (d.ask) m.appendChild(el('div', 't-ask', d.ask));
+    var box = el('div', 't-match'), row = el('div', 't-row'), fb = fbBox();
+    var score = el('span', 't-score'); score.setAttribute('aria-live', 'polite');
+    var check = d.mode === 'check';
+    var checkBtn = el('button', 't-btn', d.checkLabel || 'Check my answers'); checkBtn.type = 'button';
+    var reset = el('button', 't-btn ghost', '↺ Start again'); reset.type = 'button';
+    if (check) row.appendChild(checkBtn);
+    row.appendChild(score); row.appendChild(reset);
+    m.appendChild(box); m.appendChild(row); m.appendChild(fb);
+    function build() {
+      box.innerHTML = '';
+      d.items.forEach(function (it, i) {
+        var opts = it.options || d.options;
+        var r = el('div', 't-mrow');
+        r.setAttribute('data-i', i);
+        r.innerHTML = '<span class="val">' + it.v + '</span>' +
+          '<select class="t-sel" aria-label="' + esc(it.label || el('div', '', it.v).textContent) + '"><option value="">' + (d.placeholder || 'Choose…') + '</option>' +
+          opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>' +
+          '<span class="st" aria-hidden="true"></span><span class="hint"></span>';
+        if (!check) r.querySelector('select').addEventListener('change', judgeAll);
+        box.appendChild(r);
+      });
+      score.textContent = check ? '' : '0 of ' + d.items.length + ' correct';
+      fb.className = 't-fb';
+    }
+    function judge(r, it) {
+      var v = r.querySelector('select').value, st = r.querySelector('.st'), hint = r.querySelector('.hint');
+      r.classList.remove('right', 'wrong');
+      if (!v) { st.textContent = ''; hint.textContent = ''; return null; }
+      var ok = v === it.a;
+      r.classList.add(ok ? 'right' : 'wrong');
+      st.textContent = ok ? '✓' : '✗';
+      hint.innerHTML = ok ? ('Correct! ' + it.why) : ('Hint: ' + it.hint);
+      return ok;
+    }
+    function judgeAll() {
+      var right = 0, answered = 0;
+      $$('.t-mrow', box).forEach(function (r) {
+        var res = judge(r, d.items[+r.getAttribute('data-i')]);
+        if (res !== null) answered++;
+        if (res) right++;
+      });
+      score.textContent = right + ' of ' + d.items.length + ' correct';
+      if (right === d.items.length) {
+        fb.className = 't-fb show ok';
+        fb.innerHTML = '🎉 ' + (d.doneText || 'All correct!');
+        markDone(key);
+      } else if (answered === d.items.length || check) {
+        fb.className = 't-fb show ' + (check && answered < d.items.length ? 'info' : 'bad');
+        fb.innerHTML = check && answered < d.items.length ? 'Choose an answer for every row, then check again.' : 'Good try! Read the hints on the red rows, change your answers and check again.';
+      } else fb.className = 't-fb';
+    }
+    checkBtn.addEventListener('click', judgeAll);
+    reset.addEventListener('click', build);
+    build();
+  };
+
+  /* Final scored quiz: pass mark, unanswered warning, explanation for every
+     question, score ring, pass/fail message, review links and retry. */
+  BUILD.quiz = function (m, d, key) {
+    header(m, d);
+    var Q = d.questions, PASS = d.pass || Math.ceil(Q.length * 0.7), picks = {}, submitted = false;
+    var res = el('div', 't-result'); res.setAttribute('aria-live', 'polite');
+    var list = el('div', 't-quiz'), warnBox = el('div', 't-fb bad'); warnBox.setAttribute('aria-live', 'polite');
+    var row = el('div', 't-row');
+    var submit = el('button', 't-btn t-quiz-submit', 'Submit answers'); submit.type = 'button';
+    var retry = el('button', 't-btn ghost t-hide', '↺ Try the quiz again'); retry.type = 'button';
+    row.appendChild(submit); row.appendChild(retry);
+    m.appendChild(res); m.appendChild(list); m.appendChild(warnBox); m.appendChild(row);
+    function render() {
+      list.innerHTML = '';
+      Q.forEach(function (item, qi) {
+        var q = el('div', 't-q');
+        q.innerHTML = '<div class="t-q-n">Question ' + (qi + 1) + ' of ' + Q.length + '</div><div class="t-q-t">' + item.q + '</div>' +
+          '<div class="t-opts" role="group" aria-label="Question ' + (qi + 1) + '">' + item.o.map(function (o, oi) {
+            return '<button type="button" class="t-opt" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="false"><span class="lt">' + LETTERS[oi] + '</span><span>' + o + '</span></button>';
+          }).join('') + '</div><div class="t-fb" aria-live="polite"></div>';
+        list.appendChild(q);
+      });
+      $$('.t-opt', list).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (submitted) return;
+          var qi = +b.getAttribute('data-q');
+          picks[qi] = +b.getAttribute('data-o');
+          $$('.t-opt[data-q="' + qi + '"]', list).forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
+          warnBox.className = 't-fb bad';
+        });
+      });
+    }
+    submit.addEventListener('click', function () {
+      var missing = [];
+      Q.forEach(function (_, i) { if (!(i in picks)) missing.push(i + 1); });
+      if (missing.length) {
+        warnBox.className = 't-fb bad show';
+        warnBox.innerHTML = 'Please answer every question first. Still unanswered: <b>' + missing.join(', ') + '</b>.';
+        return;
+      }
+      submitted = true;
+      var score = 0, review = {};
+      $$('.t-q', list).forEach(function (qd, qi) {
+        var item = Q[qi], pick = picks[qi], ok = pick === item.a;
+        if (ok) score++; else if (item.review) review[item.review] = true;
+        $$('.t-opt', qd).forEach(function (b) {
+          var oi = +b.getAttribute('data-o');
+          b.disabled = true; b.classList.remove('sel');
+          if (oi === item.a) b.classList.add('right'); else if (oi === pick) b.classList.add('wrong');
+        });
+        var f = qd.querySelector('.t-fb');
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. The right answer is <b>' + LETTERS[item.a] + '</b>. ') + item.why;
+      });
+      var pass = score >= PASS, pct = Math.round(score / Q.length * 100);
+      var links = Object.keys(review).map(function (id) {
+        var i = slideIndex(id);
+        return '<a class="t-link" href="#' + esc(id) + '">' + (i >= 0 ? esc(defs[i].label) : esc(id)) + '</a>';
+      });
+      res.className = 't-result show ' + (pass ? 'pass' : 'fail');
+      res.innerHTML = '<div class="t-ring" style="--pct:' + pct + '%"><span>' + score + '/' + Q.length + '</span></div>' +
+        '<div class="big">' + (pass ? 'You passed! 🎉' : 'Not yet. Keep going! 💪') + '</div>' +
+        '<p class="t-rp">' + (pass
+          ? (score === Q.length ? 'A perfect score! Excellent work.' : 'Great job. You scored ' + pct + '%. Read the feedback below to learn from any mistakes.')
+          : 'You scored ' + score + ' out of ' + Q.length + '. You need ' + PASS + ' to pass. Read the feedback under each question, then try again.') + '</p>' +
+        (links.length ? '<p class="t-rp">📖 Worth a quick review: ' + links.join(', ') + '</p>' : '');
+      markDone(key);
+      submit.classList.add('t-hide');
+      retry.classList.remove('t-hide');
+      res.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+    retry.addEventListener('click', function () {
+      picks = {}; submitted = false;
+      res.className = 't-result';
+      retry.classList.add('t-hide');
+      submit.classList.remove('t-hide');
+      render();
+      m.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    render();
+  };
+
+  /* Learning goals: each goal ticks itself when its activity is finished. */
+  function buildGoals(m) {
+    var box = el('div', 't-goals');
+    (L.goals || []).forEach(function (g) {
+      var d = el('div', 't-goal', '<span class="t-tick" aria-hidden="true">✓</span><div>' + g.t + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</div>');
+      if (g.act) d.setAttribute('data-for', g.act);
+      if (g.id) d.id = g.id;
+      box.appendChild(d);
+    });
+    m.appendChild(box);
+  }
+
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') { buildGoals(m); return; }
+    var d = L.activities && L.activities[k];
+    if (!d) return;
+    if (!BUILD[d.type]) { if (window.console) console.warn('teacher: unknown activity type', d.type); return; }
+    BUILD[d.type](m, d, k);
+  });
+
+  /* lesson-complete banner on the last slide */
+  if (L.doneText) {
+    var banner = el('div', 't-done', L.doneText);
+    banner.setAttribute('role', 'status');
+    var last = slides[slides.length - 1];
+    last.appendChild(banner);
+  }
+
+  /* ---------- start ---------- */
+  slides[0].classList.add('t-cur');
+  placeDock();
+  updateProgress();
+  updateNav();
+})();
+//]]>
+</script>

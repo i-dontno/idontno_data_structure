@@ -1,0 +1,43 @@
+/* ==========================================================================
+   TREES: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   Converted from the original article page: its colour names (--a-*) map to theme roles.
+   ========================================================================== */
+#dsa-tr{--a-ink:var(--theme-ink);--a-moss:var(--theme-dark);--a-navy:var(--theme-dark);--a-leaf:var(--theme-dark);--a-teal:var(--theme-dark);--a-blue:var(--theme-dark);--a-ember:var(--theme-dark);--a-paper:var(--theme-surface);--a-sand:var(--theme-surface);--a-sun:var(--theme-accent);--a-gold:var(--theme-accent);--a-sky:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));--a-mint:var(--theme-ok-bg);--a-line:var(--theme-line);--a-rose:var(--theme-bad);--a-coral:var(--theme-bad);--a-ok:var(--theme-ok);--a-amb:var(--theme-accent-soft);--a-red:var(--theme-bad-bg);--a-cream:var(--theme-accent-soft)}
+#dsa-tr.dsa .b{font:inherit;font-size:14px;border:1.5px solid var(--a-leaf);background:var(--theme-surface);color:var(--a-moss);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-tr.dsa .b:hover{background:var(--a-mint)}
+#dsa-tr.dsa .b.on{background:var(--a-leaf);color:var(--theme-on-dark)}
+#dsa-tr.dsa .b.pri{background:var(--a-moss);color:var(--theme-on-dark);border-color:var(--a-moss)}
+#dsa-tr.dsa .b:focus-visible,#dsa-tr.dsa input:focus-visible{outline:3px solid var(--a-sun)}
+#dsa-tr.dsa .a-card{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:14px;padding:14px}
+#dsa-tr.dsa svg.t{width:100%;height:auto;max-height:330px;display:block}
+#dsa-tr.dsa .nd{cursor:pointer}
+#dsa-tr.dsa .nd circle{fill:var(--theme-surface);stroke:var(--a-leaf);stroke-width:2.2;transition:fill .25s}
+#dsa-tr.dsa .nd text{font:600 14px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink);pointer-events:none}
+#dsa-tr.dsa .edge{stroke:var(--theme-muted);stroke-width:2}
+#dsa-tr.dsa .nd.sel circle,#dsa-tr.dsa .nd.cur circle,#dsa-tr.dsa .nd.hit circle{fill:var(--a-sun)}
+#dsa-tr.dsa .nd.anc circle,#dsa-tr.dsa .nd.done circle{fill:var(--a-mint)}
+#dsa-tr.dsa .nd.des circle{fill:var(--a-sky)}
+#dsa-tr.dsa .nd.sib circle{stroke-dasharray:4 3;stroke:var(--a-rose)}
+#dsa-tr.dsa .nd.found circle{fill:var(--theme-ok-edge)}
+#dsa-tr.dsa .nd.miss circle{fill:var(--theme-bad-bg)}
+#dsa-tr.dsa .a-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+@media(max-width:720px){
+  #dsa-tr.dsa .a-grid{grid-template-columns:1fr}
+}
+#dsa-tr.dsa .info{font-size:15px}
+#dsa-tr.dsa .info b{color:var(--a-leaf)}
+#dsa-tr.dsa .info div{padding:3px 0;border-bottom:1px dashed var(--a-line)}
+#dsa-tr.dsa .a-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#dsa-tr.dsa .chip{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:8px;padding:3px 10px;font:600 13px var(--font-code)}
+#dsa-tr.dsa .chip.o{background:var(--a-sun);border-color:var(--a-sun)}
+#dsa-tr.dsa .legend{font-size:13px;color:var(--theme-muted);margin-top:6px}
+#dsa-tr.dsa ul.n{margin:14px 0 0;padding-left:20px}
+#dsa-tr.dsa ul.n li{margin:4px 0}
+#dsa-tr.dsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#dsa-tr.dsa input[type=number]{font:inherit;width:100px;padding:6px 10px;border:1.5px solid var(--a-leaf);border-radius:10px}
+#dsa-tr.dsa input[type=range]{accent-color:var(--a-leaf);width:200px}
+#dsa-tr.dsa .a-msg{min-height:26px;font-weight:600;color:var(--a-moss)}
+#dsa-tr.dsa .a-warn{color:var(--a-rose)}
+@media(prefers-reduced-motion:reduce){
+  #dsa-tr.dsa .nd circle{transition:none}
+}

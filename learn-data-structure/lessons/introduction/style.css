@@ -1,0 +1,80 @@
+/* ==========================================================================
+   INTRODUCTION: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   ========================================================================== */
+#dsa-in .cases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+#dsa-in .case{background:var(--theme-surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+#dsa-in .case h5{margin:0 0 2px;font-size:.78em;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+#dsa-in .case .big{font-size:1.9em;font-weight:800;line-height:1.1;color:var(--ink)}
+#dsa-in .case .fx{font-family:var(--font-code);font-size:.78em;color:var(--ink2);margin-top:2px}
+#dsa-in .case .ex{font-family:var(--font-code);font-size:.78em;margin-top:6px;word-break:break-word}
+#dsa-in .case .ok{color:var(--teal);font-weight:600;font-size:.8em;margin-top:4px}
+#dsa-in .grid2>div,#dsa-in .grid3>div,#dsa-in .two>div{min-width:0}
+#dsa-in .pc{overflow-x:auto}
+#dsa-in{--s1:var(--chart-1);--s2:var(--chart-2);--s3:var(--chart-3);--s4:var(--chart-4);--s5:var(--chart-5);--s6:var(--chart-6);--grid:var(--theme-line)}
+#dsa-in .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+#dsa-in .hero-tags span{font-family:var(--font-code);font-size:.85em;color:var(--theme-on-dark);background:var(--theme-veil);border:1.5px solid var(--theme-dark-3);border-radius:30px;padding:6px 14px}
+#dsa-in .hero-tags span b{color:var(--theme-accent);font-weight:500}
+#dsa-in .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+#dsa-in .seg button{font-family:var(--font-body);font-weight:700;font-size:.88em;border:0;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+#dsa-in .seg button+button{border-left:1.5px solid var(--ink)}
+#dsa-in .seg button.on{background:var(--ink);color:var(--theme-on-dark)}
+#dsa-in .btn.sm{padding:7px 12px;font-size:.85em}
+#dsa-in .op{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 10px;margin:16px 0;background:var(--card)}
+#dsa-in .op h4{margin:0 0 6px;font-size:1.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dsa-in .op h4 .bx{font-family:var(--font-code);font-size:.7em;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--teal-soft);color:var(--teal)}
+#dsa-in .lbl{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:10px 0 4px}
+#dsa-in .two{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+#dsa-in .tree-wrap{overflow-x:auto;background:var(--soft);border-radius:12px;padding:8px}
+#dsa-in .tree-wrap svg{display:block;width:100%;min-width:640px;height:auto}
+#dsa-in .tnode{cursor:pointer}
+#dsa-in .tnode rect{transition:fill .15s}
+#dsa-in .tnode:hover rect{fill:var(--theme-accent-soft) !important}
+#dsa-in .tnode.root:hover rect,#dsa-in .tnode.root.on rect{fill:var(--theme-dark) !important}
+#dsa-in .tnode.on rect{fill:var(--accent) !important}
+#dsa-in .tnode.on text{fill:var(--theme-on-accent) !important}
+#dsa-in .tnode.root text,#dsa-in .tnode.root.on text{fill:var(--theme-on-dark) !important}
+#dsa-in .tnode:focus{outline:none}
+#dsa-in .tnode:focus rect{stroke:var(--accent) !important;stroke-width:3px !important}
+#dsa-in .info{background:var(--theme-surface);border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px;margin-top:12px;min-height:120px}
+#dsa-in .info h4{margin:0 0 6px}
+#dsa-in .info p{margin:0 0 8px;font-size:.95em}
+#dsa-in .classify{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#dsa-in .citem{font-family:var(--font-code);font-size:1.15em;background:var(--theme-surface);border:2px solid var(--ink);border-radius:10px;padding:10px 18px}
+#dsa-in .copts{display:flex;gap:8px;flex-wrap:wrap}
+#dsa-in .codecount{width:100%;border-collapse:collapse;font-size:.9em}
+#dsa-in .codecount td,#dsa-in .codecount th{padding:6px 10px;border:1px solid var(--line);vertical-align:middle}
+#dsa-in .codecount td.code{font-family:var(--font-code);white-space:pre;background:var(--code-bg);color:var(--code-ink);font-size:.86em}
+#dsa-in .codecount td.cnt{font-family:var(--font-code);text-align:right;color:var(--ink);font-weight:500}
+#dsa-in .codecount td.sym{font-family:var(--font-code);color:var(--ink2)}
+#dsa-in .codecount tr.tot td{font-weight:700;background:var(--soft)}
+#dsa-in input[type=range]{width:220px;accent-color:var(--accent)}
+#dsa-in .chart{position:relative;background:var(--theme-surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+#dsa-in .chart svg{display:block;width:100%;height:auto}
+#dsa-in .chart .ax text{font-family:var(--font-code);font-size:11px;fill:var(--ink2)}
+#dsa-in .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82em;color:var(--ink);margin:4px 2px 8px}
+#dsa-in .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#dsa-in .chart .tip{position:absolute;pointer-events:none;background:var(--theme-surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px var(--theme-shadow);padding:8px 10px;font-size:.8em;display:none;min-width:150px;z-index:5}
+#dsa-in .chart .tip b{display:block;margin-bottom:4px}
+#dsa-in .chart .tip div{display:flex;justify-content:space-between;gap:12px;font-family:var(--font-code);font-size:.95em}
+#dsa-in .chart .tip div span:first-child i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#dsa-in .verdict{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#dsa-in .verdict span{font-weight:700;border-radius:8px;padding:6px 12px;font-size:.9em}
+#dsa-in .verdict .yes{background:var(--teal-soft);color:var(--teal)}
+#dsa-in .verdict .no{background:var(--red-soft);color:var(--red)}
+#dsa-in .verdict .na{background:var(--soft);color:var(--ink2)}
+#dsa-in .vt td,#dsa-in .vt th{font-family:var(--font-code);font-size:.8em;padding:4px 8px;text-align:right}
+#dsa-in .vt td.ok{color:var(--teal)}
+#dsa-in .vt td.bad{color:var(--red);font-weight:600}
+#dsa-in .notation{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+#dsa-in .notation .mini h4{font-size:1.1em}
+#dsa-in .notation .mini .formula{font-size:.78em;white-space:normal}
+#dsa-in .order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--font-code);font-size:.92em;margin:10px 0}
+#dsa-in .order span{background:var(--theme-surface);border:1.5px solid var(--line);border-radius:8px;padding:5px 10px}
+#dsa-in .order em{font-style:normal;color:var(--ink2)}
+@media (max-width:720px){
+  #dsa-in .two,#dsa-in .notation,#dsa-in .cases{grid-template-columns:1fr}
+  #dsa-in .seg button{padding:7px 10px;font-size:.82em}
+  #dsa-in input[type=range]{width:160px}
+  #dsa-in .chart{overflow-x:auto}
+  #dsa-in .chart svg{min-width:540px}
+}

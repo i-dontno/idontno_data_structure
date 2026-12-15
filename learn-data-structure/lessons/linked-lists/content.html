@@ -1,0 +1,1423 @@
+<!-- LINKED LISTS: lesson content. Built into linked-lists.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="ll-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Unit: Linked Lists</span>
+  <h1>Linked Lists: Singly, Doubly &amp; Circular</h1>
+  <p>Nodes, pointers and the art of re-linking. Learn how to insert and delete at the beginning, end and any position, and how to search, with step-by-step algorithms, animated pointer visualizers, Python programs and exam practice.</p>
+  <div class="hero-chain">
+    <span class="hc-head">head</span><span class="hc-ar">→</span>
+    <span class="hc-n"><b>10</b><i>•</i></span><span class="hc-ar">→</span>
+    <span class="hc-n"><b>20</b><i>•</i></span><span class="hc-ar">→</span>
+    <span class="hc-n hot"><b>30</b><i>•</i></span><span class="hc-ar">→</span>
+    <span class="hc-null">NULL</span>
+  </div>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="ll-s1"><span class="ov-n">1</span><b>What is it</b><small>Definition, why arrays aren't enough, real-world uses</small></button>
+    <button class="ov" data-go="ll-s2"><span class="ov-n">2</span><b>Concepts &amp; lab</b><small>Nodes, pointers, types, memory layout, pointer explorer</small></button>
+    <button class="ov" data-go="ll-s3"><span class="ov-n">3</span><b>Algorithms &amp; visualiser</b><small>Insert, delete, search, traverse for SLL, DLL, CLL</small></button>
+    <button class="ov" data-go="ll-s4"><span class="ov-n">4</span><b>Complexity</b><small>Time &amp; space, array vs linked list, type comparison</small></button>
+    <button class="ov" data-go="ll-s5"><span class="ov-n">5</span><b>Uses, pros &amp; cons</b><small>Applications, advantages, disadvantages, edge cases</small></button>
+    <button class="ov" data-go="ll-s6"><span class="ov-n">6</span><b>Python</b><small>Four tested programs with output</small></button>
+    <button class="ov" data-go="ll-s7"><span class="ov-n">7</span><b>Practice</b><small>Questions, traces and output prediction</small></button>
+    <button class="ov" data-go="ll-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="ll-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Adding a pantry car to a train</h2></div></div>
+  <p>An express train stands at the platform. Its coaches are joined one to the next by couplings: the engine pulls <strong>S1</strong>, S1 pulls <strong>S2</strong>, and so on. The railway wants to add a <strong>pantry car</strong> between <strong>S2 and S3</strong>.</p>
+  <div class="lfig" data-t="sll" data-v="S1,S2,S3,S4"></div>
+  <p class="cap">Each coach knows only one thing: which coach is coupled behind it.</p>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="ll-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= SECTION 1 ======================= -->
+<section class="sec page" id="ll-s1" data-label="What is it" data-sub="Introduction to linked lists">
+  <div class="sec-head"><div class="sec-num">1</div><h2>Introduction to Linked Lists</h2></div>
+
+  <div class="box def">
+    <span class="box-title">Definition</span>
+    <p>A <strong>linked list</strong> is a <strong>linear data structure</strong> made of a sequence of <strong>nodes</strong>. Each node stores <strong>data</strong> and a <strong>link (pointer)</strong> to the next node. The order of elements is decided by these links, <strong>not</strong> by their physical position in memory.</p>
+  </div>
+
+  <p>Think of a treasure hunt: each clue (node) contains a message (data) and tells you where the next clue is hidden (link). The clues can be anywhere in the park; what keeps them in order is that each one points to the next. You only need to know where the <strong>first</strong> clue is: that is the <strong>head</strong> of the list.</p>
+
+  <div class="lfig" data-t="sll" data-v="10,20,30,40" data-addr="1"></div>
+  <div class="cap">Figure 1: A singly linked list of 4 nodes. Each box is [data | next]. The numbers under the nodes are memory addresses: notice they are <em>not</em> consecutive. The last node's next field is NULL (shown as a slash).</div>
+
+  <h3>Why do we need linked lists?</h3>
+  <p>Arrays are excellent for random access, but they have three weaknesses that linked lists solve:</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Problem with arrays</th><th>How a linked list solves it</th></tr>
+    <tr><td><strong>Fixed size</strong>: capacity must be decided in advance.</td><td>Nodes are created one at a time while the program runs, so the list grows and shrinks freely (<strong>dynamic size</strong>).</td></tr>
+    <tr><td><strong>Costly insertion/deletion</strong>: elements must be shifted (O(n)).</td><td>Only a few pointers are changed; no data moves. Inserting at the beginning is O(1).</td></tr>
+    <tr><td><strong>Needs one contiguous block</strong> of memory.</td><td>Nodes can be scattered anywhere; each just stores the address of the next.</td></tr>
+  </table></div>
+
+  <h3>Why are linked lists important?</h3>
+  <ul>
+    <li>They are the classic example of a <strong>dynamic data structure</strong> and teach how <strong>pointers/references</strong> work.</li>
+    <li>Stacks, queues, graphs (adjacency lists), hash tables (chaining) and polynomial arithmetic are commonly built using linked lists.</li>
+    <li>Operating systems use them to manage free memory blocks, processes and file blocks.</li>
+  </ul>
+
+  <h3>Real-world examples</h3>
+  <div class="grid3">
+    <div class="mini"><span class="ico">🚂</span><h4>Train coaches</h4><p>Each coach is coupled to the next one. Adding a coach means re-coupling just two links.</p></div>
+    <div class="mini"><span class="ico">🌐</span><h4>Browser back / forward</h4><p>Pages linked both ways: a natural <strong>doubly</strong> linked list.</p></div>
+    <div class="mini"><span class="ico">🔁</span><h4>Music playlist on repeat</h4><p>After the last song, playback returns to the first: a <strong>circular</strong> linked list.</p></div>
+    <div class="mini"><span class="ico">↩️</span><h4>Undo / redo</h4><p>Editors keep a chain of states you can move back and forth through.</p></div>
+    <div class="mini"><span class="ico">🖼️</span><h4>Image viewer</h4><p>Previous and Next buttons walk through photos linked in both directions.</p></div>
+    <div class="mini"><span class="ico">⏱️</span><h4>Round-robin scheduling</h4><p>The CPU gives each process a turn in a circle, over and over.</p></div>
+  </div>
+  <div class="t-act" data-act="kinds"></div>
+</section>
+
+<!-- ======================= SECTION 2 ======================= -->
+<section class="sec page" id="ll-s2" data-label="Concepts &amp; lab" data-sub="Nodes, types &amp; memory representation">
+  <div class="sec-head"><div class="sec-num">2</div><h2>Core Concepts &amp; Memory Representation</h2></div>
+
+  <h3>Terminology</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td><strong>Node</strong></td><td>The building block of a linked list. It contains a data field and one or more link fields.</td></tr>
+    <tr><td><strong>Data (INFO) field</strong></td><td>Stores the actual value, e.g. 25.</td></tr>
+    <tr><td><strong>Link (NEXT) field / pointer</strong></td><td>Stores the <em>address</em> of the next node. In Python it holds a <em>reference</em> to the next node object.</td></tr>
+    <tr><td><strong>PREV field</strong></td><td>In a doubly linked list, stores the address of the previous node.</td></tr>
+    <tr><td><strong>Head (START)</strong></td><td>A pointer variable that holds the address of the first node. Losing the head means losing the whole list.</td></tr>
+    <tr><td><strong>Tail / Last node</strong></td><td>The final node. Its next is NULL (or head, in a circular list).</td></tr>
+    <tr><td><strong>NULL (None)</strong></td><td>A special value meaning "points to nothing". It marks the end of a linear list.</td></tr>
+    <tr><td><strong>Empty list</strong></td><td>A list with no nodes: head = NULL.</td></tr>
+    <tr><td><strong>Self-referential structure</strong></td><td>A structure that contains a pointer to a structure of the same type. A node is self-referential.</td></tr>
+  </table></div>
+
+  <h3>Node structure</h3>
+  <div class="struct">
+    <div class="mini"><h4>Singly (SLL)</h4><p>[ data | next ]</p>
+<pre><code>class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None</code></pre>
+<pre><code>struct node {
+    int data;
+    struct node *next;
+};</code></pre></div>
+    <div class="mini"><h4>Doubly (DLL)</h4><p>[ prev | data | next ]</p>
+<pre><code>class DNode:
+    def __init__(self, data):
+        self.prev = None
+        self.data = data
+        self.next = None</code></pre>
+<pre><code>struct dnode {
+    struct dnode *prev;
+    int data;
+    struct dnode *next;
+};</code></pre></div>
+    <div class="mini"><h4>Circular (CLL)</h4><p>Same node as SLL; only the last link changes.</p>
+<pre><code># same Node class as SLL
+# last.next = head
+# (instead of None)</code></pre>
+<pre><code>struct node {
+    int data;
+    struct node *next;
+};  /* last->next = head */</code></pre></div>
+  </div>
+
+  <h3>Types of linked lists</h3>
+  <h4>1. Singly linked list (SLL)</h4>
+  <p>Each node has one link, <code>next</code>. You can move only <strong>forward</strong>. The last node's next is NULL.</p>
+  <div class="lfig" data-t="sll" data-v="10,20,30,40"></div>
+
+  <h4>2. Doubly linked list (DLL)</h4>
+  <p>Each node has two links: <code>prev</code> (to the previous node) and <code>next</code> (to the next node). You can move <strong>forward and backward</strong>. The first node's prev and the last node's next are NULL. Blue arrows are prev links.</p>
+  <div class="lfig" data-t="dll" data-v="10,20,30,40"></div>
+
+  <h4>3. Circular linked list (CLL)</h4>
+  <p>A singly linked list where the last node points <strong>back to the first node</strong> instead of NULL. There is no "end": starting from any node you can reach every other node.</p>
+  <div class="lfig" data-t="cll" data-v="10,20,30,40"></div>
+  <div class="box tip"><span class="box-title">Also good to know</span><p>A <strong>circular doubly linked list</strong> combines both ideas: last.next = head <em>and</em> head.prev = last. Many syllabi only ask for its definition; the algorithms follow the same patterns shown in Section 3.</p></div>
+
+  <h3>How linked lists live in memory</h3>
+  <p>Unlike an array, nodes are <strong>not</strong> stored side by side. Each node is allocated separately from free memory (the <strong>heap</strong>) whenever it's needed, so nodes end up scattered. The next field stores the address of the following node, which is how the list keeps its order.</p>
+  <ul>
+    <li><strong>Creating a node</strong>: in C, <code>malloc(sizeof(struct node))</code>; in Python, <code>Node(x)</code>. Textbooks call this <strong>GETNODE</strong>: take a node from the list of free memory, often called the <strong>AVAIL list</strong> (free-storage list).</li>
+    <li><strong>Deleting a node</strong>: in C, <code>free(ptr)</code> returns the memory to AVAIL. In Python, the garbage collector frees a node once nothing refers to it.</li>
+    <li><strong>Overflow</strong>: GETNODE fails because no free memory is left (AVAIL = NULL). <strong>Underflow</strong>: trying to delete from an empty list (head = NULL).</li>
+  </ul>
+  <div class="box exam"><span class="box-title">Exam note: two-array representation</span><p>Many textbooks also show a linked list stored in two parallel arrays, <code>INFO[]</code> and <code>LINK[]</code>, with a variable <code>START</code>. <code>LINK[k]</code> holds the index of the next node, and 0 or −1 plays the role of NULL. It is the same idea: order comes from the link values, not from the positions.</p></div>
+
+  <h3>Creating a linked list</h3>
+  <p>A list is created by starting with an empty list (head = NULL) and inserting nodes one at a time, usually at the end:</p>
+<pre class="pseudo">ALGORITHM CREATE_LIST(values[1..k])
+1. head ← NULL
+2. for each x in values:
+3.     INSERT_END(head, x)          // see Section 3
+4. return head</pre>
+
+  <!-- ===== MEMORY LAB ===== -->
+  <div class="lab memlab">
+    <div class="lab-head"><b>🧪 Interactive Lab: Pointer &amp; Memory Explorer</b><span>see where nodes really live</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <div class="seg" id="ml-type"><button class="on" data-t="sll">Singly</button><button data-t="dll">Doubly</button><button data-t="cll">Circular</button></div>
+        <label class="fld">Values (max 6)<input type="text" id="ml-vals" value="10, 20, 30, 40, 50" style="width:170px"></label>
+        <button class="btn gh" id="ml-shuffle">↻ Re-allocate memory</button>
+        <button class="btn acc" id="ml-follow">▶ Follow the pointers</button>
+      </div>
+      <div class="cap" id="ml-cap" style="margin:0 0 6px"></div>
+      <div class="ll-stage"><svg id="ml-svg"></svg></div>
+      <div class="msg" id="ml-msg">Each grey cell is a block of memory with its address. Nodes are placed in random free blocks. Each next field holds an <em>address</em>, and the arrow shows where it leads.</div>
+      <div class="tbl-wrap"><table class="ntable" id="ml-table"></table></div>
+    </div>
+  </div>
+  <div class="t-act" data-act="ptr"></div>
+</section>
+
+<!-- ======================= SECTION 3 ======================= -->
+<section class="sec page" id="ll-s3" data-label="Visualiser" data-sub="Algorithms for insert, delete, search &amp; traverse">
+  <div class="sec-head"><div class="sec-num">3</div><h2>Operations &amp; Algorithms</h2></div>
+
+  <p>Every operation on a linked list is about <strong>moving a pointer</strong> to the right place and then <strong>re-linking</strong> a few fields. The algorithms below use these conventions:</p>
+  <ul>
+    <li><strong>Positions are 1-based</strong>: position 1 is the first node. For insertion, valid positions are 1 … n + 1; for deletion, 1 … n (n = number of nodes).</li>
+    <li><code>GETNODE()</code> allocates a new node; <code>FREE(p)</code> releases a node's memory.</li>
+    <li><code>temp</code> is a pointer used to walk through the list. It never modifies the list by itself.</li>
+  </ul>
+  <div class="box warn"><span class="box-title">The golden rule of re-linking</span><p>When inserting, <strong>connect the new node to the rest of the list first</strong> (<code>newNode.next ← temp.next</code>), and only then make the previous node point to it (<code>temp.next ← newNode</code>). Doing it the other way around loses the address of the rest of the list.</p></div>
+
+  <p>Choose a list type. Each tab contains all eight operations with their algorithms and before/after diagrams. The animated visualizer at the end of this section runs these exact algorithms line by line.</p>
+
+  <div class="tabs" data-tabs="ops">
+    <button class="tab-btn on" data-pane="ll-op-sll">Singly linked list</button>
+    <button class="tab-btn" data-pane="ll-op-dll">Doubly linked list</button>
+    <button class="tab-btn" data-pane="ll-op-cll">Circular linked list</button>
+  </div>
+
+  <!-- ---------------- SLL ---------------- -->
+  <div class="tab-pane on" id="ll-op-sll">
+    <div class="op-grp">Traversal &amp; Search</div>
+    <div class="op"><h4>Traversal <span class="bx slow">O(n)</span></h4>
+      <p>Start a pointer at head and follow next links until it becomes NULL, processing each node on the way. Never move <code>head</code> itself, or you lose the list.</p>
+      <pre class="pseudo">ALGORITHM TRAVERSE_SLL(head)
+1. temp ← head
+2. while temp ≠ NULL:
+3.     PROCESS(temp.data)
+4.     temp ← temp.next
+5. exit</pre></div>
+    <div class="op"><h4>Search <span class="bx slow">O(n)</span></h4>
+      <p>Linked lists have no indices, so searching is always <strong>linear</strong>: compare each node's data with the key, counting positions. Binary search is not practical because you can't jump to the middle node in O(1).</p>
+      <pre class="pseudo">ALGORITHM SEARCH_SLL(head, key)
+1. temp ← head;  pos ← 1
+2. while temp ≠ NULL:
+3.     if temp.data = key: return pos    // found
+4.     temp ← temp.next
+5.     pos ← pos + 1
+6. return −1    // not found</pre>
+      <p>Example: searching 30 in 10 → 20 → 30 → 40 compares 10, 20, 30 and returns position 3.</p></div>
+
+    <div class="op-grp">Insertion</div>
+    <div class="op"><h4>Insert at beginning <span class="bx">O(1)</span></h4>
+      <p>The new node points to the current first node, then head moves to the new node. Works for an empty list too (newNode.next becomes NULL).</p>
+      <pre class="pseudo">ALGORITHM INSERT_BEGIN_SLL(head, item)
+1. newNode ← GETNODE();  newNode.data ← item
+2. newNode.next ← head
+3. head ← newNode
+4. exit</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="sll" data-v="20,30,40"></div></div><div><div class="fig-lbl">After inserting 10</div><div class="lfig" data-t="sll" data-v="10,20,30,40" data-hl="0:new"></div></div></div></div>
+    <div class="op"><h4>Insert at end <span class="bx slow">O(n)</span></h4>
+      <p>Walk temp to the last node (the one whose next is NULL), then attach the new node there. If the list is empty, the new node becomes the head.</p>
+      <pre class="pseudo">ALGORITHM INSERT_END_SLL(head, item)
+1. newNode ← GETNODE();  newNode.data ← item;  newNode.next ← NULL
+2. if head = NULL: head ← newNode; exit
+3. temp ← head
+4. while temp.next ≠ NULL:    // find the last node
+5.     temp ← temp.next
+6. temp.next ← newNode
+7. exit</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="sll" data-v="10,20,30" data-p="2:temp"></div></div><div><div class="fig-lbl">After inserting 40</div><div class="lfig" data-t="sll" data-v="10,20,30,40" data-hl="3:new"></div></div></div></div>
+    <div class="op"><h4>Insert at a given position <span class="bx slow">O(n)</span></h4>
+      <p>Move temp to the node <em>before</em> the position (pos − 1), link the new node to temp's successor, then link temp to the new node.</p>
+      <pre class="pseudo">ALGORITHM INSERT_POS_SLL(head, item, pos)
+1. if pos &lt; 1 or pos &gt; n + 1: print "INVALID POSITION"; exit
+2. if pos = 1: INSERT_BEGIN_SLL(head, item); exit
+3. newNode ← GETNODE();  newNode.data ← item
+4. temp ← head
+5. repeat (pos − 2) times: temp ← temp.next  // node at pos − 1
+6. newNode.next ← temp.next    // link to the rest FIRST
+7. temp.next ← newNode
+8. exit</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (insert 25 at position 3)</div><div class="lfig" data-t="sll" data-v="10,20,30,40" data-p="1:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="sll" data-v="10,20,25,30,40" data-hl="2:new"></div></div></div>
+      <p>temp stops at position 2 (node 20) after pos − 2 = 1 move. Two pointer changes: 25.next = 30, then 20.next = 25.</p></div>
+
+    <div class="op-grp">Deletion</div>
+    <div class="op"><h4>Delete at beginning <span class="bx">O(1)</span></h4>
+      <p>Save the first node in temp, move head to the second node, and free temp.</p>
+      <pre class="pseudo">ALGORITHM DELETE_BEGIN_SLL(head)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. temp ← head
+3. head ← head.next
+4. FREE(temp)
+5. exit</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="sll" data-v="10,20,30,40" data-hl="0:del" data-p="0:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="sll" data-v="20,30,40"></div></div></div></div>
+    <div class="op"><h4>Delete at end <span class="bx slow">O(n)</span></h4>
+      <p>In a singly list you can't step backwards, so you must stop at the <strong>second-last</strong> node (check <code>temp.next.next</code>) and set its next to NULL. A one-node list is a special case.</p>
+      <pre class="pseudo">ALGORITHM DELETE_END_SLL(head)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. if head.next = NULL: FREE(head); head ← NULL; exit
+3. temp ← head
+4. while temp.next.next ≠ NULL:    // stop at second-last node
+5.     temp ← temp.next
+6. last ← temp.next
+7. temp.next ← NULL
+8. FREE(last)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="sll" data-v="10,20,30,40" data-hl="3:del" data-p="2:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="sll" data-v="10,20,30"></div></div></div></div>
+    <div class="op"><h4>Delete at a given position <span class="bx slow">O(n)</span></h4>
+      <p>Move temp to the node before the target, make it skip over the target (<code>temp.next ← target.next</code>), then free the target.</p>
+      <pre class="pseudo">ALGORITHM DELETE_POS_SLL(head, pos)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. if pos &lt; 1 or pos &gt; n: print "INVALID POSITION"; exit
+3. if pos = 1: DELETE_BEGIN_SLL(head); exit
+4. temp ← head
+5. repeat (pos − 2) times: temp ← temp.next  // node at pos − 1
+6. target ← temp.next
+7. temp.next ← target.next    // bypass target
+8. FREE(target)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (delete position 3)</div><div class="lfig" data-t="sll" data-v="10,20,30,40" data-hl="2:del" data-p="1:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="sll" data-v="10,20,40"></div></div></div></div>
+  </div>
+
+  <!-- ---------------- DLL ---------------- -->
+  <div class="tab-pane" id="ll-op-dll">
+    <div class="box tip"><span class="box-title">What changes in a doubly linked list?</span><p>Every insertion or deletion must keep <strong>both</strong> directions correct. For each link you change in the forward direction, there is usually a matching <code>prev</code> link to fix. Always check whether the neighbour exists (≠ NULL) before touching its prev field.</p></div>
+    <div class="op-grp">Traversal &amp; Search</div>
+    <div class="op"><h4>Traversal (forward and backward) <span class="bx slow">O(n)</span></h4>
+      <p>Forward traversal follows <code>next</code> exactly like an SLL. Because each node also has <code>prev</code>, you can then walk backward from the last node to the first.</p>
+      <pre class="pseudo">ALGORITHM TRAVERSE_DLL(head)
+1. if head = NULL: print "EMPTY"; exit
+2. temp ← head
+3. while temp ≠ NULL:    // forward using next
+4.     PROCESS(temp.data);  last ← temp
+5.     temp ← temp.next
+6. temp ← last
+7. while temp ≠ NULL:    // backward using prev
+8.     PROCESS(temp.data)
+9.     temp ← temp.prev</pre></div>
+    <div class="op"><h4>Search <span class="bx slow">O(n)</span></h4>
+      <p>Identical to SLL search, following next links.</p>
+      <pre class="pseudo">ALGORITHM SEARCH_DLL(head, key)
+1. temp ← head;  pos ← 1
+2. while temp ≠ NULL:
+3.     if temp.data = key: return pos    // found
+4.     temp ← temp.next
+5.     pos ← pos + 1
+6. return −1    // not found</pre></div>
+
+    <div class="op-grp">Insertion</div>
+    <div class="op"><h4>Insert at beginning <span class="bx">O(1)</span></h4>
+      <p>New node's next points to the old head; the old head's prev points back to the new node (if the list wasn't empty); head moves.</p>
+      <pre class="pseudo">ALGORITHM INSERT_BEGIN_DLL(head, item)
+1. newNode ← GETNODE();  newNode.data ← item;  newNode.prev ← NULL
+2. newNode.next ← head
+3. if head ≠ NULL: head.prev ← newNode
+4. head ← newNode</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="dll" data-v="20,30,40"></div></div><div><div class="fig-lbl">After inserting 10</div><div class="lfig" data-t="dll" data-v="10,20,30,40" data-hl="0:new"></div></div></div></div>
+    <div class="op"><h4>Insert at end <span class="bx slow">O(n)</span></h4>
+      <p>Walk to the last node, set last.next = newNode and newNode.prev = last. (With an extra <code>tail</code> pointer this becomes O(1).)</p>
+      <pre class="pseudo">ALGORITHM INSERT_END_DLL(head, item)
+1. newNode ← GETNODE();  newNode.data ← item;  newNode.next ← NULL
+2. if head = NULL: newNode.prev ← NULL; head ← newNode; exit
+3. temp ← head
+4. while temp.next ≠ NULL:    // find the last node
+5.     temp ← temp.next
+6. temp.next ← newNode
+7. newNode.prev ← temp</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="dll" data-v="10,20,30" data-p="2:temp"></div></div><div><div class="fig-lbl">After inserting 40</div><div class="lfig" data-t="dll" data-v="10,20,30,40" data-hl="3:new"></div></div></div></div>
+    <div class="op"><h4>Insert at a given position <span class="bx slow">O(n)</span></h4>
+      <p>Four links change when inserting between two nodes: newNode.next, newNode.prev, the successor's prev, and temp.next. Steps 6–8 must come <strong>before</strong> step 9, because step 9 overwrites temp.next.</p>
+      <pre class="pseudo">ALGORITHM INSERT_POS_DLL(head, item, pos)
+1. if pos &lt; 1 or pos &gt; n + 1: print "INVALID POSITION"; exit
+2. if pos = 1: INSERT_BEGIN_DLL(head, item); exit
+3. newNode ← GETNODE();  newNode.data ← item
+4. temp ← head
+5. repeat (pos − 2) times: temp ← temp.next  // node at pos − 1
+6. newNode.next ← temp.next
+7. newNode.prev ← temp
+8. if temp.next ≠ NULL: temp.next.prev ← newNode
+9. temp.next ← newNode</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (insert 25 at position 3)</div><div class="lfig" data-t="dll" data-v="10,20,30,40" data-p="1:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="dll" data-v="10,20,25,30,40" data-hl="2:new"></div></div></div></div>
+
+    <div class="op-grp">Deletion</div>
+    <div class="op"><h4>Delete at beginning <span class="bx">O(1)</span></h4>
+      <p>Move head to the second node and set its prev to NULL (if it exists).</p>
+      <pre class="pseudo">ALGORITHM DELETE_BEGIN_DLL(head)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. temp ← head
+3. head ← head.next
+4. if head ≠ NULL: head.prev ← NULL
+5. FREE(temp)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="dll" data-v="10,20,30,40" data-hl="0:del" data-p="0:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="dll" data-v="20,30,40"></div></div></div></div>
+    <div class="op"><h4>Delete at end <span class="bx slow">O(n)</span></h4>
+      <p>Walk to the last node. Thanks to its prev link, you don't need to stop one node early as in an SLL: just set <code>temp.prev.next ← NULL</code>.</p>
+      <pre class="pseudo">ALGORITHM DELETE_END_DLL(head)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. temp ← head
+3. while temp.next ≠ NULL:    // find the last node
+4.     temp ← temp.next
+5. if temp.prev = NULL: head ← NULL    // it was the only node
+6. else: temp.prev.next ← NULL
+7. FREE(temp)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="dll" data-v="10,20,30,40" data-hl="3:del" data-p="3:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="dll" data-v="10,20,30"></div></div></div></div>
+    <div class="op"><h4>Delete at a given position <span class="bx slow">O(n)</span></h4>
+      <p>Here temp goes <strong>to the target node itself</strong> (pos − 1 moves), because prev gives access to its predecessor. Its neighbours are then linked to each other in both directions.</p>
+      <pre class="pseudo">ALGORITHM DELETE_POS_DLL(head, pos)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. if pos &lt; 1 or pos &gt; n: print "INVALID POSITION"; exit
+3. if pos = 1: DELETE_BEGIN_DLL(head); exit
+4. temp ← head
+5. repeat (pos − 1) times: temp ← temp.next  // node AT pos
+6. temp.prev.next ← temp.next
+7. if temp.next ≠ NULL: temp.next.prev ← temp.prev
+8. FREE(temp)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (delete position 3)</div><div class="lfig" data-t="dll" data-v="10,20,30,40" data-hl="2:del" data-p="2:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="dll" data-v="10,20,40"></div></div></div></div>
+  </div>
+
+  <!-- ---------------- CLL ---------------- -->
+  <div class="tab-pane" id="ll-op-cll">
+    <div class="box tip"><span class="box-title">What changes in a circular linked list?</span><p>There is no NULL at the end, so loops stop when the pointer <strong>returns to head</strong>. A <code>do … while</code> loop is used so that the head node itself is processed. Any operation that changes the first node must also update the <strong>last node's next</strong> to keep the circle closed.</p></div>
+    <div class="op-grp">Traversal &amp; Search</div>
+    <div class="op"><h4>Traversal <span class="bx slow">O(n)</span></h4>
+      <p>A plain <code>while temp ≠ head</code> loop would stop immediately (temp starts at head), so the condition is tested <em>after</em> the first visit.</p>
+      <pre class="pseudo">ALGORITHM TRAVERSE_CLL(head)
+1. if head = NULL: print "EMPTY"; exit
+2. temp ← head
+3. do:
+4.     PROCESS(temp.data)
+5.     temp ← temp.next
+6. while temp ≠ head    // back at the start: stop</pre></div>
+    <div class="op"><h4>Search <span class="bx slow">O(n)</span></h4>
+      <p>Compare each node until the key is found or the pointer comes full circle back to head.</p>
+      <pre class="pseudo">ALGORITHM SEARCH_CLL(head, key)
+1. if head = NULL: return −1
+2. temp ← head;  pos ← 1
+3. do:
+4.     if temp.data = key: return pos    // found
+5.     temp ← temp.next;  pos ← pos + 1
+6. while temp ≠ head
+7. return −1    // full circle: not found</pre></div>
+
+    <div class="op-grp">Insertion</div>
+    <div class="op"><h4>Insert at beginning <span class="bx slow">O(n)*</span></h4>
+      <p>Besides updating head, the last node must point to the new first node, so we first walk to the last node. A list with one node points to itself.</p>
+      <pre class="pseudo">ALGORITHM INSERT_BEGIN_CLL(head, item)
+1. newNode ← GETNODE();  newNode.data ← item
+2. if head = NULL: newNode.next ← newNode; head ← newNode; exit
+3. last ← head
+4. while last.next ≠ head:    // find the last node
+5.     last ← last.next
+6. newNode.next ← head
+7. last.next ← newNode
+8. head ← newNode</pre>
+      <p class="algo-note">* O(1) if the program keeps a pointer to the last node (a common design for circular lists).</p>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="cll" data-v="20,30,40" data-p="2:last"></div></div><div><div class="fig-lbl">After inserting 10</div><div class="lfig" data-t="cll" data-v="10,20,30,40" data-hl="0:new"></div></div></div></div>
+    <div class="op"><h4>Insert at end <span class="bx slow">O(n)</span></h4>
+      <p>Walk to the last node, attach the new node, and make the new node point back to head.</p>
+      <pre class="pseudo">ALGORITHM INSERT_END_CLL(head, item)
+1. newNode ← GETNODE();  newNode.data ← item
+2. if head = NULL: newNode.next ← newNode; head ← newNode; exit
+3. last ← head
+4. while last.next ≠ head:    // find the last node
+5.     last ← last.next
+6. last.next ← newNode
+7. newNode.next ← head    // close the circle</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="cll" data-v="10,20,30" data-p="2:last"></div></div><div><div class="fig-lbl">After inserting 40</div><div class="lfig" data-t="cll" data-v="10,20,30,40" data-hl="3:new"></div></div></div></div>
+    <div class="op"><h4>Insert at a given position <span class="bx slow">O(n)</span></h4>
+      <p>Same as SLL. Inserting at position n + 1 also works automatically: the old last node's next was head, so the new node inherits <code>next = head</code>.</p>
+      <pre class="pseudo">ALGORITHM INSERT_POS_CLL(head, item, pos)
+1. if pos &lt; 1 or pos &gt; n + 1: print "INVALID POSITION"; exit
+2. if pos = 1: INSERT_BEGIN_CLL(head, item); exit
+3. newNode ← GETNODE();  newNode.data ← item
+4. temp ← head
+5. repeat (pos − 2) times: temp ← temp.next  // node at pos − 1
+6. newNode.next ← temp.next
+7. temp.next ← newNode</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (insert 25 at position 3)</div><div class="lfig" data-t="cll" data-v="10,20,30,40" data-p="1:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="cll" data-v="10,20,25,30,40" data-hl="2:new"></div></div></div></div>
+
+    <div class="op-grp">Deletion</div>
+    <div class="op"><h4>Delete at beginning <span class="bx slow">O(n)*</span></h4>
+      <p>Find the last node, move head forward, and make the last node point to the new head.</p>
+      <pre class="pseudo">ALGORITHM DELETE_BEGIN_CLL(head)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. if head.next = head: FREE(head); head ← NULL; exit
+3. last ← head
+4. while last.next ≠ head:    // find the last node
+5.     last ← last.next
+6. temp ← head
+7. head ← head.next
+8. last.next ← head    // keep the circle closed
+9. FREE(temp)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="cll" data-v="10,20,30,40" data-hl="0:del" data-p="3:last"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="cll" data-v="20,30,40"></div></div></div></div>
+    <div class="op"><h4>Delete at end <span class="bx slow">O(n)</span></h4>
+      <p>Stop at the second-last node (its next.next is head) and make it point to head.</p>
+      <pre class="pseudo">ALGORITHM DELETE_END_CLL(head)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. if head.next = head: FREE(head); head ← NULL; exit
+3. temp ← head
+4. while temp.next.next ≠ head:    // stop at second-last node
+5.     temp ← temp.next
+6. last ← temp.next
+7. temp.next ← head
+8. FREE(last)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="cll" data-v="10,20,30,40" data-hl="3:del" data-p="2:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="cll" data-v="10,20,30"></div></div></div></div>
+    <div class="op"><h4>Delete at a given position <span class="bx slow">O(n)</span></h4>
+      <p>Same as SLL for positions 2 … n; position 1 uses the delete-at-beginning algorithm so the circle stays closed.</p>
+      <pre class="pseudo">ALGORITHM DELETE_POS_CLL(head, pos)
+1. if head = NULL: print "UNDERFLOW"; exit
+2. if pos &lt; 1 or pos &gt; n: print "INVALID POSITION"; exit
+3. if pos = 1: DELETE_BEGIN_CLL(head); exit
+4. temp ← head
+5. repeat (pos − 2) times: temp ← temp.next  // node at pos − 1
+6. target ← temp.next
+7. temp.next ← target.next
+8. FREE(target)</pre>
+      <div class="fig-row"><div><div class="fig-lbl">Before (delete position 3)</div><div class="lfig" data-t="cll" data-v="10,20,30,40" data-hl="2:del" data-p="1:temp"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="cll" data-v="10,20,40"></div></div></div></div>
+  </div>
+
+  <!-- ===== OPERATIONS VISUALIZER ===== -->
+  <div class="lab">
+    <div class="lab-head"><b>🎬 Linked List Operations Visualizer</b><span>runs the algorithms above, line by line</span></div>
+    <div class="lab-body">
+      <div class="controls">
+        <div class="seg" id="lv-type"><button class="on" data-t="sll">Singly</button><button data-t="dll">Doubly</button><button data-t="cll">Circular</button></div>
+        <label class="fld">Value<input type="number" id="lv-val" value="25"></label>
+        <label class="fld">Position<input type="number" id="lv-pos" value="3"></label>
+        <label class="fld">Speed<select id="lv-speed" style="width:96px"><option value="1300">Slow</option><option value="800" selected>Normal</option><option value="320">Fast</option></select></label>
+        <label class="chk"><input type="checkbox" id="lv-stepmode"> Step mode</label>
+        <button class="btn acc sm" id="lv-step" style="display:none">Next step ▶</button>
+      </div>
+      <div class="btn-grid">
+        <button class="btn tl sm" data-op="insBeg">Insert at beginning</button>
+        <button class="btn tl sm" data-op="insEnd">Insert at end</button>
+        <button class="btn tl sm" data-op="insPos">Insert at position</button>
+        <button class="btn rd sm" data-op="delBeg">Delete at beginning</button>
+        <button class="btn rd sm" data-op="delEnd">Delete at end</button>
+        <button class="btn rd sm" data-op="delPos">Delete at position</button>
+        <button class="btn sm" data-op="search">Search value</button>
+        <button class="btn sm" data-op="trav">Traverse</button>
+        <button class="btn gh sm" id="lv-rand">Random list</button>
+        <button class="btn gh sm" id="lv-reset">Reset</button>
+      </div>
+      <div class="ll-stage"><svg id="lv-svg"></svg></div>
+      <div class="legend">
+        <span><i class="k-new"></i>new node</span><span><i class="k-cur"></i>current (temp)</span><span><i class="k-del"></i>node being deleted</span><span><i class="k-found"></i>found / visited</span><span><b class="k-pen">red arrow</b> = link just changed</span><span><b class="k-prev">blue arrow</b> = prev link</span>
+      </div>
+      <div class="msg" id="lv-msg">Pick an operation. Try "Insert at position" with position 1, n + 1 and something in the middle, and watch which links change.</div>
+      <div class="stats">
+        <div class="stat">n = <b id="lv-n">4</b></div>
+        <div class="stat">Pointer moves = <b id="lv-moves">0</b></div>
+        <div class="stat">Links changed = <b id="lv-links">0</b></div>
+      </div>
+      <div class="viz-split">
+        <div class="pc" id="lv-pc"></div>
+        <div class="log" id="lv-log"></div>
+      </div>
+    </div>
+  </div>
+  <div class="t-act" data-act="relink"></div>
+</section>
+
+<!-- ======================= SECTION 4 ======================= -->
+<section class="sec page" id="ll-s4" data-label="Complexity" data-sub="Time, space &amp; comparisons">
+  <div class="sec-head"><div class="sec-num">4</div><h2>Complexity Analysis &amp; Comparison</h2></div>
+
+  <h3>Time complexity (only a head pointer is kept)</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Operation</th><th>Singly</th><th>Doubly</th><th>Circular (singly)</th><th>Reason</th></tr>
+    <tr><td>Access k-th node</td><td class="on">O(k)</td><td class="on">O(k)</td><td class="on">O(k)</td><td>Must follow k − 1 links; no random access</td></tr>
+    <tr><td>Traversal</td><td class="on">Θ(n)</td><td class="on">Θ(n)</td><td class="on">Θ(n)</td><td>Every node visited once</td></tr>
+    <tr><td>Search</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td>Linear; best case O(1) if key is first</td></tr>
+    <tr><td>Insert at beginning</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="on">O(n)*</td><td>CLL must also update the last node</td></tr>
+    <tr><td>Insert at end</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td>Walk to the last node</td></tr>
+    <tr><td>Insert at position pos</td><td class="on">O(pos)</td><td class="on">O(pos)</td><td class="on">O(pos)</td><td>Walk pos − 2 links, then O(1) re-linking</td></tr>
+    <tr><td>Delete at beginning</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="on">O(n)*</td><td>CLL must also update the last node</td></tr>
+    <tr><td>Delete at end</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td>Find the last / second-last node</td></tr>
+    <tr><td>Delete at position pos</td><td class="on">O(pos)</td><td class="on">O(pos)</td><td class="on">O(pos)</td><td>Walk to the position, then O(1) re-linking</td></tr>
+    <tr><td>Delete a node, given a pointer to it</td><td class="on">O(n)</td><td class="o1">O(1)</td><td class="on">O(n)</td><td>DLL already knows the predecessor via prev</td></tr>
+  </table></div>
+  <p style="font-size:.88em;color:var(--ink2)">* Becomes O(1) when the program also maintains a pointer to the last node.</p>
+
+  <div class="box tip"><span class="box-title">Effect of a tail (last) pointer</span>
+  <ul>
+    <li><strong>Insert at end</strong> becomes O(1) for all three types.</li>
+    <li><strong>Delete at end</strong> becomes O(1) only for a DLL (tail.prev gives the new last node). An SLL or CLL still needs O(n) to find the second-last node.</li>
+    <li>Circular lists are often stored with <em>only</em> a last pointer: head is simply <code>last.next</code>, so insertion at both ends is O(1).</li>
+  </ul></div>
+
+  <h3>Space complexity</h3>
+  <ul>
+    <li>A list of n nodes needs <strong>O(n)</strong> space.</li>
+    <li><strong>Overhead per node</strong>: one pointer (SLL, CLL) or two pointers (DLL), in addition to the data. On a 64-bit machine each pointer is 8 bytes.</li>
+    <li>All the operations above use only a few pointer variables (temp, newNode, last): <strong>O(1) auxiliary space</strong>.</li>
+  </ul>
+
+  <h3>Array vs Linked List</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Basis</th><th>Array</th><th>Linked List</th></tr>
+    <tr><td>Memory</td><td>One contiguous block</td><td>Scattered nodes connected by pointers</td></tr>
+    <tr><td>Size</td><td>Fixed (static) or resized by copying</td><td>Dynamic: grows/shrinks one node at a time</td></tr>
+    <tr><td>Access k-th element</td><td class="o1">O(1) random access</td><td class="on">O(k) sequential access</td></tr>
+    <tr><td>Insert/delete at beginning</td><td class="on">O(n): shifting</td><td class="o1">O(1): change pointers (SLL/DLL)</td></tr>
+    <tr><td>Extra memory</td><td>None per element</td><td>1 or 2 pointers per node</td></tr>
+    <tr><td>Cache performance</td><td>Excellent (locality)</td><td>Poorer (nodes spread out)</td></tr>
+    <tr><td>Binary search</td><td>Possible on sorted data, O(log n)</td><td>Not practical</td></tr>
+    <tr><td>Memory waste</td><td>Unused capacity</td><td>Pointer overhead only</td></tr>
+  </table></div>
+
+  <h3>Singly vs Doubly vs Circular</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Basis</th><th>Singly</th><th>Doubly</th><th>Circular</th></tr>
+    <tr><td>Links per node</td><td>1 (next)</td><td>2 (prev, next)</td><td>1 (next)</td></tr>
+    <tr><td>Last node's next</td><td>NULL</td><td>NULL</td><td>head</td></tr>
+    <tr><td>Direction of travel</td><td>Forward only</td><td>Forward and backward</td><td>Forward, endlessly around</td></tr>
+    <tr><td>Reach the previous node</td><td>Must restart from head</td><td>O(1) via prev</td><td>Go all the way around: O(n)</td></tr>
+    <tr><td>Memory per node</td><td>Least</td><td>Most</td><td>Same as singly</td></tr>
+    <tr><td>Code complexity</td><td>Simplest</td><td>More links to update</td><td>Careful loop termination</td></tr>
+    <tr><td>Typical use</td><td>Stacks, simple lists, chaining</td><td>Browser history, undo/redo, LRU caches</td><td>Round-robin scheduling, playlists, buffers</td></tr>
+  </table></div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= SECTION 5 ======================= -->
+<section class="sec page" id="ll-s5" data-label="Uses, pros &amp; cons" data-sub="Applications, advantages, disadvantages, edge cases">
+  <div class="sec-head"><div class="sec-num">5</div><h2>Applications, Advantages &amp; Disadvantages</h2></div>
+
+  <h3>Applications of linked lists</h3>
+  <div class="grid2">
+    <div class="mini"><h4>1. Implementing stacks and queues</h4><p>A stack pushes/pops at the head in O(1); a queue inserts at the tail and deletes at the head. No fixed capacity.</p></div>
+    <div class="mini"><h4>2. Polynomial representation</h4><p>Each node stores a (coefficient, exponent) pair; polynomial addition merges two lists (see Program 4).</p></div>
+    <div class="mini"><h4>3. Sparse matrices</h4><p>Store only the non-zero elements as nodes (row, column, value), saving huge amounts of memory.</p></div>
+    <div class="mini"><h4>4. Graphs: adjacency lists</h4><p>Each vertex keeps a linked list of its neighbours, which is efficient for sparse graphs.</p></div>
+    <div class="mini"><h4>5. Hash tables: chaining</h4><p>Keys that hash to the same slot are kept in a linked list at that slot.</p></div>
+    <div class="mini"><h4>6. Dynamic memory management</h4><p>Operating systems keep free memory blocks in a linked "free list" (the AVAIL list).</p></div>
+    <div class="mini"><h4>7. Browser history, undo/redo (DLL)</h4><p>Moving backward and forward between states needs both prev and next links.</p></div>
+    <div class="mini"><h4>8. Round-robin scheduling (CLL)</h4><p>Processes sit in a circle; the scheduler keeps moving to the next one forever.</p></div>
+    <div class="mini"><h4>9. Music playlists &amp; slideshows (CLL)</h4><p>After the last item, playback continues from the first.</p></div>
+    <div class="mini"><h4>10. Large-number arithmetic</h4><p>Numbers too big for built-in types are stored digit by digit in a list.</p></div>
+  </div>
+
+  <h3>Advantages of linked lists</h3>
+  <div class="grid2">
+    <div class="mini pro"><h4>✔ Dynamic size</h4><p>No need to know the size in advance; memory is allocated only when a node is created.</p></div>
+    <div class="mini pro"><h4>✔ Fast insertion/deletion</h4><p>Once the position is known, only a few pointers change. No elements are shifted.</p></div>
+    <div class="mini pro"><h4>✔ No contiguous memory needed</h4><p>Nodes can use any free blocks, so large lists can be built even with fragmented memory.</p></div>
+    <div class="mini pro"><h4>✔ No wasted capacity</h4><p>Exactly n nodes exist for n elements.</p></div>
+    <div class="mini pro"><h4>✔ Flexible building block</h4><p>Easily implements stacks, queues, graphs and other dynamic structures.</p></div>
+    <div class="mini pro"><h4>✔ Two-way / circular variants</h4><p>DLL gives backward travel; CLL gives continuous cycling, with no special end case.</p></div>
+  </div>
+
+  <h3>Disadvantages of linked lists</h3>
+  <div class="grid2">
+    <div class="mini con"><h4>✘ No random access</h4><p>To reach the k-th node you must follow k − 1 links: O(n). Binary search isn't practical.</p></div>
+    <div class="mini con"><h4>✘ Extra memory for pointers</h4><p>Every node stores 1 or 2 addresses, which can exceed the data size for small items.</p></div>
+    <div class="mini con"><h4>✘ Poor cache performance</h4><p>Scattered nodes mean the CPU cache helps far less than with arrays.</p></div>
+    <div class="mini con"><h4>✘ Reverse traversal is hard (SLL)</h4><p>A singly list can't move backwards without extra work or a doubly list.</p></div>
+    <div class="mini con"><h4>✘ More complex code</h4><p>Pointer mistakes cause lost nodes, memory leaks, crashes or infinite loops.</p></div>
+    <div class="mini con"><h4>✘ Allocation overhead</h4><p>Creating and freeing many small nodes is slower than working inside one array.</p></div>
+  </div>
+
+  <h3>Special cases &amp; edge cases</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Situation</th><th>What the algorithm must do</th></tr>
+    <tr><td>Empty list (head = NULL)</td><td>Deletion reports UNDERFLOW; insertion makes the new node the head (in a CLL, it points to itself).</td></tr>
+    <tr><td>Single-node list</td><td>Deleting it must set head = NULL. In SLL delete-at-end, <code>temp.next.next</code> would fail, so it is handled first.</td></tr>
+    <tr><td>Insert at position 1</td><td>Head changes, so use the insert-at-beginning algorithm.</td></tr>
+    <tr><td>Insert at position n + 1</td><td>Valid: same as insert at end. In a DLL, the "successor's prev" step is skipped because temp.next is NULL.</td></tr>
+    <tr><td>Delete at position n</td><td>Valid: same as delete at end. In a DLL, the "successor's prev" step is skipped.</td></tr>
+    <tr><td>Position &lt; 1 or too large</td><td>Report INVALID POSITION before moving any pointer.</td></tr>
+    <tr><td>Circular list loops</td><td>Must stop when the pointer returns to head, not at NULL (there is no NULL).</td></tr>
+  </table></div>
+
+  <h3>Common mistakes</h3>
+  <div class="box warn"><span class="box-title">Watch out</span>
+  <ul>
+    <li><strong>Wrong order of re-linking</strong>: <code>temp.next ← newNode</code> before <code>newNode.next ← temp.next</code> makes the new node point to itself and loses the rest of the list (see Practice Q4 in Section 7).</li>
+    <li><strong>Moving head while traversing</strong>: always use a separate pointer (temp).</li>
+    <li><strong>Not checking for NULL</strong> before using <code>temp.next</code> or <code>temp.next.prev</code>: causes a crash (in Python, <code>AttributeError: 'NoneType' object has no attribute ...</code>).</li>
+    <li><strong>Forgetting to update prev links</strong> in a DLL: forward traversal looks fine, but backward traversal is broken.</li>
+    <li><strong>Using <code>while temp ≠ NULL</code> on a circular list</strong>: it never ends (infinite loop).</li>
+    <li><strong>Not updating the last node in a CLL</strong> after inserting/deleting at the beginning: the circle points to a removed or wrong node.</li>
+    <li><strong>Forgetting FREE</strong> in C after deleting a node: memory leak.</li>
+  </ul></div>
+
+  <h3>Important examination points</h3>
+  <div class="box exam"><span class="box-title">Remember for exams</span>
+  <ul>
+    <li>A node is a <strong>self-referential structure</strong>: [data | link].</li>
+    <li>Linked list = <strong>sequential access</strong>; array = <strong>random access</strong>.</li>
+    <li>Insert/delete at beginning of SLL and DLL is <strong>O(1)</strong>; anything that needs the last node is <strong>O(n)</strong> without a tail pointer.</li>
+    <li>For insertion/deletion at position pos in an SLL, stop at node <strong>pos − 1</strong>. In a DLL, deletion can stop <strong>at</strong> pos.</li>
+    <li>Inserting in the middle of a DLL changes <strong>4 links</strong>; deleting from the middle changes <strong>2 links</strong>.</li>
+    <li>Circular traversal uses a <strong>do-while</strong> loop that stops when temp == head.</li>
+    <li>Always write the <strong>UNDERFLOW</strong> check (head = NULL) and the <strong>INVALID POSITION</strong> check in algorithms.</li>
+  </ul></div>
+  <div class="t-act" data-act="edge"></div>
+</section>
+
+<!-- ======================= SECTION 6 ======================= -->
+<section class="sec page" id="ll-s6" data-label="Python" data-sub="Implementation">
+  <div class="sec-head"><div class="sec-num">6</div><h2>Python Implementation</h2></div>
+  <p>Four complete, tested programs. Each tab shows the code and its actual output. The method names match the algorithms in Section 3. Use the <strong>Copy</strong> button to paste the program into your editor.</p>
+
+  <div class="tabs" data-tabs="code">
+    <button class="tab-btn on" data-pane="ll-c1">1 · Singly linked list</button>
+    <button class="tab-btn" data-pane="ll-c2">2 · Doubly linked list</button>
+    <button class="tab-btn" data-pane="ll-c3">3 · Circular linked list</button>
+    <button class="tab-btn" data-pane="ll-c4">4 · Applications</button>
+  </div>
+
+  <div class="tab-pane on" id="ll-c1">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 1: Singly Linked List (SLL)
+# Operations: traversal, search, insert &amp; delete at beginning / end / position
+# Positions are 1-based: position 1 is the first node.
+
+class Node:
+    def __init__(self, data):
+        self.data = data      # the value stored in the node
+        self.next = None      # link to the next node (None = NULL)
+
+
+class SinglyLinkedList:
+    def __init__(self):
+        self.head = None      # empty list
+
+    # ---------- traversal ----------
+    def traverse(self):
+        temp = self.head
+        parts = []
+        while temp is not None:
+            parts.append(str(temp.data))
+            temp = temp.next
+        print("  " + " -&gt; ".join(parts + ["NULL"]))
+
+    def length(self):
+        count, temp = 0, self.head
+        while temp:
+            count += 1
+            temp = temp.next
+        return count
+
+    # ---------- search ----------
+    def search(self, key):
+        """Return the 1-based position of key, or -1 if not found."""
+        temp, pos = self.head, 1
+        while temp is not None:
+            if temp.data == key:
+                return pos
+            temp = temp.next
+            pos += 1
+        return -1
+
+    # ---------- insertion ----------
+    def insert_at_beginning(self, data):
+        new_node = Node(data)
+        new_node.next = self.head     # 1. new node points to old first node
+        self.head = new_node          # 2. head now points to new node
+
+    def insert_at_end(self, data):
+        new_node = Node(data)
+        if self.head is None:         # empty list: new node becomes head
+            self.head = new_node
+            return
+        temp = self.head
+        while temp.next is not None:  # walk to the LAST node
+            temp = temp.next
+        temp.next = new_node
+
+    def insert_at_position(self, data, pos):
+        if pos &lt; 1 or pos &gt; self.length() + 1:
+            raise IndexError(f"Invalid position {pos}")
+        if pos == 1:
+            self.insert_at_beginning(data)
+            return
+        temp = self.head
+        for _ in range(pos - 2):      # stop at node (pos - 1)
+            temp = temp.next
+        new_node = Node(data)
+        new_node.next = temp.next     # link new node to the rest FIRST
+        temp.next = new_node          # then link previous node to new node
+
+    # ---------- deletion ----------
+    def delete_at_beginning(self):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        temp = self.head
+        self.head = temp.next         # head moves to the second node
+        return temp.data              # Python frees 'temp' automatically
+
+    def delete_at_end(self):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        if self.head.next is None:    # only one node
+            data = self.head.data
+            self.head = None
+            return data
+        temp = self.head
+        while temp.next.next is not None:   # stop at SECOND-LAST node
+            temp = temp.next
+        data = temp.next.data
+        temp.next = None
+        return data
+
+    def delete_at_position(self, pos):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        if pos &lt; 1 or pos &gt; self.length():
+            raise IndexError(f"Invalid position {pos}")
+        if pos == 1:
+            return self.delete_at_beginning()
+        temp = self.head
+        for _ in range(pos - 2):      # stop at node (pos - 1)
+            temp = temp.next
+        target = temp.next
+        temp.next = target.next       # bypass the target node
+        return target.data
+
+
+sll = SinglyLinkedList()
+for v in [20, 30, 40]:
+    sll.insert_at_end(v)
+print("Initial list:"); sll.traverse()
+
+sll.insert_at_beginning(10); print("Insert 10 at beginning:"); sll.traverse()
+sll.insert_at_end(50);       print("Insert 50 at end:");       sll.traverse()
+sll.insert_at_position(25, 4); print("Insert 25 at position 4:"); sll.traverse()
+
+print("Search 40 -&gt; position", sll.search(40))
+print("Search 99 -&gt; position", sll.search(99))
+
+print("Delete at beginning -&gt;", sll.delete_at_beginning()); sll.traverse()
+print("Delete at end       -&gt;", sll.delete_at_end());       sll.traverse()
+print("Delete position 2   -&gt;", sll.delete_at_position(2)); sll.traverse()
+
+try:
+    sll.insert_at_position(99, 10)
+except IndexError as e:
+    print("Insert at position 10 -&gt;", e)</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Initial list:
+  20 -&gt; 30 -&gt; 40 -&gt; NULL
+Insert 10 at beginning:
+  10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; NULL
+Insert 50 at end:
+  10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; 50 -&gt; NULL
+Insert 25 at position 4:
+  10 -&gt; 20 -&gt; 30 -&gt; 25 -&gt; 40 -&gt; 50 -&gt; NULL
+Search 40 -&gt; position 5
+Search 99 -&gt; position -1
+Delete at beginning -&gt; 10
+  20 -&gt; 30 -&gt; 25 -&gt; 40 -&gt; 50 -&gt; NULL
+Delete at end       -&gt; 50
+  20 -&gt; 30 -&gt; 25 -&gt; 40 -&gt; NULL
+Delete position 2   -&gt; 30
+  20 -&gt; 25 -&gt; 40 -&gt; NULL
+Insert at position 10 -&gt; Invalid position 10</pre>
+    <div class="box tip"><span class="box-title">Code walkthrough</span><ul>
+      <li><code>Node</code> has two attributes; <code>self.next = None</code> is Python's NULL.</li>
+      <li><code>insert_at_position</code> loops <code>pos − 2</code> times to stop at node pos − 1, then links the new node in the safe order.</li>
+      <li><code>delete_at_end</code> handles the single-node case first, then stops at the second-last node using <code>temp.next.next</code>.</li>
+      <li>Python frees unreachable nodes automatically, so there is no explicit FREE.</li>
+    </ul></div>
+  </div>
+
+  <div class="tab-pane" id="ll-c2">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 2: Doubly Linked List (DLL)
+# Each node has two links: prev (to the previous node) and next (to the next node).
+# Positions are 1-based.
+
+class DNode:
+    def __init__(self, data):
+        self.prev = None
+        self.data = data
+        self.next = None
+
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None
+
+    def traverse_forward(self):
+        temp, parts = self.head, []
+        while temp:
+            parts.append(str(temp.data))
+            temp = temp.next
+        print("  NULL &lt;-&gt; " + " &lt;-&gt; ".join(parts) + " &lt;-&gt; NULL" if parts else "  (empty)")
+
+    def traverse_backward(self):
+        if self.head is None:
+            print("  (empty)"); return
+        temp = self.head
+        while temp.next:              # go to the last node
+            temp = temp.next
+        parts = []
+        while temp:                   # follow prev links back to the head
+            parts.append(str(temp.data))
+            temp = temp.prev
+        print("  Backward: " + " &lt;-&gt; ".join(parts))
+
+    def length(self):
+        n, temp = 0, self.head
+        while temp:
+            n += 1
+            temp = temp.next
+        return n
+
+    def search(self, key):
+        temp, pos = self.head, 1
+        while temp:
+            if temp.data == key:
+                return pos
+            temp, pos = temp.next, pos + 1
+        return -1
+
+    # ---------- insertion ----------
+    def insert_at_beginning(self, data):
+        new_node = DNode(data)
+        new_node.next = self.head
+        if self.head is not None:
+            self.head.prev = new_node    # old first node points back to new node
+        self.head = new_node
+
+    def insert_at_end(self, data):
+        new_node = DNode(data)
+        if self.head is None:
+            self.head = new_node
+            return
+        temp = self.head
+        while temp.next:
+            temp = temp.next
+        temp.next = new_node
+        new_node.prev = temp
+
+    def insert_at_position(self, data, pos):
+        if pos &lt; 1 or pos &gt; self.length() + 1:
+            raise IndexError(f"Invalid position {pos}")
+        if pos == 1:
+            self.insert_at_beginning(data)
+            return
+        temp = self.head
+        for _ in range(pos - 2):         # node at position pos-1
+            temp = temp.next
+        new_node = DNode(data)
+        new_node.next = temp.next        # 1
+        new_node.prev = temp             # 2
+        if temp.next is not None:
+            temp.next.prev = new_node    # 3 (skip when inserting at the end)
+        temp.next = new_node             # 4
+
+    # ---------- deletion ----------
+    def delete_at_beginning(self):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        temp = self.head
+        self.head = temp.next
+        if self.head is not None:
+            self.head.prev = None
+        return temp.data
+
+    def delete_at_end(self):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        temp = self.head
+        while temp.next:                 # go to the last node
+            temp = temp.next
+        if temp.prev is None:            # it was the only node
+            self.head = None
+        else:
+            temp.prev.next = None
+        return temp.data
+
+    def delete_at_position(self, pos):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        if pos &lt; 1 or pos &gt; self.length():
+            raise IndexError(f"Invalid position {pos}")
+        if pos == 1:
+            return self.delete_at_beginning()
+        temp = self.head
+        for _ in range(pos - 1):         # node AT position pos
+            temp = temp.next
+        temp.prev.next = temp.next
+        if temp.next is not None:
+            temp.next.prev = temp.prev
+        return temp.data
+
+
+dll = DoublyLinkedList()
+for v in [20, 30, 40]:
+    dll.insert_at_end(v)
+print("Initial list:"); dll.traverse_forward()
+dll.insert_at_beginning(10); print("Insert 10 at beginning:"); dll.traverse_forward()
+dll.insert_at_end(50);       print("Insert 50 at end:");       dll.traverse_forward()
+dll.insert_at_position(35, 4); print("Insert 35 at position 4:"); dll.traverse_forward()
+dll.traverse_backward()
+print("Search 35 -&gt; position", dll.search(35))
+print("Delete at beginning -&gt;", dll.delete_at_beginning()); dll.traverse_forward()
+print("Delete at end       -&gt;", dll.delete_at_end());       dll.traverse_forward()
+print("Delete position 3   -&gt;", dll.delete_at_position(3)); dll.traverse_forward()
+dll.traverse_backward()</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Initial list:
+  NULL &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 40 &lt;-&gt; NULL
+Insert 10 at beginning:
+  NULL &lt;-&gt; 10 &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 40 &lt;-&gt; NULL
+Insert 50 at end:
+  NULL &lt;-&gt; 10 &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 40 &lt;-&gt; 50 &lt;-&gt; NULL
+Insert 35 at position 4:
+  NULL &lt;-&gt; 10 &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 35 &lt;-&gt; 40 &lt;-&gt; 50 &lt;-&gt; NULL
+  Backward: 50 &lt;-&gt; 40 &lt;-&gt; 35 &lt;-&gt; 30 &lt;-&gt; 20 &lt;-&gt; 10
+Search 35 -&gt; position 4
+Delete at beginning -&gt; 10
+  NULL &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 35 &lt;-&gt; 40 &lt;-&gt; 50 &lt;-&gt; NULL
+Delete at end       -&gt; 50
+  NULL &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 35 &lt;-&gt; 40 &lt;-&gt; NULL
+Delete position 3   -&gt; 35
+  NULL &lt;-&gt; 20 &lt;-&gt; 30 &lt;-&gt; 40 &lt;-&gt; NULL
+  Backward: 40 &lt;-&gt; 30 &lt;-&gt; 20</pre>
+    <div class="box tip"><span class="box-title">Code walkthrough</span><ul>
+      <li>The backward traversal at the end of the output proves the <code>prev</code> links were kept correct after every operation.</li>
+      <li>In <code>insert_at_position</code>, the comments 1–4 mark the four links that change.</li>
+      <li><code>delete_at_position</code> moves temp <em>to</em> the target (pos − 1 moves) and joins its neighbours.</li>
+    </ul></div>
+  </div>
+
+  <div class="tab-pane" id="ll-c3">
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 3: Circular (Singly) Linked List (CLL)
+# The last node's next points back to the head instead of NULL.
+# Positions are 1-based.
+
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+
+class CircularLinkedList:
+    def __init__(self):
+        self.head = None
+
+    def _last(self):
+        """Return the last node (the one whose next is head)."""
+        temp = self.head
+        while temp.next is not self.head:
+            temp = temp.next
+        return temp
+
+    def traverse(self):
+        if self.head is None:
+            print("  (empty)"); return
+        parts, temp = [], self.head
+        while True:                       # do-while: visit head at least once
+            parts.append(str(temp.data))
+            temp = temp.next
+            if temp is self.head:
+                break
+        print("  " + " -&gt; ".join(parts) + f" -&gt; (back to {self.head.data})")
+
+    def length(self):
+        if self.head is None:
+            return 0
+        n, temp = 1, self.head.next
+        while temp is not self.head:
+            n += 1
+            temp = temp.next
+        return n
+
+    def search(self, key):
+        if self.head is None:
+            return -1
+        temp, pos = self.head, 1
+        while True:
+            if temp.data == key:
+                return pos
+            temp, pos = temp.next, pos + 1
+            if temp is self.head:         # came full circle: not found
+                return -1
+
+    # ---------- insertion ----------
+    def insert_at_beginning(self, data):
+        new_node = Node(data)
+        if self.head is None:
+            new_node.next = new_node      # single node points to itself
+            self.head = new_node
+            return
+        last = self._last()
+        new_node.next = self.head
+        last.next = new_node              # last node must point to the NEW head
+        self.head = new_node
+
+    def insert_at_end(self, data):
+        new_node = Node(data)
+        if self.head is None:
+            new_node.next = new_node
+            self.head = new_node
+            return
+        last = self._last()
+        last.next = new_node
+        new_node.next = self.head         # close the circle
+
+    def insert_at_position(self, data, pos):
+        if pos &lt; 1 or pos &gt; self.length() + 1:
+            raise IndexError(f"Invalid position {pos}")
+        if pos == 1:
+            self.insert_at_beginning(data)
+            return
+        temp = self.head
+        for _ in range(pos - 2):
+            temp = temp.next
+        new_node = Node(data)
+        new_node.next = temp.next
+        temp.next = new_node
+
+    # ---------- deletion ----------
+    def delete_at_beginning(self):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        data = self.head.data
+        if self.head.next is self.head:   # only one node
+            self.head = None
+            return data
+        last = self._last()
+        self.head = self.head.next
+        last.next = self.head             # keep the circle closed
+        return data
+
+    def delete_at_end(self):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        if self.head.next is self.head:
+            data = self.head.data
+            self.head = None
+            return data
+        temp = self.head
+        while temp.next.next is not self.head:   # second-last node
+            temp = temp.next
+        data = temp.next.data
+        temp.next = self.head
+        return data
+
+    def delete_at_position(self, pos):
+        if self.head is None:
+            raise IndexError("Underflow: list is empty")
+        if pos &lt; 1 or pos &gt; self.length():
+            raise IndexError(f"Invalid position {pos}")
+        if pos == 1:
+            return self.delete_at_beginning()
+        temp = self.head
+        for _ in range(pos - 2):
+            temp = temp.next
+        target = temp.next
+        temp.next = target.next
+        return target.data
+
+
+cll = CircularLinkedList()
+for v in [20, 30, 40]:
+    cll.insert_at_end(v)
+print("Initial list:"); cll.traverse()
+cll.insert_at_beginning(10); print("Insert 10 at beginning:"); cll.traverse()
+cll.insert_at_end(50);       print("Insert 50 at end:");       cll.traverse()
+cll.insert_at_position(45, 5); print("Insert 45 at position 5:"); cll.traverse()
+print("Search 50 -&gt; position", cll.search(50))
+print("Search 60 -&gt; position", cll.search(60))
+print("Delete at beginning -&gt;", cll.delete_at_beginning()); cll.traverse()
+print("Delete at end       -&gt;", cll.delete_at_end());       cll.traverse()
+print("Delete position 2   -&gt;", cll.delete_at_position(2)); cll.traverse()
+last = cll._last()
+print("Last node", last.data, "points to", last.next.data, "(the head)")</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Initial list:
+  20 -&gt; 30 -&gt; 40 -&gt; (back to 20)
+Insert 10 at beginning:
+  10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; (back to 10)
+Insert 50 at end:
+  10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; 50 -&gt; (back to 10)
+Insert 45 at position 5:
+  10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; 45 -&gt; 50 -&gt; (back to 10)
+Search 50 -&gt; position 6
+Search 60 -&gt; position -1
+Delete at beginning -&gt; 10
+  20 -&gt; 30 -&gt; 40 -&gt; 45 -&gt; 50 -&gt; (back to 20)
+Delete at end       -&gt; 50
+  20 -&gt; 30 -&gt; 40 -&gt; 45 -&gt; (back to 20)
+Delete position 2   -&gt; 30
+  20 -&gt; 40 -&gt; 45 -&gt; (back to 20)
+Last node 45 points to 20 (the head)</pre>
+    <div class="box tip"><span class="box-title">Code walkthrough</span><ul>
+      <li><code>while True … if temp is self.head: break</code> is Python's version of a do-while loop.</li>
+      <li><code>_last()</code> finds the node whose next is head; it is needed whenever head changes.</li>
+      <li>The final line of output confirms the circle is still closed after all operations.</li>
+    </ul></div>
+  </div>
+
+  <div class="tab-pane" id="ll-c4">
+    <p>Three classic applications: reversing a list in place, finding the middle node with two pointers, and adding two polynomials stored as linked lists.</p>
+    <div class="code-wrap"><button class="copy-btn">Copy</button><pre><code># Program 4: Applications of linked lists
+#  (a) Reverse a singly linked list in place
+#  (b) Find the middle node with slow/fast pointers
+#  (c) Polynomial addition using linked lists
+
+class Node:
+    def __init__(self, data, nxt=None):
+        self.data = data
+        self.next = nxt
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = Node(v, head)            # insert at beginning, in reverse order
+    return head
+
+def show(head):
+    out = []
+    while head:
+        out.append(str(head.data))
+        head = head.next
+    return " -&gt; ".join(out + ["NULL"])
+
+# (a) Reverse: turn every arrow around, one node at a time
+def reverse(head):
+    prev = None
+    curr = head
+    while curr:
+        nxt = curr.next     # remember the rest of the list
+        curr.next = prev    # reverse this node's link
+        prev = curr         # move prev one step forward
+        curr = nxt          # move curr one step forward
+    return prev             # prev is the new head
+
+# (b) Middle: fast moves 2 steps while slow moves 1
+def middle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    return slow.data
+
+# (c) Polynomial: each node stores (coefficient, exponent), exponents decreasing
+class Term:
+    def __init__(self, coeff, exp):
+        self.coeff, self.exp, self.next = coeff, exp, None
+
+def make_poly(pairs):
+    head = tail = None
+    for c, e in pairs:
+        t = Term(c, e)
+        if head is None:
+            head = tail = t
+        else:
+            tail.next = t
+            tail = t
+    return head
+
+def poly_str(p):
+    terms = []
+    while p:
+        if p.exp == 0:
+            terms.append(f"{p.coeff}")
+        elif p.exp == 1:
+            terms.append(f"{p.coeff}x")
+        else:
+            terms.append(f"{p.coeff}x^{p.exp}")
+        p = p.next
+    return " + ".join(terms)
+
+def add_poly(p, q):
+    result = []
+    while p and q:
+        if p.exp &gt; q.exp:
+            result.append((p.coeff, p.exp)); p = p.next
+        elif p.exp &lt; q.exp:
+            result.append((q.coeff, q.exp)); q = q.next
+        else:                               # same exponent: add coefficients
+            if p.coeff + q.coeff != 0:
+                result.append((p.coeff + q.coeff, p.exp))
+            p, q = p.next, q.next
+    while p:
+        result.append((p.coeff, p.exp)); p = p.next
+    while q:
+        result.append((q.coeff, q.exp)); q = q.next
+    return make_poly(result)
+
+
+head = build([10, 20, 30, 40, 50])
+print("Original :", show(head))
+print("Middle   :", middle(head))
+head = reverse(head)
+print("Reversed :", show(head))
+
+p1 = make_poly([(5, 3), (4, 2), (2, 0)])      # 5x^3 + 4x^2 + 2
+p2 = make_poly([(3, 2), (7, 1), (6, 0)])      # 3x^2 + 7x + 6
+print("\nP1       :", poly_str(p1))
+print("P2       :", poly_str(p2))
+print("P1 + P2  :", poly_str(add_poly(p1, p2)))</code></pre></div>
+    <div class="out-label">▸ Output</div><pre class="out">Original : 10 -&gt; 20 -&gt; 30 -&gt; 40 -&gt; 50 -&gt; NULL
+Middle   : 30
+Reversed : 50 -&gt; 40 -&gt; 30 -&gt; 20 -&gt; 10 -&gt; NULL
+
+P1       : 5x^3 + 4x^2 + 2
+P2       : 3x^2 + 7x + 6
+P1 + P2  : 5x^3 + 7x^2 + 7x + 8</pre>
+  </div>
+</section>
+
+<!-- ======================= SECTION 7 ======================= -->
+<section class="sec page" id="ll-s7" data-label="Practice" data-sub="Questions &amp; quiz">
+  <div class="sec-head"><div class="sec-num">7</div><h2>Practice &amp; Assessment</h2></div>
+
+  <h3>A. Conceptual questions</h3>
+  <details><summary>1. What is a linked list? How is it different from an array?</summary><p>A linear collection of nodes where each node holds data and a link to the next node. Unlike an array, its nodes need not be contiguous, its size is dynamic, insertion/deletion only changes pointers, but there is no random access.</p></details>
+  <details><summary>2. Why is a node called a self-referential structure?</summary><p>Because it contains a pointer to another structure of the same type (<code>struct node *next</code> inside <code>struct node</code>).</p></details>
+  <details><summary>3. Why is deleting the last node O(n) even in a singly list with a tail pointer?</summary><p>After deletion, the second-last node must become the new tail and its next must be set to NULL. A singly list has no prev link, so finding the second-last node requires walking from the head.</p></details>
+  <details><summary>4. What are the advantages of a doubly linked list over a singly linked list?</summary><p>Two-way traversal, O(1) deletion of a node when a pointer to it is given, and easier insertion before a node. The cost is an extra pointer per node and more links to maintain.</p></details>
+  <details><summary>5. How do you detect the end of a circular linked list during traversal?</summary><p>There is no NULL; stop when the traversal pointer comes back to the head (use a do-while loop so the head is processed first).</p></details>
+
+  <h3>B. Programming exercises</h3>
+  <ol>
+    <li>Count the number of nodes in an SLL, both iteratively and recursively.</li>
+    <li>Insert a node into a <strong>sorted</strong> singly linked list so it remains sorted.</li>
+    <li>Delete the first node that contains a given value (delete by key) in an SLL and a DLL.</li>
+    <li>Print a singly linked list in reverse order without modifying it (hint: recursion).</li>
+    <li>Convert a singly linked list into a circular linked list, then split it back.</li>
+    <li>Concatenate two doubly linked lists in O(1) time when both lists keep head and tail pointers.</li>
+  </ol>
+
+  <h3>C. Predict the output</h3>
+  <p>All snippets use: <code>class Node: def __init__(self, d, n=None): self.data, self.next = d, n</code></p>
+  <div class="grid2">
+    <div>
+<pre><code>head = Node(1, Node(2, Node(3)))
+head = Node(0, head)
+t = head
+while t.next:
+    t = t.next
+print(head.data, t.data)</code></pre>
+      <details><summary>Show answer</summary><p><code>0 3</code><br>Node 0 is inserted at the beginning; the loop stops at the last node, 3.</p></details>
+    </div>
+    <div>
+<pre><code>head = Node(5, Node(10, Node(15)))
+head.next = head.next.next
+t, s = head, 0
+while t:
+    s += t.data
+    t = t.next
+print(s)</code></pre>
+      <details><summary>Show answer</summary><p><code>20</code><br>Node 10 is bypassed (deleted at position 2), leaving 5 → 15.</p></details>
+    </div>
+    <div>
+<pre><code>a = Node(1); b = Node(2); c = Node(3)
+a.next, b.next, c.next = b, c, a
+t, out = b, []
+for _ in range(5):
+    out.append(t.data)
+    t = t.next
+print(out)</code></pre>
+      <details><summary>Show answer</summary><p><code>[2, 3, 1, 2, 3]</code><br>c.next = a makes the list circular, so the walk wraps around.</p></details>
+    </div>
+    <div>
+<pre><code>head = Node(1, Node(2, Node(4)))
+temp = head.next
+new = Node(3)
+temp.next = new        # wrong order!
+new.next = temp.next
+t, out = head, []
+for _ in range(5):
+    if t is None:
+        break
+    out.append(t.data)
+    t = t.next
+print(out)</code></pre>
+      <details><summary>Show answer</summary><p><code>[1, 2, 3, 3, 3]</code><br>After <code>temp.next = new</code>, <code>temp.next</code> <em>is</em> new, so <code>new.next = new</code>: the node points to itself and node 4 is lost. The loop limit of 5 is the only thing that stops it.</p></details>
+    </div>
+  </div>
+
+  <h3>D. Trace-based question</h3>
+  <p>A singly linked list is 12 → 25 → 31 → 47 → NULL. Trace INSERT_POS_SLL to insert 40 at position 3, then DELETE_END_SLL. Show where temp is at each step and the final list.</p>
+  <details><summary>Show solution</summary>
+    <div class="tbl-wrap"><table>
+      <tr><th>Step</th><th>Action</th><th>List / pointers</th></tr>
+      <tr><td>Insert, line 4</td><td>temp ← head</td><td>temp = 12</td></tr>
+      <tr><td>Insert, line 5</td><td>pos − 2 = 1 move</td><td>temp = 25</td></tr>
+      <tr><td>Insert, line 6</td><td>newNode.next ← temp.next</td><td>40 → 31</td></tr>
+      <tr><td>Insert, line 7</td><td>temp.next ← newNode</td><td>12 → 25 → 40 → 31 → 47 → NULL</td></tr>
+      <tr><td>Delete, line 3</td><td>temp ← head</td><td>temp = 12 (12.next.next = 40 ≠ NULL)</td></tr>
+      <tr><td>Delete, loop</td><td>temp ← temp.next</td><td>temp = 25 (25.next.next = 31 ≠ NULL)</td></tr>
+      <tr><td>Delete, loop</td><td>temp ← temp.next</td><td>temp = 40 (40.next.next = 47 ≠ NULL)</td></tr>
+      <tr><td>Delete, loop</td><td>temp ← temp.next</td><td>temp = 31 (31.next.next = NULL → stop)</td></tr>
+      <tr><td>Delete, lines 6–8</td><td>last ← 47; 31.next ← NULL; FREE(47)</td><td>12 → 25 → 40 → 31 → NULL</td></tr>
+    </table></div>
+    <p>Pointer moves: 1 (insert) + 3 (delete) = 4. <strong>Final list: 12 → 25 → 40 → 31 → NULL.</strong></p>
+  </details>
+
+  <h3>E. Diagram identification</h3>
+  <p><strong>Q1.</strong> Identify the type of each list.</p>
+  <div class="fig-lbl">List A</div><div class="lfig" data-t="cll" data-v="5,15,25"></div>
+  <div class="fig-lbl">List B</div><div class="lfig" data-t="dll" data-v="5,15,25"></div>
+  <div class="fig-lbl">List C</div><div class="lfig" data-t="sll" data-v="5,15,25"></div>
+  <details><summary>Show answer</summary><p>A: circular (last node points back to head). B: doubly (each node has prev and next links). C: singly (one link per node, last is NULL).</p></details>
+
+  <p style="margin-top:16px"><strong>Q2.</strong> Which operation turned the first doubly linked list into the second? How many links had to change?</p>
+  <div class="fig-row"><div><div class="fig-lbl">Before</div><div class="lfig" data-t="dll" data-v="8,16,24,32"></div></div><div><div class="fig-lbl">After</div><div class="lfig" data-t="dll" data-v="8,24,32"></div></div></div>
+  <details><summary>Show answer</summary><p>Deletion at position 2 (node 16). Two links change: 8.next ← 24 and 24.prev ← 8. Then node 16 is freed.</p></details>
+
+  <h3>F. Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="btn acc" type="button" data-go="ll-quiz">Go to the final quiz →</button></p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="ll-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="ll-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: Priya’s road-trip playlist</h2></div></div>
+  <p>Priya is driving from Pune to Goa. Her music app plays three songs and then starts again from the first, for as long as the trip lasts. Here is the idea behind it, written as a tiny linked list in Python.</p>
+  <pre id="ll-apply-code"><code>class Song:
+    def __init__(self, name): self.name, self.next = name, None
+
+a, b, c = Song("Morning raga"), Song("Bhangra beat"), Song("Lo-fi chai")
+a.next, b.next, c.next = b, c, a     # the last song links back to the first
+now = a
+for _ in range(4):
+    print(now.name)
+    now = now.next</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">Morning raga
+Bhangra beat
+Lo-fi chai
+Morning raga</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A linked list keeps its order in the <strong>links</strong>, not in the memory positions. To insert or delete, you change a <strong>few links</strong>; nothing has to shift. The price is that you must <strong>walk</strong> from the head to reach a node.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Node = data + link</h4><p>Each node stores a value and the address of the next node. head points to the first node; NULL ends a linear list.</p></div>
+    <div class="mini"><h4>Three types</h4><p>Singly: forward only. Doubly: prev and next. Circular: the last node points back to the first.</p></div>
+    <div class="mini"><h4>Link in the safe order</h4><p>newNode.next ← temp.next first, then temp.next ← newNode. The other order loses the rest of the list.</p></div>
+    <div class="mini"><h4>Cost</h4><p>Insert or delete at the beginning is O(1) for singly and doubly lists; reaching the k-th node or the end is O(n).</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Linked Lists · Next topic: Stacks &amp; Queues</div>
