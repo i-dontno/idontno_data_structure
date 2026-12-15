@@ -4,49 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word Power Trainer</title>
-<script>try{const t=localStorage.getItem("wpt-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem("wpt-theme");if(t==="light"||t==="dark")document.documentElement.dataset.mode=t}catch(e){}</script>
+<link rel="stylesheet" href="../learn-data-structure/assets/theme/theme.css">
+<script src="../learn-data-structure/assets/theme/theme-config.js"></script>
 <style>
 /* VOICE: a patient study companion, calm and precise, like a well-edited literary journal.
    IDEA: an independent editorial magazine; roots read as an index, words as typeset entries.
-   COLOUR: warm paper field, ink black type, tobacco brown accents, muted olive for success.
-   TYPE: Cormorant Garamond for headings and headwords, Inter for body and nav, IBM Plex Mono for labels.
+   COLOUR and TYPE: from the site theme (learn-data-structure/assets/theme/theme.css); no colour codes here.
+   The light/dark switch sets data-mode on <html> (data-theme is the site theme).
    LAYOUT: 1180px column, thin 1px rules, flat surfaces, asymmetric index rows; single column under 700px. */
 :root{color-scheme:light;
---bg:#F5F1E9;--section:#EFE9DE;--surface:#FFFFFF;--ink:#252820;--text:#252820;--mute:#77766F;
---accent:#9C7654;--olive:#657064;--line:#D8D0C3;--strong:#252820;--tint:#EFE9DE;
---right-bg:#EBEEE8;--wrong-bg:#F4EADF;--on-accent:#FFFFFF;
---uline:#252820;--link-hover:#252820;--audio:#77766F;
---btn-border:#252820;--btn-hover-bg:#252820;--btn-hover-fg:#F5F1E9;
---pri-bg:#252820;--pri-fg:#F5F1E9;--pri-hover-bg:#9C7654;--pri-hover-fg:#FFFFFF;
---input:transparent;--input-border:#252820;--input-pad:0px;--placeholder:#77766F;
---footer-bg:#252820;--footer-line:rgba(245,241,233,.16);
---serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+--bg:var(--theme-light);--section:var(--theme-soft);--surface:var(--theme-surface);--ink:var(--theme-dark);--text:var(--theme-ink);--mute:var(--theme-muted);
+--accent:var(--theme-dark);--olive:var(--theme-ok);--line:var(--theme-line);--strong:var(--theme-dark);--tint:var(--theme-soft);
+--right-bg:var(--theme-ok-bg);--wrong-bg:var(--theme-bad-bg);--on-accent:var(--theme-on-dark);
+--uline:var(--theme-dark);--link-hover:var(--theme-dark);--audio:var(--theme-muted);
+--btn-border:var(--theme-dark);--btn-hover-bg:var(--theme-dark);--btn-hover-fg:var(--theme-on-dark);
+--pri-bg:var(--theme-dark);--pri-fg:var(--theme-on-dark);--pri-hover-bg:var(--theme-accent);--pri-hover-fg:var(--theme-on-accent);
+--input:transparent;--input-border:var(--theme-dark);--input-pad:0px;--placeholder:var(--theme-muted);
+--footer-bg:var(--theme-dark);--footer-line:var(--theme-veil);
+--serif:var(--font-body);--mono:var(--font-code)}
 /* dark theme: a literary journal in a dimly lit reading room */
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
---bg:#1C1D1A;--section:#242520;--surface:#2B2C26;--ink:#F0E9DC;--text:#C5BDAF;--mute:#C5BDAF;
---accent:#B89568;--olive:#858B77;--line:#414139;--strong:#5E5D53;--tint:#242520;
---right-bg:#2A2D25;--wrong-bg:#332A20;--on-accent:#1C1D1A;
---uline:#B89568;--link-hover:#B89568;--audio:#B89568;
---btn-border:rgba(240,233,220,.32);--btn-hover-bg:#2B2C26;--btn-hover-fg:#F0E9DC;
---pri-bg:#B89568;--pri-fg:#1C1D1A;--pri-hover-bg:#C7A679;--pri-hover-fg:#1C1D1A;
---input:#242520;--input-border:#414139;--input-pad:14px;--placeholder:#858278;
---footer-bg:#242520;--footer-line:#414139}}
-:root[data-theme=dark]{color-scheme:dark;
---bg:#1C1D1A;--section:#242520;--surface:#2B2C26;--ink:#F0E9DC;--text:#C5BDAF;--mute:#C5BDAF;
---accent:#B89568;--olive:#858B77;--line:#414139;--strong:#5E5D53;--tint:#242520;
---right-bg:#2A2D25;--wrong-bg:#332A20;--on-accent:#1C1D1A;
---uline:#B89568;--link-hover:#B89568;--audio:#B89568;
---btn-border:rgba(240,233,220,.32);--btn-hover-bg:#2B2C26;--btn-hover-fg:#F0E9DC;
---pri-bg:#B89568;--pri-fg:#1C1D1A;--pri-hover-bg:#C7A679;--pri-hover-fg:#1C1D1A;
---input:#242520;--input-border:#414139;--input-pad:14px;--placeholder:#858278;
---footer-bg:#242520;--footer-line:#414139}
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]){color-scheme:dark;
+--bg:var(--theme-dark);--section:var(--theme-dark-2);--surface:color-mix(in srgb, var(--theme-dark) 84%, var(--theme-surface));--ink:var(--theme-on-dark);--text:color-mix(in srgb, var(--theme-on-dark) 85%, var(--theme-dark));--mute:color-mix(in srgb, var(--theme-on-dark) 78%, var(--theme-dark));
+--accent:var(--theme-accent);--olive:color-mix(in srgb, var(--theme-ok) 45%, var(--theme-on-dark));--line:var(--theme-dark-3);--strong:color-mix(in srgb, var(--theme-dark) 65%, var(--theme-surface));--tint:var(--theme-dark-2);
+--right-bg:color-mix(in srgb, var(--theme-ok) 25%, var(--theme-dark));--wrong-bg:color-mix(in srgb, var(--theme-bad) 25%, var(--theme-dark));--on-accent:var(--theme-on-accent);
+--uline:var(--theme-accent);--link-hover:var(--theme-accent);--audio:var(--theme-accent);
+--btn-border:color-mix(in srgb, var(--theme-on-dark) 32%, transparent);--btn-hover-bg:color-mix(in srgb, var(--theme-dark) 84%, var(--theme-surface));--btn-hover-fg:var(--theme-on-dark);
+--pri-bg:var(--theme-accent);--pri-fg:var(--theme-on-accent);--pri-hover-bg:var(--theme-accent-2);--pri-hover-fg:var(--theme-on-accent);
+--input:var(--theme-dark-2);--input-border:var(--theme-dark-3);--input-pad:14px;--placeholder:color-mix(in srgb, var(--theme-on-dark) 60%, var(--theme-dark));
+--footer-bg:var(--theme-dark-2);--footer-line:var(--theme-dark-3)}}
+:root[data-mode=dark]{color-scheme:dark;
+--bg:var(--theme-dark);--section:var(--theme-dark-2);--surface:color-mix(in srgb, var(--theme-dark) 84%, var(--theme-surface));--ink:var(--theme-on-dark);--text:color-mix(in srgb, var(--theme-on-dark) 85%, var(--theme-dark));--mute:color-mix(in srgb, var(--theme-on-dark) 78%, var(--theme-dark));
+--accent:var(--theme-accent);--olive:color-mix(in srgb, var(--theme-ok) 45%, var(--theme-on-dark));--line:var(--theme-dark-3);--strong:color-mix(in srgb, var(--theme-dark) 65%, var(--theme-surface));--tint:var(--theme-dark-2);
+--right-bg:color-mix(in srgb, var(--theme-ok) 25%, var(--theme-dark));--wrong-bg:color-mix(in srgb, var(--theme-bad) 25%, var(--theme-dark));--on-accent:var(--theme-on-accent);
+--uline:var(--theme-accent);--link-hover:var(--theme-accent);--audio:var(--theme-accent);
+--btn-border:color-mix(in srgb, var(--theme-on-dark) 32%, transparent);--btn-hover-bg:color-mix(in srgb, var(--theme-dark) 84%, var(--theme-surface));--btn-hover-fg:var(--theme-on-dark);
+--pri-bg:var(--theme-accent);--pri-fg:var(--theme-on-accent);--pri-hover-bg:var(--theme-accent-2);--pri-hover-fg:var(--theme-on-accent);
+--input:var(--theme-dark-2);--input-border:var(--theme-dark-3);--input-pad:14px;--placeholder:color-mix(in srgb, var(--theme-on-dark) 60%, var(--theme-dark));
+--footer-bg:var(--theme-dark-2);--footer-line:var(--theme-dark-3)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);transition:background-color .3s ease,color .3s ease;font:16px/1.7 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);transition:background-color .3s ease,color .3s ease;font:16px/1.7 var(--font-body);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.hw,b,strong{color:var(--ink)}
-h1,h2,h3,.hw{font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1,h2,h3,.hw{font-family:var(--serif);font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
 a,button{-webkit-tap-highlight-color:transparent}
 .lbl,.chap span,.eyebrow,.sync,.face .tag,.stat span,th,.crow span,.root summary small,.kbd{font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);line-height:1.5}
 .wrap{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
@@ -79,10 +79,10 @@ main.fade{animation:fade .45s ease}
 .note{color:var(--mute);font-size:15px;max-width:62ch;margin:0 0 36px}
 
 /* buttons */
-button{font:500 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;min-height:44px;padding:12px 22px;border-radius:4px;border:1px solid var(--btn-border);background:transparent;color:var(--ink);cursor:pointer;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+button{font:500 14px/1.2 var(--font-body);letter-spacing:.02em;min-height:44px;padding:12px 22px;border-radius:4px;border:1px solid var(--btn-border);background:transparent;color:var(--ink);cursor:pointer;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 button:hover:not(:disabled){background:var(--btn-hover-bg);color:var(--btn-hover-fg);border-color:var(--btn-hover-bg)}
-:root[data-theme=dark] button:hover:not(:disabled){border-color:var(--ink)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button:hover:not(:disabled){border-color:var(--ink)}}
+:root[data-mode=dark] button:hover:not(:disabled){border-color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]) button:hover:not(:disabled){border-color:var(--ink)}}
 button.pri{background:var(--pri-bg);border-color:var(--pri-bg);color:var(--pri-fg)}
 button.pri:hover:not(:disabled){background:var(--pri-hover-bg);border-color:var(--pri-hover-bg);color:var(--pri-hover-fg)}
 button:disabled{opacity:.5;cursor:default}
@@ -101,7 +101,7 @@ button:disabled{opacity:.5;cursor:default}
 .root{border-bottom:1px solid var(--line)}
 .root>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr) 24px;gap:6px 32px;align-items:baseline;padding:24px 0;min-height:44px}
 .root>summary::-webkit-details-marker{display:none}
-.root>summary::after{content:"+";font:300 22px/1 Inter,sans-serif;color:var(--mute);justify-self:end;transition:transform .3s ease,color .25s ease}
+.root>summary::after{content:"+";font:300 22px/1 var(--font-body);color:var(--mute);justify-self:end;transition:transform .3s ease,color .25s ease}
 .root[open]>summary::after{transform:rotate(45deg);color:var(--ink)}
 .tab{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(26px,2.8vw,34px);line-height:1.1;transition:color .25s ease}
 .root summary:hover .tab{color:var(--accent)}
@@ -111,7 +111,7 @@ button:disabled{opacity:.5;cursor:default}
 .w{padding:22px 0 6px;border-top:1px solid var(--line)}
 .w .hw{font-size:30px;font-weight:600}
 .w .pos{margin-top:6px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.pr{font-family:Inter,sans-serif;font-size:13px;letter-spacing:0;text-transform:none}
+.pr{font-family:var(--font-body);font-size:13px;letter-spacing:0;text-transform:none}
 .core{color:var(--accent);font-weight:500}
 .parts{margin-top:6px;font-size:13px;color:var(--olive)}
 .w p{margin:10px 0 0;font-size:15px;line-height:1.65}
@@ -153,7 +153,7 @@ button:disabled{opacity:.5;cursor:default}
 .stat+.stat{border-left:1px solid var(--line);padding-left:24px}
 .stat b{display:block;font:500 clamp(36px,4vw,48px)/1 var(--serif);color:var(--ink);margin-bottom:8px}
 .q .stat{padding:0;border:0}.q .stat b{font-size:clamp(48px,7vw,72px)}
-.q .stat span{display:block;margin:4px 0 28px;font:15px/1.6 Inter,sans-serif;letter-spacing:0;text-transform:none}
+.q .stat span{display:block;margin:4px 0 28px;font:15px/1.6 var(--font-body);letter-spacing:0;text-transform:none}
 .crows{display:grid;gap:12px;margin:0 0 16px}
 .crow{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:16px;align-items:center}
 .crow .bar{margin:0;height:3px}.crow .n{white-space:nowrap}
@@ -164,15 +164,15 @@ td b{font-family:var(--serif);font-size:21px;font-weight:600}
 td.n,th.n{text-align:right;white-space:nowrap}
 
 /* footer */
-footer{background:var(--footer-bg);color:#F0E9DC;border-top:1px solid var(--footer-line)}
+footer{background:var(--footer-bg);color:var(--theme-on-dark);border-top:1px solid var(--footer-line)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 48px;padding-block:56px 32px;border-bottom:1px solid var(--footer-line)}
 .fbrand{font:600 30px/1.1 var(--serif);margin:0}
-.foot p{margin:8px 0 0;color:#D8D0C3;font-size:14px}
+.foot p{margin:8px 0 0;color:color-mix(in srgb, var(--theme-on-dark) 85%, var(--theme-dark));font-size:14px}
 .foot nav{gap:28px}
-.foot nav a{color:#D8D0C3;padding:8px 0}
-.foot nav a::after{background:#B89568}
-.foot nav a:hover{color:#F0E9DC}
-.fsmall{padding-block:20px 28px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a8a59b}
+.foot nav a{color:color-mix(in srgb, var(--theme-on-dark) 85%, var(--theme-dark));padding:8px 0}
+.foot nav a::after{background:var(--theme-accent)}
+.foot nav a:hover{color:var(--theme-on-dark)}
+.fsmall{padding-block:20px 28px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb, var(--theme-on-dark) 70%, var(--theme-dark))}
 
 /* icon controls: audio + bookmark */
 .ib{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:4px;background:none;color:var(--mute)}
@@ -195,7 +195,7 @@ footer{background:var(--footer-bg);color:#F0E9DC;border-top:1px solid var(--foot
 
 /* word archive */
 .asearch{display:grid;gap:6px;margin:0 0 32px;max-width:560px}
-.asearch input{font:400 18px/1.4 Inter,system-ui,sans-serif;color:var(--ink);background:var(--input);border:0;border-bottom:1px solid var(--input-border);border-radius:0;padding:10px var(--input-pad);min-height:44px;outline:none;transition:border-color .25s ease,box-shadow .25s ease}
+.asearch input{font:400 18px/1.4 var(--font-body);color:var(--ink);background:var(--input);border:0;border-bottom:1px solid var(--input-border);border-radius:0;padding:10px var(--input-pad);min-height:44px;outline:none;transition:border-color .25s ease,box-shadow .25s ease}
 .asearch input::placeholder{color:var(--placeholder)}
 .asearch input:focus{border-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
 .filters{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:0 16px;margin-bottom:32px}.filters .pick{margin:0}
@@ -349,7 +349,7 @@ function learn(){
     const n = c.words.length, seen = c.words.filter(w => box(w.w) >= 0).length;
     const ttl = c.title.replace(/^Chapter\s+\d+:\s*/, "");
     return `<p class="eyebrow">Chapter ${c.chapter} · ${esc(c.sessions)}</p><div class="chap"><h2>${esc(ttl)}</h2><span>${seen} of ${n} words started</span></div>
-  <p class="note">${esc(c.note)} Open a root to see its words. Dots: brown means learning, olive means mastered.</p>
+  <p class="note">${esc(c.note)} Open a root to see its words. Dots: a filled dot means learning, a green dot means mastered.</p>
   <div class="roots">${c.roots.map((r, i) => `<details class="root" ${ci === 0 && i < 1 ? "open" : ""}><summary><span class="tab">${esc(r.root)}</span><span><b>${esc(r.mean)}</b><small>${esc(r.lang)} · ${c.words.filter(w => w.r === r.id).length} words${r.extra ? " · " + esc(r.extra) : ""}</small></span></summary>
   <div class="words">${c.words.filter(w => w.r === r.id).map(wordCard).join("")}</div></details>`).join("")}</div>`;
   }).join("") + `<p><button class="pri" data-go="review">Start reviewing</button></p>`;
@@ -512,7 +512,7 @@ const THEMES = ["auto", "light", "dark"], themeBtn = $("themebtn");
 let theme = "auto";
 try { const t = localStorage.getItem("wpt-theme"); if (THEMES.includes(t)) theme = t; } catch(e){}
 function applyTheme(){
-  if (theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+  if (theme === "auto") delete document.documentElement.dataset.mode; else document.documentElement.dataset.mode = theme;
   const name = theme[0].toUpperCase() + theme.slice(1);
   themeBtn.innerHTML = `Theme<b>${name}</b>`;
   themeBtn.setAttribute("aria-label", `Colour theme: ${name}. Activate to change.`);
