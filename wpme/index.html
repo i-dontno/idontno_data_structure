@@ -219,8 +219,26 @@ footer{background:var(--footer-bg);color:var(--theme-on-dark);border-top:1px sol
   .face .acts{right:12px}.back .tag{right:110px}
 }
 @media(max-width:900px){.words{margin-left:0}}
+/* explainer: the button in each root, the card being explained, the caption bar (explainer.js) */
+.xrow{grid-column:1/-1;margin:0;padding:18px 0 16px}
+.xbtn{display:inline-flex;align-items:center;gap:8px}
+.xbtn.on{background:var(--pri-bg);color:var(--pri-fg);border-color:var(--pri-bg)}
+.w.x-on{background:var(--tint);box-shadow:0 0 0 8px var(--tint),0 0 0 10px var(--accent);border-top-color:transparent;border-radius:2px}
+.root.x-on>summary .tab,.root>summary.x-on .tab{color:var(--accent)}
+.x-on:not(.w):not(summary){outline:2px solid var(--accent);outline-offset:6px;border-radius:2px}
+#xbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));z-index:50;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px var(--theme-shadow);display:grid;gap:10px}
+#xbar[hidden]{display:none}
+#xbar .xcap{margin:0;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.5;min-height:24px}
+#xbar .xctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px}
+#xbar button{min-height:36px;padding:6px 14px;border-color:var(--theme-dark-3);color:var(--theme-on-dark);background:var(--theme-dark-2)}
+#xbar button:hover:not(:disabled){background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
+#xbar label{display:inline-flex;align-items:center;gap:6px}
+#xbar select{font:inherit;font-size:13px;border-radius:6px;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);padding:5px 6px;max-width:220px}
+#xbar button:focus-visible,#xbar select:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(max-width:600px){#xbar{bottom:8px;padding:10px 12px}#xbar select{max-width:150px}}
+@media(prefers-reduced-motion:reduce){.w.x-on{transition:none}}
 @media(max-width:700px){
-  .tools{width:100%;justify-content:space-between;gap:20px}.tools nav{gap:22px}
+  .tools{width:100%;justify-content:space-between;flex-wrap:wrap;gap:0 20px}.tools nav{gap:22px;flex-basis:100%}
   .chap{grid-template-columns:1fr}
   .root>summary{grid-template-columns:minmax(0,1fr) 24px}
   .root>summary>span:nth-child(2){grid-column:1}
@@ -237,6 +255,8 @@ footer{background:var(--footer-bg);color:var(--theme-on-dark);border-top:1px sol
      and add a matching <script src="chapter-5.js"></script> line below. -->
 <script src="chapter-3.js"></script>
 <script src="chapter-4.js"></script>
+<!-- the explainer (teacher voice + captions); loads after the chapters -->
+<script src="explainer.js" defer></script>
 </head>
 <body>
 <header>
@@ -251,6 +271,7 @@ footer{background:var(--footer-bg);color:var(--theme-on-dark);border-top:1px sol
       <a href="#learn">Learn</a><a href="#review">Review</a><a href="#quiz">Quiz</a><a href="#archive">Archive</a><a href="#progress">Progress</a>
     </nav>
     <button class="themebtn" id="themebtn" type="button" aria-label="Colour theme">Theme<b>Auto</b></button>
+    <button class="themebtn" id="guidebtn" type="button" data-guide data-pre="Guide" aria-label="Listen to a guide to this tab">Guide<b>▶ Listen</b></button>
     </div>
   </div>
 </header>
@@ -338,7 +359,7 @@ async function flush(){
 })();
 
 /* LEARN */
-const wordCard = w => `<div class="w"><div class="top"><span class="hw">${esc(w.w)}</span><span class="dot ${status(w.w)}"></span>${acts(w.w)}</div><div class="pos">${esc(w.pos)} · <span class="pr">${esc(w.p)}</span>${w.core ? " · <b class=core>key word</b>" : ""}${w.teaser ? " · <b class=core>bonus word</b>" : ""}</div>${w.parts ? `<div class="parts">${esc(w.parts)}</div>` : ""}<p>${esc(w.d)}</p><p class="ex">${esc(w.x)}</p></div>`;
+const wordCard = w => `<div class="w" data-w="${esc(w.w)}"><div class="top"><span class="hw">${esc(w.w)}</span><span class="dot ${status(w.w)}"></span>${acts(w.w)}</div><div class="pos">${esc(w.pos)} · <span class="pr">${esc(w.p)}</span>${w.core ? " · <b class=core>key word</b>" : ""}${w.teaser ? " · <b class=core>bonus word</b>" : ""}</div>${w.parts ? `<div class="parts">${esc(w.parts)}</div>` : ""}<p>${esc(w.d)}</p><p class="ex">${esc(w.x)}</p></div>`;
 function wotd(){
   const d = new Date(), day = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / DAY), w = ALL[(day * 7919) % ALL.length];
   return `<section class="wotd" aria-label="Word of the day"><div><p class="eyebrow">Word of the day · ${esc(d.toLocaleDateString(undefined, {month:"long", day:"numeric"}))}</p><div class="hw">${esc(w.w)}</div><div class="wpr"><span class="pr">${esc(w.p)}</span>${acts(w.w)}</div></div>
@@ -350,8 +371,8 @@ function learn(){
     const ttl = c.title.replace(/^Chapter\s+\d+:\s*/, "");
     return `<p class="eyebrow">Chapter ${c.chapter} · ${esc(c.sessions)}</p><div class="chap"><h2>${esc(ttl)}</h2><span>${seen} of ${n} words started</span></div>
   <p class="note">${esc(c.note)} Open a root to see its words. Dots: a filled dot means learning, a green dot means mastered.</p>
-  <div class="roots">${c.roots.map((r, i) => `<details class="root" ${ci === 0 && i < 1 ? "open" : ""}><summary><span class="tab">${esc(r.root)}</span><span><b>${esc(r.mean)}</b><small>${esc(r.lang)} · ${c.words.filter(w => w.r === r.id).length} words${r.extra ? " · " + esc(r.extra) : ""}</small></span></summary>
-  <div class="words">${c.words.filter(w => w.r === r.id).map(wordCard).join("")}</div></details>`).join("")}</div>`;
+  <div class="roots">${c.roots.map((r, i) => `<details class="root" data-root="${c.chapter}:${esc(r.id)}" ${ci === 0 && i < 1 ? "open" : ""}><summary><span class="tab">${esc(r.root)}</span><span><b>${esc(r.mean)}</b><small>${esc(r.lang)} · ${c.words.filter(w => w.r === r.id).length} words${r.extra ? " · " + esc(r.extra) : ""}</small></span></summary>
+  <div class="words"><p class="xrow"><button type="button" class="xbtn" data-explain="${c.chapter}:${esc(r.id)}">▶ Explain this root</button></p>${c.words.filter(w => w.r === r.id).map(wordCard).join("")}</div></details>`).join("")}</div>`;
   }).join("") + `<p><button class="pri" data-go="review">Start reviewing</button></p>`;
 }
 
