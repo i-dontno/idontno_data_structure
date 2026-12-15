@@ -6,11 +6,12 @@ Build paste-ready Blogger posts and check theme contrast.
     python tools/build.py --check    # contrast check only
     python tools/build.py --strict   # fail (exit 1) if any contrast pair is below 4.5:1
 
-Every lesson that has a folder learn-data-structure/lessons/<slug>/ is built twice:
-  1. learn-data-structure/<slug>.html, the site page: templates/lesson.html filled
-     with the course outline (assets/data.js) and the lesson's parts
+There are two courses (see COURSES): Learn Data Structures (learn-data-structure/)
+and Word Power (wpme/). Every lesson that has a folder <course>/lessons/<slug>/ is built twice:
+  1. <course>/<slug>.html, the site page: learn-data-structure/templates/lesson.html
+     filled with the course outline (<course>/assets/data.js) and the lesson's parts
      (content.html, style.css, script.js, teacher.js, lesson.json)
-  2. dist/blogger/<slug>.html, ONE self-contained paste-ready file:
+  2. dist/blogger/[wpme/]<slug>.html, ONE self-contained paste-ready file:
   * <meta charset="utf-8">
   * one <style>: the active theme's variables (from SITE_THEME in theme-config.js),
     the shared lesson styles, the lesson's own styles, then the teacher styles
@@ -33,6 +34,16 @@ TEACHER_CSS = os.path.join(SITE, 'assets', 'teacher', 'teacher.css')
 TEACHER_JS = os.path.join(SITE, 'assets', 'teacher', 'teacher.js')
 LESSONS = os.path.join(SITE, 'lessons')
 OUT = os.path.join(PROJECT, 'dist', 'blogger')
+
+# Each course has its own folder, outline (assets/data.js), lessons/ and export folder.
+# They all share the theme, lesson styles, teacher engine and site scripts in
+# learn-data-structure/assets/ ("assets" is that folder, as seen from the course's pages).
+COURSES = [
+    {'id': 'ds', 'site': SITE, 'name': 'Learn Data Structures', 'assets': 'assets',
+     'home': 'Course home', 'out': OUT},
+    {'id': 'wp', 'site': os.path.join(PROJECT, 'wpme'), 'name': 'Word Power', 'assets': '../learn-data-structure/assets',
+     'home': 'Word Power Trainer', 'out': os.path.join(OUT, 'wpme')},
+]
 
 
 def read(p):
@@ -224,7 +235,6 @@ def theme_block(name):
 # ----------------------------------------------------------------------------
 TEMPLATE = os.path.join(SITE, 'templates', 'lesson.html')
 LESSON_CSS = os.path.join(SITE, 'assets', 'lesson', 'lesson.css')
-COURSE = os.path.join(SITE, 'assets', 'data.js')
 DOT = '<span class="idn-dot"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>'
 
 
@@ -233,29 +243,54 @@ def esc(t):
              .replace('"', '&quot;').replace("'", '&#x27;'))
 
 
-def course():
-    """The course outline (single source for titles, order, modules)."""
+def course_lessons(co):
+    d = os.path.join(co['site'], 'lessons')
+    if not os.path.isdir(d):
+        return []
+    return sorted(x for x in os.listdir(d) if os.path.isfile(os.path.join(d, x, 'content.html')))
+
+
+def course_of(slug):
+    for co in COURSES:
+        if slug in course_lessons(co):
+            return co
+    raise SystemExit('no course has a lesson called %r' % slug)
+
+
+def course(co=None):
+    """A course outline (single source for titles, order, modules)."""
     import json
-    s = read(COURSE)
+    s = read(os.path.join((co or COURSES[0])['site'], 'assets', 'data.js'))
     return json.loads(s[s.index('{'):s.rindex('}') + 1])
 
 
 def lesson_files(slug):
-    d = os.path.join(LESSONS, slug)
+    d = os.path.join(course_of(slug)['site'], 'lessons', slug)
     return {k: os.path.join(d, f) for k, f in (('content', 'content.html'), ('style', 'style.css'),
             ('script', 'script.js'), ('teacher', 'teacher.js'), ('meta', 'lesson.json'))}
 
 
 def template_lessons():
-    """Lessons that have been moved to the template (lessons/<slug>/content.html exists)."""
-    if not os.path.isdir(LESSONS):
-        return []
-    return sorted(d for d in os.listdir(LESSONS) if os.path.isfile(os.path.join(LESSONS, d, 'content.html')))
+    """Every lesson built from the template, in every course (slugs are unique across courses)."""
+    out = []
+    for co in COURSES:
+        out += course_lessons(co)
+    if len(out) != len(set(out)):
+        raise SystemExit('the same lesson slug is used in two courses: %s' % sorted(s for s in out if out.count(s) > 1))
+    return out
+
+
+def page_path(slug):
+    return os.path.join(course_of(slug)['site'], slug + '.html')
+
+
+def export_path(slug):
+    return os.path.join(course_of(slug)['out'], slug + '.html')
 
 
 def lesson_meta(slug):
     import json
-    c = course()
+    c = course(course_of(slug))
     order = []
     for m in c['modules']:
         for l in m['lessons']:
@@ -284,11 +319,13 @@ def sidebar(c, slug):
 
 def build_page(slug):
     c, order, idx, mod, les, meta = lesson_meta(slug)
+    co = course_of(slug)
     f = lesson_files(slug)
     prev = order[idx - 1][1] if idx > 0 else None
     nxt = order[idx + 1][1] if idx + 1 < len(order) else None
     vals = {
         'slug': slug, 'root': meta['root'], 'title': esc(les['title']),
+        'assets': co['assets'], 'course_name': esc(co['name']), 'home_label': esc(co['home']),
         'description': esc(meta.get('description', les.get('summary', ''))),
         'sidebar': sidebar(c, slug),
         'module': 'Module %s · %s' % (mod['num'], esc(mod['title'])),
@@ -303,7 +340,7 @@ def build_page(slug):
     left = re.findall(r'\{\{\w+\}\}', html)
     if left:
         raise SystemExit('%s: template placeholders not filled: %s' % (slug, ', '.join(sorted(set(left)))))
-    path = os.path.join(SITE, slug + '.html')
+    path = page_path(slug)
     write(path, html)
     return path
 
@@ -333,12 +370,12 @@ def export_lesson(slug, theme):
         raise SystemExit(slug + ': script contains "]]>" which would break the CDATA wrapper')
     content = re.sub(r'^\s*<!--.*?-->\s*', '', read(f['content']), count=1, flags=re.S).strip('\n')
     out = ('<meta charset="utf-8">\n'
-           '<!-- %s · Learn Data Structures. Built by tools/build.py (theme: %s).\n'
-           '     Paste this whole file into a Blogger post, in HTML view. -->\n' % (les['title'], theme) +
+           '<!-- %s · %s. Built by tools/build.py (theme: %s).\n'
+           '     Paste this whole file into a Blogger post, in HTML view. -->\n' % (les['title'], course_of(slug)['name'], theme) +
            '<style>\n' + css.strip() + '\n</style>\n' +
            '<div id="%s" class="dsa">\n' % root + content + '\n</div>\n' +
            '<script>\n//<![CDATA[\n' + js + '\n//]]>\n</script>\n')
-    path = os.path.join(OUT, slug + '.html')
+    path = export_path(slug)
     write(path, out)
     return path
 

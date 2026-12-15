@@ -221,6 +221,7 @@ footer{background:var(--footer-bg);color:var(--theme-on-dark);border-top:1px sol
 @media(max-width:900px){.words{margin-left:0}}
 /* explainer: the button in each root, the card being explained, the caption bar (explainer.js) */
 .xrow{grid-column:1/-1;margin:0;padding:18px 0 16px}
+.lessonlink{margin:0 0 14px}.lessonlink a{display:inline-block;color:var(--ink);font-weight:600;text-decoration-color:var(--accent);text-underline-offset:4px}
 .xbtn{display:inline-flex;align-items:center;gap:8px}
 .xbtn.on{background:var(--pri-bg);color:var(--pri-fg);border-color:var(--pri-bg)}
 .w.x-on{background:var(--tint);box-shadow:0 0 0 8px var(--tint),0 0 0 10px var(--accent);border-top-color:transparent;border-radius:2px}
@@ -255,6 +256,8 @@ footer{background:var(--footer-bg);color:var(--theme-on-dark);border-top:1px sol
      and add a matching <script src="chapter-5.js"></script> line below. -->
 <script src="chapter-3.js"></script>
 <script src="chapter-4.js"></script>
+<!-- the course outline: which chapters have a guided lesson (written by tools/wordpower.py) -->
+<script src="assets/data.js"></script>
 <!-- the explainer (teacher voice + captions); loads after the chapters -->
 <script src="explainer.js" defer></script>
 </head>
@@ -365,12 +368,15 @@ function wotd(){
   return `<section class="wotd" aria-label="Word of the day"><div><p class="eyebrow">Word of the day · ${esc(d.toLocaleDateString(undefined, {month:"long", day:"numeric"}))}</p><div class="hw">${esc(w.w)}</div><div class="wpr"><span class="pr">${esc(w.p)}</span>${acts(w.w)}</div></div>
   <div><p class="lbl" style="margin:0">${esc(w.pos)} · Chapter ${w.ch}</p><p class="def">${esc(w.d)}</p><p class="ex">${esc(w.x)}</p><p class="wroot"><span class="lbl">Root</span>${esc(w.R.root)} (${esc(w.R.lang)}): ${esc(w.R.mean)}${w.parts ? " · " + esc(w.parts) : ""}</p></div></section>`;
 }
+/* a chapter with a guided lesson (slides, teacher, quiz) gets a link to it */
+const LESSON = new Set(((window.IDN_DATA || {}).modules || []).flatMap(m => m.lessons).filter(l => !l.soon).map(l => l.slug));
+const lessonLink = n => LESSON.has("chapter-" + n) ? `<p class="lessonlink"><a href="chapter-${n}.html">Take the guided lesson for Chapter ${n}: slides, a teacher who explains every word, activities and a quiz →</a></p>` : "";
 function learn(){
   return wotd() + picker() + chaps().map((c, ci) => {
     const n = c.words.length, seen = c.words.filter(w => box(w.w) >= 0).length;
     const ttl = c.title.replace(/^Chapter\s+\d+:\s*/, "");
     return `<p class="eyebrow">Chapter ${c.chapter} · ${esc(c.sessions)}</p><div class="chap"><h2>${esc(ttl)}</h2><span>${seen} of ${n} words started</span></div>
-  <p class="note">${esc(c.note)} Open a root to see its words. Dots: a filled dot means learning, a green dot means mastered.</p>
+  ${lessonLink(c.chapter)}<p class="note">${esc(c.note)} Open a root to see its words. Dots: a filled dot means learning, a green dot means mastered.</p>
   <div class="roots">${c.roots.map((r, i) => `<details class="root" data-root="${c.chapter}:${esc(r.id)}" ${ci === 0 && i < 1 ? "open" : ""}><summary><span class="tab">${esc(r.root)}</span><span><b>${esc(r.mean)}</b><small>${esc(r.lang)} · ${c.words.filter(w => w.r === r.id).length} words${r.extra ? " · " + esc(r.extra) : ""}</small></span></summary>
   <div class="words"><p class="xrow"><button type="button" class="xbtn" data-explain="${c.chapter}:${esc(r.id)}">▶ Explain this root</button></p>${c.words.filter(w => w.r === r.id).map(wordCard).join("")}</div></details>`).join("")}</div>`;
   }).join("") + `<p><button class="pri" data-go="review">Start reviewing</button></p>`;

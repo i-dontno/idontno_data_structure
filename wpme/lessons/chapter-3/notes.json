@@ -1,0 +1,105 @@
+{
+  "_about": "Hand-written parts of the Chapter 3 lesson. Everything else (root slides, word cards, activities, quiz, explanations) is made from wpme/chapter-3.js by tools/wordpower.py. Edit this file or the chapter data, then run: python tools/wordpower.py && python tools/build.py",
+
+  "intro": "Nine roots from Latin and Greek, and the 54 words that grow from them: words for selfish people and generous people, shy people and outgoing people, skilful hands and awkward ones. Learn the root once, and a whole family of words becomes easy.",
+
+  "labels": { "hand": "dexter & sinister" },
+
+  "acts": ["ego", "alter", "verto", "hand", "misein"],
+
+  "warm": {
+    "title": "Guess a word from its parts",
+    "html": "<p>Many Hindi and Marathi words are built from Sanskrit parts. Once you know the parts, you can guess the word. English does exactly the same with parts from Latin and Greek.</p><div class=\"grid2\"><div class=\"mini\"><h4>🪔 Sanskrit</h4><p><b>swa</b> (self) + <b>arth</b> (purpose) = <b>swarth</b>: caring only about yourself.</p></div><div class=\"mini\"><h4>🏛️ Greek</h4><p><b>misein</b> (to hate) + <b>anthropos</b> (humankind) = <b>misanthrope</b>.</p></div></div>",
+    "q": "Using its two parts, what kind of person is a misanthrope?",
+    "options": [
+      { "t": "Someone who dislikes and distrusts people in general", "ok": true,
+        "why": "Correct! To hate + humankind: a person who dislikes people in general. You worked it out from the parts alone, and that is the whole idea of this chapter." },
+      { "t": "A scientist who studies human history", "ok": false,
+        "why": "That would be an anthropologist: it has anthropos, humankind, but the first part of misanthrope is misein, to hate." },
+      { "t": "Someone who gives money to help people", "ok": false,
+        "why": "That is a philanthropist: philein means to love. Misein, in misanthrope, means the opposite." }
+    ],
+    "explain": [
+      "Before we start, a quick puzzle.",
+      "Look at this Sanskrit word first: swa means self, and arth means purpose. Together they make swarth, caring only about yourself.",
+      "English builds words in the same way, from Latin and Greek parts.",
+      "Here, misein means to hate, and anthropos means humankind.",
+      "Choose your answer below. It is not scored, so take your time, and read the feedback for every option."
+    ]
+  },
+
+  "tips": {
+    "ego": "Hindi has a close cousin of ego: swa, self, as in swarth (selfishness) and swabhimaan (self-respect). Every ego word is about the self.",
+    "alter": "Think of a school that runs two shifts on alternate days: one batch, then the other. Alter always points to the other one.",
+    "verto": "At a family wedding, one cousin quietly helps in the kitchen while another runs the dance floor. Their interests turn in different directions: inward and outward.",
+    "hand": "Old languages favoured the right hand, as many Indian elders still do when they give prasad. So Latin dexter (right) became dexterous, skilful, while sinister (left) came to mean threatening. French did the same: droit (right) gives adroit, gauche (left) means awkward.",
+    "misein": "Misein means to hate. Add what is hated: anthropos (people), gyne (women) or gamos (marriage), and you have the whole family.",
+    "anthropos": "A philanthropist loves people and shows it by giving: think of the many trusts in India that run free schools and hospitals.",
+    "gyne": "You have seen this root on hospital boards: the Gynaecology OPD. Indian and British English spell it with ae; American English uses e.",
+    "gamos": "Count with the first part: mono- is one, bi- is two, poly- is many. Under Indian law, bigamy is a crime: nobody may marry again while their first marriage is still legally valid.",
+    "asketes": "Think of the sadhus who give up every comfort and live simply in the Himalayas. That strict, simple life is an ascetic life."
+  },
+
+  "mix": {
+    "intro": "These words look or sound alike, so they are easy to confuse. Read each group, then use the memory trick under it.",
+    "tips": {
+      "egoist|egotist": "The egoTist Talks about himself all the time: the extra T is for talk.",
+      "introvert|extrovert|ambivert": "intro- is inward, extro- is outward, ambi- is both.",
+      "misanthrope|misogynist|misogamist": "All three hate something: look at the second part. anthropos is people, gyne is women, gamos is marriage.",
+      "polygamy|polygyny|polyandry": "gamos is marriage (a spouse of either kind), gyne is wives, andros is husbands.",
+      "monogamy|bigamy": "mono- is one, bi- is two.",
+      "dexterous|ambidextrous": "ambi- is both: an ambidextrous person is skilful with both hands.",
+      "alteration|altercation|alternative": "An altercation is a loud quarrel: the cation sounds like angry kach-kach at home."
+    }
+  },
+
+  "apply": {
+    "title": "Real life: the family WhatsApp group",
+    "intro": "Nani has been busy in the family group today. Choose the best word for each blank.",
+    "messages": [
+      ["Nani", "Rohit bats right-handed and bowls left-handed. Truly _____!"],
+      ["Nani", "Meena aunty gave her savings to build the village library. Such an _____ person."],
+      ["Priya", "Vikram mama spent the whole wedding talking about his new car and his promotion. What an _____!"],
+      ["Nani", "Kabir loves a party, but he also needs quiet days alone with his books. A true _____."],
+      ["Priya", "Dada ji has given up sweets, TV and even his phone. He lives so simply now, almost an _____."],
+      ["Nani", "And the two neighbours had a loud _____ over parking, right outside our gate!"]
+    ],
+    "items": [
+      { "v": "Message 1: Rohit bats right-handed and bowls left-handed.", "label": "Message 1",
+        "options": ["ambidextrous", "adroit", "gauche"], "a": "ambidextrous",
+        "why": "Ambi- (both) + dexter (right hand): skilful with both hands.", "hint": "Which word has ambi-, both?" },
+      { "v": "Message 2: Meena aunty gave her savings to build a library.", "label": "Message 2",
+        "options": ["altruistic", "egocentric", "ascetic"], "a": "altruistic",
+        "why": "Alter, other: she put other people first.", "hint": "Is she thinking of herself, or of others?" },
+      { "v": "Message 3: Vikram mama talked only about his car and promotion.", "label": "Message 3",
+        "options": ["egoist", "egotist", "extrovert"], "a": "egotist",
+        "why": "The egotist Talks about himself: the extra T.", "hint": "Remember the memory trick for the T." },
+      { "v": "Message 4: Kabir loves parties but also needs quiet days.", "label": "Message 4",
+        "options": ["introvert", "extrovert", "ambivert"], "a": "ambivert",
+        "why": "Ambi-, both: he turns both outward and inward.", "hint": "He turns in both directions." },
+      { "v": "Message 5: Dada ji gave up sweets, TV and his phone.", "label": "Message 5",
+        "options": ["ascetic", "anthropologist", "egomaniac"], "a": "ascetic",
+        "why": "From asketes, a monk or hermit: a strict, simple life.", "hint": "Which word comes from the root for a monk?" },
+      { "v": "Message 6: The neighbours had a loud quarrel over parking.", "label": "Message 6",
+        "options": ["alteration", "altercation", "alternative"], "a": "altercation",
+        "why": "An altercation is a loud, angry argument: kach-kach!", "hint": "Which one is a quarrel, not a change or an option?" }
+    ],
+    "doneText": "Perfect! Six people, six words, and every one came from a root you learned today.",
+    "explain": [
+      "Let us use the new words in real life: a family WhatsApp group.",
+      "Nani and Priya are describing relatives and neighbours. Each message has a blank.",
+      "Read each message, think of the root that fits, and choose the word below.",
+      "Choose all the answers first, then press Check my answers. If something is wrong, read the hint and try again.",
+      "Finally, read the key takeaways, and practise these words every day in the Word Power Trainer."
+    ]
+  },
+
+  "big_idea": "A word is a small story made of parts. Learn the <strong>root</strong>, and you can guess the meaning of words you have never seen: <strong>ego</strong> is self, <strong>alter</strong> is other, <strong>misein</strong> is to hate.",
+
+  "takeaways": [
+    ["Self and other", "ego words are about the self (egoist, egotist); alter words are about others (altruist) or another choice (alternative)."],
+    ["Turning", "verto, to turn: an introvert turns inward, an extrovert outward, an ambivert both ways."],
+    ["Hands", "dexter and droit (right) give skilful words; sinister and gauche (left) gave unkind ones."],
+    ["Love and hate", "misein (to hate) and philein (to love) join anthropos, gyne and gamos to make a whole family of words."]
+  ]
+}

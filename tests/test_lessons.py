@@ -576,8 +576,12 @@ def close_rgb(a, b, tol=2.0):
     return all(abs(a[i] - b[i]) <= tol for i in range(3))
 
 
+def rel_url(path):
+    return os.path.relpath(path, PROJECT).replace('\\', '/')
+
+
 def test_themes(browser, base_url, slug):
-    url = base_url + 'learn-data-structure/%s.html' % slug
+    url = base_url + rel_url(build.page_path(slug))
     north = theme_palette('northfall')
     os.makedirs(THEME_SHOTS, exist_ok=True)
     for theme in THEMES:
@@ -657,7 +661,7 @@ def main(argv):
         except Exception:
             browser = p.chromium.launch()
         for slug in slugs:
-            url = base + 'learn-data-structure/%s.html' % slug
+            url = base + rel_url(build.page_path(slug))
             section('%s: play every explanation (desktop)' % slug)
             P = Page(browser, url)
             moments = pick_moments(P.L)
@@ -671,10 +675,10 @@ def main(argv):
             P.close()
             section('%s: phone (360 px)' % slug)
             test_phone(browser, url, slug, set(list(sorted(moments))[:3]))
-            export = os.path.join(build.OUT, slug + '.html')
+            export = build.export_path(slug)
             if os.path.exists(export):
                 section('%s: Blogger export' % slug)
-                burl = base + 'dist/blogger/%s.html' % slug
+                burl = base + rel_url(export)
                 P = Page(browser, burl)
                 play_all(P, slug + '-blogger', shot_plan=set(list(sorted(moments))[:2]))
                 P.close()
@@ -697,7 +701,7 @@ def main(argv):
     lessons_done = set(slugs)
     for f, n in sorted(hits.items()):
         mine = any(f.replace('\\', '/').endswith('/%s.html' % s) for s in lessons_done) or \
-            f.replace('\\', '/').startswith(('learn-data-structure/assets/', 'learn-data-structure/lessons/'))
+            f.replace('\\', '/').startswith(('learn-data-structure/assets/', 'learn-data-structure/lessons/', 'wpme/lessons/', 'wpme/assets/'))
         if f.replace('\\', '/').endswith('assets/favicon.svg'):
             print('    note  %s: %d (a stand-alone icon file cannot read CSS variables)' % (f, n))
         elif mine:
