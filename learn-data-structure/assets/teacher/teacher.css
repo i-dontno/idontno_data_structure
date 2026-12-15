@@ -15,11 +15,11 @@
 .lesson .t-track{height:10px;background:var(--theme-dark-2);border-radius:999px;overflow:hidden}
 .lesson .t-track i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:999px;transition:width .5s ease}
 .lesson .t-audio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0;color:var(--theme-on-dark);text-transform:none;letter-spacing:0}
-.lesson .t-audio select{font-family:var(--font-body);font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);width:auto;max-width:220px;text-overflow:ellipsis}
+.lesson .t-audio select{font-family:var(--font-body) !important;font-size:14px !important;padding:5px 8px !important;border-radius:8px !important;border:1px solid var(--theme-dark-3) !important;background:var(--theme-dark-2) !important;color:var(--theme-on-dark) !important;width:auto !important;max-width:220px !important;text-overflow:ellipsis}
 .lesson .t-tools{display:flex;gap:8px;flex-wrap:wrap}
 .lesson .t-tool{font-family:var(--font-body);font-size:13px;font-weight:700;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);border-radius:9px;padding:6px 11px;cursor:pointer}
 .lesson .t-tool:hover,.lesson .t-tool.on{background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
-.lesson.t-no-tts .t-audio{display:none}
+.lesson.t-no-tts .t-audio{display:none !important}   /* !important: lesson styles must not show it again */
 
 /* ---------- step buttons ---------- */
 .lesson .t-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:0 0 16px;background:var(--theme-light);border-bottom:1px solid var(--theme-line);position:sticky;top:0;z-index:40;scrollbar-width:thin}
@@ -159,7 +159,8 @@
 .lesson .t-mrow{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--theme-soft);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
 .lesson .t-mrow .val{justify-self:start;font-weight:700;color:var(--theme-dark);font-size:16px;line-height:1.4}
 .lesson .t-mrow .val code{white-space:normal}
-.lesson .t-mrow select.t-sel{font-family:var(--font-body);font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--theme-line);background:var(--theme-surface);color:var(--theme-ink);width:100%;margin:0;height:auto}
+.lesson .t-mrow select.t-sel{font-family:var(--font-body) !important;font-size:16px !important;padding:8px 10px !important;border-radius:10px !important;border:2px solid var(--theme-line) !important;background:var(--theme-surface) !important;color:var(--theme-ink) !important;width:100%;margin:0;height:auto}
+/* !important on the two menus above: lessons style their own <select> with an id selector, which would otherwise win */
 .lesson .t-mrow .st{font-size:20px;text-align:center;font-weight:800}
 .lesson .t-mrow.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
 .lesson .t-mrow.right .st{color:var(--theme-ok)}
@@ -218,11 +219,10 @@
 .lesson .t-caption{display:none;align-items:flex-start;gap:10px;background:var(--theme-surface);color:var(--theme-dark);border:2px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin:0 10px 8px;font-family:var(--font-body);font-weight:700;font-size:16px;line-height:1.45;box-shadow:0 10px 24px -14px var(--theme-shadow)}
 .lesson .t-caption.show{display:flex;animation:tPop .25s ease}
 .lesson .t-cap-ico{font-size:22px;line-height:1}
-.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
+.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
 .lesson .t-nav .t-btn.ghost{background:var(--theme-dark-2);color:var(--theme-on-dark);box-shadow:0 3px 0 var(--theme-shadow)}
 .lesson .t-mid{text-align:center;flex:1;min-width:0}
-.lesson .t-count-s{font-weight:800;font-size:15px}
-.lesson .t-hint{font-size:13px;opacity:.85;min-height:18px}
+.lesson .t-hint{font-size:14px;font-weight:700}
 .lesson.t-all .t-dock .t-nav{display:none}
 
 /* ---------- focus ---------- */
@@ -233,12 +233,12 @@
 /* ---------- phones ---------- */
 @media (max-width:600px){
   .lesson .t-bar{padding:10px 12px;gap:10px}
-  .lesson .t-audio select{max-width:150px}
+  .lesson .t-audio select{max-width:150px !important}
   .lesson .t-caption{font-size:15px;padding:8px 10px}
   .lesson .t-sticky{font-size:20px;max-width:200px}
   .lesson .t-board{font-size:20px;padding:8px 12px;border-width:4px}
   .lesson .t-board .bt{font-size:23px}
-  .lesson .t-nav{padding:8px;gap:8px}
+  .lesson .t-nav{padding:6px 8px;gap:8px}
   .lesson .t-nav .t-btn{padding:9px 12px;font-size:15px}
   .lesson .t-listen-wrap{margin-left:0;justify-content:flex-start;flex-basis:100%}
   .lesson .t-two{grid-template-columns:1fr}

@@ -348,11 +348,11 @@
 #dsa-ap.lesson .t-track{height:10px;background:var(--theme-dark-2);border-radius:999px;overflow:hidden}
 #dsa-ap.lesson .t-track i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:999px;transition:width .5s ease}
 #dsa-ap.lesson .t-audio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0;color:var(--theme-on-dark);text-transform:none;letter-spacing:0}
-#dsa-ap.lesson .t-audio select{font-family:var(--font-body);font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);width:auto;max-width:220px;text-overflow:ellipsis}
+#dsa-ap.lesson .t-audio select{font-family:var(--font-body) !important;font-size:14px !important;padding:5px 8px !important;border-radius:8px !important;border:1px solid var(--theme-dark-3) !important;background:var(--theme-dark-2) !important;color:var(--theme-on-dark) !important;width:auto !important;max-width:220px !important;text-overflow:ellipsis}
 #dsa-ap.lesson .t-tools{display:flex;gap:8px;flex-wrap:wrap}
 #dsa-ap.lesson .t-tool{font-family:var(--font-body);font-size:13px;font-weight:700;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);border-radius:9px;padding:6px 11px;cursor:pointer}
 #dsa-ap.lesson .t-tool:hover,#dsa-ap.lesson .t-tool.on{background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
-#dsa-ap.lesson.t-no-tts .t-audio{display:none}
+#dsa-ap.lesson.t-no-tts .t-audio{display:none !important}   /* !important: lesson styles must not show it again */
 
 /* ---------- step buttons ---------- */
 #dsa-ap.lesson .t-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:0 0 16px;background:var(--theme-light);border-bottom:1px solid var(--theme-line);position:sticky;top:0;z-index:40;scrollbar-width:thin}
@@ -492,7 +492,8 @@
 #dsa-ap.lesson .t-mrow{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--theme-soft);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
 #dsa-ap.lesson .t-mrow .val{justify-self:start;font-weight:700;color:var(--theme-dark);font-size:16px;line-height:1.4}
 #dsa-ap.lesson .t-mrow .val code{white-space:normal}
-#dsa-ap.lesson .t-mrow select.t-sel{font-family:var(--font-body);font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--theme-line);background:var(--theme-surface);color:var(--theme-ink);width:100%;margin:0;height:auto}
+#dsa-ap.lesson .t-mrow select.t-sel{font-family:var(--font-body) !important;font-size:16px !important;padding:8px 10px !important;border-radius:10px !important;border:2px solid var(--theme-line) !important;background:var(--theme-surface) !important;color:var(--theme-ink) !important;width:100%;margin:0;height:auto}
+/* !important on the two menus above: lessons style their own <select> with an id selector, which would otherwise win */
 #dsa-ap.lesson .t-mrow .st{font-size:20px;text-align:center;font-weight:800}
 #dsa-ap.lesson .t-mrow.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
 #dsa-ap.lesson .t-mrow.right .st{color:var(--theme-ok)}
@@ -551,11 +552,10 @@
 #dsa-ap.lesson .t-caption{display:none;align-items:flex-start;gap:10px;background:var(--theme-surface);color:var(--theme-dark);border:2px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin:0 10px 8px;font-family:var(--font-body);font-weight:700;font-size:16px;line-height:1.45;box-shadow:0 10px 24px -14px var(--theme-shadow)}
 #dsa-ap.lesson .t-caption.show{display:flex;animation:tPop .25s ease}
 #dsa-ap.lesson .t-cap-ico{font-size:22px;line-height:1}
-#dsa-ap.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
+#dsa-ap.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
 #dsa-ap.lesson .t-nav .t-btn.ghost{background:var(--theme-dark-2);color:var(--theme-on-dark);box-shadow:0 3px 0 var(--theme-shadow)}
 #dsa-ap.lesson .t-mid{text-align:center;flex:1;min-width:0}
-#dsa-ap.lesson .t-count-s{font-weight:800;font-size:15px}
-#dsa-ap.lesson .t-hint{font-size:13px;opacity:.85;min-height:18px}
+#dsa-ap.lesson .t-hint{font-size:14px;font-weight:700}
 #dsa-ap.lesson.t-all .t-dock .t-nav{display:none}
 
 /* ---------- focus ---------- */
@@ -566,12 +566,12 @@
 /* ---------- phones ---------- */
 @media (max-width:600px){
   #dsa-ap.lesson .t-bar{padding:10px 12px;gap:10px}
-  #dsa-ap.lesson .t-audio select{max-width:150px}
+  #dsa-ap.lesson .t-audio select{max-width:150px !important}
   #dsa-ap.lesson .t-caption{font-size:15px;padding:8px 10px}
   #dsa-ap.lesson .t-sticky{font-size:20px;max-width:200px}
   #dsa-ap.lesson .t-board{font-size:20px;padding:8px 12px;border-width:4px}
   #dsa-ap.lesson .t-board .bt{font-size:23px}
-  #dsa-ap.lesson .t-nav{padding:8px;gap:8px}
+  #dsa-ap.lesson .t-nav{padding:6px 8px;gap:8px}
   #dsa-ap.lesson .t-nav .t-btn{padding:9px 12px;font-size:15px}
   #dsa-ap.lesson .t-listen-wrap{margin-left:0;justify-content:flex-start;flex-basis:100%}
   #dsa-ap.lesson .t-two{grid-template-columns:1fr}
@@ -2491,7 +2491,7 @@ print(stack.pop())</code></pre>
   dock.innerHTML =
     '<div class="t-caption" aria-live="polite"><span class="t-cap-ico" aria-hidden="true">👩‍🏫</span><span class="t-cap-text"></span></div>' +
     '<div class="t-nav"><button class="t-btn ghost t-prev" type="button">← Back</button>' +
-    '<div class="t-mid"><div class="t-count-s"></div><div class="t-hint" aria-live="polite"></div></div>' +
+    '<div class="t-mid"><div class="t-hint" aria-live="polite"></div></div>' +
     '<button class="t-btn t-next" type="button">Next →</button></div>';
   var dockSpace = el('div', 't-dock-space');
   root.appendChild(dockSpace);
@@ -2545,17 +2545,16 @@ print(stack.pop())</code></pre>
   var stopSpeech = function () {};
   function gate(i) { return defs[i].task || null; }
   function canLeave(i) { return !LOCK_NEXT || !gate(i) || done[gate(i)]; }
-  function slideHasOpenTask(i) { return TASKS.some(function (t) { return taskSlide[t] === i && !done[t]; }); }
   function updateNav() {
     var last = cur === slides.length - 1;
-    $('.t-count-s', dock).textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length;
     btnPrev.disabled = cur === 0;
     btnNext.style.visibility = last ? 'hidden' : 'visible';
     btnNext.disabled = !canLeave(cur);
-    var hint;
+    /* the dock only speaks when it matters: Next is locked, or the lesson is finished
+       (the highlighted step button already shows which slide this is) */
+    var hint = '';
     if (!canLeave(cur)) hint = (L.activities[gate(cur)] && L.activities[gate(cur)].gateMsg) || 'Finish the activity on this slide to continue';
-    else if (last) hint = (TASKS.length && TASKS.every(function (t) { return done[t]; })) ? 'All done! 🎉' : '';
-    else hint = slideHasOpenTask(cur) ? 'Try the activity here, then press Next' : 'Ready! Press Next';
+    else if (last && TASKS.length && TASKS.every(function (t) { return done[t]; })) hint = 'All done! 🎉';
     $('.t-hint', dock).textContent = hint;
     pills.forEach(function (p, i) {
       p.classList.toggle('here', i === cur);

@@ -73,12 +73,13 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { st = load(); paint(); } });
   paint();
 
-  /* ---------- mobile drawer ---------- */
+  /* ---------- lesson-list drawer (all screen sizes) ---------- */
   var menu = document.getElementById('idn-menu');
   function setOpen(o) { document.body.classList.toggle('idn-open', o); if (menu) menu.setAttribute('aria-expanded', o ? 'true' : 'false'); }
   if (menu) menu.addEventListener('click', function () { setOpen(!document.body.classList.contains('idn-open')); });
   var bd = document.querySelector('.idn-backdrop');
   if (bd) bd.addEventListener('click', function () { setOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('idn-open')) { setOpen(false); if (menu) menu.focus(); } });
   var cur = document.querySelector('.idn-side a.cur');
   if (cur && cur.scrollIntoView) { var side = document.querySelector('.idn-side'); side.scrollTop = cur.offsetTop - side.clientHeight / 3; }
 

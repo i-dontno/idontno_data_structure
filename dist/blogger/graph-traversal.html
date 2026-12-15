@@ -1,0 +1,2457 @@
+<meta charset="utf-8">
+<!-- Graph traversal: BFS & DFS · Learn Data Structures. Built by tools/build.py (theme: northfall).
+     Paste this whole file into a Blogger post, in HTML view. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap');
+/* theme: northfall */
+:root{
+  --theme-dark: #2c3540;
+  --theme-light: #dce7f0;
+  --theme-accent: #ffd21f;
+  --theme-on-accent: #2c3540;
+  --theme-on-dark: #dce7f0;
+  --theme-surface: #ffffff;
+  --theme-ink: #1f262e;
+  --theme-muted: #5a6776;
+  --theme-ok: #1d7a50;
+  --theme-ok-bg: #e2f3ea;
+  --theme-bad: #b3372f;
+  --theme-bad-bg: #fbe6e4;
+  --theme-pen: #ff5b3a;
+  --code-number: #9fd3ff;
+  --code-string: #ffe680;
+  --code-keyword: #ffb38a;
+  --code-comment: #8fa0b2;
+  --code-output: #b9f0c9;
+  --code-error: #ff9d93;
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-code: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --font-hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+  --radius: 16px;
+}
+:root{
+  --theme-dark-2: color-mix(in srgb, var(--theme-dark) 91%, var(--theme-surface));
+  --theme-dark-3: color-mix(in srgb, var(--theme-dark) 80%, var(--theme-surface));
+  --theme-soft: color-mix(in srgb, var(--theme-light) 50%, var(--theme-surface));
+  --theme-line: color-mix(in srgb, var(--theme-light) 86%, var(--theme-dark));
+  --theme-accent-2: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-surface));
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-surface));
+  --theme-accent-edge: color-mix(in srgb, var(--theme-accent) 76%, var(--theme-dark));
+  --theme-ok-edge: color-mix(in srgb, var(--theme-ok) 30%, var(--theme-ok-bg));
+  --theme-bad-edge: color-mix(in srgb, var(--theme-bad) 30%, var(--theme-bad-bg));
+  --theme-highlight: color-mix(in srgb, var(--theme-accent) 75%, transparent);
+  --theme-shadow: color-mix(in srgb, var(--theme-dark) 45%, transparent);
+  --theme-veil: color-mix(in srgb, var(--theme-on-dark) 14%, transparent);
+}
+
+/* ---- shared lesson styles ---- */
+/* ==========================================================================
+   SHARED LESSON STYLES: used by every lesson built from templates/lesson.html.
+   Scoped to the lesson root (#dsa-gt.dsa). Colours come only from the theme
+   (assets/theme/theme.css). A lesson's own extra styles live in
+   lessons/<slug>/style.css.
+   ========================================================================== */
+#dsa-gt.dsa{
+  --ink:var(--theme-dark); --ink2:var(--theme-muted); --paper:var(--theme-light); --card:var(--theme-surface); --soft:var(--theme-soft);
+  --line:var(--theme-line); --accent:var(--theme-accent); --accent-soft:var(--theme-accent-soft); --teal:var(--theme-ok); --teal-soft:var(--theme-ok-bg);
+  --red:var(--theme-bad); --red-soft:var(--theme-bad-bg);
+  --code-bg:var(--theme-dark); --code-ink:var(--theme-on-dark);
+  font-family:var(--font-body); color:var(--theme-ink); background:var(--paper);
+  line-height:1.7; font-size:17px; max-width:none; width:100%; margin:0; padding:0 0 40px; box-sizing:border-box;
+}
+#dsa-gt.dsa *,#dsa-gt.dsa *::before,#dsa-gt.dsa *::after{box-sizing:border-box}
+#dsa-gt.dsa h1,#dsa-gt.dsa h2,#dsa-gt.dsa h3,#dsa-gt.dsa h4{font-family:var(--font-body);color:var(--ink);line-height:1.25;margin:0;border:0;padding:0;background:none;text-transform:none;letter-spacing:normal}
+#dsa-gt.dsa p{margin:0 0 14px}
+#dsa-gt.dsa a:not(.t-link){color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+#dsa-gt.dsa code{font-family:var(--font-code);font-size:.86em;background:var(--paper);padding:1px 6px;border-radius:5px;color:var(--ink)}
+#dsa-gt.dsa ul,#dsa-gt.dsa ol{margin:0 0 14px;padding-left:22px}
+#dsa-gt.dsa li{margin:4px 0}
+#dsa-gt.dsa strong{color:var(--ink)}
+
+/* ---------- hero ---------- */
+#dsa-gt.dsa .hero{background:var(--ink);color:var(--theme-on-dark);border-radius:18px;padding:40px 34px 34px;position:relative;overflow:hidden;margin-bottom:26px}
+#dsa-gt.dsa .hero h1{color:var(--theme-surface);font-size:2.5em;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+#dsa-gt.dsa .hero p{color:var(--theme-on-dark);max-width:640px;font-size:1.05em}
+#dsa-gt.dsa .hero .tag{display:inline-block;font-family:var(--font-code);font-size:.75em;color:var(--accent);border:1px solid var(--theme-dark-3);border-radius:30px;padding:3px 12px;margin-bottom:14px}
+
+/* ---------- sections ---------- */
+#dsa-gt.dsa section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 30px 18px;margin-bottom:28px}
+#dsa-gt.dsa .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#dsa-gt.dsa .sec-num{flex:0 0 46px;height:46px;border-radius:12px;background:var(--ink);color:var(--accent);font-weight:800;font-size:1.3em;display:flex;align-items:center;justify-content:center}
+#dsa-gt.dsa .sec-head h2{font-size:1.65em;font-weight:800;letter-spacing:-.01em}
+#dsa-gt.dsa h3{font-size:1.25em;font-weight:700;margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--accent)}
+#dsa-gt.dsa h4{font-size:1.05em;font-weight:700;margin:18px 0 8px}
+
+/* ---------- callouts ---------- */
+#dsa-gt.dsa .box{border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid}
+#dsa-gt.dsa .box p:last-child,#dsa-gt.dsa .box ul:last-child{margin-bottom:0}
+#dsa-gt.dsa .box-title{font-weight:700;font-size:.9em;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:block}
+#dsa-gt.dsa .def{background:var(--soft);border-color:var(--line);border-left:5px solid var(--ink)}
+#dsa-gt.dsa .def .box-title{color:var(--ink)}
+#dsa-gt.dsa .tip{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-gt.dsa .tip .box-title{color:var(--teal)}
+#dsa-gt.dsa .warn{background:var(--red-soft);border-color:var(--theme-bad-edge)}
+#dsa-gt.dsa .warn .box-title{color:var(--red)}
+#dsa-gt.dsa .exam{background:var(--accent-soft);border-color:var(--theme-accent-2);border-left:5px solid var(--accent)}
+#dsa-gt.dsa .exam .box-title{color:var(--ink)}
+
+/* ---------- grids / cards ---------- */
+#dsa-gt.dsa .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+#dsa-gt.dsa .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+/* let grid columns shrink on phones (wide code scrolls inside its own box) */
+#dsa-gt.dsa .grid2>*,#dsa-gt.dsa .grid3>*{min-width:0}
+#dsa-gt.dsa .mini{background:var(--soft);border-radius:12px;padding:14px 16px}
+#dsa-gt.dsa .mini h4{margin:0 0 6px;font-size:1em}
+#dsa-gt.dsa .mini p{margin:0;font-size:.93em;color:var(--ink2)}
+#dsa-gt.dsa .mini .ico{font-size:1.5em;line-height:1;margin-bottom:6px;display:block}
+#dsa-gt.dsa .pro{border-left:4px solid var(--teal)}
+#dsa-gt.dsa .con{border-left:4px solid var(--red)}
+
+/* ---------- tables ---------- */
+#dsa-gt.dsa .tbl-wrap{overflow-x:auto;margin:14px 0}
+#dsa-gt.dsa table{border-collapse:collapse;width:100%;font-size:.93em;background:var(--card);border:0}
+#dsa-gt.dsa th,#dsa-gt.dsa td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+#dsa-gt.dsa th{background:var(--ink);color:var(--theme-on-dark);font-weight:600}
+#dsa-gt.dsa tr:nth-child(even) td{background:var(--soft)}
+#dsa-gt.dsa td.o1{color:var(--teal);font-family:var(--font-code);font-weight:500}
+#dsa-gt.dsa td.on{color:var(--red);font-family:var(--font-code);font-weight:500}
+#dsa-gt.dsa .cap{font-size:.85em;color:var(--ink2);margin-bottom:14px}
+
+/* ---------- code ---------- */
+#dsa-gt.dsa pre{font-family:var(--font-code);background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:.84em;line-height:1.6;margin:10px 0;white-space:pre;border:0;max-height:none}
+#dsa-gt.dsa pre code{background:none;color:inherit;padding:0;font-size:1em}
+#dsa-gt.dsa pre.pseudo{background:var(--card);color:var(--theme-ink);border:1px solid var(--line);border-left:4px solid var(--accent)}
+#dsa-gt.dsa pre.out{background:var(--theme-dark-2);color:var(--code-output);font-size:.8em}
+#dsa-gt.dsa .out-label{font-size:.78em;font-family:var(--font-code);color:var(--ink2);margin-top:6px}
+#dsa-gt.dsa .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;border-bottom:2px solid var(--line)}
+#dsa-gt.dsa .tab-btn{font-family:var(--font-body);font-size:.92em;font-weight:700;border:0;background:none;padding:9px 14px;cursor:pointer;color:var(--ink2);border-bottom:4px solid transparent;margin-bottom:-2px}
+#dsa-gt.dsa .tab-btn.on{color:var(--ink);border-bottom-color:var(--accent)}
+#dsa-gt.dsa .tab-pane{display:none;padding-top:10px}
+#dsa-gt.dsa .tab-pane.on{display:block}
+#dsa-gt.dsa .code-wrap{position:relative}
+#dsa-gt.dsa .copy-btn{position:absolute;top:8px;right:8px;font-family:var(--font-code);font-size:.72em;background:var(--theme-veil);color:var(--theme-on-dark);border:1px solid var(--theme-dark-3);border-radius:6px;padding:4px 10px;cursor:pointer}
+#dsa-gt.dsa .copy-btn:hover{background:var(--accent);color:var(--theme-on-accent);border-color:var(--accent)}
+
+/* ---------- buttons / inputs ---------- */
+#dsa-gt.dsa .btn{font-family:var(--font-body);font-weight:700;font-size:.92em;border:0;border-radius:9px;padding:9px 15px;cursor:pointer;background:var(--ink);color:var(--theme-on-dark);transition:transform .1s,opacity .2s}
+#dsa-gt.dsa .btn:hover{transform:translateY(-1px)}
+#dsa-gt.dsa .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#dsa-gt.dsa .btn.acc{background:var(--accent);color:var(--theme-on-accent)}
+#dsa-gt.dsa .btn.tl{background:var(--teal);color:var(--theme-surface)}
+#dsa-gt.dsa .btn.rd{background:var(--red);color:var(--theme-surface)}
+#dsa-gt.dsa .btn.gh{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+#dsa-gt.dsa .btn:focus-visible,#dsa-gt.dsa .tab-btn:focus-visible,#dsa-gt.dsa .ov:focus-visible,#dsa-gt.dsa .seg button:focus-visible,#dsa-gt.dsa .copy-btn:focus-visible,#dsa-gt.dsa summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#dsa-gt.dsa input[type=number],#dsa-gt.dsa input[type=text],#dsa-gt.dsa select:not(.t-sel){font-family:var(--font-code);font-size:.9em;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;width:84px;background:var(--card);color:var(--theme-ink)}
+#dsa-gt.dsa input:focus-visible,#dsa-gt.dsa select:not(.t-sel):focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#dsa-gt.dsa label.fld{display:inline-flex;flex-direction:column;font-size:.75em;font-weight:700;color:var(--ink2);gap:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- lab / visualizer ---------- */
+#dsa-gt.dsa .lab{border:2px solid var(--ink);border-radius:16px;overflow:hidden;margin:20px 0}
+#dsa-gt.dsa .lab-head{background:var(--ink);color:var(--theme-on-dark);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#dsa-gt.dsa .lab-head b{font-size:1.05em}
+#dsa-gt.dsa .lab-head span{font-family:var(--font-code);font-size:.75em;color:var(--accent)}
+#dsa-gt.dsa .lab-body{padding:18px;background:var(--card)}
+#dsa-gt.dsa .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+#dsa-gt.dsa .pc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 0;font-family:var(--font-code);font-size:.78em;min-height:150px;overflow-x:auto}
+#dsa-gt.dsa .pc div{padding:1px 14px;white-space:pre}
+#dsa-gt.dsa .pc div.on{background:var(--accent-soft);color:var(--ink);font-weight:600;border-left:4px solid var(--accent)}
+#dsa-gt.dsa .log{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 14px;font-family:var(--font-code);font-size:.76em;height:190px;overflow-y:auto}
+#dsa-gt.dsa .log div{margin:2px 0}
+#dsa-gt.dsa .log .ok{color:var(--code-output)}
+#dsa-gt.dsa .log .bad{color:var(--code-error)}
+#dsa-gt.dsa .log .hd{color:var(--accent)}
+#dsa-gt.dsa .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#dsa-gt.dsa .stat{background:var(--soft);border-radius:10px;padding:6px 14px;font-size:.85em}
+#dsa-gt.dsa .stat b{font-family:var(--font-code);color:var(--ink)}
+#dsa-gt.dsa .msg{margin-top:10px;font-weight:600;min-height:1.5em}
+#dsa-gt.dsa .msg.bad{color:var(--red)}
+#dsa-gt.dsa .msg.ok{color:var(--teal)}
+
+/* practice */
+#dsa-gt.dsa details{background:var(--soft);border-radius:10px;padding:10px 16px;margin:10px 0}
+#dsa-gt.dsa details summary{cursor:pointer;font-weight:600}
+#dsa-gt.dsa details[open] summary{margin-bottom:8px}
+#dsa-gt.dsa .footer{text-align:center;color:var(--ink2);font-size:.85em;margin-top:24px}
+#dsa-gt.dsa .page{scroll-margin-top:80px}
+
+/* home overview */
+#dsa-gt.dsa .overview{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:28px}
+#dsa-gt.dsa .overview h4{font-size:.85em;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:0 0 12px}
+#dsa-gt.dsa .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#dsa-gt.dsa .ov{font-family:var(--font-body);text-align:left;background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:14px 16px;cursor:pointer;color:var(--ink);transition:all .15s}
+#dsa-gt.dsa .ov:hover{border-color:var(--ink);background:var(--accent-soft);transform:translateY(-2px)}
+#dsa-gt.dsa .ov-n{display:inline-flex;width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--theme-on-accent);font-weight:800;align-items:center;justify-content:center;font-size:.85em;margin-bottom:6px}
+#dsa-gt.dsa .ov b{display:block;font-size:1.02em}
+#dsa-gt.dsa .ov small{display:block;color:var(--ink2);font-size:.82em;line-height:1.4;margin-top:3px}
+#dsa-gt.dsa .ov-hint{font-size:.85em;color:var(--ink2);margin:14px 0 0}
+
+@media (max-width:720px){
+  #dsa-gt.dsa{font-size:16px}
+  #dsa-gt.dsa section.sec{padding:22px 16px 10px}
+  #dsa-gt.dsa .hero{padding:28px 20px}
+  #dsa-gt.dsa .hero h1{font-size:1.9em}
+  #dsa-gt.dsa .grid2,#dsa-gt.dsa .grid3{grid-template-columns:1fr}
+}
+
+
+/* numbered list (used in activities) */
+#dsa-gt.dsa .steps-list{counter-reset:s;list-style:none;padding:0}
+#dsa-gt.dsa .steps-list li{counter-increment:s;display:flex;gap:10px;align-items:baseline}
+#dsa-gt.dsa .steps-list li::before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--ink);color:var(--accent);font-weight:800;display:inline-grid;place-items:center;font-size:.85em}
+
+/* ---------- array & memory pictures (arrays, searching, sorting, hashing …) ---------- */
+#dsa-gt.dsa .hero-strip{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+#dsa-gt.dsa .hero-strip div{width:54px;height:54px;border:2px solid var(--theme-dark-3);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:1em;color:var(--theme-on-dark)}
+#dsa-gt.dsa .hero-strip div small{font-size:.6em;color:var(--code-comment)}
+#dsa-gt.dsa .hero-strip div.hot{background:var(--accent);border-color:var(--accent);color:var(--theme-on-accent)}
+#dsa-gt.dsa .hero-strip div.hot small{color:var(--theme-on-accent)}
+#dsa-gt.dsa .formula{font-family:var(--font-code);background:var(--ink);color:var(--theme-on-dark);border-radius:10px;padding:14px 18px;margin:12px 0;font-size:.95em;overflow-x:auto;white-space:nowrap}
+#dsa-gt.dsa .formula b{color:var(--theme-accent);font-weight:500}
+#dsa-gt.dsa .mem{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 6px;font-family:var(--font-code)}
+#dsa-gt.dsa .mem .c{width:64px;text-align:center}
+#dsa-gt.dsa .mem .c .v{height:52px;border:2px solid var(--ink);border-right-width:0;display:flex;align-items:center;justify-content:center;font-size:1.05em;background:var(--card)}
+#dsa-gt.dsa .mem .c:last-child .v{border-right-width:2px}
+#dsa-gt.dsa .mem .c .i{font-size:.75em;color:var(--ink);font-weight:700;margin-top:3px}
+#dsa-gt.dsa .mem .c .a{font-size:.68em;color:var(--ink2)}
+#dsa-gt.dsa .mem .c.hl .v{background:var(--accent-soft);color:var(--ink);font-weight:700}
+#dsa-gt.dsa .mem .c.new .v{background:var(--teal-soft);color:var(--teal);font-weight:600}
+#dsa-gt.dsa .mem .c.gone .v{background:var(--red-soft);color:var(--red);text-decoration:line-through}
+#dsa-gt.dsa .mem .c.empty .v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:var(--ink2)}
+#dsa-gt.dsa .arrow-row{font-family:var(--font-code);font-size:.85em;color:var(--ink);font-weight:600;margin:-2px 0 8px}
+#dsa-gt.dsa .stage{display:flex;gap:0;justify-content:center;flex-wrap:wrap;padding:22px 6px 10px;background:var(--soft);border-radius:12px;min-height:130px;position:relative}
+#dsa-gt.dsa .cell{width:62px;text-align:center;font-family:var(--font-code);position:relative}
+#dsa-gt.dsa .cell .box-v{height:56px;border:2px solid var(--ink);border-right-width:0;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.1em;transition:background .25s,color .25s,transform .25s}
+#dsa-gt.dsa .cell:last-child .box-v{border-right-width:2px}
+#dsa-gt.dsa .cell .idx{font-size:.75em;color:var(--ink);font-weight:700;margin-top:4px}
+#dsa-gt.dsa .cell .adr{font-size:.66em;color:var(--ink2)}
+#dsa-gt.dsa .cell.empty .box-v{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--soft) 5px,var(--soft) 10px);color:transparent}
+#dsa-gt.dsa .cell.cur .box-v{background:var(--theme-accent-2);transform:translateY(-6px)}
+#dsa-gt.dsa .cell.shift .box-v{background:var(--theme-light);color:var(--ink);transform:translateY(-6px)}
+#dsa-gt.dsa .cell.ins .box-v{background:var(--teal-soft);color:var(--teal);transform:translateY(-10px)}
+#dsa-gt.dsa .cell.del .box-v{background:var(--red-soft);color:var(--red)}
+#dsa-gt.dsa .cell.done .box-v{background:var(--teal-soft)}
+#dsa-gt.dsa .cell .ptr{position:absolute;top:-22px;left:0;right:0;font-size:.7em;color:var(--ink);font-weight:700}
+#dsa-gt.dsa .viz-split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+#dsa-gt.dsa .viz-split>*{min-width:0}
+#dsa-gt.dsa .calc-out{background:var(--soft);border-radius:10px;padding:12px 16px;font-family:var(--font-code);font-size:.85em;margin-top:12px;line-height:1.9;overflow-x:auto}
+#dsa-gt.dsa .calc-out b{color:var(--ink)}
+#dsa-gt.dsa .mgrid{display:inline-grid;gap:4px;margin:14px 0 4px}
+#dsa-gt.dsa .mgrid div{width:74px;height:54px;border:1.5px solid var(--line);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-code);font-size:.72em;background:var(--card);transition:background .2s}
+#dsa-gt.dsa .mgrid div small{color:var(--ink2);font-size:.85em}
+#dsa-gt.dsa .mgrid.small div{width:54px;height:46px;font-size:.9em}
+#dsa-gt.dsa .mgrid div.hd{background:transparent;border:0;color:var(--ink);font-weight:700}
+#dsa-gt.dsa .mgrid div.tg{background:var(--accent);color:var(--theme-on-accent);border-color:var(--theme-accent-edge)}
+#dsa-gt.dsa .mgrid div.tg small{color:var(--theme-on-accent)}
+#dsa-gt.dsa .mgrid div.seen{background:var(--teal-soft);border-color:var(--theme-ok-edge)}
+#dsa-gt.dsa .mgrid div.now{background:var(--theme-accent-2)}
+#dsa-gt.dsa .seq{font-family:var(--font-code);font-size:.8em;color:var(--ink2);margin-top:6px;min-height:1.4em;word-break:break-word}
+@media (max-width:720px){
+  #dsa-gt.dsa .viz-split{grid-template-columns:1fr}
+  #dsa-gt.dsa .cell{width:44px}
+  #dsa-gt.dsa .cell .box-v{height:46px;font-size:.95em}
+  #dsa-gt.dsa .cell .adr{display:none}
+  #dsa-gt.dsa .mem .c{width:50px}
+  #dsa-gt.dsa .mgrid div{width:56px;font-size:.62em}
+}
+
+/* ---- graph-traversal styles ---- */
+/* ==========================================================================
+   GRAPH TRAVERSAL: styles used only by this lesson (shared styles: assets/lesson/lesson.css)
+   Converted from the original page: its colour names (--a-*) map to theme roles.
+   ========================================================================== */
+#dsa-gt{--a-ink:var(--theme-ink);--a-moss:var(--theme-dark);--a-navy:var(--theme-dark);--a-leaf:var(--theme-dark);--a-teal:var(--theme-dark);--a-blue:var(--theme-dark);--a-ember:var(--theme-dark);--a-paper:var(--theme-surface);--a-sand:var(--theme-surface);--a-sun:var(--theme-accent);--a-gold:var(--theme-accent);--a-sky:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));--a-mint:var(--theme-ok-bg);--a-line:var(--theme-line);--a-rose:var(--theme-bad);--a-coral:var(--theme-bad);--a-ok:var(--theme-ok);--a-amb:var(--theme-accent-soft);--a-red:var(--theme-bad-bg);--a-cream:var(--theme-accent-soft)}
+#dsa-gt.dsa .b{font:inherit;font-size:14px;border:1.5px solid var(--theme-dark);background:var(--theme-surface);color:var(--a-ink);padding:6px 13px;border-radius:99px;cursor:pointer}
+#dsa-gt.dsa .b:hover{background:var(--a-sky)}
+#dsa-gt.dsa .b.on{background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-gt.dsa .b.pri{background:var(--a-ink);color:var(--theme-on-dark);border-color:var(--a-ink)}
+#dsa-gt.dsa .b:disabled{opacity:.45;cursor:default}
+#dsa-gt.dsa .b:focus-visible,#dsa-gt.dsa input:focus-visible,#dsa-gt.dsa select:focus-visible{outline:3px solid var(--theme-accent)}
+#dsa-gt.dsa h3{margin:20px 0 4px;font-size:18px;color:var(--theme-dark)}
+#dsa-gt.dsa .a-card{background:var(--theme-surface);border:1px solid var(--a-line);border-radius:14px;padding:14px;margin-top:10px}
+#dsa-gt.dsa .a-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#dsa-gt.dsa .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){
+  #dsa-gt.dsa .a-grid,#dsa-gt.dsa .g3{grid-template-columns:1fr}
+}
+#dsa-gt.dsa .card{background:var(--theme-surface);border:1px solid var(--a-line);border-top:4px solid var(--theme-dark);border-radius:12px;padding:12px 14px;font-size:15px}
+#dsa-gt.dsa .card>b:first-child{display:block}
+#dsa-gt.dsa svg.t{width:100%;height:auto;max-height:340px;display:block}
+#dsa-gt.dsa .ge{stroke:var(--theme-muted);stroke-width:2.2;fill:none}
+#dsa-gt.dsa .ge.hot{stroke:var(--a-coral);stroke-width:4.5}
+#dsa-gt.dsa .ge.dim,#dsa-gt.dsa .ah.dim{opacity:.25}
+#dsa-gt.dsa .ah{fill:var(--theme-muted)}
+#dsa-gt.dsa .ah.hot{fill:var(--a-coral)}
+#dsa-gt.dsa .eh{stroke:transparent;stroke-width:16;fill:none;cursor:pointer}
+#dsa-gt.dsa .wl{font:600 12px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink);paint-order:stroke;stroke:var(--theme-surface);stroke-width:4px}
+#dsa-gt.dsa .gv circle{fill:var(--theme-surface);stroke:var(--theme-dark);stroke-width:2.4;transition:fill .2s}
+#dsa-gt.dsa .gv{cursor:pointer}
+#dsa-gt.dsa .gv.hl circle{fill:var(--theme-accent)}
+#dsa-gt.dsa .gv.sel circle{fill:var(--theme-bad-bg);stroke:var(--a-coral);stroke-width:4}
+#dsa-gt.dsa .gv text{font:600 14px var(--font-code);text-anchor:middle;dominant-baseline:central;fill:var(--a-ink);pointer-events:none}
+#dsa-gt.dsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#dsa-gt.dsa input[type=number],#dsa-gt.dsa input[type=text],#dsa-gt.dsa select{font:600 14px var(--font-code);padding:6px 10px;border:1.5px solid var(--theme-dark);border-radius:10px;background:var(--theme-surface)}
+#dsa-gt.dsa input[type=number]{width:90px}
+#dsa-gt.dsa select{font-family:inherit}
+#dsa-gt.dsa .chip{display:inline-block;background:var(--theme-surface);border:1px solid var(--a-line);border-radius:8px;padding:2px 9px;margin:3px 4px 0 0;font:600 13px var(--font-code)}
+#dsa-gt.dsa .res{background:var(--a-ink);color:var(--theme-on-dark);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:15px;min-height:46px}
+#dsa-gt.dsa .res b{color:var(--theme-accent)}
+#dsa-gt.dsa .a-msg{min-height:26px;font-weight:600}
+#dsa-gt.dsa .note{background:var(--theme-accent-soft);border:1px solid var(--theme-accent-edge);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+#dsa-gt.dsa ul.n,#dsa-gt.dsa ol.n{margin:12px 0 0;padding-left:22px}
+#dsa-gt.dsa ul.n li,#dsa-gt.dsa ol.n li{margin:4px 0}
+#dsa-gt.dsa .wrap{overflow-x:auto}
+#dsa-gt.dsa .wrap>table{width:100%;margin-top:10px}
+#dsa-gt.dsa input.ok{background:var(--theme-ok-bg);border-color:var(--a-ok)}
+#dsa-gt.dsa input.no,#dsa-gt.dsa select.no{background:var(--theme-bad-bg);border-color:var(--theme-bad)}
+#dsa-gt.dsa select.ok{background:var(--theme-ok-bg);border-color:var(--a-ok)}
+#dsa-gt.dsa input.mi{width:46px;text-align:center;padding:5px}
+#dsa-gt.dsa input.li{width:min(100%,220px)}
+#dsa-gt.dsa .fb{margin-top:10px;font-size:15px}
+#dsa-gt.dsa .fb div{padding:3px 0}
+#dsa-gt.dsa .fb .y{color:var(--a-ok);font-weight:600}
+#dsa-gt.dsa .fb .n{color:var(--theme-bad);font-weight:600}
+#dsa-gt.dsa .sc{font-weight:700;margin-left:8px}
+#dsa-gt.dsa .lg{font-size:13px;color:var(--theme-muted);margin-top:6px}
+@keyframes hpf{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes hpb{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+#dsa-gt.dsa .gv.cur circle{fill:var(--theme-accent)}
+#dsa-gt.dsa .gv.q circle{fill:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface))}
+#dsa-gt.dsa .gv.dn circle{fill:var(--theme-ok-bg);stroke:var(--a-ok)}
+#dsa-gt.dsa .gv.ck circle{stroke:var(--a-coral);stroke-dasharray:4 3;stroke-width:3.5}
+#dsa-gt.dsa .ge.tree{stroke:var(--theme-dark);stroke-width:4.5}
+#dsa-gt.dsa .ah.tree{fill:var(--theme-dark)}
+#dsa-gt.dsa .ge.back{stroke:var(--a-coral);stroke-dasharray:6 4;stroke-width:3.5}
+#dsa-gt.dsa .tg{font:600 10px var(--font-code);fill:var(--theme-muted);text-anchor:middle;pointer-events:none}
+#dsa-gt.dsa .pl{font:13px/1.55 var(--font-code);padding:1px 8px;border-radius:6px;white-space:pre;overflow-x:auto}
+#dsa-gt.dsa .pl.on{background:var(--theme-accent);font-weight:600}
+#dsa-gt.dsa .a-grid.one{grid-template-columns:1fr}
+#dsa-gt.dsa .fb .wrap{margin-top:6px}
+#dsa-gt.dsa label:not(.t-audio){font-size:14px;display:inline-flex;gap:6px;align-items:center}
+#dsa-gt.dsa .op{display:inline-block;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:99px;padding:2px 12px;font:600 13px var(--font-code)}
+#dsa-gt.dsa .op.none{background:var(--a-sky);color:var(--theme-muted)}
+#dsa-gt.dsa .qlab{display:flex;justify-content:space-between;gap:8px;font:600 11px var(--font-code);color:var(--theme-muted);margin:8px 0 2px}
+#dsa-gt.dsa .qtube{display:flex;gap:7px;align-items:center;min-height:70px;padding:10px 12px 4px;border-top:4px solid var(--theme-dark);border-bottom:4px solid var(--theme-dark);background:var(--theme-surface);border-radius:6px;overflow-x:auto}
+#dsa-gt.dsa .qi{position:relative;min-width:40px;height:40px;line-height:36px;text-align:center;border:2px solid var(--theme-dark);border-radius:8px;background:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));font:700 14px var(--font-code);flex:none;margin-bottom:16px}
+#dsa-gt.dsa .qi small{position:absolute;left:50%;transform:translateX(-50%);top:100%;font:600 9px var(--font-code);color:var(--theme-muted);white-space:nowrap;margin-top:1px}
+#dsa-gt.dsa .qi.in{animation:qin .5s ease}
+#dsa-gt.dsa .qi.out{animation:qout .5s ease forwards}
+@keyframes qin{from{opacity:0;transform:translateX(70px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes qout{from{opacity:1;transform:none;max-width:42px}60%{opacity:0;transform:translateX(-50px)}to{opacity:0;transform:translateX(-50px);max-width:0;min-width:0;margin:0;border-width:0}}
+#dsa-gt.dsa .stkw{display:flex;flex-direction:column;align-items:center}
+#dsa-gt.dsa .slab{font:600 11px var(--font-code);color:var(--theme-muted);margin:8px 0 2px}
+#dsa-gt.dsa .stk{width:150px;min-height:200px;border:4px solid var(--theme-dark);border-top:none;border-radius:0 0 12px 12px;padding:8px 8px 6px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--theme-surface)}
+#dsa-gt.dsa .si{position:relative;height:34px;line-height:30px;text-align:center;border:2px solid var(--theme-dark);border-radius:8px;background:color-mix(in srgb, var(--chart-1) 28%, var(--theme-surface));font:700 14px var(--font-code);margin-top:5px;flex:none;overflow:hidden}
+#dsa-gt.dsa .si small{position:absolute;right:6px;top:2px;font:600 9px var(--font-code);color:var(--theme-muted);line-height:12px}
+#dsa-gt.dsa .si.in{animation:sin .5s ease}
+#dsa-gt.dsa .si.out{animation:sout .5s ease forwards}
+@keyframes sin{from{opacity:0;transform:translateY(-80px)}to{opacity:1;transform:none}}
+@keyframes sout{from{opacity:1;transform:none;max-height:34px}60%{opacity:0;transform:translateY(-70px)}to{opacity:0;transform:translateY(-70px);max-height:0;height:0;margin:0;border-width:0}}
+#dsa-gt.dsa .chip.in{animation:qin .5s ease}
+#dsa-gt.dsa .gv.cur circle{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{stroke-width:2.4}50%{stroke-width:6}}
+#dsa-gt.dsa .gv.pop circle{transform-box:fill-box;transform-origin:center;animation:popin .45s ease}
+@keyframes popin{from{transform:scale(.5)}60%{transform:scale(1.2)}to{transform:scale(1)}}
+#dsa-gt.dsa .ge.hot{stroke-dasharray:8 6;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+#dsa-gt.dsa .ge.newe{stroke-dasharray:1;stroke-dashoffset:1;animation:grow .5s ease forwards}
+@keyframes grow{to{stroke-dashoffset:0}}
+#dsa-gt.dsa .a-grid>*{min-width:0}
+
+/* ---- teacher engine styles ---- */
+/* ==========================================================================
+   TEACHER ENGINE STYLES: slides, progress, activities, feedback, pen marks,
+   sticky notes, chalkboard, caption bar and Listen buttons.
+   Every rule is scoped under #dsa-gt.lesson and every class starts with "t-", so
+   nothing here can clash with a lesson's own styles. Colours come only
+   from assets/theme/theme.css.
+   ========================================================================== */
+
+#dsa-gt.lesson .t-hide{display:none!important}
+
+/* ---------- top tools: progress, voice, speed ---------- */
+#dsa-gt.lesson .t-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:14px;padding:12px 16px;margin:0 0 10px;font-family:var(--font-body)}
+#dsa-gt.lesson .t-prog{flex:1 1 240px;min-width:0}
+#dsa-gt.lesson .t-prog-label{font-size:14px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+#dsa-gt.lesson .t-track{height:10px;background:var(--theme-dark-2);border-radius:999px;overflow:hidden}
+#dsa-gt.lesson .t-track i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:999px;transition:width .5s ease}
+#dsa-gt.lesson .t-audio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0;color:var(--theme-on-dark);text-transform:none;letter-spacing:0}
+#dsa-gt.lesson .t-audio select{font-family:var(--font-body) !important;font-size:14px !important;padding:5px 8px !important;border-radius:8px !important;border:1px solid var(--theme-dark-3) !important;background:var(--theme-dark-2) !important;color:var(--theme-on-dark) !important;width:auto !important;max-width:220px !important;text-overflow:ellipsis}
+#dsa-gt.lesson .t-tools{display:flex;gap:8px;flex-wrap:wrap}
+#dsa-gt.lesson .t-tool{font-family:var(--font-body);font-size:13px;font-weight:700;border:1px solid var(--theme-dark-3);background:var(--theme-dark-2);color:var(--theme-on-dark);border-radius:9px;padding:6px 11px;cursor:pointer}
+#dsa-gt.lesson .t-tool:hover,#dsa-gt.lesson .t-tool.on{background:var(--theme-accent);color:var(--theme-on-accent);border-color:var(--theme-accent)}
+#dsa-gt.lesson.t-no-tts .t-audio{display:none !important}   /* !important: lesson styles must not show it again */
+
+/* ---------- step buttons ---------- */
+#dsa-gt.lesson .t-steps{display:flex;gap:6px;overflow-x:auto;padding:10px 4px;margin:0 0 16px;background:var(--theme-light);border-bottom:1px solid var(--theme-line);position:sticky;top:0;z-index:40;scrollbar-width:thin}
+#dsa-gt.lesson .t-step{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);color:var(--theme-dark);background:var(--theme-surface);border:1px solid var(--theme-line);border-radius:999px;padding:4px 12px 4px 5px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.3}
+#dsa-gt.lesson .t-step b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:999px;background:var(--theme-light);font-size:12px}
+#dsa-gt.lesson .t-step:hover{border-color:var(--theme-dark)}
+#dsa-gt.lesson .t-step.done b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-step.here{background:var(--theme-dark);color:var(--theme-on-dark);border-color:var(--theme-dark)}
+#dsa-gt.lesson .t-step.here b{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-step.locked{opacity:.45;cursor:not-allowed}
+
+/* ---------- slides ---------- */
+#dsa-gt.lesson .t-slide{position:relative;scroll-margin-top:70px}
+#dsa-gt.lesson:not(.t-all) .t-slide{display:none}
+#dsa-gt.lesson:not(.t-all) .t-slide.t-cur{display:block;animation:tSlide .35s ease}
+@keyframes tSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#dsa-gt.lesson .t-head{display:flex;justify-content:flex-end;margin:0 0 10px}
+#dsa-gt.lesson .t-has-listen{flex-wrap:wrap;row-gap:10px}
+#dsa-gt.lesson:fullscreen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-gt.lesson:-webkit-full-screen{overflow-y:auto;max-width:none;background:var(--theme-light);padding:0 16px 30px}
+#dsa-gt.lesson.t-pseudo-fs{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;max-width:none;margin:0;background:var(--theme-light);padding:0 12px 30px}
+#dsa-gt.lesson .t-eyebrow{font-family:var(--font-body);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--theme-muted);margin:0 0 2px}
+
+/* ---------- Listen / Start over ---------- */
+#dsa-gt.lesson .t-listen-wrap{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+#dsa-gt.lesson .t-listen{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);background:var(--theme-light);color:var(--theme-dark);font-weight:800;font-size:14px;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;transition:background .2s;line-height:1.2}
+#dsa-gt.lesson .t-listen:hover{background:var(--theme-accent-2)}
+#dsa-gt.lesson .t-listen.on{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-listen svg{width:18px;height:18px;flex:none}
+#dsa-gt.lesson .t-listen.t-restart{background:var(--theme-surface);border:2px solid var(--theme-light);padding:6px 10px}
+#dsa-gt.lesson .t-listen.t-restart:hover{border-color:var(--theme-accent-2)}
+
+/* ---------- buttons & feedback ---------- */
+#dsa-gt.lesson .t-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-size:16px;line-height:1.3;background:var(--theme-accent);color:var(--theme-on-accent);font-weight:800;padding:11px 20px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 3px 0 var(--theme-accent-edge);transition:transform .1s,box-shadow .1s}
+#dsa-gt.lesson .t-btn:hover{transform:translateY(-1px)}
+#dsa-gt.lesson .t-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--theme-accent-edge)}
+#dsa-gt.lesson .t-btn.ghost{background:var(--theme-light);color:var(--theme-dark);box-shadow:0 3px 0 var(--theme-line)}
+#dsa-gt.lesson .t-btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+#dsa-gt.lesson .t-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#dsa-gt.lesson .t-fb{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:600;line-height:1.55}
+#dsa-gt.lesson .t-fb.show{display:block;animation:tPop .3s ease}
+#dsa-gt.lesson .t-fb.ok{background:var(--theme-ok-bg);color:var(--theme-ok);border:1px solid var(--theme-ok-edge)}
+#dsa-gt.lesson .t-fb.bad{background:var(--theme-bad-bg);color:var(--theme-bad);border:1px solid var(--theme-bad-edge)}
+#dsa-gt.lesson .t-fb.info{background:var(--theme-soft);color:var(--theme-dark);border:1px solid var(--theme-line)}
+@keyframes tPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#dsa-gt.lesson .t-ask{font-family:var(--font-body);font-size:19px;font-weight:700;color:var(--theme-dark);margin:14px 0 4px}
+#dsa-gt.lesson .t-count{font-size:14px;font-weight:700;color:var(--theme-muted);margin-top:8px}
+#dsa-gt.lesson .t-act{margin:18px 0 6px;padding:18px;border:2px dashed var(--theme-line);border-radius:var(--radius);background:var(--theme-surface)}
+#dsa-gt.lesson .t-act-title{font-family:var(--font-body);font-weight:800;font-size:17px;color:var(--theme-dark);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+#dsa-gt.lesson .t-act-title span{background:var(--theme-accent);color:var(--theme-on-accent);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 10px}
+#dsa-gt.lesson .t-act-intro{color:var(--theme-muted);font-size:15px;margin:0 0 8px}
+
+/* ---------- code inside activities ---------- */
+#dsa-gt.lesson .t-code{background:var(--theme-dark);color:var(--theme-on-dark);border-radius:12px;padding:14px 16px;margin:10px 0 0;overflow-x:auto;font-family:var(--font-code);font-size:15px;line-height:1.75;white-space:pre}
+#dsa-gt.lesson .t-code .ln{display:block;white-space:pre}
+#dsa-gt.lesson .t-code .n{color:var(--code-number)}
+#dsa-gt.lesson .t-code .s{color:var(--code-string)}
+#dsa-gt.lesson .t-code .k{color:var(--code-keyword)}
+#dsa-gt.lesson .t-code .c{color:var(--code-comment)}
+#dsa-gt.lesson .t-code .f,#dsa-gt.lesson .t-code .okc{color:var(--code-output)}
+#dsa-gt.lesson .t-code .err{color:var(--theme-bad-bg)}
+
+/* ---------- learning goals ---------- */
+#dsa-gt.lesson .t-goals{display:block;margin:6px 0 0;padding:0}
+#dsa-gt.lesson .t-goal{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--theme-line);font-size:17px}
+#dsa-gt.lesson .t-goal:last-child{border:0}
+#dsa-gt.lesson .t-tick{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--theme-dark-3);display:grid;place-items:center;font-size:15px;color:transparent;transition:all .3s}
+#dsa-gt.lesson .t-goal.done .t-tick{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-goal small{display:block;color:var(--theme-muted);font-size:14px}
+
+/* ---------- options (warm-up and quiz) ---------- */
+#dsa-gt.lesson .t-opts{display:grid;gap:10px;margin-top:12px}
+#dsa-gt.lesson .t-opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font-family:var(--font-body);font-size:16px;line-height:1.35;background:var(--theme-soft);border:2px solid transparent;color:var(--theme-ink);padding:12px 14px;border-radius:12px;font-weight:600;cursor:pointer;margin:0;transition:border-color .15s,background .15s}
+#dsa-gt.lesson .t-opt>span:not(.lt){min-width:0;overflow-wrap:anywhere}
+#dsa-gt.lesson .t-opt:hover{border-color:var(--theme-dark-3)}
+#dsa-gt.lesson .t-opt .lt{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--theme-surface);display:grid;place-items:center;font-weight:800;color:var(--theme-dark)}
+#dsa-gt.lesson .t-opt.sel{border-color:var(--theme-dark);background:var(--theme-surface)}
+#dsa-gt.lesson .t-opt.sel .lt{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-gt.lesson .t-opt.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-gt.lesson .t-opt.right .lt{background:var(--theme-ok);color:var(--theme-surface)}
+#dsa-gt.lesson .t-opt.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-gt.lesson .t-opt.wrong .lt{background:var(--theme-bad);color:var(--theme-surface)}
+#dsa-gt.lesson .t-opt[disabled]{cursor:default}
+
+/* ---------- accordion ---------- */
+#dsa-gt.lesson .t-acc{border:1px solid var(--theme-line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--theme-surface)}
+#dsa-gt.lesson .t-acc-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-family:var(--font-body);background:var(--theme-soft);color:var(--theme-dark);padding:13px 16px;font-weight:800;font-size:17px;border:0;cursor:pointer;line-height:1.3}
+#dsa-gt.lesson .t-acc-btn .ico{flex:0 0 auto;min-width:36px;height:36px;padding:0 4px;border-radius:10px;background:var(--theme-dark);color:var(--theme-accent);display:grid;place-items:center;font-size:14px;font-family:var(--font-code)}
+#dsa-gt.lesson .t-acc-btn .sub{font-weight:600;font-size:14px;color:var(--theme-muted);display:block}
+#dsa-gt.lesson .t-acc-btn .chev{margin-left:auto;transition:transform .25s;font-size:18px}
+#dsa-gt.lesson .t-acc-btn[aria-expanded="true"]{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-acc-btn[aria-expanded="true"] .sub{color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#dsa-gt.lesson .t-acc-panel{display:none;padding:14px 16px;font-size:16px}
+#dsa-gt.lesson .t-acc-panel.open{display:block;animation:tPop .25s ease}
+#dsa-gt.lesson .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dsa-gt.lesson .t-box{border-radius:12px;padding:12px 14px;background:var(--theme-soft);border:1px solid var(--theme-line);font-size:15px}
+#dsa-gt.lesson .t-box b{display:block;color:var(--theme-dark);margin-bottom:2px}
+#dsa-gt.lesson .t-box.alt{background:var(--theme-accent-soft);border-color:var(--theme-accent-2)}
+
+/* ---------- hotspots ---------- */
+#dsa-gt.lesson .t-hs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+#dsa-gt.lesson .t-hs{position:relative;font-family:var(--font-body);background:var(--theme-dark);color:var(--theme-on-dark);border:0;border-radius:14px;padding:18px 10px;font-size:16px;font-weight:700;text-align:center;cursor:pointer;line-height:1.3;transition:transform .15s}
+#dsa-gt.lesson .t-hs .em{display:block;font-size:26px;margin-bottom:4px}
+#dsa-gt.lesson .t-hs:hover{transform:translateY(-2px)}
+#dsa-gt.lesson .t-hs::after{content:"";position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--theme-accent);box-shadow:0 0 0 0 var(--theme-highlight);animation:tPulse 1.8s infinite}
+#dsa-gt.lesson .t-hs.seen::after{animation:none;background:var(--theme-dark-3);box-shadow:none}
+#dsa-gt.lesson .t-hs.active{outline:3px solid var(--theme-accent);outline-offset:2px}
+@keyframes tPulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+#dsa-gt.lesson .t-hs-detail{background:var(--theme-soft);border-radius:14px;padding:16px 18px;min-height:110px;font-size:16px}
+#dsa-gt.lesson .t-hs-detail .empty{color:var(--theme-muted);font-weight:600;text-align:center;padding:22px 0}
+#dsa-gt.lesson .t-hs-detail .ttl{font-family:var(--font-body);font-size:19px;font-weight:800;color:var(--theme-dark);margin:8px 0 6px}
+#dsa-gt.lesson .t-pill{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;margin:0 6px 4px 0;background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-gt.lesson .t-pill.acc{background:var(--theme-accent);color:var(--theme-on-accent)}
+#dsa-gt.lesson .t-facts{display:grid;gap:6px;margin-top:8px}
+#dsa-gt.lesson .t-facts div{display:flex;gap:10px;align-items:baseline}
+#dsa-gt.lesson .t-facts b{flex:0 0 64px;font-family:var(--font-code);font-size:14px;color:var(--theme-dark)}
+
+/* ---------- predict, then reveal ---------- */
+#dsa-gt.lesson .t-stepper{background:var(--theme-soft);border-radius:14px;padding:16px 18px}
+#dsa-gt.lesson .t-st-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800;color:var(--theme-muted);font-size:14px}
+#dsa-gt.lesson .t-dots{display:flex;gap:6px}
+#dsa-gt.lesson .t-dots i{width:10px;height:10px;border-radius:50%;background:var(--theme-line)}
+#dsa-gt.lesson .t-dots i.cur{background:var(--theme-dark)}
+#dsa-gt.lesson .t-dots i.ans{background:var(--theme-accent)}
+#dsa-gt.lesson .t-st-q{font-weight:700;color:var(--theme-dark);margin:12px 0 0}
+#dsa-gt.lesson .t-pchips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+#dsa-gt.lesson .t-pchip{font-family:var(--font-code);font-size:15px;font-weight:600;background:var(--theme-surface);border:2px solid var(--theme-line);color:var(--theme-dark);border-radius:10px;padding:8px 14px;cursor:pointer;line-height:1.3}
+#dsa-gt.lesson .t-pchip:hover{border-color:var(--theme-dark)}
+#dsa-gt.lesson .t-pchip.right{border-color:var(--theme-ok);background:var(--theme-ok-bg);color:var(--theme-ok)}
+#dsa-gt.lesson .t-pchip.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg);color:var(--theme-bad)}
+#dsa-gt.lesson .t-out{margin-top:12px;display:none}
+#dsa-gt.lesson .t-out.show{display:block;animation:tPop .3s ease}
+
+/* ---------- matching ---------- */
+#dsa-gt.lesson .t-match{display:grid;gap:10px;margin-top:12px}
+#dsa-gt.lesson .t-mrow{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;background:var(--theme-soft);border-radius:12px;padding:10px 12px;border:2px solid transparent;transition:border-color .2s,background .2s}
+#dsa-gt.lesson .t-mrow .val{justify-self:start;font-weight:700;color:var(--theme-dark);font-size:16px;line-height:1.4}
+#dsa-gt.lesson .t-mrow .val code{white-space:normal}
+#dsa-gt.lesson .t-mrow select.t-sel{font-family:var(--font-body) !important;font-size:16px !important;padding:8px 10px !important;border-radius:10px !important;border:2px solid var(--theme-line) !important;background:var(--theme-surface) !important;color:var(--theme-ink) !important;width:100%;margin:0;height:auto}
+/* !important on the two menus above: lessons style their own <select> with an id selector, which would otherwise win */
+#dsa-gt.lesson .t-mrow .st{font-size:20px;text-align:center;font-weight:800}
+#dsa-gt.lesson .t-mrow.right{border-color:var(--theme-ok);background:var(--theme-ok-bg)}
+#dsa-gt.lesson .t-mrow.right .st{color:var(--theme-ok)}
+#dsa-gt.lesson .t-mrow.wrong{border-color:var(--theme-bad);background:var(--theme-bad-bg)}
+#dsa-gt.lesson .t-mrow.wrong .st{color:var(--theme-bad)}
+#dsa-gt.lesson .t-mrow .hint{grid-column:1/-1;font-size:14px;font-weight:600;display:none;color:var(--theme-bad)}
+#dsa-gt.lesson .t-mrow.wrong .hint,#dsa-gt.lesson .t-mrow.right .hint{display:block}
+#dsa-gt.lesson .t-mrow.right .hint{color:var(--theme-ok)}
+#dsa-gt.lesson .t-score{font-weight:800;color:var(--theme-dark)}
+
+/* ---------- final quiz ---------- */
+#dsa-gt.lesson .t-q{border:1px solid var(--theme-line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--theme-surface)}
+#dsa-gt.lesson .t-q-n{font-size:13px;font-weight:800;color:var(--theme-muted);text-transform:uppercase;letter-spacing:.06em}
+#dsa-gt.lesson .t-q-t{font-size:18px;font-weight:700;color:var(--theme-dark);margin:4px 0 0;line-height:1.45}
+#dsa-gt.lesson .t-result{display:none;text-align:center;border-radius:16px;padding:24px;margin-bottom:18px}
+#dsa-gt.lesson .t-result.show{display:block;animation:tPop .35s ease}
+#dsa-gt.lesson .t-result.pass{background:var(--theme-dark);color:var(--theme-on-dark)}
+#dsa-gt.lesson .t-result.fail{background:var(--theme-accent-soft);color:var(--theme-dark);border:1px solid var(--theme-accent-2)}
+#dsa-gt.lesson .t-result .big{font-size:40px;font-weight:800;line-height:1.15}
+#dsa-gt.lesson .t-result.pass .big{color:var(--theme-accent)}
+#dsa-gt.lesson .t-result .t-rp{margin:8px 0 0}
+#dsa-gt.lesson .t-result a.t-link{color:inherit;font-weight:800;text-decoration:underline}
+#dsa-gt.lesson .t-ring{width:120px;height:120px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--theme-accent) var(--pct,0%),var(--theme-veil) 0)}
+#dsa-gt.lesson .t-result.fail .t-ring{background:conic-gradient(var(--theme-dark) var(--pct,0%),var(--theme-accent-2) 0)}
+#dsa-gt.lesson .t-ring span{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800}
+#dsa-gt.lesson .t-result.pass .t-ring span{background:var(--theme-dark);color:var(--theme-accent)}
+#dsa-gt.lesson .t-result.fail .t-ring span{background:var(--theme-accent-soft)}
+
+/* ---------- lesson-complete banner ---------- */
+#dsa-gt.lesson .t-done{display:none;margin-top:18px;text-align:center;background:var(--theme-accent);color:var(--theme-on-accent);border-radius:14px;padding:16px;font-weight:800;font-size:18px}
+#dsa-gt.lesson .t-done.show{display:block;animation:tPop .35s ease}
+
+/* ---------- teacher pen, sticky notes, chalkboard ---------- */
+/* no z-index: the layer must not isolate itself, so the highlighter can blend with the text below */
+#dsa-gt.lesson .t-ink{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#dsa-gt.lesson .t-ink svg{position:absolute;overflow:visible}
+#dsa-gt.lesson .t-ink path{fill:none;stroke:var(--theme-pen);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 var(--theme-shadow))}
+#dsa-gt.lesson .t-ink rect.hl{fill:var(--theme-highlight);transform-box:fill-box;transform-origin:left center;animation:tHl .45s ease-out}
+/* like a real highlighter: colours the paper, keeps the ink dark */
+#dsa-gt.lesson .t-ink svg[data-kind="h"]{mix-blend-mode:multiply}
+/* on dark code panels multiply would vanish: use a soft tint with an outline instead */
+#dsa-gt.lesson .t-ink svg.on-dark{mix-blend-mode:normal}
+#dsa-gt.lesson .t-ink svg.on-dark rect.hl{fill:color-mix(in srgb, var(--theme-accent) 24%, transparent);stroke:var(--theme-accent);stroke-width:1.5}
+@keyframes tHl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#dsa-gt.lesson .t-sticky{position:absolute;background:var(--theme-accent);color:var(--theme-on-accent);font-family:var(--font-hand);font-size:23px;font-weight:700;line-height:1.15;padding:6px 12px 8px;border-radius:3px 3px 14px 3px;box-shadow:0 8px 16px -8px var(--theme-shadow);transform:rotate(-2deg);max-width:290px;white-space:pre-wrap;animation:tPop .25s ease}
+#dsa-gt.lesson .t-sticky .r,#dsa-gt.lesson .t-board .r{visibility:hidden}
+#dsa-gt.lesson .t-board{background:var(--theme-dark);color:var(--theme-on-dark);border:6px solid var(--theme-dark-3);border-radius:12px;padding:10px 18px 12px;margin:0 0 16px;font-family:var(--font-hand);font-size:24px;line-height:1.35;box-shadow:inset 0 0 30px var(--theme-shadow);animation:tPop .3s ease}
+#dsa-gt.lesson .t-board .bt{color:var(--theme-accent);font-size:27px;font-weight:700;border-bottom:2px dashed var(--theme-veil);margin-bottom:4px;padding-bottom:2px}
+#dsa-gt.lesson .t-board .bl{white-space:pre-wrap}
+
+/* ---------- caption + Back / Next dock ---------- */
+/* pinned to the bottom edge of the screen; teacher.js lines it up with the lesson column */
+#dsa-gt.lesson .t-dock{position:fixed;bottom:0;left:0;right:0;z-index:45;margin:0}
+#dsa-gt.lesson .t-dock-space{display:none}
+#dsa-gt.lesson:fullscreen .t-dock-space,#dsa-gt.lesson.t-pseudo-fs .t-dock-space{display:block}
+#dsa-gt.lesson .t-caption{display:none;align-items:flex-start;gap:10px;background:var(--theme-surface);color:var(--theme-dark);border:2px solid var(--theme-accent);border-radius:12px;padding:10px 14px;margin:0 10px 8px;font-family:var(--font-body);font-weight:700;font-size:16px;line-height:1.45;box-shadow:0 10px 24px -14px var(--theme-shadow)}
+#dsa-gt.lesson .t-caption.show{display:flex;animation:tPop .25s ease}
+#dsa-gt.lesson .t-cap-ico{font-size:22px;line-height:1}
+#dsa-gt.lesson .t-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--theme-dark);color:var(--theme-on-dark);border-radius:var(--radius) var(--radius) 0 0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px -12px var(--theme-shadow);font-family:var(--font-body)}
+#dsa-gt.lesson .t-nav .t-btn.ghost{background:var(--theme-dark-2);color:var(--theme-on-dark);box-shadow:0 3px 0 var(--theme-shadow)}
+#dsa-gt.lesson .t-mid{text-align:center;flex:1;min-width:0}
+#dsa-gt.lesson .t-hint{font-size:14px;font-weight:700}
+#dsa-gt.lesson.t-all .t-dock .t-nav{display:none}
+
+/* ---------- focus ---------- */
+#dsa-gt.lesson .t-btn:focus-visible,#dsa-gt.lesson .t-step:focus-visible,#dsa-gt.lesson .t-listen:focus-visible,#dsa-gt.lesson .t-opt:focus-visible,
+#dsa-gt.lesson .t-acc-btn:focus-visible,#dsa-gt.lesson .t-hs:focus-visible,#dsa-gt.lesson .t-pchip:focus-visible,#dsa-gt.lesson .t-tool:focus-visible,
+#dsa-gt.lesson .t-sel:focus-visible,#dsa-gt.lesson .t-audio select:focus-visible,#dsa-gt.lesson a.t-link:focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px;box-shadow:0 0 0 6px var(--theme-dark)}
+
+/* ---------- phones ---------- */
+@media (max-width:600px){
+  #dsa-gt.lesson .t-bar{padding:10px 12px;gap:10px}
+  #dsa-gt.lesson .t-audio select{max-width:150px !important}
+  #dsa-gt.lesson .t-caption{font-size:15px;padding:8px 10px}
+  #dsa-gt.lesson .t-sticky{font-size:20px;max-width:200px}
+  #dsa-gt.lesson .t-board{font-size:20px;padding:8px 12px;border-width:4px}
+  #dsa-gt.lesson .t-board .bt{font-size:23px}
+  #dsa-gt.lesson .t-nav{padding:6px 8px;gap:8px}
+  #dsa-gt.lesson .t-nav .t-btn{padding:9px 12px;font-size:15px}
+  #dsa-gt.lesson .t-listen-wrap{margin-left:0;justify-content:flex-start;flex-basis:100%}
+  #dsa-gt.lesson .t-two{grid-template-columns:1fr}
+  #dsa-gt.lesson .t-act{padding:14px 12px}
+  #dsa-gt.lesson .t-mrow{grid-template-columns:1fr 30px}
+  #dsa-gt.lesson .t-mrow select.t-sel{grid-column:1/2}
+  #dsa-gt.lesson .t-mrow .st{grid-row:1/3;grid-column:2}
+  #dsa-gt.lesson .t-result .big{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  #dsa-gt.lesson .t-slide,#dsa-gt.lesson .t-slide *,#dsa-gt.lesson .t-ink *,#dsa-gt.lesson .t-fb,#dsa-gt.lesson .t-sticky,#dsa-gt.lesson .t-board,#dsa-gt.lesson .t-caption{animation:none!important;transition:none!important}
+}
+</style>
+<div id="dsa-gt" class="dsa">
+<!-- ======================= HOME ======================= -->
+<section class="page" id="gt-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module IV</span>
+  <h1>Graph traversal: explore every vertex</h1>
+  <p>How do you visit every vertex of a graph without getting lost or going in circles? Learn Breadth First Search and Depth First Search by watching them run, step by step, and then solve problems yourself.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="gt-s1"><span class="ov-n">1</span><b>What is graph traversal?</b><small>Traversal means visiting every vertex of a graph, one by one, by…</small></button>
+    <button class="ov" data-go="gt-s2"><span class="ov-n">2</span><b>Breadth First Search (BFS)</b><small>BFS visits the start vertex, then all its neighbours, then all of…</small></button>
+    <button class="ov" data-go="gt-s3"><span class="ov-n">3</span><b>Depth First Search (DFS)</b><small>DFS goes as deep as it can along one path.</small></button>
+    <button class="ov" data-go="gt-s4"><span class="ov-n">4</span><b>BFS vs DFS</b><small></small></button>
+    <button class="ov" data-go="gt-s5"><span class="ov-n">5</span><b>Special cases and common mistakes</b><small></small></button>
+    <button class="ov" data-go="gt-s6"><span class="ov-n">6</span><b>Python code</b><small>The graph is stored as an adjacency list: a dictionary from each…</small></button>
+    <button class="ov" data-go="gt-s7"><span class="ov-n">7</span><b>Practice: solve it yourself</b><small>Neighbours are always taken in increasing order (smaller number…</small></button>
+    <button class="ov" data-go="gt-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="gt-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>A lost child at the mela</h2></div></div>
+  <p>At a crowded village mela, a mother has lost her little son near the balloon stall. She has only a few minutes, and children who wander off usually stay close by. The lanes of stalls branch off in every direction.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🎈 Plan A</h4><p>Check every stall right next to the balloon stall, then every stall next to those, and so on, ring by ring.</p></div>
+    <div class="mini"><h4>🛤️ Plan B</h4><p>Pick one lane and follow it to its very end, then come back and try the next lane.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="gt-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS GRAPH TRAVERSAL? ======================= -->
+<section class="sec page" id="gt-s1" data-label="What is it" data-sub="What is graph traversal?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is graph traversal?</h2></div></div>
+  
+  <p class="sub">Traversal means visiting every vertex of a graph, one by one, by following its edges.</p>
+  <p>In an array you can simply go from index 0 to the end. A graph has no first element and no fixed order. Vertices are joined in all kinds of ways, and there may be <b>cycles</b>. So we need a clear method that starts at one vertex, visits every vertex it can reach, and never visits a vertex twice.</p>
+  <div class="note"><b>Why do we traverse a graph?</b> To search (is there a path from A to B?), to find the shortest route, to check if the graph is connected, to detect cycles, and to explore everything reachable, as a web crawler does.</div>
+  <h3>Four ideas behind every traversal</h3>
+  <div class="g3">
+    <div class="card"><b>1. Start vertex</b>We choose the vertex where the traversal begins. Only vertices reachable from it are visited.</div>
+    <div class="card"><b>2. Visited marking</b>We remember which vertices are already visited. Without this, a cycle would send us around forever.</div>
+    <div class="card"><b>3. Neighbour order</b>When a vertex has several neighbours, we need a rule. On this page we always take the <b>smaller number first</b>.</div>
+    <div class="card"><b>4. A to-do list</b>We keep a list of vertices still to explore. A <b>queue</b> gives BFS. A <b>stack</b> gives DFS.</div>
+    <div class="card"><b>Visit vs explore</b>"Visit" means we process the vertex (print it, count it). "Explore" means we look at its neighbours.</div>
+    <div class="card"><b>Two strategies</b>BFS spreads out level by level. DFS goes as deep as possible, then backs up.</div>
+  </div>
+  <h3>Think of it like this</h3>
+  <div class="row" id="antabs"></div>
+  <div class="a-card" id="anbox"></div>
+  <h3>Try it: what happens if we forget "visited"?</h3>
+  <p>Take a triangle 0 &ndash; 1 &ndash; 2. Slide to take more steps while never checking if a vertex was already visited.</p>
+  <div class="a-card"><div class="row"><input type="range" id="nvs" min="1" max="15" value="6"><span class="chip" id="nvn"></span></div><div id="nvo"></div><div class="a-msg" id="nvm"></div></div>
+  <div class="t-act" data-act="ideas"></div>
+</section>
+
+<!-- ======================= 2. BREADTH FIRST SEARCH (BFS) ======================= -->
+<section class="sec page" id="gt-s2" data-label="BFS" data-sub="Breadth First Search (BFS)">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Breadth First Search (BFS)</h2></div></div>
+  
+  <p class="sub">BFS visits the start vertex, then all its neighbours, then all of their neighbours, and so on. It spreads out level by level, like ripples in a pond.</p>
+  <h3>How BFS works</h3>
+  <ol class="n"><li>Mark the start vertex as visited and put it in a <b>queue</b>.</li>
+  <li>While the queue is not empty: take the vertex at the <b>front</b> of the queue and visit it.</li>
+  <li>Look at each neighbour of that vertex (smaller number first). If it is not visited yet, mark it visited and add it to the <b>back</b> of the queue.</li>
+  <li>When the queue becomes empty, BFS is finished.</li></ol>
+  <div class="note"><b>Why a queue?</b> A queue is first in, first out. The vertices found first (the closest ones) are explored first. That is what keeps BFS moving level by level.</div>
+  <h3>Watch BFS run</h3>
+  <p>Choose a graph and a start vertex, then press Next. The highlighted line in the pseudocode shows what the step is doing.</p>
+  <div class="tr" data-k="bfs"></div>
+  <h3>More about BFS</h3>
+  <ul class="n"><li><b>Levels and distance:</b> the small <code>d=</code> label under each vertex is its distance from the start (number of edges). BFS finds the <b>shortest path in an unweighted graph</b>, because it reaches every vertex by the fewest edges possible.</li>
+  <li><b>BFS tree:</b> the thick indigo edges are the edges that first discovered each vertex. Following them back from any vertex gives a shortest path to the start.</li>
+  <li><b>Time:</b> O(V + E) with an adjacency list (each vertex is queued once and each edge is checked once or twice). With an adjacency matrix it is O(V<sup>2</sup>), because finding the neighbours of a vertex scans a whole row.</li>
+  <li><b>Space:</b> O(V) for the queue and the visited marks. In a wide graph the queue can hold a whole level at once.</li>
+  <li><b>Uses:</b> shortest path in an unweighted graph, finding connected components, checking whether a graph is bipartite, "people within 2 friendships", web crawling, GPS and network broadcasting.</li></ul>
+  <div class="t-act" data-act="bfs"></div>
+</section>
+
+<!-- ======================= 3. DEPTH FIRST SEARCH (DFS) ======================= -->
+<section class="sec page" id="gt-s3" data-label="DFS" data-sub="Depth First Search (DFS)">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Depth First Search (DFS)</h2></div></div>
+  
+  <p class="sub">DFS goes as deep as it can along one path. When it hits a dead end, it backtracks and tries the next path. It is like exploring a maze.</p>
+  <h3>How DFS works</h3>
+  <ol class="n"><li>Visit the current vertex and mark it visited.</li>
+  <li>Look at its neighbours (smaller number first). For the first neighbour that is not visited, <b>go deeper</b>: repeat the same steps from that neighbour.</li>
+  <li>When a vertex has no unvisited neighbours left, <b>backtrack</b> to the vertex you came from and continue with its next neighbour.</li>
+  <li>When you backtrack out of the start vertex, DFS is finished.</li></ol>
+  <div class="note"><b>Why a stack?</b> A stack is last in, first out. The newest vertex is explored first, so we keep going deeper. Recursion uses the computer's call stack to do the same job, so a recursive DFS needs no stack written by you.</div>
+  <h3>Watch DFS run</h3>
+  <p>Press Next. The stack shows the path from the start to the current vertex. Popping from the stack is the <b>backtrack</b>.</p>
+  <div class="tr" data-k="dfs"></div>
+  <h3>More about DFS</h3>
+  <ul class="n"><li><b>Back edge:</b> if DFS meets a neighbour that is already visited and still on the stack, that edge points back to an ancestor. This means the graph has a <b>cycle</b>. This is how DFS detects cycles. Try the "Directed with a loop" graph.</li>
+  <li><b>Time:</b> O(V + E) with an adjacency list, and O(V<sup>2</sup>) with an adjacency matrix. <b>Space:</b> O(V) for the stack (the depth of the path can be as long as V).</li>
+  <li><b>Uses:</b> cycle detection, topological sorting of a DAG, finding connected components, solving mazes and puzzles, finding a path (not necessarily the shortest) between two vertices.</li>
+  <li><b>Recursive and iterative:</b> the recursive version is shortest to write. The iterative version uses an explicit stack. To get the same order, push the neighbours in <b>reverse</b> order so that the smallest neighbour is popped first.</li></ul>
+  <div class="t-act" data-act="dfs"></div>
+</section>
+
+<!-- ======================= 4. BFS VS DFS ======================= -->
+<section class="sec page" id="gt-s4" data-label="BFS vs DFS" data-sub="BFS vs DFS">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>BFS vs DFS</h2></div></div>
+  
+  <div class="wrap"><table class="full"><tr><th></th><th>BFS</th><th>DFS</th></tr>
+  <tr><td>Data structure</td><td>Queue (first in, first out)</td><td>Stack or recursion (last in, first out)</td></tr>
+  <tr><td>How it explores</td><td>Level by level, nearest first</td><td>One path as deep as possible, then backtrack</td></tr>
+  <tr><td>Shortest path (unweighted)</td><td><b>Yes</b></td><td>No</td></tr>
+  <tr><td>Time</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+  <tr><td>Memory</td><td>Can be large for wide graphs (a whole level)</td><td>Can be large for deep graphs (a long path)</td></tr>
+  <tr><td>Good for</td><td>Shortest path, levels, nearest neighbour</td><td>Cycle detection, topological sort, mazes, exploring all possibilities</td></tr></table></div>
+  <h3>Race them on the same graph</h3>
+  <p>Pick a graph and a start vertex. Step through both traversals and compare the order in which they visit the vertices.</p>
+  <div class="row" id="cgr"></div>
+  <div class="row"><label>Start vertex <select id="cst"></select></label><label><input type="checkbox" id="cal"> visit all parts</label></div>
+  <div class="a-grid"><div><b>BFS</b><div class="tr" data-k="bfs" id="cb"></div></div><div><b>DFS</b><div class="tr" data-k="dfs" id="cd"></div></div></div>
+  <div class="res" id="cres"></div>
+  <div class="t-act" data-act="cmp"></div>
+</section>
+
+<!-- ======================= 5. SPECIAL CASES AND COMMON MISTAKES ======================= -->
+<section class="sec page" id="gt-s5" data-label="Special cases" data-sub="Special cases and common mistakes">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Special cases and common mistakes</h2></div></div>
+  
+  <div class="a-grid">
+    <div class="card"><b>Disconnected graphs</b>One traversal only reaches the vertices connected to the start. To visit <b>every</b> vertex, loop over all vertices and start a new traversal from each one that is still unvisited. The number of times you start a new traversal is the number of <b>connected components</b>. Try "Two separate parts" with "visit all parts" ticked.</div>
+    <div class="card"><b>Directed graphs</b>You may only travel in the direction of the arrow. Some vertices may be impossible to reach from the start, even when the graph looks connected. Try "Directed with a loop" and "Directed acyclic".</div>
+    <div class="card"><b>Cycles</b>Cycles are the reason we mark vertices as visited. DFS also uses a cycle to find a back edge. BFS simply skips a neighbour that is already visited.</div>
+    <div class="card"><b>The order is not unique</b>The order of visiting depends on the start vertex and on the order of neighbours. A different rule gives a different, still correct, traversal. This page always uses the smaller number first.</div>
+  </div>
+  <h3>Mistakes students often make</h3>
+  <ul class="n"><li>Marking a vertex visited only when it is <b>removed</b> from the BFS queue. Mark it when it is <b>added</b>, otherwise the same vertex can enter the queue many times.</li>
+  <li>Using a stack for BFS or a queue for DFS. The structure decides the traversal.</li>
+  <li>Forgetting that the order changes when the neighbour order changes.</li>
+  <li>Forgetting to start a new traversal for the other parts of a disconnected graph.</li>
+  <li>Calling BFS the "shortest path" method for <b>weighted</b> graphs. BFS counts edges, not weights. Weighted shortest paths need Dijkstra's algorithm.</li></ul>
+  <h3>Which one should I use?</h3>
+  <div class="row" id="wtabs"></div><div class="a-card" id="wbox"></div>
+  <div class="t-act" data-act="mist"></div>
+</section>
+
+<!-- ======================= 6. PYTHON CODE ======================= -->
+<section class="sec page" id="gt-s6" data-label="Python" data-sub="Python code">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Python code</h2></div></div>
+  
+  <p class="sub">The graph is stored as an adjacency list: a dictionary from each vertex to its list of neighbours.</p>
+  <div class="row"><button class="b on" data-t="0">BFS</button><button class="b" data-t="1">DFS (recursive)</button><button class="b" data-t="2">DFS (iterative)</button><button class="b" data-t="3">Distance and components</button><button class="b pri" id="cp">Copy</button></div>
+<pre id="c0">from collections import deque
+
+graph = {0: [1, 2], 1: [0, 3, 4], 2: [0, 5, 6],
+         3: [1], 4: [1], 5: [2], 6: [2]}
+
+def bfs(graph, start):
+    visited = {start}               # mark when we ADD to the queue
+    queue = deque([start])
+    order = []
+    while queue:
+        u = queue.popleft()         # take from the front
+        order.append(u)             # visit u
+        for v in sorted(graph[u]):  # smaller neighbour first
+            if v not in visited:
+                visited.add(v)
+                queue.append(v)     # add to the back
+    return order
+
+print(bfs(graph, 0))   # [0, 1, 2, 3, 4, 5, 6]</pre>
+<pre id="c1" style="display:none">def dfs(graph, u, visited=None, order=None):
+    if visited is None:
+        visited, order = set(), []
+    visited.add(u)                  # mark and visit u
+    order.append(u)
+    for v in sorted(graph[u]):
+        if v not in visited:
+            dfs(graph, v, visited, order)   # go deeper
+    return order                    # returning = backtracking
+
+graph = {0: [1, 2], 1: [0, 3, 4], 2: [0, 5, 6],
+         3: [1], 4: [1], 5: [2], 6: [2]}
+print(dfs(graph, 0))   # [0, 1, 3, 4, 2, 5, 6]</pre>
+<pre id="c2" style="display:none">def dfs_iterative(graph, start):
+    visited, order, stack = set(), [], [start]
+    while stack:
+        u = stack.pop()             # take from the top
+        if u in visited:
+            continue
+        visited.add(u)
+        order.append(u)
+        for v in sorted(graph[u], reverse=True):   # reverse: smallest is popped first
+            if v not in visited:
+                stack.append(v)
+    return order
+
+print(dfs_iterative(graph, 0))   # [0, 1, 3, 4, 2, 5, 6]</pre>
+<pre id="c3" style="display:none">def bfs_distance(graph, start):
+    dist = {start: 0}               # distance in edges
+    queue = deque([start])
+    while queue:
+        u = queue.popleft()
+        for v in sorted(graph[u]):
+            if v not in dist:
+                dist[v] = dist[u] + 1
+                queue.append(v)
+    return dist
+
+def count_components(graph):
+    seen, count = set(), 0
+    for s in sorted(graph):         # start from every unvisited vertex
+        if s not in seen:
+            count += 1
+            seen.update(bfs(graph, s))
+    return count
+
+print(bfs_distance(graph, 0))   # {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2}</pre>
+</section>
+
+<!-- ======================= 7. PRACTICE: SOLVE IT YOURSELF ======================= -->
+<section class="sec page" id="gt-s7" data-label="Practice" data-sub="Practice: solve it yourself">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Practice: solve it yourself</h2></div></div>
+  
+  <p class="sub">Neighbours are always taken in increasing order (smaller number first). Every check comes with a full explanation.</p>
+  <h3>Problem 1: Write the BFS order</h3><div class="a-card oq" data-k="bfs"></div>
+  <h3>Problem 2: Write the DFS order</h3><div class="a-card oq" data-k="dfs"></div>
+  <h3>Problem 3: Shortest distance using BFS</h3><div class="a-card oq" data-k="dist"></div>
+  <h3>Problem 4: Traversal trainer (click the vertices)</h3>
+  <p>Click the vertices in the order the traversal visits them. The page tells you right away if a click is wrong and explains why.</p>
+  <div class="a-card" id="trn"></div>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="gt-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="gt-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: degrees of separation</h2></div></div>
+  <p>A college networking app shows how many “friend steps” away every student is from you: 1 for a friend, 2 for a friend of a friend, and so on. Here is the idea in Python.</p>
+  <pre id="gt-apply-code"><code>from collections import deque
+g = {"You":   ["Asha", "Ravi"],
+     "Asha":  ["You", "Meena"],
+     "Ravi":  ["You", "Meena", "Imran"],
+     "Meena": ["Asha", "Ravi", "Kabir"],
+     "Imran": ["Ravi"],
+     "Kabir": ["Meena"]}
+dist = {"You": 0}
+q = deque(["You"])
+while q:
+    u = q.popleft()
+    for v in g[u]:
+        if v not in dist:
+            dist[v] = dist[u] + 1
+            q.append(v)
+print(dist)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">{'You': 0, 'Asha': 1, 'Ravi': 1, 'Meena': 2, 'Imran': 2, 'Kabir': 3}</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>To visit a whole graph, start somewhere, <strong>mark</strong> what you have visited, and keep a to-do list. A <strong>queue</strong> gives BFS: level by level, shortest paths in edges. A <strong>stack</strong> gives DFS: deep first, then backtrack.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>BFS</h4><p>Queue. Mark when you add. Visits by levels; finds the fewest-edges path. O(V + E).</p></div>
+    <div class="mini"><h4>DFS</h4><p>Stack or recursion. Goes deep, then backtracks. Detects cycles with back edges. O(V + E).</p></div>
+    <div class="mini"><h4>Visited marks</h4><p>Without them, a cycle sends the traversal around forever.</p></div>
+    <div class="mini"><h4>Disconnected graphs</h4><p>Start a new traversal from each unvisited vertex; the number of starts is the number of components.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Graph traversal</div>
+</div>
+<script>
+//<![CDATA[
+/* ---- graph-traversal script ---- */
+/* GRAPH TRAVERSAL: labs, visualisers and figures for this lesson (runs before the teacher engine). */
+(function(){
+var $=function(i){return document.getElementById(i)};
+
+function chips(a){return a.length?a.map(function(x){return '<span class="chip">'+x+'</span>'}).join(''):'<span class="lg">(empty)</span>'}
+function cp(o){return JSON.parse(JSON.stringify(o))}
+
+/* ---------- drawing ---------- */
+function drawG(svg,G,o){
+  o=o||{};var vb=G.vb||[420,250],s='',R=18,P=G.pos,has={},v;
+  G.edges.forEach(function(e){has[e[0]+'>'+e[1]]=1});
+  G.edges.forEach(function(e,i){
+    var a=P[e[0]],b=P[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/L,uy=dy/L,cur=G.dir&&has[e[1]+'>'+e[0]],c,p0,p1,d,tx,ty,sx,sy,sl,ex,ey,el,cl=(o.hiE===i?' hot':'')+(o.ec?o.ec(i):'');
+    if(cur){c=[(a[0]+b[0])/2-uy*30,(a[1]+b[1])/2+ux*30];sx=c[0]-a[0];sy=c[1]-a[1];sl=Math.sqrt(sx*sx+sy*sy)||1;ex=b[0]-c[0];ey=b[1]-c[1];el=Math.sqrt(ex*ex+ey*ey)||1;
+      p0=[a[0]+sx/sl*R,a[1]+sy/sl*R];p1=[b[0]-ex/el*R,b[1]-ey/el*R];tx=ex/el;ty=ey/el;d='M'+p0+' Q'+c+' '+p1}
+    else{p0=[a[0]+ux*R,a[1]+uy*R];p1=[b[0]-ux*R,b[1]-uy*R];tx=ux;ty=uy;d='M'+p0+' L'+p1}
+    s+='<path class="ge'+cl+'"'+(cl.indexOf('newe')>-1?' pathLength="1"':'')+' d="'+d+'"/>';
+    if(G.dir){var bs=[p1[0]-tx*11,p1[1]-ty*11];s+='<polygon class="ah'+cl+'" points="'+p1+' '+[bs[0]-ty*5,bs[1]+tx*5]+' '+[bs[0]+ty*5,bs[1]-tx*5]+'"/>'}});
+  for(v=0;v<G.n;v++){var t=o.tag?o.tag(v):'',u=o.sub?o.sub(v):'';
+    s+='<g class="gv '+(o.vc?o.vc(v):'')+'" data-v="'+v+'"><circle cx="'+P[v][0]+'" cy="'+P[v][1]+'" r="'+R+'"/><text x="'+P[v][0]+'" y="'+P[v][1]+'">'+v+'</text>'+(t?'<text class="tg" x="'+P[v][0]+'" y="'+(P[v][1]-26)+'">'+t+'</text>':'')+(u?'<text class="tg" x="'+P[v][0]+'" y="'+(P[v][1]+31)+'">'+u+'</text>':'')+'</g>'}
+  svg.setAttribute('viewBox','0 0 '+vb[0]+' '+vb[1]);svg.innerHTML=s}
+
+/* ---------- graph bank ---------- */
+function mk(name,n,dir,pos,edges){return {name:name,n:n,dir:dir,pos:pos,edges:edges}}
+var TG=[
+ mk('Tree',7,false,[[210,30],[110,100],[310,100],[60,185],[160,185],[260,185],[360,185]],[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]]),
+ mk('Graph with a cycle',6,false,[[50,125],[140,50],[140,200],[230,125],[310,125],[390,125]],[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5]]),
+ mk('Network of 8',8,false,[[45,125],[150,45],[150,125],[150,205],[255,55],[255,195],[335,125],[400,125]],[[0,1],[0,2],[0,3],[1,4],[2,4],[3,5],[4,6],[5,6],[6,7]]),
+ mk('Directed with a loop',6,true,[[45,125],[140,45],[140,205],[235,125],[320,195],[385,85]],[[0,1],[0,2],[1,3],[2,3],[3,4],[4,5],[5,1]]),
+ mk('Two separate parts',7,false,[[50,55],[150,55],[50,195],[150,195],[250,60],[320,125],[385,190]],[[0,1],[0,2],[1,3],[2,3],[4,5],[5,6]]),
+ mk('Ring with a shortcut',6,false,[[125,45],[295,45],[380,125],[295,205],[125,205],[40,125]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,4]]),
+ mk('Directed acyclic',6,true,[[45,125],[150,50],[265,70],[150,200],[375,70],[265,190]],[[0,1],[0,3],[1,2],[3,2],[2,4],[3,5]])
+];
+function adjOf(G){var a=[],i;for(i=0;i<G.n;i++)a.push([]);G.edges.forEach(function(e,k){a[e[0]].push([e[1],k]);if(!G.dir)a[e[1]].push([e[0],k])});a.forEach(function(l){l.sort(function(x,y){return x[0]-y[0]})});return a}
+
+/* ---------- traversal frames (the real algorithms) ---------- */
+function bfsF(G,s0,all){var adj=adjOf(G),n=G.n,disc=[],done=[],dist=[],order=[],q=[],tree={},F=[],i,root=s0;
+  for(i=0;i<n;i++){disc.push(false);done.push(false);dist.push(-1)}
+  function snap(ln,note,cur,hiE,chk){F.push({ln:ln,note:note,cur:cur===undefined?-1:cur,hiE:hiE===undefined?-1:hiE,chk:chk===undefined?-1:chk,q:q.slice(),done:done.slice(),order:order.slice(),dist:dist.slice(),tree:cp(tree),back:{}})}
+  function run(st){root=st;disc[st]=true;dist[st]=0;q.push(st);snap(1,'Mark <b>'+st+'</b> as visited and put it in the queue.');
+    while(q.length){var u=q.shift();done[u]=true;order.push(u);snap(3,'Take <b>'+u+'</b> from the front of the queue and <b>visit</b> it.',u);
+      if(!adj[u].length)snap(4,'<b>'+u+'</b> has no neighbours to check.',u);
+      adj[u].forEach(function(p){var v=p[0],k=p[1];
+        if(!disc[v]){disc[v]=true;dist[v]=dist[u]+1;q.push(v);tree[k]=1;snap(6,'Neighbour <b>'+v+'</b> is new: mark it visited and add it to the back of the queue. Its distance from '+root+' is '+dist[v]+'.',u,k,v)}
+        else snap(5,'Neighbour <b>'+v+'</b> is already visited, so skip it.',u,k,v)})}}
+  snap(0,'Ready. The start vertex is <b>'+s0+'</b>. Press <b>Next</b> to begin.');run(s0);
+  if(all)for(i=0;i<n;i++)if(!disc[i]){snap(0,'The queue is empty, but vertex <b>'+i+'</b> was never reached: it is in another part of the graph. Start a new BFS from <b>'+i+'</b>.');run(i)}
+  var miss=[];for(i=0;i<n;i++)if(!disc[i])miss.push(i);
+  snap(2,'The queue is empty, so BFS is finished. Visit order: <b>'+order.join(' &rarr; ')+'</b>.'+(miss.length?' Vertices '+miss.join(', ')+' were not reached from '+s0+(G.dir?' (there is no path along the arrows).':' (they are not connected to it).'):''));
+  return F}
+function dfsF(G,s0,all){var adj=adjOf(G),n=G.n,disc=[],done=[],on=[],order=[],st=[],tree={},back={},F=[],i;
+  for(i=0;i<n;i++){disc.push(false);done.push(false);on.push(false)}
+  function snap(ln,note,cur,hiE,chk){F.push({ln:ln,note:note,cur:cur===undefined?-1:cur,hiE:hiE===undefined?-1:hiE,chk:chk===undefined?-1:chk,q:st.slice(),done:done.slice(),order:order.slice(),dist:[],tree:cp(tree),back:cp(back)})}
+  function rec(u,pe,pv){disc[u]=true;on[u]=true;st.push(u);order.push(u);if(pe>=0)tree[pe]=1;
+    snap(1,'Visit <b>'+u+'</b>: mark it visited and push it on the stack.'+(pv>=0?' (We arrived from '+pv+'.)':''),u,pe);
+    adj[u].forEach(function(p){var v=p[0],k=p[1];
+      if(!G.dir&&k===pe){snap(2,'Neighbour <b>'+v+'</b> is the vertex we just came from, so skip it.',u,k,v);return}
+      if(!disc[v]){snap(3,'Look at neighbour <b>'+v+'</b>: it is not visited yet, so <b>go deeper</b> to '+v+'.',u,k,v);rec(v,k,u)}
+      else if(on[v]){back[k]=1;snap(3,'Neighbour <b>'+v+'</b> is already visited and still on the stack, so this edge points back to an ancestor. It is a <b>back edge</b> and shows a <b>cycle</b>.',u,k,v)}
+      else snap(3,'Neighbour <b>'+v+'</b> is already visited and finished'+(G.dir?'':' (this edge was already seen from '+v+')')+', so skip it.',u,k,v)});
+    done[u]=true;on[u]=false;st.pop();
+    snap(5,'<b>'+u+'</b> has no unvisited neighbours left. <b>Backtrack</b>: pop it from the stack.'+(st.length?' Return to <b>'+st[st.length-1]+'</b>.':''),st.length?st[st.length-1]:-1)}
+  snap(0,'Ready. The start vertex is <b>'+s0+'</b>. Press <b>Next</b> to begin.');rec(s0,-1,-1);
+  if(all)for(i=0;i<n;i++)if(!disc[i]){snap(0,'The stack is empty, but vertex <b>'+i+'</b> was never reached: it is in another part of the graph. Start a new DFS from <b>'+i+'</b>.');rec(i,-1,-1)}
+  var miss=[];for(i=0;i<n;i++)if(!disc[i])miss.push(i);
+  snap(5,'The stack is empty, so DFS is finished. Visit order: <b>'+order.join(' &rarr; ')+'</b>.'+(miss.length?' Vertices '+miss.join(', ')+' were not reached from '+s0+(G.dir?' (there is no path along the arrows).':' (they are not connected to it).'):''));
+  return F}
+function sim(G,s,kind){var adj=adjOf(G),vis=[],order=[],steps=[],dist=[],i;for(i=0;i<G.n;i++){vis.push(false);dist.push(-1)}
+  if(kind==='bfs'){var q=[s],par=[];vis[s]=true;par[s]=-1;dist[s]=0;
+    while(q.length){var before=q.slice(),u=q.shift();order.push(u);adj[u].forEach(function(p){if(!vis[p[0]]){vis[p[0]]=true;par[p[0]]=u;dist[p[0]]=dist[u]+1;q.push(p[0])}});steps.push({v:u,from:par[u],before:before,after:q.slice()})}}
+  else{var path=[];(function rec(u,p){vis[u]=true;order.push(u);path.push(u);steps.push({v:u,from:p,path:path.slice()});adj[u].forEach(function(x){if(!vis[x[0]])rec(x[0],u)});path.pop()})(s,-1)}
+  return {order:order,steps:steps,dist:dist}}
+
+/* ---------- step-by-step visualizer ---------- */
+var PSEUDO={bfs:['BFS(start):','  mark start visited; enqueue(start)','  while queue is not empty:','    u = dequeue(); visit u','    for each neighbour v of u:','      if v is not visited:','        mark v visited; enqueue(v)'],
+ dfs:['DFS(u):','  mark u visited; visit u; push u','  for each neighbour v of u:','    if v is not visited:','      DFS(v)      // go deeper','  // no neighbours left: pop u (backtrack)']};
+function dsHtml(kind,f,pf,back){
+  var cur=f.q,prev=pf?pf.q:cur,anim=pf&&!back,add=anim?cur.filter(function(x){return prev.indexOf(x)<0}):[],rem=anim?prev.filter(function(x){return cur.indexOf(x)<0}):[],op,i,h,bfs=kind==='bfs';
+  op=back?'going back one step':add.length?(bfs?'ENQUEUE ':'PUSH ')+add.join(', '):rem.length?(bfs?'DEQUEUE ':'POP ')+rem.join(', '):'no change to the '+(bfs?'queue':'stack');
+  h='<div><span class="op'+(add.length||rem.length?'':' none')+'">'+op+'</span></div>';
+  if(bfs){h+='<div class="qlab"><span>&larr; DEQUEUE here (front)</span><span>ENQUEUE here (back) &larr;</span></div><div class="qtube">';
+    rem.forEach(function(x){h+='<div class="qi out">'+x+'</div>'});
+    cur.forEach(function(x,i){var t=(i===0?'front':'')+(i===0&&i===cur.length-1?' / ':'')+(i===cur.length-1?'back':'');h+='<div class="qi'+(add.indexOf(x)>-1?' in':'')+'">'+x+'<small>'+t+'</small></div>'});
+    if(!cur.length&&!rem.length)h+='<span class="lg">queue is empty</span>';
+    h+='</div><div class="lg">Queue = first in, first out. New vertices join at the back. We always take from the front.</div>'}
+  else{h+='<div class="stkw"><div class="slab">PUSH / POP here &darr;</div><div class="stk">';
+    rem.forEach(function(x){h+='<div class="si out">'+x+'</div>'});
+    for(i=cur.length-1;i>=0;i--)h+='<div class="si'+(add.indexOf(cur[i])>-1?' in':'')+'">'+cur[i]+(i===cur.length-1?'<small>top</small>':'')+'</div>';
+    if(!cur.length&&!rem.length)h+='<span class="lg" style="text-align:center">stack is empty</span>';
+    h+='</div><div class="slab">bottom</div></div><div class="lg">Stack = last in, first out. We push and pop at the top only.</div>'}
+  h+='<div style="margin-top:8px"><b>Visit order</b></div><div>'+f.order.map(function(x,i){return '<span class="chip'+(anim&&i>=(pf?pf.order.length:0)?' in':'')+'">'+x+'</span>'}).join('')+(f.order.length?'':'<span class="lg">(none yet)</span>')+'</div>';
+  return h}
+function TR(el,kind,ext){
+  var S=ext||{gi:0,s:0,all:false},F=[],k=0,tm=null,G,h,pf=null,pk=0;
+  h=ext?'':'<div class="row" data-r="g"></div><div class="row"><label>Start vertex <select data-r="s"></select></label><label><input type="checkbox" data-r="a"> visit all parts (for disconnected graphs)</label></div>';
+  h+='<div class="grid'+(ext?' one':'')+'"><div class="a-card"><svg class="t"></svg><div class="lg">Amber = current &middot; blue = waiting in the '+(kind==='bfs'?'queue':'stack')+' &middot; green = finished &middot; thick indigo = tree edges'+(kind==='dfs'?' &middot; dashed red = back edge':'')+'</div></div>';
+  h+='<div>'+(ext?'':'<div class="a-card pc"></div>')+'<div class="a-card ds"></div></div></div><div class="res"></div><div class="row"><button class="b">&larr; Back</button><button class="b pri">Next &rarr;</button><button class="b">Auto-play</button><button class="b">Restart</button><span class="chip"></span></div>';
+  el.innerHTML=h;
+  var sv=el.querySelector('svg'),ds=el.querySelector('.ds'),pc=el.querySelector('.pc'),rs=el.querySelector('.res'),bs=el.querySelectorAll('.row:last-child button'),ch=el.querySelector('.row:last-child .chip');
+  function stop(){clearInterval(tm);bs[2].textContent='Auto-play'}
+  function render(){var f=F[k],back=pf&&k<pk,pt=pf?pf.tree:{};
+    drawG(sv,G,{hiE:f.hiE,ec:function(i){return (f.tree[i]?' tree'+(!back&&pf&&!pt[i]?' newe':''):'')+(f.back[i]?' back':'')},
+      vc:function(v){var inq=f.q.indexOf(v)>-1,was=pf&&pf.q.indexOf(v)>-1;return (f.cur===v?'cur':inq?'q':f.done[v]?'dn':'')+(f.chk===v?' ck':'')+(!back&&pf&&inq&&!was?' pop':'')},
+      tag:function(v){var x=f.order.indexOf(v);return x>-1?'#'+(x+1):''},sub:function(v){return kind==='bfs'&&f.dist[v]>-1?'d='+f.dist[v]:''}});
+    ds.innerHTML=dsHtml(kind,f,pf,back);
+    if(pc)pc.innerHTML=PSEUDO[kind].map(function(l,i){return '<div class="pl'+(i===f.ln?' on':'')+'">'+l.replace(/</g,'&lt;')+'</div>'}).join('');
+    rs.innerHTML='<b>Step '+(k+1)+' of '+F.length+':</b> '+f.note;ch.textContent=(k+1)+' / '+F.length;bs[0].disabled=k===0;bs[1].disabled=k===F.length-1;pf=f;pk=k}
+  function load(){G=TG[S.gi];if(S.s>=G.n)S.s=0;F=(kind==='bfs'?bfsF:dfsF)(G,S.s,S.all);k=0;pf=null;stop();render()}
+  bs[0].onclick=function(){stop();if(k>0){k--;render()}};bs[1].onclick=function(){stop();if(k<F.length-1){k++;render()}};bs[3].onclick=function(){stop();k=0;pf=null;render()};
+  bs[2].onclick=function(){if(bs[2].textContent==='Pause'){stop();return}if(k>=F.length-1)k=0;bs[2].textContent='Pause';render();tm=setInterval(function(){if(k<F.length-1){k++;render()}else stop()},1100)};
+  if(!ext){var gr=el.querySelector('[data-r="g"]'),sl=el.querySelector('[data-r="s"]'),al=el.querySelector('[data-r="a"]');
+    function fillS(){var o='',i;for(i=0;i<TG[S.gi].n;i++)o+='<option value="'+i+'"'+(i===S.s?' selected':'')+'>'+i+'</option>';sl.innerHTML=o}
+    TG.forEach(function(g,i){var b=document.createElement('button');b.className='b'+(i===0?' on':'');b.textContent=g.name;b.onclick=function(){S.gi=i;S.s=0;Array.prototype.forEach.call(gr.children,function(x,j){x.className='b'+(j===i?' on':'')});fillS();load()};gr.appendChild(b)});
+    sl.onchange=function(){S.s=+sl.value;load()};al.onchange=function(){S.all=al.checked;load()};fillS()}
+  load();return {load:load}}
+Array.prototype.forEach.call(document.querySelectorAll('#dsa-gt .tr'),function(el){if(!el.id)TR(el,el.getAttribute('data-k'))});
+
+/* ---------- analogies, forgetting visited, which-to-use ---------- */
+var AN=[['Ripples in a pond','BFS','A stone makes ripples that spread out in rings. BFS visits all vertices 1 step away, then all vertices 2 steps away, and so on.'],
+ ['Floors of a building','BFS','You check every room on the ground floor, then every room on the first floor, then the next. You finish a level before going to the next one.'],
+ ['Exploring a maze','DFS','You follow one corridor to its end. At a dead end you walk back to the last junction and try another corridor. That walking back is backtracking.'],
+ ['Following links','DFS','You open a web page, then the first link on it, then the first link on that page, and keep going. When a page has no new links, you press the Back button.']];
+AN.forEach(function(a,i){var b=document.createElement('button');b.className='b';b.textContent=a[0];b.onclick=function(){showAN(i)};$('antabs').appendChild(b)});
+function showAN(i){var a=AN[i];Array.prototype.forEach.call($('antabs').children,function(b,k){b.className='b'+(k===i?' on':'')});$('anbox').innerHTML='<b>'+a[0]+'</b> <span class="chip">'+a[1]+'</span><p style="margin:6px 0 0">'+a[2]+'</p>'}
+showAN(0);
+function nv(){var n=+$('nvs').value,a=[],i;for(i=0;i<n;i++)a.push(i%3);$('nvn').textContent=n+' steps';$('nvo').innerHTML=chips(a)+(n>=15?' <span class="lg">...</span>':'');$('nvm').innerHTML=n>=7?'<span style="color:var(--theme-bad)">The walk goes 0, 1, 2, 0, 1, 2 ... and never stops! With a "visited" mark, we would stop after 3 vertices.</span>':'Looks fine so far. Slide to the right.'}
+$('nvs').oninput=nv;nv();
+var WH=[['Shortest path, fewest edges','BFS','BFS reaches every vertex by the fewest edges possible.'],['Is there a cycle?','DFS','A back edge found by DFS shows a cycle.'],['Vertices within 2 steps of me','BFS','BFS stops after level 2.'],['Order of tasks with prerequisites','DFS','Topological sorting is built on DFS.'],['Solve a maze','DFS','Go deep, backtrack at dead ends. (BFS also works, and finds the shortest way.)'],['Count connected components','Either','Start a new BFS or DFS from every unvisited vertex.']];
+WH.forEach(function(w,i){var b=document.createElement('button');b.className='b';b.textContent=w[0];b.onclick=function(){Array.prototype.forEach.call($('wtabs').children,function(x,j){x.className='b'+(j===i?' on':'')});$('wbox').innerHTML='<b>Use '+w[1]+'.</b> '+w[2]};$('wtabs').appendChild(b)});
+$('wtabs').children[0].click();
+
+/* ---------- compare lab ---------- */
+var CS={gi:0,s:0,all:false},cB,cD;
+TG.forEach(function(g,i){var b=document.createElement('button');b.className='b'+(i===0?' on':'');b.textContent=g.name;b.onclick=function(){CS.gi=i;CS.s=0;Array.prototype.forEach.call($('cgr').children,function(x,j){x.className='b'+(j===i?' on':'')});cfill();cref()};$('cgr').appendChild(b)});
+function cfill(){var o='',i;for(i=0;i<TG[CS.gi].n;i++)o+='<option value="'+i+'">'+i+'</option>';$('cst').innerHTML=o;$('cst').value=CS.s}
+function cref(){cB.load();cD.load();var G=TG[CS.gi],fb=bfsF(G,CS.s,CS.all),fd=dfsF(G,CS.s,CS.all);
+  $('cres').innerHTML='BFS order: <b>'+fb[fb.length-1].order.join(', ')+'</b><br>DFS order: <b>'+fd[fd.length-1].order.join(', ')+'</b><br>'+(fb[fb.length-1].order.join()===fd[fd.length-1].order.join()?'Both traversals gave the same order here.':'The orders are different, because BFS goes level by level and DFS goes deep first.')}
+$('cst').onchange=function(){CS.s=+$('cst').value;cref()};$('cal').onchange=function(){CS.all=$('cal').checked;cref()};
+cB=TR($('cb'),'bfs',CS);cD=TR($('cd'),'dfs',CS);cfill();cref();
+
+/* ---------- code tabs ---------- */
+var curT=0;Array.prototype.forEach.call(document.querySelectorAll('#dsa-gt [data-t]'),function(b){b.onclick=function(){curT=+b.getAttribute('data-t');[0,1,2,3].forEach(function(k){$('c'+k).style.display=k===curT?'block':'none'});Array.prototype.forEach.call(document.querySelectorAll('#dsa-gt [data-t]'),function(x){x.className='b'+(x===b?' on':'')})}});
+$('cp').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText($('c'+curT).textContent);$('cp').textContent='Copied'};
+
+/* ---------- practice problems (typed answers) ---------- */
+function rnd(n){return Math.floor(Math.random()*n)}
+function tbl(head,rows){return '<div class="wrap"><table><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
+function why(kind,st,i){return kind==='bfs'?'At position '+(i+1)+' the queue was <b>['+st.before.join(', ')+']</b>. BFS always takes the vertex at the <b>front</b>, which is <b>'+st.v+'</b>.':
+  'At position '+(i+1)+' the stack was <b>['+st.path.slice(0,-1).join(', ')+(st.from<0?'(empty)':'')+']</b>'+(st.from<0?'. DFS starts at the start vertex <b>'+st.v+'</b>.':'. <b>'+st.from+'</b> is the deepest vertex on the stack that still has an unvisited neighbour, and its smallest unvisited neighbour is <b>'+st.v+'</b>.')}
+function OQ(el){
+  var kind=el.getAttribute('data-k'),st={},sc=0,tot=0,done=false,id='oq'+Math.random().toString(36).slice(2,6);
+  el.innerHTML='<div class="a-grid"><div><svg class="t"></svg></div><div><p class="pq" style="margin-top:0"></p><div class="row">'+(kind==='dist'?'<label>Distance <input type="number" min="0" max="20" data-i></label>':'<input type="text" class="li" style="width:min(100%,300px)" data-i placeholder="e.g. 0 1 2 3">')+'</div><div class="row"><button class="b pri">Check</button><button class="b">Show answer</button><button class="b">New problem</button><span class="sc"></span></div></div></div><div class="fb"></div>';
+  var sv=el.querySelector('svg'),pq=el.querySelector('.pq'),inp=el.querySelector('[data-i]'),bs=el.querySelectorAll('button'),fb=el.querySelector('.fb'),sce=el.querySelector('.sc');
+  function np(){var G,s,sm,tries=0,reach;do{G=TG[rnd(TG.length)];s=G.dir?0:rnd(G.n);sm=sim(G,s,kind==='dfs'?'dfs':'bfs');reach=sm.order.length;tries++}while(kind==='dist'&&reach<3&&tries<40);
+    st={G:G,s:s,sm:sm};done=false;inp.value='';fb.innerHTML='';bs[0].disabled=false;
+    if(kind==='dist'){var c=[];sm.order.forEach(function(v){if(v!==s)c.push(v)});st.t=c[rnd(c.length)]}
+    drawG(sv,G,{vc:function(v){return v===s?'cur':v===st.t?'ck':''},sub:function(v){return v===s?'start':v===st.t?'target':''}});
+    pq.innerHTML=kind==='dist'?'Run BFS from vertex <b>'+s+'</b>. What is the <b>shortest distance</b> (number of edges) from <b>'+s+'</b> to <b>'+st.t+'</b>?':'Start at vertex <b>'+s+'</b> and write the <b>'+(kind==='bfs'?'BFS':'DFS')+'</b> order, with spaces between vertices. Smaller neighbours first.'+((G.dir||st.sm.order.length<G.n)?' Write only the vertices that can be reached; the others are never visited.':'')}
+  function expl(){var sm=st.sm,h='';
+    if(kind==='bfs')h='<div><b>How BFS goes:</b></div>'+tbl(['Step','Take from queue','Queue after adding new neighbours'],sm.steps.map(function(x,i){return [i+1,x.v,'['+x.after.join(', ')+']']}));
+    else if(kind==='dfs')h='<div><b>How DFS goes:</b></div>'+tbl(['Step','Visit','Came from','Stack when visited (bottom &rarr; top)'],sm.steps.map(function(x,i){return [i+1,x.v,x.from<0?'(start)':x.from,'['+x.path.join(', ')+']']}))+'<div class="lg">DFS pops (backtracks) whenever a vertex has no unvisited neighbours left, so the next visit continues from an earlier vertex on the stack.</div>';
+    else{var lv=[],d;sm.order.forEach(function(v){var x=sm.dist[v];(lv[x]=lv[x]||[]).push(v)});h='<div><b>BFS levels from '+st.s+':</b></div>'+lv.map(function(l,i){return '<div>Level '+i+': {'+l.join(', ')+'}'+(l.indexOf(st.t)>-1?' &larr; <b>'+st.t+' is here</b>':'')+'</div>'}).join('')+'<div>BFS reaches a vertex through the fewest edges, so the level number is the shortest distance.</div>'}
+    return h}
+  function check(rev){var sm=st.sm,h,ok;
+    if(kind==='dist'){var a=+inp.value;if(rev)inp.value=sm.dist[st.t];ok=inp.value!==''&&+inp.value===sm.dist[st.t];h=rev?'<div><b>Answer: '+sm.dist[st.t]+'</b></div>':(inp.value===''?'<div class="n">Type a number first.</div>':ok?'<div class="y"><b>&#10003; Correct! The distance is '+sm.dist[st.t]+'.</b></div>':'<div class="n"><b>&#10007; Not correct.</b> The distance is '+sm.dist[st.t]+'.</div>')}
+    else{var got=(inp.value.match(/\d+/g)||[]).map(Number),exp=sm.order,i=0;if(rev){inp.value=exp.join(' ');got=exp.slice()}
+      while(i<got.length&&i<exp.length&&got[i]===exp[i])i++;ok=got.length===exp.length&&i===exp.length;
+      if(rev)h='<div><b>Answer: '+exp.join(', ')+'</b></div>';
+      else if(!got.length){h='<div class="n">Type the order first.</div>'}
+      else if(ok)h='<div class="y"><b>&#10003; Correct!</b> '+exp.join(' &rarr; ')+'</div>';
+      else{h='<div class="n"><b>&#10007; Not correct.</b> The correct order is <b>'+exp.join(', ')+'</b>.</div>';
+        if(i<exp.length)h+='<div class="n">First difference: you wrote '+(got[i]===undefined?'nothing':'<b>'+got[i]+'</b>')+' at position '+(i+1)+'. '+why(kind,sm.steps[i],i)+'</div>';
+        else h+='<div class="n">You wrote extra vertices. Those cannot be visited again or cannot be reached.</div>'}}
+    if(!rev&&!done&&inp.value!==''&&(kind==='dist'||(inp.value.match(/\d+/g)||[]).length)){done=true;tot++;if(ok)sc++;sce.textContent='Score: '+sc+' / '+tot}
+    fb.innerHTML=h+(rev||(!ok&&inp.value!=='')||ok?expl():'');if(rev)bs[0].disabled=true}
+  bs[0].onclick=function(){check(false)};bs[1].onclick=function(){check(true)};bs[2].onclick=np;np()}
+Array.prototype.forEach.call(document.querySelectorAll('#dsa-gt .oq'),OQ);
+
+/* ---------- traversal trainer (click the vertices) ---------- */
+(function(){
+  var el=$('trn'),kind='bfs',P,ti,mis,vis=[];
+  el.innerHTML='<div class="row"><button class="b on" data-k="bfs">BFS</button><button class="b" data-k="dfs">DFS</button><button class="b pri" data-a="new">New problem</button><button class="b" data-a="hint">Hint</button><button class="b" data-a="show">Show solution</button></div><div class="a-grid"><div><svg class="t"></svg></div><div><div class="a-msg" style="min-height:48px"></div><div class="info"></div></div></div>';
+  var sv=el.querySelector('svg'),ms=el.querySelector('.a-msg'),inf=el.querySelector('.info');
+  function draw(){var order=P.sm.order.slice(0,ti),last=order[order.length-1];
+    drawG(sv,P.G,{vc:function(v){return v===last&&ti<P.sm.order.length?'cur':order.indexOf(v)>-1?'dn':''},tag:function(v){var x=order.indexOf(v);return x>-1?'#'+(x+1):''}});
+    inf.innerHTML='<b>Visited so far:</b> '+chips(order)+'<div class="lg">Mistakes: '+mis+'</div>'}
+  function np(){var G=TG[rnd(TG.length)],s=G.dir?0:rnd(G.n);P={G:G,s:s,sm:sim(G,s,kind)};ti=0;mis=0;ms.style.color='';ms.innerHTML='Do a <b>'+(kind==='bfs'?'BFS':'DFS')+'</b> from vertex <b>'+s+'</b>. Click the vertices in visiting order. Smaller neighbours first.';draw()}
+  sv.addEventListener('click',function(e){var g=e.target.closest('.gv');if(!g||ti>=P.sm.order.length)return;var v=+g.getAttribute('data-v'),st=P.sm.steps[ti];
+    if(P.sm.order.slice(0,ti).indexOf(v)>-1){ms.style.color='var(--theme-bad)';ms.innerHTML='<b>'+v+'</b> is already visited.';return}
+    if(v===st.v){ti++;ms.style.color='';ms.innerHTML=ti===P.sm.order.length?'<b>&#10003; Finished!</b> Order: '+P.sm.order.join(' &rarr; ')+'. You made '+mis+' mistake'+(mis===1?'':'s')+'.'+(P.sm.order.length<P.G.n?' The other vertices cannot be reached from '+P.s+'.':''):'<b>&#10003; Correct.</b> Next?'}
+    else{mis++;ms.style.color='var(--theme-bad)';ms.innerHTML='<b>&#10007; Not <b>'+v+'</b>.</b> '+why(kind,st,ti)}
+    draw()});
+  el.querySelector('[data-a="hint"]').onclick=function(){if(ti>=P.sm.order.length)return;var st=P.sm.steps[ti];ms.style.color='';ms.innerHTML=kind==='bfs'?'<b>Hint:</b> the queue is <b>['+st.before.join(', ')+']</b>. Take the front.':'<b>Hint:</b> the stack is <b>['+st.path.slice(0,-1).join(', ')+']</b>. Find the deepest vertex on it that still has an unvisited neighbour, then take its smallest one.'};
+  el.querySelector('[data-a="show"]').onclick=function(){ti=P.sm.order.length;ms.style.color='';ms.innerHTML='<b>Solution:</b> '+P.sm.order.join(' &rarr; ');draw()};
+  el.querySelector('[data-a="new"]').onclick=np;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-k]'),function(b){b.onclick=function(){kind=b.getAttribute('data-k');Array.prototype.forEach.call(el.querySelectorAll('[data-k]'),function(x){x.className='b'+(x===b?' on':'')});np()}});
+  np()})();
+
+
+})();
+/* ---- graph-traversal teacher data ---- */
+/* ==========================================================================
+   LESSON DATA: Graph Traversal
+   Read by assets/teacher/teacher.js. Contains this lesson's slide list,
+   learning goals, activities, final quiz and teacher explanations.
+   Format: see assets/teacher/README.md
+   ========================================================================== */
+(window.IDN_TEACH = window.IDN_TEACH || {}).lesson = {
+  root: 'dsa-gt',
+
+  /* ---------- slides, in order ---------- */
+  slides: [
+    { id: 'gt-home',  label: 'Home',          badge: '⌂' },
+    { id: 'gt-warm',  label: 'Warm-up',       badge: '★', task: 'warm' },
+    { id: 'gt-goals', label: 'Goals',         badge: '🎯' },
+    { id: 'gt-s1',    label: 'What is it',    task: 'ideas' },
+    { id: 'gt-s2',    label: 'BFS',           task: 'bfs' },
+    { id: 'gt-s3',    label: 'DFS',           task: 'dfs' },
+    { id: 'gt-s4',    label: 'BFS vs DFS',    task: 'cmp' },
+    { id: 'gt-s5',    label: 'Special cases', task: 'mist' },
+    { id: 'gt-s6',    label: 'Python' },
+    { id: 'gt-s7',    label: 'Practice' },
+    { id: 'gt-quiz',  label: 'Quiz',          badge: '✓', task: 'quiz' },
+    { id: 'gt-apply', label: 'Use it',        badge: '→', task: 'apply' }
+  ],
+
+  /* ---------- learning goals (tick when the matching activity is done) ---------- */
+  goals: [
+    { act: 'ideas', t: 'Explain the <b>four ideas</b> behind every traversal.', sub: 'Ticks when you match all 6 statements on the “What is it” slide.' },
+    { act: 'bfs',   t: 'Trace <b>breadth first search</b> with a queue.', sub: 'Ticks when you make all 5 predictions on the “BFS” slide.' },
+    { act: 'dfs',   t: 'Trace <b>depth first search</b> with a stack, and spot a cycle.', sub: 'Ticks when you make all 5 predictions on the “DFS” slide.' },
+    { act: 'cmp',   t: 'Choose <b>BFS or DFS</b> for a task.', sub: 'Ticks when you sort all 6 tasks on the “BFS vs DFS” slide.' },
+    { act: 'mist',  t: 'Avoid the <b>common mistakes</b>.', sub: 'Ticks when you judge all 6 statements on the “Special cases” slide.' }
+  ],
+
+  doneText: '🏁 Lesson complete! You have finished every activity on graph traversal. Well done!',
+
+  /* ---------- activities ---------- */
+  activities: {
+
+    warm: {
+      type: 'warmup', tag: 'Think', title: 'Which plan finds the child sooner?',
+      gateMsg: 'Find the better plan to continue',
+      q: 'The child is most likely close to the balloon stall. Which plan should the mother use?',
+      options: [
+        { t: 'Plan A: check the nearest stalls first, ring by ring', ok: true,
+          why: 'Correct! If the child is probably close, checking the nearest places first finds him soonest. This ring-by-ring search is breadth first search.' },
+        { t: 'Plan B: follow one lane to its end before trying the next', ok: false,
+          why: 'Plan B is depth first search. It is great for exploring everything, but it may walk far down the wrong lane while the child is two stalls away.' },
+        { t: 'Walk around at random', ok: false,
+          why: 'Random walking may check the same stalls again and again and miss others. A good search remembers where it has already looked.' }
+      ]
+    },
+
+    ideas: {
+      type: 'match', tag: 'Practice', title: 'Four ideas behind every traversal',
+      intro: 'Choose the idea each statement is about.',
+      gateMsg: 'Match all 6 statements to continue',
+      options: ['Start vertex', 'Visited marking', 'Neighbour order', 'To-do list'], placeholder: 'Choose…',
+      doneText: 'All 6 correct! A start, visited marks, a neighbour rule and a to-do list: every traversal needs all four.',
+      items: [
+        { v: 'Only vertices that can be reached from here are visited', a: 'Start vertex',
+          why: 'The traversal spreads out from where it starts.', hint: 'Where does the traversal begin?' },
+        { v: 'Without it, a cycle would send us round and round forever', a: 'Visited marking',
+          why: 'We must remember where we have already been.', hint: 'What stops us from going in circles?' },
+        { v: 'On this page, the smaller number always goes first', a: 'Neighbour order',
+          why: 'A fixed rule makes the order predictable.', hint: 'Which idea decides between several neighbours?' },
+        { v: 'A queue gives BFS; a stack gives DFS', a: 'To-do list',
+          why: 'The structure that holds vertices waiting to be explored decides the traversal.', hint: 'Where do we keep the vertices still to explore?' },
+        { v: 'Change it, and the same algorithm visits vertices in a different but correct order', a: 'Neighbour order',
+          why: 'Traversal orders are not unique.', hint: 'What changes the order without breaking the algorithm?' },
+        { v: 'A set or an array of true and false values', a: 'Visited marking',
+          why: 'It records which vertices have been seen.', hint: 'What do we store for every vertex?' }
+      ]
+    },
+
+    bfs: {
+      type: 'predict', tag: 'Predict', title: 'Trace BFS',
+      intro: 'Graph: 0 → [1, 2], 1 → [0, 3, 4], 2 → [0, 5, 6], and 3, 4, 5, 6 are leaves. Start at 0. Smaller neighbours first.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['queue = [0]', 'visit 0, add its unvisited neighbours'],
+          q: 'What is the queue after visiting 0?', options: ['[1, 2]', '[2, 1]', '[1]'], a: 0,
+          out: ['0 → neighbours 1, 2  →  queue [1, 2]'],
+          why: 'Neighbours are added in increasing order at the back.' },
+        { prompt: ['queue = [1, 2]', 'take 1 from the front'],
+          q: 'What is the queue after visiting 1?', options: ['[3, 4, 2]', '[2, 3, 4]', '[2]'], a: 1,
+          out: ['1 → neighbours 0 (visited), 3, 4', 'queue [2, 3, 4]'],
+          why: 'New vertices join at the back, behind 2.' },
+        { prompt: [['# keep going until the queue is empty', 'c']],
+          q: 'What is the full BFS order?', options: ['0 1 3 4 2 5 6', '0 1 2 3 4 5 6', '0 2 1 6 5 4 3'], a: 1,
+          out: ['level 0: 0', 'level 1: 1 2', 'level 2: 3 4 5 6'],
+          why: 'BFS finishes one level before it starts the next.' },
+        { prompt: [['# the same graph', 'c'], 'distance of 5 from 0 = ?'],
+          q: 'How many edges from 0 to 5?', options: ['1', '2', '3'], a: 1,
+          out: ['0 → 2 → 5  →  d = 2'],
+          why: 'BFS levels are distances in edges.' },
+        { prompt: ['when should a vertex be marked visited?'],
+          q: 'Choose the correct moment.', options: ['When it is added to the queue', 'When it is taken out of the queue'], a: 0,
+          out: ['mark on ADD  →  each vertex enters the queue only once'],
+          why: 'Marking late lets the same vertex join the queue several times.' }
+      ]
+    },
+
+    dfs: {
+      type: 'predict', tag: 'Predict', title: 'Trace DFS',
+      intro: 'The same graph: 0 → [1, 2], 1 → [0, 3, 4], 2 → [0, 5, 6]. Start at 0. Smaller neighbours first.',
+      gateMsg: 'Make all 5 predictions to continue',
+      steps: [
+        { prompt: ['visit 0', 'unvisited neighbours: 1, 2'],
+          q: 'Where does DFS go next?', options: ['1', '2', 'Both, at the same time'], a: 0,
+          out: ['go deeper into 1 (the smaller neighbour)', 'stack: [0, 1]'],
+          why: 'DFS follows one neighbour all the way before trying the next.' },
+        { prompt: ['at 1: neighbours 0 (visited), 3, 4'],
+          q: 'Where does DFS go next?', options: ['2', '3', '4'], a: 1,
+          out: ['go deeper into 3  →  stack: [0, 1, 3]'],
+          why: 'It keeps going deep before coming back to 2.' },
+        { prompt: ['at 3: the only neighbour, 1, is visited'],
+          q: 'What happens now?', options: ['DFS stops', 'Backtrack to 1 and try its next neighbour', 'Jump to 2'], a: 1,
+          out: ['pop 3  →  back at 1', 'next unvisited neighbour of 1: 4'],
+          why: 'A dead end means backtrack, not stop.' },
+        { prompt: [['# continue to the end', 'c']],
+          q: 'What is the full DFS order?', options: ['0 1 2 3 4 5 6', '0 1 3 4 2 5 6', '0 2 5 6 1 3 4'], a: 1,
+          out: ['0 → 1 → 3, back, 4, back, back', '→ 2 → 5, back, 6'],
+          why: 'The whole subtree under 1 is finished before 2 is touched.' },
+        { prompt: ['directed graph: 0 → 1 → 2 → 0', 'DFS from 0: stack [0, 1, 2]', '2 sees neighbour 0'],
+          q: 'What does this edge 2 → 0 tell you?', options: ['Nothing special', 'It is a back edge: the graph has a cycle', 'The graph is disconnected'], a: 1,
+          out: ['0 is still on the stack  →  back edge  →  cycle'],
+          why: 'An edge to a vertex still on the stack points back to an ancestor.' }
+      ]
+    },
+
+    cmp: {
+      type: 'match', tag: 'Practice', title: 'BFS or DFS?',
+      intro: 'Choose the traversal that suits each task better.',
+      gateMsg: 'Sort all 6 tasks to continue',
+      options: ['BFS', 'DFS'], placeholder: 'BFS or DFS?',
+      doneText: 'All 6 correct! Nearest-first questions want BFS; go-deep questions like cycles, ordering and mazes want DFS.',
+      items: [
+        { v: 'Fewest stops between two metro stations', a: 'BFS',
+          why: 'BFS finds the path with the fewest edges.', hint: 'Which one explores by levels?' },
+        { v: 'Does this directed graph have a cycle?', a: 'DFS',
+          why: 'DFS finds back edges.', hint: 'Which one keeps the current path on a stack?' },
+        { v: 'Order college courses so every prerequisite comes first', a: 'DFS',
+          why: 'Topological sorting is built on DFS.', hint: 'Which one finishes a whole branch before moving on?' },
+        { v: 'Show everyone within two friend steps of you', a: 'BFS',
+          why: 'Levels 1 and 2 of a BFS are exactly that.', hint: 'Which one counts distance in steps?' },
+        { v: 'Find any way out of a maze', a: 'DFS',
+          why: 'Follow one corridor to the end, then backtrack.', hint: 'Which one is like walking down one corridor at a time?' },
+        { v: 'It uses a queue', a: 'BFS',
+          why: 'First in, first out keeps BFS level by level.', hint: 'Which structure is first in, first out?' }
+      ]
+    },
+
+    mist: {
+      type: 'match', tag: 'Practice', title: 'Correct or mistake?',
+      intro: 'Decide whether each statement is correct or a common mistake.',
+      gateMsg: 'Judge all 6 statements to continue',
+      options: ['Correct', 'Mistake'], placeholder: 'Correct or mistake?',
+      doneText: 'All 6 correct! You will avoid the traps that cost most students marks.',
+      items: [
+        { v: 'Mark a vertex visited when it is added to the BFS queue', a: 'Correct',
+          why: 'Then no vertex can join the queue twice.', hint: 'What happens if two vertices both add the same neighbour?' },
+        { v: 'Use a stack to get a BFS order', a: 'Mistake',
+          why: 'A stack gives DFS. BFS needs a queue.', hint: 'Which structure decides the traversal?' },
+        { v: 'Use BFS to find the cheapest route in a road map with distances', a: 'Mistake',
+          why: 'BFS counts edges, not weights. Use Dijkstra.', hint: 'Does BFS look at the numbers on the edges?' },
+        { v: 'For a disconnected graph, start a new traversal from each unvisited vertex', a: 'Correct',
+          why: 'One traversal reaches only one component.', hint: 'Can one traversal cross to a part with no edges to it?' },
+        { v: 'A different neighbour order gives a different, but still correct, traversal', a: 'Correct',
+          why: 'Traversal orders are not unique.', hint: 'Is there only one right order?' },
+        { v: 'One DFS from any vertex always visits every vertex', a: 'Mistake',
+          why: 'Not in a disconnected or directed graph.', hint: 'Think of two separate parts.' }
+      ]
+    },
+
+    quiz: {
+      type: 'quiz', pass: 7,
+      gateMsg: 'Submit the quiz to continue',
+      questions: [
+        { q: 'Which data structure does BFS use?', o: ['Stack', 'Queue', 'Heap', 'Array of arrays'], a: 1, review: 'gt-s2',
+          why: 'A queue is first in, first out, so vertices found earlier (closer to the start) are visited earlier.' },
+        { q: 'DFS uses which structure (directly or through recursion)?', o: ['Queue', 'Stack', 'Priority queue', 'Hash table'], a: 1, review: 'gt-s3',
+          why: 'A stack is last in, first out, so the newest vertex is explored first. Recursion uses the call stack.' },
+        { q: 'Time complexity of BFS and DFS with an adjacency list?', o: ['O(V)', 'O(V + E)', 'O(V × E)', 'O(E log V)'], a: 1, review: 'gt-s4',
+          why: 'Every vertex is processed once and every edge is checked once (or twice in an undirected graph).' },
+        { q: 'Which traversal finds the shortest path (fewest edges) in an unweighted graph?', o: ['DFS', 'BFS', 'Both always', 'Neither'], a: 1, review: 'gt-s2',
+          why: 'BFS reaches vertices level by level, so each vertex is reached by the fewest edges.' },
+        { q: 'Why do we mark vertices as visited?', o: ['To save memory', 'To make the output sorted', 'To avoid visiting a vertex again and looping forever in a cycle', 'Only DFS needs it'], a: 2, review: 'gt-s1',
+          why: 'Without visited marks, a cycle sends the traversal around forever.' },
+        { q: 'In DFS, an edge to a vertex that is still on the stack is called:', o: ['A tree edge', 'A back edge, which shows a cycle', 'A cross edge', 'A weighted edge'], a: 1, review: 'gt-s3',
+          why: 'It points back to an ancestor, so a cycle exists.' },
+        { q: 'How do you visit every vertex of a disconnected graph?', o: ['One BFS from any vertex is enough', 'Start a new traversal from every vertex that is still unvisited', 'Convert it to a tree first', 'It is impossible'], a: 1, review: 'gt-s5',
+          why: 'Each unvisited vertex starts a new traversal. The number of starts equals the number of connected components.' },
+        { q: 'Which can use more memory on a very wide graph with many vertices on one level?', o: ['BFS, because the queue holds a whole level', 'DFS, because it uses recursion', 'Both need the same', 'Neither uses memory'], a: 0, review: 'gt-s4',
+          why: 'BFS keeps all vertices of the current level in the queue. DFS keeps only the current path.' },
+        { q: 'Graph: 0 → [1, 2], 1 → [3], 2 → [3], 3 → []. What is the BFS order from 0?', o: ['0 1 3 2', '3 1 2 0', '0 1 2 3', '0 2 1 3'], a: 2, review: 'gt-s2',
+          why: 'Level 1 is 1 and 2; level 2 is 3. BFS finishes a level before the next.' },
+        { q: 'Why does a recursive DFS need no stack written by you?', o: ['It uses a queue instead', 'The function calls use the computer’s call stack', 'It visits every vertex twice', 'It sorts the vertices first'], a: 1, review: 'gt-s3',
+          why: 'Each recursive call waits on the call stack, which plays the role of the DFS stack.' }
+      ]
+    },
+
+    apply: {
+      type: 'match', mode: 'check', tag: 'Your turn', title: 'Degrees of separation',
+      intro: 'Use the code and its output.',
+      gateMsg: 'Answer every question correctly to finish',
+      placeholder: 'Choose…', checkLabel: 'Check my answers',
+      doneText: 'Perfect! A queue gives BFS, and BFS levels are exactly the “friend steps” the app wants.',
+      items: [
+        { v: 'Which traversal does this code perform?', label: 'Traversal',
+          options: ['BFS', 'DFS'], a: 'BFS',
+          why: 'It takes from the front of a queue and adds to the back.', hint: 'Look at popleft and append.' },
+        { v: 'How many friend steps is Kabir from you?', label: 'Kabir',
+          options: ['2', '3', '4'], a: '3',
+          why: 'You → Asha (or Ravi) → Meena → Kabir.', hint: 'Look at the output.' },
+        { v: 'Which student is taken out of the queue right after “You”?', label: 'Second out',
+          options: ['Asha', 'Ravi', 'Meena'], a: 'Asha',
+          why: 'Asha was added first, so she leaves first.', hint: 'Which name is first in You’s list?' },
+        { v: 'How many students are friends of friends (exactly 2 steps)?', label: 'Distance 2',
+          options: ['1', '2', '3'], a: '2',
+          why: 'Meena and Imran.', hint: 'Count the 2s in the output.' },
+        { v: 'Meena is reached from both Asha and Ravi. Why is she added only once?', label: 'Only once',
+          options: ['Because of the “if v not in dist” check', 'Because Ravi has no edge to her', 'Because the queue is sorted'], a: 'Because of the “if v not in dist” check',
+          why: 'dist works as the visited set.', hint: 'Which line stops repeats?' },
+        { v: 'If we used a stack instead of a queue, would the distances always be the fewest steps?', label: 'With a stack',
+          options: ['Yes', 'No'], a: 'No',
+          why: 'A stack gives DFS, which can reach a vertex by a longer path first.', hint: 'Which traversal guarantees the fewest edges?' }
+      ]
+    }
+  },
+
+  /* ---------- teacher explanations ----------
+     A sentence is a plain string, or ["sentence", action, action, …].
+     Never give away quiz or practice answers here: clues only. */
+  explain: {
+    'gt-home': [
+      ['Hello gyus, and welcome to this lesson on graph traversal.', { wt: 'Today: GRAPH TRAVERSAL 🧭' }],
+      'Traversing a graph means visiting every vertex, without getting lost and without going in circles.',
+      ['There are two famous methods: breadth first search and depth first search.', { w: 'BFS and DFS' }],
+      ['In this lesson you will watch both run step by step, race them against each other, and then trace them yourself.', { b: '#gt-home .ov-grid' }],
+      ['The comparison slide runs BFS and DFS side by side on the same graph.', { c: '#gt-home .ov[data-go="gt-s4"]' }],
+      ['At the end there is a short scored quiz. You need seven out of ten to pass.', { c: '#gt-home .ov[data-go="gt-quiz"]' }],
+      'On every slide, press Listen to hear me explain it, and watch the marks I draw on the screen.',
+      'Let us start with a quick warm-up. Press Next.'
+    ],
+
+    'gt-warm': [
+      ['Here is a small puzzle from a gavchi jatra that is village mela.', { wt: 'Warm-up 🧠' }],
+      'A little boy has wandered away from the balloon stall, and the lanes of stalls branch off in every direction.',
+      ['His mother can search in two ways: ring by ring around the balloon stall, or one lane at a time, all the way to its end.', { b: '#gt-warm .grid2' }],
+      'Children who wander off are usually close by. Which plan finds him sooner?',
+      ['Choose your answer below. This question is not scored, so take your time, and read the feedback for every option you try.', { b: '#gt-warm .t-opts' }]
+    ],
+
+    'gt-goals': [
+      ['Let us see what you will be able to do by the end of this lesson.', { wt: 'Your goals 🎯' }],
+      ['First, you will explain the four ideas behind every traversal.', { h: '#gt-goals .t-goal:nth-child(1)' }],
+      ['Second and third, you will trace breadth first search and depth first search.', { h: '#gt-goals .t-goal:nth-child(2)' }, { h: '#gt-goals .t-goal:nth-child(3)' }],
+      ['Breadth means width: BFS spreads wide first. Depth means going down: DFS dives deep first.', { keep: 1 }, { n: 'breadth = wide · depth = deep', at: '#gt-goals .t-goal:nth-child(2)', p: 'tr' }],
+      ['Fourth, you will choose BFS or DFS for a task.', { h: '#gt-goals .t-goal:nth-child(4)' }],
+      ['And fifth, you will avoid the common mistakes.', { h: '#gt-goals .t-goal:nth-child(5)' }],
+      ['Each goal gets a tick when you finish its activity. Let us begin.', { c: '#gt-goals .t-goal:nth-child(1) .t-tick' }, { n: 'gets a tick ✓', at: '#gt-goals .t-goal:nth-child(1) .t-tick', p: 'right' }]
+    ],
+
+    'gt-s1': [
+      ['Traversal means visiting every vertex of a graph, one by one, by following its edges.', { wt: 'What is traversal? 🧭' }, { u: '#gt-s1 > p.sub' }],
+      ['An array has a first element and a fixed order. A graph has neither, and it may have cycles.', { b: '#gt-s1 > p.sub + p' }],
+      ['We traverse to search, to find routes, to check connectivity and to detect cycles.', { b: '#gt-s1 .note' }],
+      ['Every traversal rests on four ideas.', { b: '#gt-s1 .g3' }],
+      ['A start vertex: only vertices reachable from it are visited.', { h: '#gt-s1 .g3 .card:nth-child(1)' }],
+      ['Visited marks: without them, a cycle sends us round forever.', { h: '#gt-s1 .g3 .card:nth-child(2)' }],
+      ['A neighbour order, and a to-do list. A queue gives BFS, and a stack gives DFS.', { h: '#gt-s1 .g3 .card:nth-child(3)' }, { h: '#gt-s1 .g3 .card:nth-child(4)' }],
+      ['Click these buttons for everyday pictures of the two strategies.', { b: '#antabs' }],
+      ['And try this slider: walk a triangle without visited marks, and see what happens.', { c: '#nvs' }],
+      'It is like a security guard who does not tick off the rooms he has checked. He may keep checking the same three rooms all night.',
+      ['Now try the activity at the bottom.', { b: '#gt-s1 [data-act="ideas"] .t-match' }]
+    ],
+
+    'gt-s2': [
+      ['Breadth first search visits the start, then all its neighbours, then their neighbours, level by level.', { wt: 'Breadth first search 🌊' }, { u: '#gt-s2 > p.sub' }],
+      'It is like ripples spreading out when you drop a stone in a pond.',
+      ['Here are the steps. Mark the start, and put it in a queue.', { h: '#gt-s2 ol.n li:nth-child(1)' }],
+      ['Take the vertex at the front and visit it.', { h: '#gt-s2 ol.n li:nth-child(2)' }],
+      ['Add each unvisited neighbour to the back, marking it as you add it.', { h: '#gt-s2 ol.n li:nth-child(3)' }],
+      ['Why a queue? Vertices found first are explored first, which keeps BFS moving level by level.', { b: '#gt-s2 .note' }],
+      ['Now watch BFS run. Choose a graph and a start vertex, and press Next.', { b: '#gt-s2 .tr' }],
+      ['BFS gives the shortest path in an unweighted graph, because it reaches every vertex by the fewest edges.', { h: '#gt-s2 ul.n li:nth-child(1)' }],
+      ['With an adjacency list, BFS takes O of V plus E time.', { h: '#gt-s2 ul.n li:nth-child(3)' }],
+      ['Now try the prediction activity at the bottom.', { b: '#gt-s2 [data-act="bfs"] .t-stepper' }]
+    ],
+
+    'gt-s3': [
+      ['Depth first search goes as deep as it can along one path. At a dead end, it backtracks and tries the next path.', { wt: 'Depth first search 🕳️' }, { u: '#gt-s3 > p.sub' }],
+      'It is like exploring a maze with a ball of thread: follow one corridor to its end, then wind back to the last junction.',
+      ['Visit the vertex, then go deeper into its first unvisited neighbour.', { h: '#gt-s3 ol.n li:nth-child(1)' }, { h: '#gt-s3 ol.n li:nth-child(2)' }],
+      ['When there is nowhere new to go, backtrack.', { h: '#gt-s3 ol.n li:nth-child(3)' }],
+      ['Why a stack? The newest vertex is explored first, so we keep going deeper. Recursion does the same with the call stack.', { b: '#gt-s3 .note' }],
+      ['Watch DFS run. The stack shows the path from the start to the current vertex.', { b: '#gt-s3 .tr' }],
+      ['A back edge, to a vertex still on the stack, means the graph has a cycle.', { h: '#gt-s3 ul.n li:nth-child(1)' }],
+      ['DFS is used for cycle detection, topological sorting, and solving mazes.', { h: '#gt-s3 ul.n li:nth-child(3)' }],
+      ['Now try the prediction activity at the bottom.', { b: '#gt-s3 [data-act="dfs"] .t-stepper' }]
+    ],
+
+    'gt-s4': [
+      ['Let us compare the two traversals.', { wt: 'BFS vs DFS ⚖️' }, { b: '#gt-s4 .wrap' }],
+      ['BFS uses a queue; DFS uses a stack or recursion.', { h: '#gt-s4 .wrap tr:nth-child(2)' }],
+      ['Only BFS guarantees the fewest edges.', { h: '#gt-s4 .wrap tr:nth-child(4)' }],
+      ['Both take O of V plus E time.', { h: '#gt-s4 .wrap tr:nth-child(5)' }],
+      ['Their memory needs differ: BFS suffers on wide graphs, DFS on deep ones.', { h: '#gt-s4 .wrap tr:nth-child(6)' }],
+      ['Now race them. Pick a graph and a start vertex.', { b: '#cgr' }],
+      ['Step through both, and compare the order in which they visit.', { b: '#gt-s4 .a-grid' }],
+      'Notice that both visit exactly the same vertices. Only the order differs.',
+      ['Then try the activity at the bottom.', { b: '#gt-s4 [data-act="cmp"] .t-match' }]
+    ],
+
+    'gt-s5': [
+      ['Some graphs need extra care.', { wt: 'Special cases ⚠️' }, { b: '#gt-s5 > .a-grid' }],
+      ['In a disconnected graph, one traversal reaches only one part. Start again from each unvisited vertex.', { h: '#gt-s5 > .a-grid .card:nth-child(1)' }],
+      ['In a directed graph, you may only follow the arrows, so some vertices may be unreachable.', { h: '#gt-s5 > .a-grid .card:nth-child(2)' }],
+      ['And the order is not unique: a different neighbour rule gives a different, still correct, order.', { h: '#gt-s5 > .a-grid .card:nth-child(4)' }],
+      ['Now the mistakes students often make. The first one is very common: marking visited too late in BFS.', { b: '#gt-s5 ul.n' }, { h: '#gt-s5 ul.n li:nth-child(1)' }],
+      ['And this one: BFS counts edges, not weights. Weighted routes need Dijkstra’s algorithm, our next lesson.', { h: '#gt-s5 ul.n li:nth-child(5)' }],
+      ['Click these buttons for advice on which traversal to use.', { b: '#wtabs' }],
+      ['Then try the activity at the bottom.', { b: '#gt-s5 [data-act="mist"] .t-match' }]
+    ],
+
+    'gt-s6': [
+      ['Here are BFS and DFS in Python. The graph is a dictionary of neighbour lists.', { wt: 'Traversal in Python 🐍' }, { u: '#gt-s6 > p.sub' }],
+      ['Choose a program with these buttons.', { b: '#gt-s6 .row' }],
+      ['This is BFS. Notice that a vertex is marked visited when it is added to the queue.', { h: '#c0', line: [6, 9] }],
+      ['The loop takes from the front, visits, and adds unvisited neighbours to the back.', { h: '#c0', line: [10, 16] }],
+      'The other tabs show recursive DFS, iterative DFS with an explicit stack, and BFS distances and components.',
+      ['Use the copy button to paste a program into your own editor, and run it.', { c: '#cp' }]
+    ],
+
+    'gt-s7': [
+      ['This slide is for practice. Neighbours are always taken in increasing order.', { wt: 'Practice ✍️' }, { u: '#gt-s7 > p.sub' }],
+      ['Problem one asks for a BFS order, and problem two for a DFS order. Write the queue or the stack on paper as you go.', { u: '#gt-s7 > h3:nth-of-type(1)' }, { u: '#gt-s7 > h3:nth-of-type(2)' }],
+      ['Problem three asks for shortest distances, using BFS levels.', { u: '#gt-s7 > h3:nth-of-type(3)' }],
+      ['In the trainer, click the vertices in the order the traversal visits them. The page tells you at once if a click is wrong.', { b: '#trn' }],
+      'Do each problem at least twice, once with BFS and once with DFS.',
+      'When you are ready, press Next for the final quiz.'
+    ],
+
+    'gt-quiz': [
+      ['Welcome to the final quiz. There are ten questions, and you need seven correct answers to pass.', { u: '#gt-quiz .t-eyebrow' }],
+      ['Before you start, let us quickly revise the main ideas, without giving away any answers.', { wt: 'Quick revision 📝' }],
+      ['BFS uses a queue and moves level by level.', { w: 'BFS = queue = levels' }],
+      ['DFS uses a stack, or recursion, and goes deep first.', { w: 'DFS = stack = deep' }],
+      ['Mark vertices as visited, and start again for every unreached part.', { w: 'visited marks · restart for each part' }],
+      ['Read every question slowly.', { u: '#gt-quiz .t-q:nth-child(1) .t-q-t' }],
+      ['Choose one answer for each question, then press Submit answers at the bottom.', { c: '#gt-quiz .t-quiz-submit' }],
+      'After you submit, you will see the correct answer and a short explanation for every question.',
+      'If you do not pass the first time, do not worry. Review the slides it suggests, and try again. All the best!'
+    ],
+
+    'gt-apply': [
+      ['Let us finish with a feature you have seen in social apps: degrees of separation.', { wt: 'BFS in a social app 🤝' }],
+      ['The friendships are stored as an adjacency list.', { h: '#gt-apply-code', line: [2, 7] }],
+      ['The dictionary dist records each student’s distance, and also works as the visited set.', { h: '#gt-apply-code', line: [8, 9] }],
+      ['The loop takes from the front of the queue and adds new students at the back.', { h: '#gt-apply-code', line: [10, 15] }, { n: 'queue → BFS', at: '#gt-apply-code', p: 'tr' }],
+      ['The output shows every student’s distance from you.', { b: '#gt-apply pre.out' }],
+      ['Now answer the questions below. Draw the network, and trace the queue on paper.', { b: '#gt-apply .t-match' }],
+      'Choose all the answers first, then press Check my answers. If something is wrong, read the hint and try again.',
+      ['Finally, read the big idea and the key takeaways. They are a perfect summary for your revision notes.', { b: '#gt-apply .box.exam' }],
+      'Well done for finishing this lesson. Next, we will add weights to the edges, and meet Dijkstra’s algorithm!'
+    ]
+  }
+};
+/* ---- teacher engine ---- */
+/* ==========================================================================
+   TEACHER ENGINE (shared by every lesson; contains no lesson content)
+   --------------------------------------------------------------------------
+   Reads window.IDN_TEACH.lesson (from the lesson's data file) and builds:
+   slide mode, step buttons, progress, learning goals, activities and quiz,
+   the spoken teacher explanation (Listen / Pause / Resume / Start over),
+   the caption bar and the on-screen pen annotations.
+   See assets/teacher/README.md for the lesson data format.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var NS = window.IDN_TEACH || {};
+  var L = NS.lesson;
+  if (!L) return;
+  var CFG = NS.config || {};
+  var root = document.getElementById(L.root);
+  if (!root) { if (window.console) console.warn('teacher: lesson root #' + L.root + ' not found'); return; }
+
+  /* LOCK_NEXT = true: each slide's activity must be finished before Next works. */
+  var LOCK_NEXT = ('LOCK_NEXT' in L) ? !!L.LOCK_NEXT : !!CFG.LOCK_NEXT;
+  var SENTENCE_GAP = 250;
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var P = L.root;
+
+  root.classList.add('lesson');
+
+  /* ---------- small helpers ---------- */
+  function $(s, c) { return (c || root).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || root).querySelectorAll(s)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function warn(what, sel) { if (window.console) console.warn('teacher: nothing to mark at', sel, '(' + what + ')'); }
+  var LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* ======================================================
+     SLIDES
+     ====================================================== */
+  var defs = [], slides = [];
+  (L.slides || []).forEach(function (d) {
+    var s = document.getElementById(d.id);
+    if (!s) { if (window.console) console.warn('teacher: slide #' + d.id + ' not found'); return; }
+    s.classList.add('t-slide');
+    defs.push(d); slides.push(s);
+  });
+  if (!slides.length) return;
+  function slideIndex(id) { for (var i = 0; i < defs.length; i++) if (defs[i].id === id) return i; return -1; }
+  function slideOf(node) { while (node && node !== root && !(node.classList && node.classList.contains('t-slide'))) node = node.parentNode; return node && node !== root ? node : null; }
+
+  /* ---------- activities found in the page, in slide order ---------- */
+  var mounts = $$('[data-act]');
+  var TASKS = [], taskSlide = {};
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') return;
+    if (!L.activities || !L.activities[k]) { if (window.console) console.warn('teacher: no activity data for', k); return; }
+    TASKS.push(k);
+    var s = slideOf(m); taskSlide[k] = s ? slides.indexOf(s) : -1;
+  });
+  var done = {};
+
+  /* ======================================================
+     BUILD THE CHROME: tools bar, step buttons, dock
+     ====================================================== */
+  var bar = el('div', 't-bar');
+  bar.innerHTML =
+    '<div class="t-prog"><div class="t-prog-label"><span>Your progress</span><span class="t-prog-txt" aria-live="polite"></span></div>' +
+    '<div class="t-track" role="progressbar" aria-label="Activities finished" aria-valuemin="0" aria-valuemax="' + TASKS.length + '" aria-valuenow="0"><i></i></div></div>' +
+    '<label class="t-audio t-voice-wrap">🎙 Voice <select class="t-voice t-sel" aria-label="Choose a voice"><option value="">Auto (best available)</option></select></label>' +
+    '<label class="t-audio">🔊 Speed <select class="t-rate t-sel" aria-label="Speaking speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></label>' +
+    '<div class="t-tools"><button type="button" class="t-tool t-all-btn">Show all slides</button><button type="button" class="t-tool t-fs-btn">⛶ Fullscreen</button></div>';
+  var steps = el('nav', 't-steps');
+  steps.setAttribute('aria-label', 'Lesson slides');
+  var pills = defs.map(function (d, i) {
+    var badge = d.badge;
+    if (!badge) { var n = slides[i].querySelector('.sec-num'); badge = n ? n.textContent.trim() : String(i + 1); }
+    var b = el('button', 't-step', '<b>' + esc(badge) + '</b>' + esc(d.label || ('Slide ' + (i + 1))));
+    b.type = 'button';
+    b.addEventListener('click', function () { goTo(i); });
+    steps.appendChild(b);
+    return b;
+  });
+  root.insertBefore(steps, root.firstChild);
+  root.insertBefore(bar, steps);
+
+  var dock = el('div', 't-dock');
+  dock.innerHTML =
+    '<div class="t-caption" aria-live="polite"><span class="t-cap-ico" aria-hidden="true">👩‍🏫</span><span class="t-cap-text"></span></div>' +
+    '<div class="t-nav"><button class="t-btn ghost t-prev" type="button">← Back</button>' +
+    '<div class="t-mid"><div class="t-hint" aria-live="polite"></div></div>' +
+    '<button class="t-btn t-next" type="button">Next →</button></div>';
+  var dockSpace = el('div', 't-dock-space');
+  root.appendChild(dockSpace);
+  root.appendChild(dock);
+  /* the dock is fixed to the bottom of the screen: line it up with the lesson column and
+     leave room under the page (and under the lesson in fullscreen) so nothing hides behind it */
+  // room goes on the page's <main> if there is one (so a sidebar still reaches the bottom), else on <body>
+  var padHost = (root.closest && root.closest('main')) || document.body;
+  var padBase = parseFloat(window.getComputedStyle(padHost).paddingBottom) || 0;
+  function placeDock() {
+    var r = root.getBoundingClientRect(), h = dock.offsetHeight;
+    dock.style.left = Math.max(0, r.left) + 'px';
+    dock.style.width = Math.min(r.width, window.innerWidth) + 'px';
+    dockSpace.style.height = h + 'px';
+    padHost.style.paddingBottom = (padBase + h) + 'px';
+  }
+  window.addEventListener('resize', placeDock);
+  document.addEventListener('fullscreenchange', function () { setTimeout(placeDock, 50); });
+  if (window.ResizeObserver) new ResizeObserver(placeDock).observe(dock);
+  var cap = $('.t-caption', dock), capText = $('.t-cap-text', dock);
+  var btnPrev = $('.t-prev', dock), btnNext = $('.t-next', dock);
+
+  /* ======================================================
+     PROGRESS
+     ====================================================== */
+  function updateProgress() {
+    var n = 0;
+    TASKS.forEach(function (t) { if (done[t]) n++; });
+    $('.t-track i', bar).style.width = (TASKS.length ? n / TASKS.length * 100 : 0) + '%';
+    $('.t-track', bar).setAttribute('aria-valuenow', n);
+    $('.t-prog-txt', bar).textContent = n + ' of ' + TASKS.length + ' activities';
+    pills.forEach(function (p, i) {
+      var mine = TASKS.filter(function (t) { return taskSlide[t] === i; });
+      p.classList.toggle('done', mine.length > 0 && mine.every(function (t) { return done[t]; }));
+    });
+    var banner = $('.t-done');
+    if (banner) banner.classList.toggle('show', TASKS.length > 0 && n === TASKS.length);
+  }
+  function markDone(k) {
+    if (done[k]) return;
+    done[k] = true;
+    $$('.t-goal[data-for="' + k + '"]').forEach(function (g) { g.classList.add('done'); });
+    updateProgress();
+    updateNav();
+  }
+
+  /* ======================================================
+     SLIDE NAVIGATION
+     ====================================================== */
+  var cur = 0, maxReached = LOCK_NEXT ? 0 : slides.length - 1;
+  var stopSpeech = function () {};
+  function gate(i) { return defs[i].task || null; }
+  function canLeave(i) { return !LOCK_NEXT || !gate(i) || done[gate(i)]; }
+  function updateNav() {
+    var last = cur === slides.length - 1;
+    btnPrev.disabled = cur === 0;
+    btnNext.style.visibility = last ? 'hidden' : 'visible';
+    btnNext.disabled = !canLeave(cur);
+    /* the dock only speaks when it matters: Next is locked, or the lesson is finished
+       (the highlighted step button already shows which slide this is) */
+    var hint = '';
+    if (!canLeave(cur)) hint = (L.activities[gate(cur)] && L.activities[gate(cur)].gateMsg) || 'Finish the activity on this slide to continue';
+    else if (last && TASKS.length && TASKS.every(function (t) { return done[t]; })) hint = 'All done! 🎉';
+    $('.t-hint', dock).textContent = hint;
+    pills.forEach(function (p, i) {
+      p.classList.toggle('here', i === cur);
+      if (i === cur) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current');
+      p.classList.toggle('locked', i > maxReached);
+      p.setAttribute('aria-disabled', i > maxReached ? 'true' : 'false');
+    });
+  }
+  function isFs() { return document.fullscreenElement === root || document.webkitFullscreenElement === root || root.classList.contains('t-pseudo-fs'); }
+  function goTo(i) {
+    if (i < 0 || i >= slides.length || i > maxReached) return;
+    stopSpeech();
+    slides[cur].classList.remove('t-cur');
+    cur = i;
+    slides[cur].classList.add('t-cur');
+    updateNav();
+    if (root.classList.contains('t-all')) {
+      slides[cur].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    } else if (isFs()) {
+      root.scrollTop = 0;
+    } else {
+      var top = root.getBoundingClientRect().top + window.pageYOffset - 10;
+      if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    var pill = pills[cur];
+    steps.scrollLeft = pill.offsetLeft - steps.offsetLeft - 20;
+    reposition();
+  }
+  btnNext.addEventListener('click', function () {
+    if (!canLeave(cur)) return;
+    if (cur + 1 > maxReached) maxReached = cur + 1;
+    goTo(cur + 1);
+  });
+  btnPrev.addEventListener('click', function () { goTo(cur - 1); });
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-go], a.t-link') : null;
+    if (!t || !root.contains(t)) return;
+    var id = t.getAttribute('data-go') || (t.getAttribute('href') || '').replace(/^#/, '');
+    var i = slideIndex(id);
+    if (i < 0 && /^\d+$/.test(id)) i = parseInt(id, 10);
+    if (i < 0) return;
+    e.preventDefault();
+    if (i > maxReached) maxReached = i;
+    goTo(i);
+  });
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && root.classList.contains('t-pseudo-fs')) { pseudoFs(false); return; }
+    if (root.classList.contains('t-all')) return;
+    var r = root.getBoundingClientRect();
+    if (!isFs() && (r.bottom < 0 || r.top > window.innerHeight)) return;
+    if (e.key === 'ArrowRight') { if (canLeave(cur)) { if (cur + 1 > maxReached) maxReached = cur + 1; goTo(cur + 1); } }
+    else if (e.key === 'ArrowLeft') goTo(cur - 1);
+  });
+
+  /* show all / fullscreen */
+  var allBtn = $('.t-all-btn', bar), fsBtn = $('.t-fs-btn', bar);
+  allBtn.addEventListener('click', function () {
+    var on = !root.classList.contains('t-all');
+    root.classList.toggle('t-all', on);
+    allBtn.classList.toggle('on', on);
+    allBtn.textContent = on ? 'One slide at a time' : 'Show all slides';
+    goTo(cur);
+  });
+  function fsLabel() { fsBtn.textContent = isFs() ? '✕ Exit fullscreen' : '⛶ Fullscreen'; fsBtn.classList.toggle('on', isFs()); }
+  function pseudoFs(on) { root.classList.toggle('t-pseudo-fs', on); document.documentElement.style.overflow = on ? 'hidden' : ''; fsLabel(); setTimeout(placeDock, 50); }
+  fsBtn.addEventListener('click', function () {
+    if (isFs()) {
+      if (root.classList.contains('t-pseudo-fs')) pseudoFs(false);
+      else if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) { try { var r = req.call(root); if (r && r.catch) r.catch(function () { pseudoFs(true); }); } catch (err) { pseudoFs(true); } }
+      else pseudoFs(true);
+    }
+    setTimeout(fsLabel, 60);
+  });
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  /* ======================================================
+     LISTEN BUTTONS + VOICE
+     ====================================================== */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICON_RESTART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>';
+  var tts = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var LABEL = tts ? 'Listen' : 'Explain';
+  var voice = null, rate = 1;
+
+  // mode: 'idle' | 'playing' | 'paused'
+  function setBtn(b, mode) {
+    b.classList.toggle('on', mode === 'playing');
+    if (mode === 'playing') { b.innerHTML = ICON_PAUSE + 'Pause'; b.title = 'Pause the explanation'; }
+    else if (mode === 'paused') { b.innerHTML = ICON_PLAY + 'Resume'; b.title = 'Continue from where you stopped'; }
+    else { b.innerHTML = ICON_PLAY + LABEL; b.title = 'Hear this slide explained by the teacher'; }
+    b.setAttribute('aria-label', b.title);
+    var rs = b.parentNode.querySelector('.t-restart');
+    if (rs) rs.classList.toggle('t-hide', mode === 'idle');
+  }
+  slides.forEach(function (s, i) {
+    var key = defs[i].id;
+    var head = null;
+    for (var c = 0; c < s.children.length; c++) if (s.children[c].classList.contains('sec-head')) { head = s.children[c]; break; }
+    if (!head) { head = el('div', 't-head'); s.insertBefore(head, s.firstChild); }
+    head.classList.add('t-has-listen');
+    s._tHead = head;
+    if (!L.explain || !L.explain[key]) return;
+    var wrap = el('span', 't-listen-wrap');
+    var b = el('button', 't-listen'); b.type = 'button'; b.setAttribute('data-say', key);
+    var rs = el('button', 't-listen t-restart', ICON_RESTART + 'Start over');
+    rs.type = 'button'; rs.title = 'Play the explanation from the beginning'; rs.setAttribute('aria-label', rs.title);
+    wrap.appendChild(b); wrap.appendChild(rs); head.appendChild(wrap);
+    setBtn(b, 'idle');
+  });
+
+  if (!tts) {
+    root.classList.add('t-no-tts');   // no voices: the explanation still plays as captions + annotations
+  } else {
+    /* Natural / neural voices first, then Online / Premium, then Google.
+       Inside each group: en-IN, then en-GB, then en-US. The choice is remembered. */
+    var VOICE_KEY = 'teacher-voice';
+    var voiceSel = $('.t-voice', bar), voiceWrap = $('.t-voice-wrap', bar);
+    var savedVoice = '';
+    try { savedVoice = window.localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+    var isNatural = function (v) { return /natural|neural|online|premium|enhanced|google/i.test(v.name); };
+    var scoreVoice = function (v) {
+      var lang = (v.lang || '').replace('_', '-').toLowerCase(), s = 0;
+      if (/natural|neural/i.test(v.name)) s += 100;
+      else if (/online|premium|enhanced/i.test(v.name)) s += 70;
+      else if (/google/i.test(v.name)) s += 50;
+      if (lang.indexOf('en-in') === 0) s += 30;
+      else if (lang.indexOf('en-gb') === 0) s += 15;
+      else if (lang.indexOf('en-us') === 0) s += 10;
+      return s;
+    };
+    var englishVoices = function () {
+      return (window.speechSynthesis.getVoices() || []).filter(function (v) {
+        return (v.lang || '').toLowerCase().indexOf('en') === 0;
+      }).sort(function (a, b) { return scoreVoice(b) - scoreVoice(a); });
+    };
+    var pickVoice = function () {
+      var vs = englishVoices();
+      if (!vs.length) { voiceWrap.classList.add('t-hide'); voice = null; return; }
+      voiceWrap.classList.remove('t-hide');
+      var html = '<option value="">Auto (best available)</option>';
+      vs.forEach(function (v) {
+        html += '<option value="' + esc(v.name) + '">' + (isNatural(v) ? '★ ' : '') + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+      });
+      voiceSel.innerHTML = html;
+      var chosen = null;
+      if (savedVoice) {
+        vs.forEach(function (v) { if (v.name === savedVoice) chosen = v; });
+        if (chosen) voiceSel.value = savedVoice;
+      }
+      voice = chosen || vs[0];
+    };
+    voiceSel.addEventListener('change', function () {
+      savedVoice = voiceSel.value;
+      try { window.localStorage.setItem(VOICE_KEY, savedVoice); } catch (e) {}
+      pickVoice();
+      stopSpeech();
+    });
+    pickVoice();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    else window.speechSynthesis.onvoiceschanged = pickVoice;
+    window.addEventListener('beforeunload', function () { window.speechSynthesis.cancel(); });
+  }
+  $('.t-rate', bar).addEventListener('change', function (e) { rate = parseFloat(e.target.value) || 1; });
+
+  /* ======================================================
+     THE PEN: circles, underlines, boxes, highlights, notes
+     ====================================================== */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var inkItems = [], inkTimers = [];
+
+  function layerOf(card) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-ink')) return card.children[i];
+    var l = el('div', 't-ink'); l.setAttribute('aria-hidden', 'true');
+    card.appendChild(l);
+    return l;
+  }
+  function relRect(node, card) {
+    var r = node.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height };
+  }
+  function parseLines(v) {
+    if (v === undefined || v === null) return null;
+    if (typeof v === 'number') return [v, v];
+    if (v.length === 2 && typeof v[0] === 'number') return [v[0], v[1]];
+    var m = String(v).split('-');
+    return [parseInt(m[0], 10), parseInt(m[1] || m[0], 10)];
+  }
+  /* rectangle of one line (or a range of lines) inside a <pre> */
+  function targetRect(item) {
+    var r = relRect(item.el, item.card);
+    if (!item.line) return r;
+    var cs = window.getComputedStyle(item.el);
+    var lh = parseFloat(cs.lineHeight);
+    if (isNaN(lh)) lh = parseFloat(cs.fontSize) * 1.25;
+    var pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+    var pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+    return { x: r.x + pl - 6, y: r.y + pt + (item.line[0] - 1) * lh - item.el.scrollTop, w: Math.max(40, r.w - 2 * pl + 12), h: (item.line[1] - item.line[0] + 1) * lh };
+  }
+  function topSafe() { return (isFs() ? root.getBoundingClientRect().top : 0) + steps.offsetHeight + 12; }
+  function bottomSafe() { return window.innerHeight - dock.offsetHeight - 24; }
+  function ensureVisible(card, rr) {
+    var c = card.getBoundingClientRect(), top = c.top + rr.y, bottom = top + rr.h;
+    if (top >= topSafe() && bottom <= bottomSafe()) return;
+    var target = top - (topSafe() + bottomSafe()) / 2 + Math.min(rr.h, 200) / 2;
+    if (isFs()) root.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+    else window.scrollBy({ top: target, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function typeInto(node, text, timers) {
+    var t = node.querySelector('.t'), r = node.querySelector('.r'), i = 0;
+    if (reduced) { t.textContent = text; r.textContent = ''; return; }
+    var iv = setInterval(function () {
+      i += 1;
+      t.textContent = text.slice(0, i);
+      r.textContent = text.slice(i);
+      if (i >= text.length) clearInterval(iv);
+    }, 28);
+    if (timers) timers.push(iv);
+  }
+  // hand-drawn shapes (slightly wobbly, ends overlap like a real pen)
+  function circlePath(W, H) {
+    var cx = W / 2, cy = H / 2, rx = W / 2 - 3, ry = H / 2 - 3, d = '', n = 60, a0 = -2.3, a1 = a0 + Math.PI * 2 + 0.45;
+    for (var i = 0; i <= n; i++) {
+      var t = a0 + (a1 - a0) * i / n, k = 1 + 0.03 * Math.sin(3 * t) + 0.06 * i / n;
+      d += (i ? 'L' : 'M') + (cx + rx * k * Math.cos(t)).toFixed(1) + ',' + (cy + ry * k * Math.sin(t)).toFixed(1);
+    }
+    return d;
+  }
+  function boxPath(W, H) { return 'M3,5 L' + (W - 4) + ',2 L' + (W - 1) + ',' + (H - 4) + ' L4,' + (H - 1) + ' L1,6 L' + Math.min(30, W / 3) + ',3'; }
+  function underPath(W) { return 'M2,6 Q' + (W * 0.45) + ',11 ' + (W - 2) + ',3'; }
+
+  function place(item) {
+    if (!item.el.getBoundingClientRect().width) { item.node.style.display = 'none'; return; }
+    var r = targetRect(item);
+    item.node.style.display = '';
+    if (item.kind === 'n') { placeNote(item, r); return; }
+    var px = { c: 12, b: 7, u: 2, h: 3 }[item.kind], py = { c: 9, b: 6, u: 0, h: 1 }[item.kind];
+    var W = r.w + 2 * px, H = r.h + 2 * py, top = r.y - py;
+    if (item.kind === 'u') { H = 12; top = r.y + r.h - 3; }
+    var svg = item.node, sh = item.shape;
+    svg.style.left = (r.x - px) + 'px';
+    svg.style.top = top + 'px';
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    if (item.kind === 'h') {
+      sh.setAttribute('width', W); sh.setAttribute('height', H); sh.setAttribute('rx', 3);
+    } else {
+      sh.setAttribute('d', item.kind === 'c' ? circlePath(W, H) : item.kind === 'b' ? boxPath(W, H) : underPath(W));
+    }
+    if (!item.drawn && item.kind !== 'h' && !reduced) {
+      var len = sh.getTotalLength ? sh.getTotalLength() : 0;
+      if (len) {
+        sh.style.strokeDasharray = len;
+        sh.style.strokeDashoffset = len;
+        sh.getBoundingClientRect();
+        sh.style.transition = 'stroke-dashoffset .7s ease';
+        sh.style.strokeDashoffset = '0';
+        setTimeout(function () { sh.style.strokeDasharray = 'none'; sh.style.transition = ''; }, 800);
+      }
+    }
+    item.drawn = true;
+  }
+  function placeNote(item, r) {
+    var n = item.node, nw = n.offsetWidth, nh = n.offsetHeight, cw = item.card.clientWidth, pos = item.pos, Lx, T;
+    if (pos === 'right' && r.x + r.w + 14 + nw > cw - 6) pos = 'below';     // no room on the right
+    if (pos === 'right') { Lx = r.x + r.w + 14; T = r.y + r.h / 2 - nh / 2; }
+    else if (pos === 'above') { Lx = r.x; T = r.y - nh - 10; }
+    else if (pos === 'tr') { Lx = r.x + r.w - nw - 10; T = r.y + 8; }
+    else if (pos === 'br') { Lx = r.x + r.w - nw - 10; T = r.y + r.h - nh - 8; }
+    else { Lx = r.x; T = r.y + r.h + 10; }
+    Lx = Math.max(6, Math.min(Lx, cw - nw - 6));
+    T = Math.max(4, T);
+    n.style.left = Lx + 'px';
+    n.style.top = T + 'px';
+  }
+  function findTarget(sel, card, what) {
+    var node = null;
+    try { node = (card && card.querySelector(sel)) || root.querySelector(sel); } catch (e) { node = null; }
+    if (!node || !node.getBoundingClientRect().width) { warn(what, sel); return null; }
+    return node;
+  }
+  /* is the first solid background behind this element dark? (decides the highlighter style) */
+  function onDark(node) {
+    for (var n = node; n && n.nodeType === 1; n = n.parentNode) {
+      var c = window.getComputedStyle(n).backgroundColor || '', m, rgb = null, a = 1;
+      if ((m = c.match(/rgba?\(([^)]+)\)/))) { m = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); rgb = m.slice(0, 3); if (m.length > 3) a = m[3]; }
+      else if ((m = c.match(/color\(srgb ([^)]+)\)/))) { m = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); rgb = [m[0] * 255, m[1] * 255, m[2] * 255]; if (m.length > 3) a = m[3]; }
+      if (rgb && a > 0.5) return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 < 0.45;
+    }
+    return false;
+  }
+  /* record what each mark points at (used by the tests and handy when debugging) */
+  function tag(node, kind, sel, line) {
+    node.setAttribute('data-kind', kind);
+    node.setAttribute('data-for', sel);
+    var ln = parseLines(line);
+    if (ln) node.setAttribute('data-line', ln[0] + '-' + ln[1]);
+  }
+  function addMark(kind, sel, line, card) {
+    var node = findTarget(sel, card, kind);
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn(kind + ', outside any slide', sel); return; }
+    var svg = document.createElementNS(SVGNS, 'svg');
+    var sh = document.createElementNS(SVGNS, kind === 'h' ? 'rect' : 'path');
+    if (kind === 'h') { sh.setAttribute('class', 'hl'); if (onDark(node)) svg.setAttribute('class', 'on-dark'); }
+    tag(svg, kind, sel, line);
+    svg.appendChild(sh);
+    layerOf(c).appendChild(svg);
+    var item = { el: node, node: svg, shape: sh, kind: kind, card: c, drawn: false, line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+  }
+  function addNote(text, sel, pos, line, card) {
+    var node = findTarget(sel, card, 'note');
+    if (!node) return;
+    var c = slideOf(node); if (!c) { warn('note, outside any slide', sel); return; }
+    var n = el('div', 't-sticky', '<span class="t"></span><span class="r"></span>');
+    tag(n, 'n', sel, line);
+    n.querySelector('.r').textContent = text;
+    layerOf(c).appendChild(n);
+    var item = { el: node, node: n, kind: 'n', card: c, pos: pos || 'below', line: parseLines(line) };
+    inkItems.push(item);
+    ensureVisible(c, targetRect(item));
+    place(item);
+    typeInto(n, text, inkTimers);
+  }
+  function clearInk(card) {
+    inkTimers.forEach(clearInterval); inkTimers = [];
+    inkItems = inkItems.filter(function (it) {
+      if (card && it.card !== card) return true;
+      if (it.node.parentNode) it.node.parentNode.removeChild(it.node);
+      return false;
+    });
+  }
+  function reposition() { inkItems.forEach(place); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { reposition(); });
+    slides.forEach(function (s) { ro.observe(s); });
+  }
+  // a scrolling box inside a slide (wide table, long code) moves its marks too
+  slides.forEach(function (s) { s.addEventListener('scroll', reposition, true); });
+  window.addEventListener('resize', reposition);
+
+  /* ---------- the chalkboard ---------- */
+  function boardOf(card, create) {
+    for (var i = 0; i < card.children.length; i++) if (card.children[i].classList.contains('t-board')) return card.children[i];
+    if (!create) return null;
+    var b = el('div', 't-board');
+    b.setAttribute('role', 'note');
+    b.setAttribute('aria-label', 'Teacher notes');
+    var head = card._tHead;
+    if (head && head.parentNode === card) card.insertBefore(b, head.nextSibling); else card.insertBefore(b, card.firstChild);
+    return b;
+  }
+  function boardWrite(card, text, title) {
+    var b = boardOf(card, true);
+    var line = el('div', title ? 'bt' : 'bl', '<span class="t"></span><span class="r"></span>');
+    line.querySelector('.r').textContent = text;
+    b.appendChild(line);
+    var br = relRect(b, card);
+    ensureVisible(card, { x: br.x, y: br.y, w: br.w, h: Math.min(br.h, 160) });
+    typeInto(line, text, null);
+  }
+
+  /* ---------- teacher actions ---------- */
+  function openAcc(card, i) {
+    $$('.t-acc-btn', card).forEach(function (b, k) {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      if ((k === i && !open) || (k !== i && open)) b.click();
+    });
+  }
+  function openHs(card, i) {
+    var b = $$('.t-hs', card)[i];
+    if (b) b.click(); else warn('hotspot', i);
+  }
+  function openTab(card, sel) {
+    var b = findTarget(sel, card, 'tab');
+    if (b && !b.classList.contains('on') && b.getAttribute('aria-selected') !== 'true') b.click();
+  }
+  function runActs(acts, card) {
+    var marks = false, keep = false, i, a;
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.c || a.u || a.b || a.h || a.n) marks = true;
+      if (a.keep) keep = true;
+    }
+    if (marks && !keep) clearInk(card);
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.tab) openTab(card, a.tab);
+      if ('acc' in a) openAcc(card, a.acc);
+      if ('hs' in a) openHs(card, a.hs);
+    }
+    for (i = 0; i < acts.length; i++) {
+      a = acts[i];
+      if (a.wt) boardWrite(card, a.wt, true);
+      if (a.w) boardWrite(card, a.w, false);
+      if (a.c) addMark('c', a.c, a.line, card);
+      if (a.u) addMark('u', a.u, a.line, card);
+      if (a.b) addMark('b', a.b, a.line, card);
+      if (a.h) addMark('h', a.h, a.line, card);
+      if (a.n) addNote(a.n, a.at, a.p, a.line, card);
+    }
+  }
+
+  /* ======================================================
+     THE PLAYER: one sentence at a time, in step with the pen
+     ====================================================== */
+  var play = { token: 0, key: null, btn: null, timer: null, u: null };
+  var placeOf = {};   // per slide: { i: sentence to continue from }
+
+  function halt() {
+    play.token++;
+    if (tts) window.speechSynthesis.cancel();
+    clearTimeout(play.timer);
+  }
+  // Pause keeps the place, the pen marks and the chalkboard.
+  function pausePlayer() {
+    if (!play.key) return;
+    halt();
+    setBtn(play.btn, 'paused');
+    capText.textContent = '⏸ Paused. Press Resume to continue, or Start over to begin again.';
+    play.key = null;
+    play.btn = null;
+  }
+  // Leaving the slide pauses it; the place is remembered for when the student comes back.
+  stopSpeech = function () { pausePlayer(); cap.classList.remove('show'); };
+
+  function say(text, cb) {
+    var fired = false, wd = null;
+    function finished() { if (fired) return; fired = true; clearTimeout(wd); cb(); }
+    var est = text.length * 70 / rate;
+    if (!tts) { wd = setTimeout(finished, Math.max(1800, est)); return; }   // silent mode: captions only
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-IN'; }
+    u.rate = rate;
+    u.onend = finished;
+    u.onerror = finished;
+    play.u = u;                                // keep a reference so the browser doesn't drop it
+    window.speechSynthesis.speak(u);
+    wd = setTimeout(finished, est * 2.5 + 6000);  // watchdog in case "end" never fires
+  }
+
+  // resuming = true: the interrupted sentence's marks are already on screen, so don't draw them twice
+  function runFrom(key, btn, resuming) {
+    halt();
+    var my = play.token, items = L.explain[key] || [], card = slideOf(btn), st = placeOf[key], first = true;
+    play.key = key;
+    play.btn = btn;
+    setBtn(btn, 'playing');
+    cap.classList.add('show');
+    function next() {
+      if (my !== play.token) return;
+      if (st.i >= items.length) { finish(); return; }
+      var it = items[st.i];
+      var text = typeof it === 'string' ? it : it[0];
+      var acts = typeof it === 'string' ? [] : it.slice(1);
+      capText.textContent = text;
+      if (!(resuming && first)) runActs(acts, card);
+      first = false;
+      say(text, function () {
+        if (my !== play.token) return;
+        st.i++;
+        play.timer = setTimeout(next, SENTENCE_GAP);
+      });
+    }
+    function finish() {
+      delete placeOf[key];
+      setBtn(btn, 'idle');
+      play.key = null;
+      play.btn = null;
+      capText.textContent = '✓ That is the end of this explanation. Press ' + LABEL + ' to hear it again.';
+      play.timer = setTimeout(function () {
+        if (my === play.token) { cap.classList.remove('show'); clearInk(card); }
+      }, 4000);
+    }
+    next();
+  }
+  function startOver(key, btn) {
+    pausePlayer();
+    var card = slideOf(btn), old = boardOf(card, false);
+    clearInk(card);
+    if (old) old.parentNode.removeChild(old);
+    placeOf[key] = { i: 0 };
+    runFrom(key, btn, false);
+  }
+  $$('.t-listen-wrap').forEach(function (wrap) {
+    var b = wrap.querySelector('.t-listen:not(.t-restart)'), rs = wrap.querySelector('.t-restart');
+    var key = b.getAttribute('data-say');
+    b.addEventListener('click', function () {
+      if (play.btn === b) { pausePlayer(); return; }                          // playing → pause
+      if (placeOf[key]) { pausePlayer(); runFrom(key, b, true); return; }    // paused → resume
+      startOver(key, b);                                                      // idle → start
+    });
+    rs.addEventListener('click', function () { startOver(key, b); });
+  });
+
+  /* ======================================================
+     ACTIVITIES
+     ====================================================== */
+  function header(m, d) {
+    if (!d.title) return;
+    m.appendChild(el('div', 't-act-title', (d.tag ? '<span>' + esc(d.tag) + '</span>' : '') + d.title));
+    if (d.intro) m.appendChild(el('div', 't-act-intro', d.intro));
+  }
+  function fbBox() { var f = el('div', 't-fb'); f.setAttribute('aria-live', 'polite'); return f; }
+  function codeLines(lines) {
+    return '<div class="t-code">' + lines.map(function (l) {
+      var cls = typeof l === 'string' ? '' : (l[1] || ''), txt = typeof l === 'string' ? l : l[0];
+      return '<span class="ln' + (cls ? ' ' + cls : '') + '">' + (txt ? esc(txt) : ' ') + '</span>';
+    }).join('') + '</div>';
+  }
+
+  var BUILD = {};
+
+  /* Unscored warm-up question: feedback for each option, try again until right. */
+  BUILD.warmup = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-warm-body', d.html));
+    m.appendChild(el('div', 't-ask', d.q));
+    var opts = el('div', 't-opts'), fb = fbBox();
+    d.options.forEach(function (o, i) {
+      var b = el('button', 't-opt', '<span class="lt">' + LETTERS[i] + '</span><span>' + o.t + '</span>');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        b.classList.add(o.ok ? 'right' : 'wrong');
+        fb.className = 't-fb show ' + (o.ok ? 'ok' : 'bad');
+        fb.innerHTML = (o.ok ? '✓ ' : '✗ ') + o.why + (o.ok ? '' : ' Try again!');
+        if (o.ok) { $$('.t-opt', opts).forEach(function (x) { x.disabled = true; }); markDone(key); }
+      });
+      opts.appendChild(b);
+    });
+    m.appendChild(opts); m.appendChild(fb);
+  };
+
+  /* Accordion of concepts: counts how many cards have been opened. */
+  BUILD.accordion = function (m, d, key) {
+    header(m, d);
+    var seen = 0, n = d.cards.length, count = el('div', 't-count', 'Opened 0 of ' + n);
+    count.setAttribute('aria-live', 'polite');
+    d.cards.forEach(function (c, i) {
+      var box = el('div', 't-acc');
+      var pid = P + '-' + key + '-p' + i;
+      var b = el('button', 't-acc-btn', '<span class="ico">' + esc(c.ico || String(i + 1)) + '</span><span>' + c.title + (c.sub ? '<span class="sub">' + c.sub + '</span>' : '') + '</span><span class="chev" aria-hidden="true">▾</span>');
+      b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', pid);
+      var panel = el('div', 't-acc-panel', c.html); panel.id = pid;
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', open ? 'false' : 'true');
+        panel.classList.toggle('open', !open);
+        if (!open && !b.classList.contains('seen')) {
+          b.classList.add('seen'); seen++;
+          count.textContent = 'Opened ' + seen + ' of ' + n + (seen === n ? ' ✓ Great, you have opened every card!' : '');
+          if (seen === n) markDone(key);
+        }
+      });
+      box.appendChild(b); box.appendChild(panel); m.appendChild(box);
+    });
+    m.appendChild(count);
+  };
+
+  /* Hotspots: clickable items that reveal a detail panel. */
+  BUILD.hotspots = function (m, d, key) {
+    header(m, d);
+    var grid = el('div', 't-hs-grid'), detail = el('div', 't-hs-detail', '<p class="empty">' + (d.empty || '👆 Tap an item above to see the details.') + '</p>');
+    detail.setAttribute('aria-live', 'polite');
+    var seen = {}, cnt = 0, n = d.items.length, count = el('div', 't-count', 'Explored 0 of ' + n);
+    d.items.forEach(function (h, i) {
+      var b = el('button', 't-hs', (h.em ? '<span class="em" aria-hidden="true">' + h.em + '</span>' : '') + h.label);
+      b.type = 'button'; b.setAttribute('data-h', i);
+      b.addEventListener('click', function () {
+        $$('.t-hs', grid).forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active', 'seen');
+        detail.innerHTML = (h.pills || []).map(function (p, k) { return '<span class="t-pill' + (k === 0 ? ' acc' : '') + '">' + p + '</span>'; }).join('') +
+          '<div class="ttl">' + h.title + '</div>' + h.html;
+        if (!seen[i]) {
+          seen[i] = true; cnt++;
+          count.textContent = 'Explored ' + cnt + ' of ' + n + (cnt === n ? ' ✓ Nice work!' : '');
+          if (cnt === n) markDone(key);
+        }
+      });
+      grid.appendChild(b);
+    });
+    m.appendChild(grid); m.appendChild(detail); m.appendChild(count);
+  };
+
+  /* Predict, then reveal: guess first, then see the result and why. */
+  BUILD.predict = function (m, d, key) {
+    header(m, d);
+    var S = d.steps, i = 0, ans = {};
+    var box = el('div', 't-stepper');
+    box.innerHTML = '<div class="t-st-top"><span class="t-st-label"></span><span class="t-dots" aria-hidden="true"></span></div>' +
+      '<div class="t-st-prompt"></div><div class="t-st-q"></div><div class="t-pchips"></div>' +
+      '<div class="t-out"><div class="t-st-print"></div><div class="t-fb show" aria-live="polite"></div></div>' +
+      '<div class="t-row"><button class="t-btn ghost t-st-prev" type="button">← Back</button><button class="t-btn t-st-next" type="button">Next →</button></div>';
+    m.appendChild(box);
+    var dots = $('.t-dots', box);
+    S.forEach(function () { dots.appendChild(document.createElement('i')); });
+    function render() {
+      var s = S[i];
+      $('.t-st-label', box).textContent = 'Step ' + (i + 1) + ' of ' + S.length;
+      $('.t-st-prompt', box).innerHTML = codeLines(s.prompt);
+      $('.t-st-q', box).innerHTML = s.q || d.q || 'What happens?';
+      $$('i', dots).forEach(function (dt, k) { dt.className = k === i ? 'cur' : (ans[k] !== undefined ? 'ans' : ''); });
+      var chips = $('.t-pchips', box);
+      chips.innerHTML = '';
+      s.options.forEach(function (o, oi) {
+        var c = el('button', 't-pchip', esc(o)); c.type = 'button';
+        if (ans[i] !== undefined) {
+          c.disabled = true;
+          if (oi === s.a) c.classList.add('right'); else if (oi === ans[i]) c.classList.add('wrong');
+        }
+        c.addEventListener('click', function () { answer(oi); });
+        chips.appendChild(c);
+      });
+      var out = $('.t-out', box);
+      if (ans[i] === undefined) out.classList.remove('show');
+      else {
+        $('.t-st-print', box).innerHTML = codeLines(s.out);
+        var ok = ans[i] === s.a, f = $('.t-fb', out);
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Spot on! ' : '✗ You picked <b>' + esc(s.options[ans[i]]) + '</b>. ') + s.why;
+        out.classList.add('show');
+      }
+      $('.t-st-prev', box).disabled = i === 0;
+      $('.t-st-next', box).textContent = i === S.length - 1 ? 'Back to start ↺' : 'Next →';
+    }
+    function answer(oi) {
+      if (ans[i] !== undefined) return;
+      ans[i] = oi; render();
+      if (Object.keys(ans).length === S.length) markDone(key);
+    }
+    $('.t-st-prev', box).addEventListener('click', function () { if (i > 0) { i--; render(); } });
+    $('.t-st-next', box).addEventListener('click', function () { i = (i + 1) % S.length; render(); });
+    render();
+  };
+
+  /* Matching: drop-downs with right/wrong feedback, a hint for each wrong row,
+     a running score and a reset button. mode 'check' waits for a Check button. */
+  BUILD.match = function (m, d, key) {
+    header(m, d);
+    if (d.html) m.appendChild(el('div', 't-match-body', d.html));
+    if (d.ask) m.appendChild(el('div', 't-ask', d.ask));
+    var box = el('div', 't-match'), row = el('div', 't-row'), fb = fbBox();
+    var score = el('span', 't-score'); score.setAttribute('aria-live', 'polite');
+    var check = d.mode === 'check';
+    var checkBtn = el('button', 't-btn', d.checkLabel || 'Check my answers'); checkBtn.type = 'button';
+    var reset = el('button', 't-btn ghost', '↺ Start again'); reset.type = 'button';
+    if (check) row.appendChild(checkBtn);
+    row.appendChild(score); row.appendChild(reset);
+    m.appendChild(box); m.appendChild(row); m.appendChild(fb);
+    function build() {
+      box.innerHTML = '';
+      d.items.forEach(function (it, i) {
+        var opts = it.options || d.options;
+        var r = el('div', 't-mrow');
+        r.setAttribute('data-i', i);
+        r.innerHTML = '<span class="val">' + it.v + '</span>' +
+          '<select class="t-sel" aria-label="' + esc(it.label || el('div', '', it.v).textContent) + '"><option value="">' + (d.placeholder || 'Choose…') + '</option>' +
+          opts.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>' +
+          '<span class="st" aria-hidden="true"></span><span class="hint"></span>';
+        if (!check) r.querySelector('select').addEventListener('change', judgeAll);
+        box.appendChild(r);
+      });
+      score.textContent = check ? '' : '0 of ' + d.items.length + ' correct';
+      fb.className = 't-fb';
+    }
+    function judge(r, it) {
+      var v = r.querySelector('select').value, st = r.querySelector('.st'), hint = r.querySelector('.hint');
+      r.classList.remove('right', 'wrong');
+      if (!v) { st.textContent = ''; hint.textContent = ''; return null; }
+      var ok = v === it.a;
+      r.classList.add(ok ? 'right' : 'wrong');
+      st.textContent = ok ? '✓' : '✗';
+      hint.innerHTML = ok ? ('Correct! ' + it.why) : ('Hint: ' + it.hint);
+      return ok;
+    }
+    function judgeAll() {
+      var right = 0, answered = 0;
+      $$('.t-mrow', box).forEach(function (r) {
+        var res = judge(r, d.items[+r.getAttribute('data-i')]);
+        if (res !== null) answered++;
+        if (res) right++;
+      });
+      score.textContent = right + ' of ' + d.items.length + ' correct';
+      if (right === d.items.length) {
+        fb.className = 't-fb show ok';
+        fb.innerHTML = '🎉 ' + (d.doneText || 'All correct!');
+        markDone(key);
+      } else if (answered === d.items.length || check) {
+        fb.className = 't-fb show ' + (check && answered < d.items.length ? 'info' : 'bad');
+        fb.innerHTML = check && answered < d.items.length ? 'Choose an answer for every row, then check again.' : 'Good try! Read the hints on the red rows, change your answers and check again.';
+      } else fb.className = 't-fb';
+    }
+    checkBtn.addEventListener('click', judgeAll);
+    reset.addEventListener('click', build);
+    build();
+  };
+
+  /* Final scored quiz: pass mark, unanswered warning, explanation for every
+     question, score ring, pass/fail message, review links and retry. */
+  BUILD.quiz = function (m, d, key) {
+    header(m, d);
+    var Q = d.questions, PASS = d.pass || Math.ceil(Q.length * 0.7), picks = {}, submitted = false;
+    var res = el('div', 't-result'); res.setAttribute('aria-live', 'polite');
+    var list = el('div', 't-quiz'), warnBox = el('div', 't-fb bad'); warnBox.setAttribute('aria-live', 'polite');
+    var row = el('div', 't-row');
+    var submit = el('button', 't-btn t-quiz-submit', 'Submit answers'); submit.type = 'button';
+    var retry = el('button', 't-btn ghost t-hide', '↺ Try the quiz again'); retry.type = 'button';
+    row.appendChild(submit); row.appendChild(retry);
+    m.appendChild(res); m.appendChild(list); m.appendChild(warnBox); m.appendChild(row);
+    function render() {
+      list.innerHTML = '';
+      Q.forEach(function (item, qi) {
+        var q = el('div', 't-q');
+        q.innerHTML = '<div class="t-q-n">Question ' + (qi + 1) + ' of ' + Q.length + '</div><div class="t-q-t">' + item.q + '</div>' +
+          '<div class="t-opts" role="group" aria-label="Question ' + (qi + 1) + '">' + item.o.map(function (o, oi) {
+            return '<button type="button" class="t-opt" data-q="' + qi + '" data-o="' + oi + '" aria-pressed="false"><span class="lt">' + LETTERS[oi] + '</span><span>' + o + '</span></button>';
+          }).join('') + '</div><div class="t-fb" aria-live="polite"></div>';
+        list.appendChild(q);
+      });
+      $$('.t-opt', list).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (submitted) return;
+          var qi = +b.getAttribute('data-q');
+          picks[qi] = +b.getAttribute('data-o');
+          $$('.t-opt[data-q="' + qi + '"]', list).forEach(function (x) { x.classList.remove('sel'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('sel'); b.setAttribute('aria-pressed', 'true');
+          warnBox.className = 't-fb bad';
+        });
+      });
+    }
+    submit.addEventListener('click', function () {
+      var missing = [];
+      Q.forEach(function (_, i) { if (!(i in picks)) missing.push(i + 1); });
+      if (missing.length) {
+        warnBox.className = 't-fb bad show';
+        warnBox.innerHTML = 'Please answer every question first. Still unanswered: <b>' + missing.join(', ') + '</b>.';
+        return;
+      }
+      submitted = true;
+      var score = 0, review = {};
+      $$('.t-q', list).forEach(function (qd, qi) {
+        var item = Q[qi], pick = picks[qi], ok = pick === item.a;
+        if (ok) score++; else if (item.review) review[item.review] = true;
+        $$('.t-opt', qd).forEach(function (b) {
+          var oi = +b.getAttribute('data-o');
+          b.disabled = true; b.classList.remove('sel');
+          if (oi === item.a) b.classList.add('right'); else if (oi === pick) b.classList.add('wrong');
+        });
+        var f = qd.querySelector('.t-fb');
+        f.className = 't-fb show ' + (ok ? 'ok' : 'bad');
+        f.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. The right answer is <b>' + LETTERS[item.a] + '</b>. ') + item.why;
+      });
+      var pass = score >= PASS, pct = Math.round(score / Q.length * 100);
+      var links = Object.keys(review).map(function (id) {
+        var i = slideIndex(id);
+        return '<a class="t-link" href="#' + esc(id) + '">' + (i >= 0 ? esc(defs[i].label) : esc(id)) + '</a>';
+      });
+      res.className = 't-result show ' + (pass ? 'pass' : 'fail');
+      res.innerHTML = '<div class="t-ring" style="--pct:' + pct + '%"><span>' + score + '/' + Q.length + '</span></div>' +
+        '<div class="big">' + (pass ? 'You passed! 🎉' : 'Not yet. Keep going! 💪') + '</div>' +
+        '<p class="t-rp">' + (pass
+          ? (score === Q.length ? 'A perfect score! Excellent work.' : 'Great job. You scored ' + pct + '%. Read the feedback below to learn from any mistakes.')
+          : 'You scored ' + score + ' out of ' + Q.length + '. You need ' + PASS + ' to pass. Read the feedback under each question, then try again.') + '</p>' +
+        (links.length ? '<p class="t-rp">📖 Worth a quick review: ' + links.join(', ') + '</p>' : '');
+      markDone(key);
+      submit.classList.add('t-hide');
+      retry.classList.remove('t-hide');
+      res.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+    retry.addEventListener('click', function () {
+      picks = {}; submitted = false;
+      res.className = 't-result';
+      retry.classList.add('t-hide');
+      submit.classList.remove('t-hide');
+      render();
+      m.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    render();
+  };
+
+  /* Learning goals: each goal ticks itself when its activity is finished. */
+  function buildGoals(m) {
+    var box = el('div', 't-goals');
+    (L.goals || []).forEach(function (g) {
+      var d = el('div', 't-goal', '<span class="t-tick" aria-hidden="true">✓</span><div>' + g.t + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</div>');
+      if (g.act) d.setAttribute('data-for', g.act);
+      if (g.id) d.id = g.id;
+      box.appendChild(d);
+    });
+    m.appendChild(box);
+  }
+
+  mounts.forEach(function (m) {
+    var k = m.getAttribute('data-act');
+    if (k === 'goals') { buildGoals(m); return; }
+    var d = L.activities && L.activities[k];
+    if (!d) return;
+    if (!BUILD[d.type]) { if (window.console) console.warn('teacher: unknown activity type', d.type); return; }
+    BUILD[d.type](m, d, k);
+  });
+
+  /* lesson-complete banner on the last slide */
+  if (L.doneText) {
+    var banner = el('div', 't-done', L.doneText);
+    banner.setAttribute('role', 'status');
+    var last = slides[slides.length - 1];
+    last.appendChild(banner);
+  }
+
+  /* ---------- start ---------- */
+  slides[0].classList.add('t-cur');
+  placeDock();
+  updateProgress();
+  updateNav();
+})();
+//]]>
+</script>

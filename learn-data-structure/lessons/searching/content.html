@@ -1,0 +1,746 @@
+<!-- LINEAR AND BINARY SEARCH: lesson content. Built into searching.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="sr-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module V</span>
+  <h1>Searching Algorithms: Linear Search &amp; Binary Search</h1>
+  <p>Check every element one by one, or halve the search space at every step? Learn both classic searching algorithms, race them against each other, and see why binary search finds one item among a billion in just 30 comparisons.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="sr-s1"><span class="ov-n">1</span><b>What is Searching?</b><small>Keys, search spaces, and the two strategies</small></button>
+    <button class="ov" data-go="sr-s2"><span class="ov-n">2</span><b>Core Concepts</b><small>Terms, preconditions, why halving gives log n, guess-the-number lab</small></button>
+    <button class="ov" data-go="sr-s3"><span class="ov-n">3</span><b>Linear Search and Binary Search</b><small>Steps, pseudocode, worked examples and the visualiser</small></button>
+    <button class="ov" data-go="sr-s4"><span class="ov-n">4</span><b>Complexity Analysis</b><small>Best, average and worst cases of both searches</small></button>
+    <button class="ov" data-go="sr-s5"><span class="ov-n">5</span><b>Difference between Linear Search and Binary Search</b><small>Side-by-side comparison and the break-even calculator</small></button>
+    <button class="ov" data-go="sr-s6"><span class="ov-n">6</span><b>Special Cases &amp; Common Mistakes</b><small>Edge cases, pros and cons, five classic bugs</small></button>
+    <button class="ov" data-go="sr-s7"><span class="ov-n">7</span><b>Python Implementation</b><small>Four complete programs with their output</small></button>
+    <button class="ov" data-go="sr-s8"><span class="ov-n">8</span><b>Practice &amp; Assessment</b><small>Questions with answers and programming exercises</small></button>
+    <button class="ov" data-go="sr-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="sr-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Board exam results in the newspaper</h2></div></div>
+  <p>The Class 12 board results are printed in the newspaper: one lakh roll numbers, in increasing order, across many pages. Your cousin’s roll number is 482193, and the whole family is waiting.</p>
+  <div class="grid2">
+    <div class="mini"><h4>📰 The list</h4><p>Roll numbers from 400001 to 500000, in order, with “PASS” or “FAIL” next to each.</p></div>
+    <div class="mini"><h4>🔎 The search</h4><p>You want to find 482193 as quickly as possible.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="sr-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS SEARCHING? ======================= -->
+<section class="sec page" id="sr-s1" data-label="What is it" data-sub="What is Searching?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is Searching?</h2></div></div>
+  
+
+  <p>Every day we look for things: a name in our phone contacts, a word in a dictionary, a roll number in a results list. In computing, <b>searching</b> is the process of finding whether a given value is present in a collection of data and, if it is, <b>where</b> it is.</p>
+
+  <div class="sr-box sr-def"><b class="t">Definitions</b>
+  <ul>
+    <li>The value we are looking for is called the <b>key</b> (or <i>target</i>).</li>
+    <li>The collection being searched is the <b>search space</b> &#8212; here, an array (Python list) of n elements.</li>
+    <li>A <b>successful search</b> finds the key and returns its position (index).</li>
+    <li>An <b>unsuccessful search</b> finds that the key is not present; by convention it returns <b>&#8722;1</b>.</li>
+    <li>The cost of a search is usually measured by the number of <b>key comparisons</b>.</li>
+  </ul></div>
+
+  <h3>Two strategies</h3>
+  <div class="sr-vs">
+    <div class="p"><h4>&#128694; Linear search</h4><p style="margin:0;font-size:15px">Start at the first element and check each one in turn until the key is found or the list ends. Like reading every name in an unsorted attendance sheet. Works on <b>any</b> list.</p></div>
+    <div class="k"><h4>&#9986;&#65039; Binary search</h4><p style="margin:0;font-size:15px">Look at the <b>middle</b> element of a <b>sorted</b> list. If the key is smaller, throw away the right half; if larger, throw away the left half. Repeat. Like opening a dictionary in the middle.</p></div>
+  </div>
+
+  <h3>A simple example</h3>
+  <p>Find <b>56</b> in the sorted list below (11 elements):</p>
+  <div class="sr-mini"><span>5</span><span>12</span><span>18</span><span>23</span><span>31</span><span>39</span><span>47</span><span>56</span><span>64</span><span>72</span><span>88</span></div>
+  <ul>
+    <li><b>Linear search</b> checks 5, 12, 18, 23, 31, 39, 47, 56 &#8594; found after <b>8</b> comparisons.</li>
+    <li><b>Binary search</b> checks 39 (middle; 56 is larger &#8594; go right), then 64 (go left), then 47 (go right), then 56 &#8594; found after <b>4</b> comparisons.</li>
+  </ul>
+  <p>For 11 elements the difference is small. For a million elements, linear search may need 1,000,000 comparisons, binary search at most <b>20</b>.</p>
+
+  <h3>Real-world applications</h3>
+  <div class="sr-grid">
+    <div class="sr-card"><h4>&#128210; Dictionaries &amp; phone books</h4><p>Alphabetical order lets us &#8220;binary search&#8221; by opening near the middle and moving left or right.</p></div>
+    <div class="sr-card"><h4>&#128452;&#65039; Databases</h4><p>Indexes keep keys sorted (in B-trees) so records are found in logarithmic time instead of scanning every row.</p></div>
+    <div class="sr-card"><h4>&#128030; Debugging</h4><p><code>git bisect</code> binary-searches the commit history to find the commit that introduced a bug.</p></div>
+    <div class="sr-card"><h4>&#128722; Shopping lists &amp; small data</h4><p>For a short, unsorted list (a cart, a menu), a simple linear scan is fastest to write and fast enough.</p></div>
+    <div class="sr-card"><h4>&#127918; Games</h4><p>&#8220;Guess my number between 1 and 100&#8221; &#8212; the best strategy is binary search: never more than 7 guesses.</p></div>
+    <div class="sr-card"><h4>&#128200; Answer searching</h4><p>Binary search on a numeric answer: square roots, the smallest capacity that works, the first bad version.</p></div>
+  </div>
+  <div class="t-act" data-act="which"></div>
+</section>
+
+<!-- ======================= 2. CORE CONCEPTS ======================= -->
+<section class="sec page" id="sr-s2" data-label="Concepts & lab" data-sub="Core Concepts">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Core Concepts</h2></div></div>
+  
+
+  <h3>2.1 Terminology</h3>
+  <div class="sr-tbl-wrap"><table class="sr-tbl">
+    <tr><th style="width:27%">Term</th><th>Meaning</th></tr>
+    <tr><td><b>Sequential search</b></td><td>Another name for linear search: elements are examined in sequence.</td></tr>
+    <tr><td><b>Interval search</b></td><td>Searches that repeatedly shrink an interval of a sorted list, e.g. binary search.</td></tr>
+    <tr><td><b>low, high</b></td><td>Indices marking the current search interval [low, high] in binary search.</td></tr>
+    <tr><td><b>mid</b></td><td>The middle index: <code>mid = (low + high) // 2</code> (integer division).</td></tr>
+    <tr><td><b>Sentinel</b></td><td>A copy of the key placed at the end of the array so that linear search's loop needs no end-of-array test.</td></tr>
+    <tr><td><b>Random access</b></td><td>Reaching any element by index in O(1) time &#8212; true for arrays, false for linked lists. Binary search needs it.</td></tr>
+    <tr><td><b>Divide and conquer</b></td><td>Solving a problem by reducing it to smaller sub-problems. Binary search reduces the problem to <b>one</b> half each time (also called <i>decrease and conquer</i>).</td></tr>
+    <tr><td><b>Internal vs external search</b></td><td>Internal: data fits in main memory (this post). External: data on disk, where structures such as B-trees are used.</td></tr>
+  </table></div>
+
+  <h3>2.2 Preconditions</h3>
+  <div class="sr-two">
+    <div class="sr-box sr-def" style="margin:0"><b class="t">Linear search needs&#8230;</b><ul><li>Nothing special &#8212; sorted or unsorted.</li><li>Works on arrays <b>and</b> linked lists (only needs &#8220;next element&#8221;).</li></ul></div>
+    <div class="sr-box sr-warn" style="margin:0"><b class="t">Binary search needs&#8230;</b><ul><li>The data must be <b>sorted</b> (ascending in this post).</li><li><b>Random access</b> to the middle element (an array / Python list).</li><li>A way to compare keys (&lt;, =, &gt;).</li></ul></div>
+  </div>
+
+  <h3>2.3 Why does halving give log n?</h3>
+  <p>After each comparison, binary search keeps at most half of the remaining elements:</p>
+  <div class="sr-formula">n &#8594; n/2 &#8594; n/4 &#8594; n/8 &#8594; &#8230; &#8594; 1    after k steps: n / 2<sup>k</sup> = 1  &#8658;  <span class="k">k = log&#8322; n</span></div>
+  <p>So the number of comparisons grows like <b>log&#8322; n</b>. Precisely, binary search makes at most <b>&#8970;log&#8322; n&#8971; + 1</b> comparisons (counting each three-way test &#8220;=, &lt;, &gt;&#8221; as one comparison). Doubling the data adds just <b>one</b> extra comparison.</p>
+  <div class="sr-tbl-wrap"><table class="sr-tbl sr-t">
+    <tr><th>n</th><th>10</th><th>100</th><th>1,000</th><th>1 million</th><th>1 billion</th></tr>
+    <tr><td class="l"><b>Linear (worst)</b></td><td>10</td><td>100</td><td>1,000</td><td>1,000,000</td><td>1,000,000,000</td></tr>
+    <tr><td class="l"><b>Binary (worst)</b></td><td>4</td><td>7</td><td>10</td><td>20</td><td>30</td></tr>
+  </table></div>
+
+  
+  <div class="sr-lab" id="sr-lab">
+    <div class="sr-lab-title"><span>Interactive Lab</span><h3>Guess the Number</h3></div>
+    <p style="font-size:15px;color:var(--ink2)">I am thinking of a whole number from <b>1 to 100</b>. After each guess I will say &#8220;too high&#8221; or &#8220;too low&#8221;. Can you find it in <b>7 guesses or fewer</b>? (Hint: always guess the middle of the range that is still possible.)</p>
+    <div class="sr-game">
+      <input type="text" id="sr-g-in" inputmode="numeric" placeholder="1&#8211;100" aria-label="your guess">
+      <button class="sr-btn" id="sr-g-go">Guess</button>
+      <button class="sr-btn ghost" id="sr-g-auto">Let binary search play</button>
+      <button class="sr-btn ghost" id="sr-g-new">New number</button>
+    </div>
+    <div class="sr-line"><div id="sr-g-range"></div></div>
+    <div class="mono" style="font-size:13px;color:var(--ink2)" id="sr-g-rtxt"></div>
+    <div class="sr-hist" id="sr-g-hist"></div>
+    <div class="sr-msg" id="sr-g-msg"></div>
+
+    <div class="sr-lab-title" style="margin-top:20px"><span>Interactive Lab</span><h3>How Many Comparisons?</h3></div>
+    <div class="sr-row"><label>Array size n</label><input type="range" id="sr-c-n" min="1" max="90" value="30" style="flex:1;min-width:180px"><span class="mono" id="sr-c-nv" style="min-width:120px"></span></div>
+    <div class="sr-bars" id="sr-c-bars"></div>
+    <p id="sr-c-note" style="font-size:15px"></p>
+  </div>
+  <div class="t-act" data-act="halve"></div>
+</section>
+
+<!-- ======================= 3. LINEAR SEARCH AND BINARY SEARCH ======================= -->
+<section class="sec page" id="sr-s3" data-label="Visualiser" data-sub="Linear Search and Binary Search">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Linear Search and Binary Search</h2></div></div>
+  
+
+  <h3>3.1 Linear search</h3>
+  <h4>Step-by-step working</h4>
+  <ol>
+    <li>Start with the first element (index 0).</li>
+    <li>Compare it with the key. If they are equal, return the index &#8212; <b>success</b>.</li>
+    <li>Otherwise move to the next element and repeat.</li>
+    <li>If the end of the array is reached, return &#8722;1 &#8212; <b>unsuccessful</b>.</li>
+  </ol>
+  <h4>Algorithm (pseudocode)</h4>
+  <div class="sr-pseudo">
+<div><span class="ln">1</span><span class="kw">LINEAR-SEARCH</span>(A, n, key)</div>
+<div><span class="ln">2</span>   <span class="kw">for</span> i &#8592; 0 <span class="kw">to</span> n &#8722; 1 <span class="kw">do</span></div>
+<div><span class="ln">3</span>      <span class="kw">if</span> A[i] = key <span class="kw">then</span></div>
+<div><span class="ln">4</span>         <span class="kw">return</span> i                 <span class="cm">// successful search</span></div>
+<div><span class="ln">5</span>   <span class="kw">return</span> &#8722;1                    <span class="cm">// unsuccessful search</span></div>
+  </div>
+  <h4>Worked example</h4>
+  <p>A = [34, 7, 23, 32, 5, 62, 14] (unsorted).</p>
+  <div class='sr-two'><div><p><b>Search key = 5</b> (successful)</p><div class='sr-tbl-wrap'><table class='sr-tbl sr-t'><tr><th>Comp.</th><th>i</th><th>A[i]</th><th class='l'>Result</th></tr><tr class=''><td>1</td><td>0</td><td>34</td><td class='l'>34 &#8800; 5, continue</td></tr><tr class=''><td>2</td><td>1</td><td>7</td><td class='l'>7 &#8800; 5, continue</td></tr><tr class=''><td>3</td><td>2</td><td>23</td><td class='l'>23 &#8800; 5, continue</td></tr><tr class=''><td>4</td><td>3</td><td>32</td><td class='l'>32 &#8800; 5, continue</td></tr><tr class='ok'><td>5</td><td>4</td><td>5</td><td class='l'>equal &#8594; found at index 4</td></tr></table></div></div><div><p><b>Search key = 40</b> (unsuccessful)</p><div class='sr-tbl-wrap'><table class='sr-tbl sr-t'><tr><th>Comp.</th><th>i</th><th>A[i]</th><th class='l'>Result</th></tr><tr class=''><td>1</td><td>0</td><td>34</td><td class='l'>34 &#8800; 40, continue</td></tr><tr class=''><td>2</td><td>1</td><td>7</td><td class='l'>7 &#8800; 40, continue</td></tr><tr class=''><td>3</td><td>2</td><td>23</td><td class='l'>23 &#8800; 40, continue</td></tr><tr class=''><td>4</td><td>3</td><td>32</td><td class='l'>32 &#8800; 40, continue</td></tr><tr class=''><td>5</td><td>4</td><td>5</td><td class='l'>5 &#8800; 40, continue</td></tr><tr class=''><td>6</td><td>5</td><td>62</td><td class='l'>62 &#8800; 40, continue</td></tr><tr class=''><td>7</td><td>6</td><td>14</td><td class='l'>14 &#8800; 40, continue</td></tr><tr class='no'><td>&#8212;</td><td>&#8212;</td><td>&#8212;</td><td class='l'>End of array reached &#8594; return &#8722;1 (not found)</td></tr></table></div></div></div><p>Key 5 is found after <b>5</b> comparisons; key 40 needs all <b>7</b> comparisons before we can say it is absent.</p>
+  <div class="sr-box sr-tip"><b class="t">Variant: sentinel linear search</b>
+  <p>The normal loop does two tests per element: &#8220;is i &lt; n?&#8221; and &#8220;is A[i] = key?&#8221;. Placing the key itself at the end (the <b>sentinel</b>) guarantees the loop stops, so the first test can be dropped. Same O(n) complexity, but fewer operations per element. After the loop, check whether we stopped at a real element or at the sentinel.</p></div>
+
+  <h3>3.2 Binary search</h3>
+  <h4>Step-by-step working</h4>
+  <ol>
+    <li>Set <code>low = 0</code> and <code>high = n &#8722; 1</code>.</li>
+    <li>While <code>low &#8804; high</code>: compute <code>mid = (low + high) // 2</code>.</li>
+    <li>If <code>A[mid] = key</code> &#8594; return mid (<b>found</b>).</li>
+    <li>If <code>key &lt; A[mid]</code> &#8594; the key can only be on the left: <code>high = mid &#8722; 1</code>.</li>
+    <li>If <code>key &gt; A[mid]</code> &#8594; the key can only be on the right: <code>low = mid + 1</code>.</li>
+    <li>If the loop ends (<code>low &gt; high</code>), the interval is empty &#8594; return &#8722;1.</li>
+  </ol>
+  <h4>Algorithm &#8212; iterative</h4>
+  <div class="sr-pseudo">
+<div><span class="ln">1</span><span class="kw">BINARY-SEARCH</span>(A, n, key)</div>
+<div><span class="ln">2</span>   low &#8592; 0;  high &#8592; n &#8722; 1</div>
+<div><span class="ln">3</span>   <span class="kw">while</span> low &#8804; high <span class="kw">do</span></div>
+<div><span class="ln">4</span>      mid &#8592; &#8970;(low + high) / 2&#8971;</div>
+<div><span class="ln">5</span>      <span class="kw">if</span> A[mid] = key <span class="kw">then return</span> mid</div>
+<div><span class="ln">6</span>      <span class="kw">else if</span> key &lt; A[mid] <span class="kw">then</span> high &#8592; mid &#8722; 1     <span class="cm">// discard right half</span></div>
+<div><span class="ln">7</span>      <span class="kw">else</span> low &#8592; mid + 1                          <span class="cm">// discard left half</span></div>
+<div><span class="ln">8</span>   <span class="kw">return</span> &#8722;1</div>
+  </div>
+  <h4>Algorithm &#8212; recursive</h4>
+  <div class="sr-pseudo">
+<div><span class="ln">1</span><span class="kw">BIN-SEARCH-REC</span>(A, key, low, high)</div>
+<div><span class="ln">2</span>   <span class="kw">if</span> low &gt; high <span class="kw">then return</span> &#8722;1                   <span class="cm">// base case</span></div>
+<div><span class="ln">3</span>   mid &#8592; &#8970;(low + high) / 2&#8971;</div>
+<div><span class="ln">4</span>   <span class="kw">if</span> A[mid] = key <span class="kw">then return</span> mid</div>
+<div><span class="ln">5</span>   <span class="kw">if</span> key &lt; A[mid] <span class="kw">then return</span> BIN-SEARCH-REC(A, key, low, mid &#8722; 1)</div>
+<div><span class="ln">6</span>   <span class="kw">return</span> BIN-SEARCH-REC(A, key, mid + 1, high)</div>
+  </div>
+
+  <h4>Worked example 1 &#8212; successful search for 56</h4>
+  <p>A = [5, 12, 18, 23, 31, 39, 47, 56, 64, 72, 88], indices 0&#8211;10.</p>
+  <div class='sr-tbl-wrap'><table class='sr-tbl sr-t'><tr><th>Step</th><th>low</th><th>high</th><th>mid = (low+high)//2</th><th>A[mid]</th><th class='l'>Decision</th></tr><tr><td>1</td><td>0</td><td>10</td><td>5</td><td>39</td><td class='l'>56 &gt; 39 &#8594; low = 6</td></tr><tr><td>2</td><td>6</td><td>10</td><td>8</td><td>64</td><td class='l'>56 &lt; 64 &#8594; high = 7</td></tr><tr><td>3</td><td>6</td><td>7</td><td>6</td><td>47</td><td class='l'>56 &gt; 47 &#8594; low = 7</td></tr><tr class='ok'><td>4</td><td>7</td><td>7</td><td>7</td><td>56</td><td class='l'>56 = 56 &#8594; <b>found at index 7</b></td></tr></table></div>
+  <h4>Worked example 2 &#8212; unsuccessful search for 20</h4>
+  <div class='sr-tbl-wrap'><table class='sr-tbl sr-t'><tr><th>Step</th><th>low</th><th>high</th><th>mid = (low+high)//2</th><th>A[mid]</th><th class='l'>Decision</th></tr><tr><td>1</td><td>0</td><td>10</td><td>5</td><td>39</td><td class='l'>20 &lt; 39 &#8594; high = 4</td></tr><tr><td>2</td><td>0</td><td>4</td><td>2</td><td>18</td><td class='l'>20 &gt; 18 &#8594; low = 3</td></tr><tr><td>3</td><td>3</td><td>4</td><td>3</td><td>23</td><td class='l'>20 &lt; 23 &#8594; high = 2</td></tr><tr class='no'><td>&#8212;</td><td>3</td><td>2</td><td>&#8212;</td><td>&#8212;</td><td class='l'>low &gt; high &#8594; interval empty &#8594; return &#8722;1</td></tr></table></div>
+  <p>When the search fails, <code>low</code> ends at <b>3</b> &#8212; exactly the position where 20 would have to be inserted to keep the list sorted. This &#8220;insertion point&#8221; is what Python's <code>bisect</code> module returns.</p>
+
+  <h4>The comparison (decision) tree</h4>
+  <p>Every possible run of binary search on 11 elements follows one path in this tree. Its height (4 levels) is the worst-case number of comparisons, &#8970;log&#8322; 11&#8971; + 1 = 4. The highlighted path is the search for 56.</p>
+  <svg class="sr-tree" id="sr-dtree" viewBox="0 0 640 250"></svg>
+
+  
+  <div class="sr-lab" id="sr-viz">
+    <div class="sr-lab-title"><span>Visualiser</span><h3>Linear vs Binary Search</h3></div>
+    <div class="sr-row">
+      <label>Algorithm</label><select id="sr-v-algo"><option value="race">&#127937; Race: both</option><option value="lin">Linear search</option><option value="bin">Binary search</option></select>
+      <label>Preset</label><select id="sr-v-preset">
+        <option value="a">Sorted, 11 elements</option>
+        <option value="big">Sorted, 31 elements</option>
+        <option value="uns">Unsorted, 10 elements</option>
+        <option value="dup">Sorted with duplicates</option>
+      </select>
+      <button class="sr-btn ghost" id="sr-v-rand">Random sorted</button>
+    </div>
+    <div class="sr-row" style="flex-wrap:nowrap">
+      <label style="white-space:nowrap">Array</label><input type="text" class="sr-input" id="sr-v-arr">
+      <label>Key</label><input type="text" id="sr-v-key" style="width:80px">
+      <button class="sr-btn acc" id="sr-v-apply">Search</button>
+    </div>
+    <div class="sr-warn" id="sr-v-warn"></div>
+    <div class="sr-row">
+      <button class="sr-btn ghost" id="sr-v-reset">&#10226; Reset</button><button class="sr-btn ghost" id="sr-v-back">&#9664; Back</button>
+      <button class="sr-btn" id="sr-v-step">Step &#9654;</button><button class="sr-btn acc" id="sr-v-play">&#9654; Play</button>
+      <button class="sr-btn ghost" id="sr-v-end">Run to end &#9197;</button>
+      <label><input type="checkbox" id="sr-v-predict"> Predict mode</label>
+      <label>Speed <input type="range" id="sr-v-speed" min="1" max="10" value="5" style="vertical-align:middle"></label>
+    </div>
+    <div class="sr-predict" id="sr-v-pq"><b id="sr-v-pq-txt"></b><span id="sr-v-pq-btns" style="display:flex;gap:6px;flex-wrap:wrap"></span><span id="sr-v-pq-fb" style="font-weight:700"></span></div>
+    <div class="sr-msg" id="sr-v-msg"></div>
+    <div id="sr-v-rows"></div>
+    <div class="sr-legend"><span><i style="background:var(--a-upd)"></i>being compared</span><span><i style="background:var(--a-dst)"></i>found</span><span><i style="background:var(--theme-surface);border:2px solid var(--a-src)"></i>binary: still in [low, high]</span><span><i style="background:var(--soft)"></i>eliminated / already checked</span><span><b style="color:var(--a-src)">L</b> low &#183; <b style="color:var(--a-pivot)">M</b> mid &#183; <b style="color:var(--chart-1)">H</b> high</span></div>
+    <div class="sr-pseudo" id="sr-v-code" style="font-size:12.5px"></div>
+  </div>
+  <div class="t-act" data-act="trace"></div>
+</section>
+
+<!-- ======================= 4. COMPLEXITY ANALYSIS ======================= -->
+<section class="sec page" id="sr-s4" data-label="Complexity" data-sub="Complexity Analysis">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Complexity Analysis</h2></div></div>
+  
+
+  <h3>4.1 Linear search</h3>
+  <ul>
+    <li><b>Best case:</b> key is the first element &#8594; 1 comparison &#8594; <b>O(1)</b>.</li>
+    <li><b>Worst case:</b> key is the last element or absent &#8594; n comparisons &#8594; <b>O(n)</b>.</li>
+    <li><b>Average case (successful):</b> if the key is equally likely to be at any of the n positions, the expected number of comparisons is</li>
+  </ul>
+  <div class="sr-formula">(1 + 2 + 3 + &#8230; + n) / n = n(n + 1) / 2n = <span class="k">(n + 1) / 2</span>  &#8658;  O(n)</div>
+  <ul><li><b>Unsuccessful search:</b> always n comparisons. <b>Space:</b> O(1).</li></ul>
+
+  <h3>4.2 Binary search</h3>
+  <p>Each comparison halves the problem, giving the recurrence:</p>
+  <div class="sr-formula">T(n) = T(n/2) + 1,  T(1) = 1<br>T(n) = T(n/4) + 2 = T(n/8) + 3 = &#8230; = T(n/2<sup>k</sup>) + k<br>With n/2<sup>k</sup> = 1  &#8658;  k = log&#8322; n  &#8658;  <span class="k">T(n) = log&#8322; n + 1 = O(log n)</span></div>
+  <ul>
+    <li><b>Best case:</b> key is at the first middle &#8594; <b>O(1)</b>.</li>
+    <li><b>Worst case:</b> &#8970;log&#8322; n&#8971; + 1 comparisons &#8594; <b>O(log n)</b> (both successful and unsuccessful).</li>
+    <li><b>Average case:</b> about log&#8322; n &#8722; 1 comparisons &#8594; <b>O(log n)</b>.</li>
+    <li><b>Space:</b> iterative O(1); recursive O(log n) for the call stack.</li>
+  </ul>
+
+  <h3>4.3 Measured comparison counts</h3>
+  <p>Program 4 (Section 7) searches for every element of sorted arrays and counts comparisons. These are its real results:</p>
+  <div class='sr-tbl-wrap'><table class='sr-tbl sr-t'><tr><th>n</th><th>Linear worst</th><th>Linear average</th><th>Binary worst</th><th>Binary average</th></tr><tr><td>10</td><td>10</td><td>5.5</td><td>4</td><td>2.90</td></tr><tr><td>100</td><td>100</td><td>50.5</td><td>7</td><td>5.80</td></tr><tr><td>1,000</td><td>1,000</td><td>500.5</td><td>10</td><td>8.99</td></tr><tr><td>10,000</td><td>10,000</td><td>5,000.5</td><td>14</td><td>12.36</td></tr></table></div>
+  <p>The averages agree with the theory: linear &#8776; (n + 1)/2, binary &#8776; log&#8322; n &#8722; 1 (for example log&#8322; 10,000 &#8722; 1 &#8776; 12.3).</p>
+
+  <h3>4.4 Summary table</h3>
+  <div class="sr-tbl-wrap"><table class="sr-tbl">
+    <tr><th>Case</th><th>Linear search</th><th>Binary search</th></tr>
+    <tr><td>Best</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Average</td><td>O(n) &#8212; (n + 1)/2 comparisons</td><td>O(log n)</td></tr>
+    <tr><td>Worst</td><td>O(n) &#8212; n comparisons</td><td>O(log n) &#8212; &#8970;log&#8322; n&#8971; + 1 comparisons</td></tr>
+    <tr><td>Unsuccessful</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Space</td><td>O(1)</td><td>O(1) iterative, O(log n) recursive</td></tr>
+  </table></div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 5. DIFFERENCE BETWEEN LINEAR SEARCH AND BINARY SEARCH ======================= -->
+<section class="sec page" id="sr-s5" data-label="Linear vs binary" data-sub="Difference between Linear Search and Binary Search">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Difference between Linear Search and Binary Search</h2></div></div>
+  
+
+  <h3>5.1 Point-by-point comparison</h3>
+  <div class="sr-tbl-wrap"><table class="sr-tbl">
+    <tr><th style="width:22%">Basis</th><th style="background:color-mix(in srgb, var(--chart-1) 10%, var(--theme-surface))">Linear search</th><th style="background:var(--theme-accent-soft)">Binary search</th></tr>
+    <tr><td><b>Also called</b></td><td>Sequential search</td><td>Half-interval / logarithmic search</td></tr>
+    <tr><td><b>Data requirement</b></td><td>Sorted or unsorted</td><td>Must be sorted</td></tr>
+    <tr><td><b>Data structure</b></td><td>Array or linked list</td><td>Array (needs random access)</td></tr>
+    <tr><td><b>Approach</b></td><td>Check elements one after another</td><td>Divide and conquer: compare with middle, discard half</td></tr>
+    <tr><td><b>Elements examined</b></td><td>Up to all n</td><td>At most &#8970;log&#8322; n&#8971; + 1</td></tr>
+    <tr><td><b>Time (worst)</b></td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td><b>Time (best)</b></td><td>O(1) &#8212; first element</td><td>O(1) &#8212; middle element</td></tr>
+    <tr><td><b>Space</b></td><td>O(1)</td><td>O(1) iterative / O(log n) recursive</td></tr>
+    <tr><td><b>Comparison type</b></td><td>Equality only (=)</td><td>Ordering needed (&lt;, =, &gt;)</td></tr>
+    <tr><td><b>Implementation</b></td><td>Very simple</td><td>Simple, but easy to get off-by-one errors</td></tr>
+    <tr><td><b>Best suited for</b></td><td>Small or unsorted data, one-off searches, linked lists</td><td>Large sorted data, many repeated searches</td></tr>
+    <tr><td><b>Insertions / deletions</b></td><td>Easy (no order to maintain)</td><td>Must keep the array sorted: O(n) per insertion</td></tr>
+  </table></div>
+
+  <h3>5.2 Similarities</h3>
+  <ul>
+    <li>Both find whether a key is present and return its index (or &#8722;1).</li>
+    <li>Both have best case O(1) and use O(1) extra space when written iteratively.</li>
+    <li>Both work on arrays / Python lists and can be written iteratively or recursively.</li>
+  </ul>
+
+  <h3>5.3 Is sorting first worth it?</h3>
+  <p>Binary search needs sorted data. Sorting costs about n log&#8322; n operations once. If you will search <b>many</b> times, the investment pays off; for a single search, linear search is cheaper.</p>
+  <div class="sr-lab" id="sr-be">
+    <div class="sr-lab-title"><span>Interactive</span><h3>Break-even Calculator</h3></div>
+    <div class="sr-row"><label>Array size n</label><select id="sr-be-n"><option value="100">100</option><option value="1000">1,000</option><option value="100000" selected>100,000</option><option value="1000000">1,000,000</option></select>
+      <label>Number of searches k</label><input type="range" id="sr-be-k" min="0" max="40" value="10" style="flex:1;min-width:160px"><span class="mono" id="sr-be-kv"></span></div>
+    <div class="sr-bars" id="sr-be-bars"></div>
+    <div class="sr-rec" id="sr-be-rec"></div>
+  </div>
+
+  <h3>5.4 Memory trick</h3>
+  <div class="sr-box sr-tip"><b class="t">Remember</b>
+  <p><b>Linear</b> = reading a <b>line</b> of people one by one. <b>Binary</b> = <b>bi</b> = two: split in <b>two</b> halves every time &#8212; but only works when the line is ordered by height.</p></div>
+</section>
+
+<!-- ======================= 6. SPECIAL CASES & COMMON MISTAKES ======================= -->
+<section class="sec page" id="sr-s6" data-label="Special cases" data-sub="Special Cases &amp; Common Mistakes">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Special Cases &amp; Common Mistakes</h2></div></div>
+  
+
+  <h3>6.1 Special cases</h3>
+  <div class="sr-tbl-wrap"><table class="sr-tbl">
+    <tr><th style="width:25%">Situation</th><th>Linear search</th><th>Binary search</th></tr>
+    <tr><td><b>Empty array</b></td><td>Loop does not run &#8594; &#8722;1</td><td>low = 0 &gt; high = &#8722;1 &#8594; &#8722;1 immediately</td></tr>
+    <tr><td><b>One element</b></td><td>1 comparison</td><td>1 comparison (mid = 0)</td></tr>
+    <tr><td><b>Key smaller / larger than all</b></td><td>n comparisons, &#8722;1</td><td>&#8970;log&#8322; n&#8971; + 1 or fewer; low ends at 0 or n (insertion point)</td></tr>
+    <tr><td><b>Duplicates</b></td><td>Returns the first occurrence</td><td>Returns <i>some</i> occurrence. Use first/last-occurrence variants (Program 3) if a specific one is needed.</td></tr>
+    <tr><td><b>Unsorted data</b></td><td>Works</td><td><b>Wrong answers</b>: it may report &#8220;not found&#8221; for a key that is present. Try the &#8220;Unsorted&#8221; preset with key 91.</td></tr>
+    <tr><td><b>Descending order</b></td><td>Works</td><td>Swap the directions: go left when key &gt; A[mid].</td></tr>
+    <tr><td><b>Linked list</b></td><td>Works, O(n)</td><td>Reaching the middle takes O(n) &#8594; no benefit. Use a balanced BST or skip list instead.</td></tr>
+  </table></div>
+
+  <h3>6.2 Advantages and disadvantages</h3>
+  <div class="sr-two">
+    <div class="sr-card" style="border-color:color-mix(in srgb, var(--chart-1) 30%, var(--theme-surface));background:color-mix(in srgb, var(--chart-1) 10%, var(--theme-surface))"><h4>Linear search</h4>
+      <p><b>&#9989;</b> Works on any data and any structure; no preprocessing; simplest code; good for small n; finds all occurrences easily.</p>
+      <p><b>&#10060;</b> Slow for large n (O(n)); every unsuccessful search scans the whole list.</p></div>
+    <div class="sr-card" style="border-color:var(--theme-accent-edge);background:var(--theme-accent-soft)"><h4>Binary search</h4>
+      <p><b>&#9989;</b> Extremely fast, O(log n); predictable worst case; also gives the insertion point; basis of many algorithms (bisect, lower bound, answer search).</p>
+      <p><b>&#10060;</b> Needs sorted data and random access; keeping data sorted makes insertion/deletion O(n); easy to write with off-by-one bugs.</p></div>
+  </div>
+
+  <h3>6.3 Common mistakes</h3>
+  <div class="sr-box sr-warn"><b class="t">Mistake 1 &#8212; Binary search on unsorted data</b>
+  <p>In [42, 7, 91, 15, 63, 28, 3, 77, 50, 19], searching 91: mid = 4 (63) and 91 &gt; 63, so binary search goes right &#8212; but 91 is at index 2 on the left. It reports &#8220;not found&#8221;. Always sort first (or use linear search).</p></div>
+  <div class="sr-box sr-warn"><b class="t">Mistake 2 &#8212; Writing low = mid or high = mid</b>
+  <p>With <code>while low &lt;= high</code>, the update must be <code>mid + 1</code> / <code>mid &#8722; 1</code>. With <code>low = mid</code>, when low = high &#8722; 1 and the key is larger, mid equals low forever &#8594; <b>infinite loop</b>.</p></div>
+  <div class="sr-box sr-warn"><b class="t">Mistake 3 &#8212; Off-by-one in the loop condition</b>
+  <p><code>while low &lt; high</code> (instead of &#8804;) skips the last remaining element: searching for 88 in our 11-element list would fail. The condition and the initial <code>high</code> (n &#8722; 1 vs n) must match: [low, high] closed interval &#8658; <code>high = n &#8722; 1</code> and <code>low &#8804; high</code>.</p></div>
+  <div class="sr-box sr-warn"><b class="t">Mistake 4 &#8212; Integer overflow in mid</b>
+  <p>In C/Java, <code>(low + high) / 2</code> can overflow when low + high exceeds the int range (a famous bug in Java's library, found in 2006). Write <code>mid = low + (high &#8722; low) / 2</code>. Python integers do not overflow, but the safe form is good practice.</p></div>
+  <div class="sr-box sr-warn"><b class="t">Mistake 5 &#8212; Returning too early in linear search</b>
+  <p>Writing <code>else: return -1</code> inside the loop returns after checking only the first element. Return &#8722;1 only <b>after</b> the loop finishes.</p></div>
+
+  <h3>6.4 Important examination points</h3>
+  <div class="sr-box sr-exam"><b class="t">Remember for exams</b>
+  <ul>
+    <li>Linear: best O(1), average (n + 1)/2 comparisons, worst n &#8594; O(n). Works on unsorted data.</li>
+    <li>Binary: requires sorted data + random access; mid = &#8970;(low + high)/2&#8971;; worst &#8970;log&#8322; n&#8971; + 1 comparisons &#8594; O(log n).</li>
+    <li>Binary search recurrence: T(n) = T(n/2) + 1 &#8658; O(log n).</li>
+    <li>Recursive binary search uses O(log n) stack space; iterative uses O(1).</li>
+    <li>When tracing binary search, write a table of low, high, mid, A[mid] and the decision at each step.</li>
+    <li>On failure, low is the insertion point.</li>
+  </ul></div>
+  <div class="t-act" data-act="bug"></div>
+</section>
+
+<!-- ======================= 7. PYTHON IMPLEMENTATION ======================= -->
+<section class="sec page" id="sr-s7" data-label="Python" data-sub="Python Implementation">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Python Implementation</h2></div></div>
+  
+  <p>All four programs are complete and runnable (Python 3.6+). The outputs shown are their real outputs.</p>
+  <div class="sr-tabs">
+    <button class="sr-tab on" data-pane="sr-p1">1 &#183; Linear search</button>
+    <button class="sr-tab" data-pane="sr-p2">2 &#183; Binary search</button>
+    <button class="sr-tab" data-pane="sr-p3">3 &#183; Duplicates &amp; bisect</button>
+    <button class="sr-tab" data-pane="sr-p4">4 &#183; Comparison experiment</button>
+  </div>
+  <div class="sr-pane on" id="sr-p1">
+    <div class="sr-code"><div class="sr-code-bar"><span>linear_search.py</span><button class="sr-copy">Copy</button></div><pre><code class="py"># Linear (Sequential) Search &#8212; works on ANY list, sorted or not.
+
+def linear_search(arr, key):
+    """Return (index of first match or -1, number of comparisons)."""
+    comparisons = 0
+    for i in range(len(arr)):
+        comparisons += 1
+        if arr[i] == key:
+            return i, comparisons
+    return -1, comparisons
+
+
+def sentinel_linear_search(arr, key):
+    """Put the key at the end so the loop needs no 'i &lt; n' check."""
+    n = len(arr)
+    if n == 0:
+        return -1
+    last = arr[-1]
+    arr[-1] = key                    # sentinel
+    i = 0
+    while arr[i] != key:             # guaranteed to stop at the sentinel
+        i += 1
+    arr[-1] = last                   # restore the original last element
+    if i &lt; n - 1 or last == key:
+        return i
+    return -1
+
+
+def find_all(arr, key):
+    """Indices of ALL occurrences of key."""
+    return [i for i, x in enumerate(arr) if x == key]
+
+
+if __name__ == "__main__":
+    data = [34, 7, 23, 32, 5, 62, 14]
+    for key in [5, 34, 40]:
+        idx, comp = linear_search(data, key)
+        status = f"found at index {idx}" if idx != -1 else "not found"
+        print(f"Search {key:&gt;2}: {status:&lt;20} comparisons = {comp}")
+    print("Sentinel search for 62 -&gt;", sentinel_linear_search(data, 62))
+    print("Sentinel search for 99 -&gt;", sentinel_linear_search(data, 99))
+    print("All positions of 3 in [3, 1, 3, 4, 3]:", find_all([3, 1, 3, 4, 3], 3))</code></pre></div>
+    <div class="sr-code sr-out"><div class="sr-code-bar"><span>Output</span></div><pre>Search  5: found at index 4     comparisons = 5
+Search 34: found at index 0     comparisons = 1
+Search 40: not found            comparisons = 7
+Sentinel search for 62 -&gt; 5
+Sentinel search for 99 -&gt; -1
+All positions of 3 in [3, 1, 3, 4, 3]: [0, 2, 4]</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li><code>linear_search</code> returns the index and the number of comparisons, matching the worked example in Section 3.</li>
+      <li><code>sentinel_linear_search</code> temporarily replaces the last element with the key, so the <code>while</code> loop needs only one test. The original value is restored before returning.</li>
+      <li><code>find_all</code> collects every index where the key occurs.</li>
+    </ul>
+  </div>
+  <div class="sr-pane" id="sr-p2">
+    <div class="sr-code"><div class="sr-code-bar"><span>binary_search.py</span><button class="sr-copy">Copy</button></div><pre><code class="py"># Binary Search &#8212; the list MUST be sorted.
+# Iterative version (prints a trace) and recursive version.
+
+def binary_search(arr, key, trace=False):
+    low, high = 0, len(arr) - 1
+    step = 0
+    while low &lt;= high:
+        mid = low + (high - low) // 2        # same as (low + high) // 2, no overflow
+        step += 1
+        if trace:
+            print(f"  step {step}: low={low:&gt;2} high={high:&gt;2} mid={mid:&gt;2} A[mid]={arr[mid]:&gt;2}", end="  ")
+        if arr[mid] == key:
+            if trace:
+                print("-&gt; FOUND")
+            return mid
+        elif key &lt; arr[mid]:
+            if trace:
+                print("-&gt; key is smaller, search LEFT half")
+            high = mid - 1
+        else:
+            if trace:
+                print("-&gt; key is larger, search RIGHT half")
+            low = mid + 1
+    if trace:
+        print(f"  low={low} &gt; high={high}: search space empty -&gt; NOT FOUND")
+    return -1
+
+
+def binary_search_recursive(arr, key, low, high):
+    if low &gt; high:                            # base case: empty range
+        return -1
+    mid = (low + high) // 2
+    if arr[mid] == key:
+        return mid
+    if key &lt; arr[mid]:
+        return binary_search_recursive(arr, key, low, mid - 1)
+    return binary_search_recursive(arr, key, mid + 1, high)
+
+
+if __name__ == "__main__":
+    A = [5, 12, 18, 23, 31, 39, 47, 56, 64, 72, 88]
+    print("A =", A)
+    for key in [56, 20]:
+        print(f"Search {key}:")
+        print("  result:", binary_search(A, key, trace=True))
+    print("Recursive search for 5  -&gt;", binary_search_recursive(A, 5, 0, len(A) - 1))
+    print("Recursive search for 88 -&gt;", binary_search_recursive(A, 88, 0, len(A) - 1))</code></pre></div>
+    <div class="sr-code sr-out"><div class="sr-code-bar"><span>Output</span></div><pre>A = [5, 12, 18, 23, 31, 39, 47, 56, 64, 72, 88]
+Search 56:
+  step 1: low= 0 high=10 mid= 5 A[mid]=39  -&gt; key is larger, search RIGHT half
+  step 2: low= 6 high=10 mid= 8 A[mid]=64  -&gt; key is smaller, search LEFT half
+  step 3: low= 6 high= 7 mid= 6 A[mid]=47  -&gt; key is larger, search RIGHT half
+  step 4: low= 7 high= 7 mid= 7 A[mid]=56  -&gt; FOUND
+  result: 7
+Search 20:
+  step 1: low= 0 high=10 mid= 5 A[mid]=39  -&gt; key is smaller, search LEFT half
+  step 2: low= 0 high= 4 mid= 2 A[mid]=18  -&gt; key is larger, search RIGHT half
+  step 3: low= 3 high= 4 mid= 3 A[mid]=23  -&gt; key is smaller, search LEFT half
+  low=3 &gt; high=2: search space empty -&gt; NOT FOUND
+  result: -1
+Recursive search for 5  -&gt; 0
+Recursive search for 88 -&gt; 10</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li>The iterative version keeps the closed interval [low, high] and prints a trace identical to the worked examples.</li>
+      <li><code>mid = low + (high - low) // 2</code> is the overflow-safe form of the midpoint.</li>
+      <li>The recursive version passes the new bounds to itself; the base case is an empty interval (low &gt; high).</li>
+    </ul>
+  </div>
+  <div class="sr-pane" id="sr-p3">
+    <div class="sr-code"><div class="sr-code-bar"><span>binary_variants.py</span><button class="sr-copy">Copy</button></div><pre><code class="py"># Binary search variants for lists WITH DUPLICATES,
+# and Python's built-in bisect module.
+
+import bisect
+
+
+def first_occurrence(arr, key):
+    low, high, ans = 0, len(arr) - 1, -1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if arr[mid] == key:
+            ans = mid
+            high = mid - 1          # keep looking on the LEFT
+        elif key &lt; arr[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return ans
+
+
+def last_occurrence(arr, key):
+    low, high, ans = 0, len(arr) - 1, -1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if arr[mid] == key:
+            ans = mid
+            low = mid + 1           # keep looking on the RIGHT
+        elif key &lt; arr[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return ans
+
+
+def lower_bound(arr, key):
+    """First index i with arr[i] &gt;= key (insertion point)."""
+    low, high = 0, len(arr)        # note: high = len(arr), loop while low &lt; high
+    while low &lt; high:
+        mid = (low + high) // 2
+        if arr[mid] &lt; key:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+
+if __name__ == "__main__":
+    B = [2, 4, 4, 4, 7, 9, 9, 12]
+    print("B =", B)
+    f, l = first_occurrence(B, 4), last_occurrence(B, 4)
+    print(f"4: first at {f}, last at {l}, count = {l - f + 1}")
+    print("first occurrence of 5:", first_occurrence(B, 5))
+    for key in [4, 5, 13]:
+        print(f"lower_bound({key}) = {lower_bound(B, key)}   bisect_left = {bisect.bisect_left(B, key)}")
+    i = bisect.bisect_left(B, 9)
+    print("Using bisect to test membership of 9:", i &lt; len(B) and B[i] == 9)</code></pre></div>
+    <div class="sr-code sr-out"><div class="sr-code-bar"><span>Output</span></div><pre>B = [2, 4, 4, 4, 7, 9, 9, 12]
+4: first at 1, last at 3, count = 3
+first occurrence of 5: -1
+lower_bound(4) = 1   bisect_left = 1
+lower_bound(5) = 4   bisect_left = 4
+lower_bound(13) = 8   bisect_left = 8
+Using bisect to test membership of 9: True</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li>On a match, <code>first_occurrence</code> remembers the index and keeps searching <b>left</b>; <code>last_occurrence</code> keeps searching <b>right</b>. Count = last &#8722; first + 1, still O(log n).</li>
+      <li><code>lower_bound</code> uses a half-open interval [low, high) and returns the insertion point &#8212; the same value as <code>bisect.bisect_left</code>.</li>
+    </ul>
+  </div>
+  <div class="sr-pane" id="sr-p4">
+    <div class="sr-code"><div class="sr-code-bar"><span>compare_searches.py</span><button class="sr-copy">Copy</button></div><pre><code class="py"># Experiment: count comparisons of linear vs binary search.
+# One "comparison" = one look at an element (a three-way test counts once).
+
+def linear_count(arr, key):
+    for i, x in enumerate(arr):
+        if x == key:
+            return i + 1
+    return len(arr)
+
+
+def binary_count(arr, key):
+    low, high, c = 0, len(arr) - 1, 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        c += 1
+        if arr[mid] == key:
+            return c
+        if key &lt; arr[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return c
+
+
+print(f"{'n':&gt;9} | {'linear worst':&gt;12} {'linear avg':&gt;10} | {'binary worst':&gt;12} {'binary avg':&gt;10}")
+for n in [10, 100, 1000, 10000]:
+    arr = list(range(0, 2 * n, 2))              # sorted, even numbers
+    lin = [linear_count(arr, k) for k in arr]   # every successful search
+    bin_ = [binary_count(arr, k) for k in arr]
+    print(f"{n:&gt;9} | {max(lin):&gt;12} {sum(lin) / n:&gt;10.1f} | {max(bin_):&gt;12} {sum(bin_) / n:&gt;10.2f}")</code></pre></div>
+    <div class="sr-code sr-out"><div class="sr-code-bar"><span>Output</span></div><pre>        n | linear worst linear avg | binary worst binary avg
+       10 |           10        5.5 |            4       2.90
+      100 |          100       50.5 |            7       5.80
+     1000 |         1000      500.5 |           10       8.99
+    10000 |        10000     5000.5 |           14      12.36</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li>For every n, it searches for every element once and records the number of comparisons of each algorithm.</li>
+      <li>The worst case of binary search is &#8970;log&#8322; n&#8971; + 1 (4, 7, 10, 14) and the average is close to log&#8322; n &#8722; 1.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 8. PRACTICE & ASSESSMENT ======================= -->
+<section class="sec page" id="sr-s8" data-label="Practice" data-sub="Practice &amp; Assessment">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Practice &amp; Assessment</h2></div></div>
+  
+  <p>Try each question yourself first, then open the answer.</p>
+
+  <h3>8.1 Conceptual questions</h3>
+  <details><summary>Q1. Why can binary search not be applied to an unsorted array?</summary><div class="ans">Binary search discards half of the array after comparing with the middle element. That is only valid if all smaller elements are on the left and all larger ones on the right &#8212; i.e. the array is sorted. On unsorted data it may discard the half that contains the key.</div></details>
+  <details><summary>Q2. Derive the average number of comparisons for a successful linear search.</summary><div class="ans">If the key is equally likely at positions 1&#8230;n, finding it at position i costs i comparisons. Average = (1 + 2 + &#8230; + n)/n = (n + 1)/2, which is O(n).</div></details>
+  <details><summary>Q3. What is the maximum number of comparisons binary search needs for 1,000 elements? For 1,000,000?</summary><div class="ans">&#8970;log&#8322; 1000&#8971; + 1 = 9 + 1 = <b>10</b>. &#8970;log&#8322; 1,000,000&#8971; + 1 = 19 + 1 = <b>20</b>.</div></details>
+  <details><summary>Q4. Why is binary search not useful on a linked list?</summary><div class="ans">A linked list has no random access: reaching the middle node takes O(n) steps of following links, so each &#8220;halving&#8221; already costs linear time and the total becomes O(n).</div></details>
+  <details><summary>Q5. When would you prefer linear search even though binary search is faster?</summary><div class="ans">When the data is unsorted and will be searched only once or a few times (sorting would cost more), when n is very small, when the data is in a linked list, or when the data changes very often.</div></details>
+
+  <h3>8.2 Trace-based question</h3>
+  <p>Trace binary search for key <b>47</b> in A = [3, 9, 14, 21, 30, 47, 52, 68, 75]. Show low, high, mid and A[mid] at each step.</p>
+  <details><summary>Show answer</summary><div class="ans">
+    <div class="sr-tbl-wrap"><table class="sr-tbl sr-t"><tr><th>Step</th><th>low</th><th>high</th><th>mid</th><th>A[mid]</th><th class="l">Decision</th></tr>
+    <tr><td>1</td><td>0</td><td>8</td><td>4</td><td>30</td><td class="l">47 &gt; 30 &#8594; low = 5</td></tr>
+    <tr><td>2</td><td>5</td><td>8</td><td>6</td><td>52</td><td class="l">47 &lt; 52 &#8594; high = 5</td></tr>
+    <tr class="ok"><td>3</td><td>5</td><td>5</td><td>5</td><td>47</td><td class="l">Found at index 5</td></tr></table></div>
+    <p>3 comparisons. (Linear search would need 6.)</p>
+  </div></details>
+
+  <h3>8.3 Output-prediction question</h3>
+  <div class="sr-code"><div class="sr-code-bar"><span>predict.py</span></div><pre><code class="py">A = [10, 20, 30, 40, 50, 60, 70]
+key = 65
+low, high, steps = 0, len(A) - 1, 0
+while low &lt;= high:
+    mid = (low + high) // 2
+    steps += 1
+    if A[mid] == key:
+        break
+    elif A[mid] &lt; key:
+        low = mid + 1
+    else:
+        high = mid - 1
+print(steps, low, high)</code></pre></div>
+  <details><summary>Show answer</summary><div class="ans"><p>Output: <code>3 6 5</code></p>
+  <p>mid = 3 (40 &lt; 65 &#8594; low = 4), mid = 5 (60 &lt; 65 &#8594; low = 6), mid = 6 (70 &gt; 65 &#8594; high = 5). The loop stops after 3 steps with low = 6, high = 5. 65 is not present; low = 6 is where it would be inserted.</p></div></details>
+
+  <h3>8.4 Diagram-identification question</h3>
+  <p>(a) On which of these arrays can binary search (as written in Section 3) be used directly?</p>
+  <div class="sr-tbl-wrap"><table class="sr-tbl sr-t">
+    <tr><td class="l"><b>P</b></td><td class="l">[2, 5, 9, 14, 20, 31]</td></tr>
+    <tr><td class="l"><b>Q</b></td><td class="l">[31, 20, 14, 9, 5, 2]</td></tr>
+    <tr><td class="l"><b>R</b></td><td class="l">[4, 8, 8, 8, 15, 23]</td></tr>
+    <tr><td class="l"><b>S</b></td><td class="l">[3, 7, 12, 10, 18, 25]</td></tr>
+  </table></div>
+  <p>(b) In the decision tree of Section 3 (11 elements), how many comparisons are needed to find 72? Which elements are compared?</p>
+  <details><summary>Show answer</summary><div class="ans">
+    <p><b>(a)</b> <b>P</b> and <b>R</b> are sorted ascending (duplicates are fine; R returns one of the 8s). <b>Q</b> is sorted in <i>descending</i> order &#8212; the directions must be reversed. <b>S</b> is not sorted (12 &gt; 10), so binary search may fail.</p>
+    <p><b>(b)</b> 72 is at index 9. Path: 39 (index 5) &#8594; 64 (index 8) &#8594; 72 (index 9): <b>3 comparisons</b>.</p>
+  </div></details>
+
+  <h3>8.5 Programming exercises</h3>
+  <ol>
+    <li>Write a linear search that returns the <b>last</b> occurrence of the key.</li>
+    <li>Implement binary search on a list sorted in <b>descending</b> order.</li>
+    <li>Using binary search, find the integer square root of n (the largest x with x&#178; &#8804; n) without using <code>math.sqrt</code>.</li>
+    <li>Given a sorted list of student roll numbers, count how many roll numbers lie between a and b using two binary searches.</li>
+    <li>Modify Program 4 to also count comparisons for <b>unsuccessful</b> searches. Compare the averages.</li>
+    <li>Write a recursive linear search and explain why its space complexity is O(n).</li>
+  </ol>
+
+  <h3>8.6 Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="sr-btn acc" type="button" data-go="sr-quiz">Go to the final quiz →</button></p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="sr-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="sr-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: finding your train</h2></div></div>
+  <p>A railway enquiry app keeps the train numbers of one station in a sorted list. When a passenger types a train number, the app uses binary search and also counts its comparisons.</p>
+  <pre id="sr-apply-code"><code>trains = [12001, 12137, 12259, 12627, 12951, 16345, 22691]
+def find(arr, key):
+    low, high, steps = 0, len(arr) - 1, 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        steps += 1
+        if arr[mid] == key:
+            return mid, steps
+        elif arr[mid] &lt; key:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1, steps
+print(find(trains, 12951))
+print(find(trains, 12345))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">(4, 3)
+(-1, 3)</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p><strong>Linear search</strong> checks one element at a time and works on any list: O(n). <strong>Binary search</strong> throws away half of a <strong>sorted</strong> list at every step: O(log n), so a billion items need only about 30 comparisons.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Linear search</h4><p>Best O(1), average (n + 1)/2 comparisons, worst n. No sorting needed.</p></div>
+    <div class="mini"><h4>Binary search</h4><p>Needs sorted data and random access. At most ⌊log₂ n⌋ + 1 comparisons.</p></div>
+    <div class="mini"><h4>The loop</h4><p><code>while low &lt;= high</code>, <code>mid = (low + high) // 2</code>, then <code>low = mid + 1</code> or <code>high = mid − 1</code>.</p></div>
+    <div class="mini"><h4>Which one?</h4><p>Small or unsorted data, searched once: linear. Large sorted data, searched often: binary.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Searching Algorithms: Linear Search & Binary Search</div>

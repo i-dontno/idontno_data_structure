@@ -101,12 +101,13 @@ a.idn-lcard:hover{border-color:var(--ink2);box-shadow:0 6px 16px -8px var(--them
 .idn-lcard.soon .idn-tag{align-self:flex-start;margin:0 0 2px}
 
 .idn-backdrop{display:none}
+/* the lesson list is a drawer on every screen size: hidden until the menu button opens it */
+.idn-wrap{grid-template-columns:1fr}
+.idn-side{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:10001;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s;height:auto;box-shadow:0 0 40px var(--theme-shadow)}
+body.idn-open .idn-side{transform:none;visibility:visible}
+body.idn-open .idn-backdrop{display:block;position:fixed;inset:0;background:var(--theme-shadow);z-index:10000}
+.idn-menu{display:grid;place-items:center}
 @media(max-width:900px){
-  .idn-wrap{grid-template-columns:1fr}
-  .idn-side{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:10001;transform:translateX(-102%);transition:transform .2s;height:auto;box-shadow:0 0 40px var(--theme-shadow)}
-  body.idn-open .idn-side{transform:none}
-  body.idn-open .idn-backdrop{display:block;position:fixed;inset:0;background:var(--theme-shadow);z-index:10000}
-  .idn-menu{display:grid;place-items:center}
   .idn-main{padding:16px 10px 50px}
   .idn-hero{grid-template-columns:1fr;padding:26px 20px}
   .idn-card-prog{display:none}

@@ -1,0 +1,367 @@
+<!-- DIJKSTRA'S ALGORITHM: lesson content. Built into dijkstra.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="dj-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module IV</span>
+  <h1>Find the cheapest route with Dijkstra&rsquo;s algorithm</h1>
+  <p>Learn how to find the shortest path in a weighted graph by watching every comparison happen, then solve problems yourself.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="dj-s1"><span class="ov-n">1</span><b>What is Dijkstra’s algorithm?</b><small>It finds the cheapest route from one starting vertex to all the…</small></button>
+    <button class="ov" data-go="dj-s2"><span class="ov-n">2</span><b>Core concepts and the graph lab</b><small>Learn the vocabulary, then build and run your own graph.</small></button>
+    <button class="ov" data-go="dj-s3"><span class="ov-n">3</span><b>Step-by-step visualiser</b><small>Every step below comes from running the real algorithm on the…</small></button>
+    <button class="ov" data-go="dj-s4"><span class="ov-n">4</span><b>Directed graph visualiser</b><small>Edges are one-way streets: travel only along the arrow</small></button>
+    <button class="ov" data-go="dj-s5"><span class="ov-n">5</span><b>Complexity and comparisons</b><small>The running time depends on how the graph and the priority queue…</small></button>
+    <button class="ov" data-go="dj-s6"><span class="ov-n">6</span><b>Special cases and common mistakes</b><small>Small graphs, with results computed live by the same algorithm.</small></button>
+    <button class="ov" data-go="dj-s7"><span class="ov-n">7</span><b>Python implementation</b><small>The same algorithm as the visualiser, using the Home to School graph.</small></button>
+    <button class="ov" data-go="dj-s8"><span class="ov-n">8</span><b>Practice problems</b><small>Every problem is made from a real graph, and its answer is…</small></button>
+    <button class="ov" data-go="dj-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="dj-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Two auto-rickshaw routes</h2></div></div>
+  <p>Priya takes an auto-rickshaw from the railway station to her college, and the fare is charged per kilometre. The driver offers two routes.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🛣️ Route 1: the highway</h4><p>Only 2 roads: 5 km + 4 km = <strong>9 km</strong>.</p></div>
+    <div class="mini"><h4>🏘️ Route 2: through the town</h4><p>4 short lanes: 2 km + 1 km + 2 km + 1 km = <strong>6 km</strong>.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="dj-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS DIJKSTRA’S ALGORITHM? ======================= -->
+<section class="sec page" id="dj-s1" data-label="What is it" data-sub="What is Dijkstra’s algorithm?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is Dijkstra’s algorithm?</h2></div></div>
+  
+  <p class="sub">It finds the cheapest route from one starting vertex to all the others.</p>
+  <p>A <b>weighted graph</b> has a number (a <b>weight</b>) on every edge. The weight is the cost of using that edge: distance, time, money, or anything else. Dijkstra&rsquo;s algorithm picks a <b>source</b> vertex and finds the route with the smallest total weight to every other vertex. The routes together form a <b>shortest-path tree</b>.</p>
+  <div class="note"><b>Key idea:</b> &ldquo;shortest&rdquo; means the smallest <b>total weight</b>, not the fewest edges. A route with more edges can be cheaper.</div>
+  <h3>Where is it used?</h3>
+  <div class="g4">
+    <div class="card"><b>Road navigation</b>Roads are edges and junctions are vertices. Real map apps add live traffic and faster variants, so a fixed weighted graph is only a simplified model.</div>
+    <div class="card t"><b>Network routing</b>Link-state routing protocols such as OSPF run a shortest-path calculation like this to choose routes.</div>
+    <div class="card o"><b>Cost optimisation</b>Cheapest chain of flights, shipping legs or transfers, when each leg has a cost.</div>
+    <div class="card"><b>Games and robots</b>Finding the cheapest way across a map. A* is a close relative that adds a guess about the remaining distance.</div>
+  </div>
+  <h3>Any path versus the cheapest path</h3>
+  <ul class="n"><li>Finding <b>any</b> path only asks: can I get there? A traversal such as BFS or DFS answers that.</li>
+  <li>Finding the <b>cheapest</b> path asks: which route has the smallest total weight? That is Dijkstra&rsquo;s job.</li>
+  <li>BFS finds the route with the fewest edges. That is the cheapest route only when every edge costs the same.</li></ul>
+  <h3>Try it: fewest edges is not always cheapest</h3>
+  <p>A student goes from Home (H) to School (T). Letters are road junctions. Choose a route to see it drawn.</p>
+  <div class="row" id="dj-rt" role="group" aria-label="Choose a route"></div>
+  <div class="grid"><div class="a-box"><svg class="t" id="dj-s1svg" role="img" aria-label="Weighted road graph with the chosen route highlighted"></svg></div><div class="a-box"><div id="dj-s1txt" aria-live="polite"></div><div class="wrap" id="dj-s1tbl"></div></div></div>
+  <div class="rev"><b>Revision notes</b><ul><li>Weighted graph: every edge has a cost.</li><li>Dijkstra: single source, cheapest path to every vertex, weights must be 0 or more.</li><li>Cheapest path &ne; fewest edges.</li></ul></div>
+  <div class="t-act" data-act="why"></div>
+</section>
+
+<!-- ======================= 2. CORE CONCEPTS AND THE GRAPH LAB ======================= -->
+<section class="sec page" id="dj-s2" data-label="Concepts & lab" data-sub="Core concepts and the graph lab">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Core concepts and the graph lab</h2></div></div>
+  
+  <p class="sub">Learn the vocabulary, then build and run your own graph.</p>
+  <div class="g3">
+    <div class="card"><b>Graph, vertex, edge</b>A graph is a set of vertices (points) joined by edges (connections).</div>
+    <div class="card"><b>Weight</b>The cost of travelling along one edge. Here it is 0 or more.</div>
+    <div class="card"><b>Path</b>A sequence of connected vertices. Its cost is the sum of its edge weights.</div>
+    <div class="card t"><b>Source</b>The vertex where we start.</div>
+    <div class="card t"><b>Distance</b>The best total cost found from the source to a vertex. Written <code>dist[v]</code>.</div>
+    <div class="card t"><b>Tentative distance</b>The best distance found <i>so far</i>. It can still improve until the vertex is settled.</div>
+    <div class="card o"><b>Relaxation</b>Checking whether an edge gives a cheaper route to a vertex.</div>
+    <div class="card o"><b>Predecessor (parent)</b>The vertex just before <code>v</code> on the best route found so far. Written <code>parent[v]</code>.</div>
+    <div class="card o"><b>Priority queue</b>A structure that always hands back the entry with the smallest distance first.</div>
+    <div class="card"><b>Settled vertex</b>A vertex whose shortest distance is final. It will never change again.</div>
+    <div class="card"><b>Infinity (&infin;)</b>&ldquo;Not found yet.&rdquo; At the end, a vertex with &infin; is unreachable. It is not a real distance.</div>
+    <div class="card"><b>Shortest-path tree</b>All the parent links together. Following them back from any vertex gives its cheapest route.</div>
+  </div>
+  <h3>The relaxation rule</h3>
+  <div class="fm">if dist[u] + w(u, v) &lt; dist[v]:  dist[v] = dist[u] + w(u, v);  parent[v] = u</div>
+  <p>We have just settled <code>u</code>. The edge from <code>u</code> to <code>v</code> offers a route of cost <code>dist[u] + w(u, v)</code>. We update <code>v</code> only if that route is <b>strictly</b> cheaper. If it only <i>ties</i>, we keep the old parent. This stops needless updates and keeps the result stable.</p>
+  <div class="a-box"><b>Relaxation calculator.</b> Type numbers (use <code>inf</code> for &infin;).
+    <div class="row"><label>dist[u] <input type="text" id="dj-ru" value="4" class="sm"></label><label>w(u, v) <input type="text" id="dj-rw" value="3" class="sm"></label><label>dist[v] now <input type="text" id="dj-rv" value="inf" class="sm"></label></div>
+    <div class="res" id="dj-rout" aria-live="polite"></div></div>
+  <div class="note"><b>The starting state:</b> dist(source) = 0, every other distance = &infin;, every parent is empty, nothing is settled, and the priority queue holds only the entry (0, source).</div>
+  <div class="note"><b>The main loop:</b> remove the entry with the smallest distance. If its vertex is already settled it is a <b>stale entry</b> (an older, longer route that was later beaten), so ignore it. Otherwise the vertex becomes <b>settled</b>, because with non-negative weights no later route can be cheaper. Then relax its outgoing edges.</div>
+  <h3>Graph lab</h3>
+  <p class="sub">Edit the graph, choose a source and a destination, and run the algorithm. This is the same graph the visualiser uses in section 3.</p>
+  <div class="row" id="dj-pre" role="group" aria-label="Example graphs"></div>
+  <div class="row"><span class="chip">Edges</span><button class="b on" id="dj-undir" aria-pressed="true">Undirected</button><button class="b" id="dj-dir" aria-pressed="false">Directed</button>
+    <label>Source <select id="dj-src"></select></label><label>Destination <select id="dj-dst"></select></label></div>
+  <div class="row"><button class="b" id="dj-addv">Add vertex</button><label>Remove vertex <select id="dj-rmsel"></select></label><button class="b" id="dj-rmv">Remove</button></div>
+  <div class="row"><label>From <select id="dj-from"></select></label><label>To <select id="dj-to"></select></label><label>Weight <input type="number" id="dj-wt" value="1" min="0" max="99"></label><button class="b" id="dj-adde">Add or update edge</button><button class="b" id="dj-rme">Remove edge</button></div>
+  <div class="row"><button class="b" id="dj-reset">Reset to the Home to School example</button><button class="b" id="dj-rand">New random example</button><button class="b pri" id="dj-run">Run Dijkstra</button></div>
+  <div class="a-msg" id="dj-labmsg" role="status" aria-live="polite"></div>
+  <div class="grid"><div class="a-box"><svg class="t" id="dj-labsvg" role="img" aria-label="Your weighted graph"></svg><div class="lg">Weights are written on the edges. The source has a thick outline, and the destination a dashed outline.</div></div>
+    <div class="a-box"><b>Edge list</b> <span class="lg">(change a weight, or remove an edge)</span><div class="wrap" id="dj-edges"></div></div></div>
+  <div class="a-box" id="dj-labres" aria-live="polite"><span class="lg">Press &ldquo;Run Dijkstra&rdquo; to see the distance table, parents and the path to the destination.</span></div>
+  <div class="row"><button class="b dk" id="dj-open">Watch it step by step in section 3</button></div>
+  <div class="rev"><b>Revision notes</b><ul><li>Relax edge (u, v): update only if <code>dist[u] + w &lt; dist[v]</code> (strict).</li><li>Settled = final. Tentative = best so far.</li><li>Negative weights are rejected, because Dijkstra needs them to be 0 or more.</li></ul></div>
+  <div class="t-act" data-act="relax"></div>
+</section>
+
+<!-- ======================= 3. STEP-BY-STEP VISUALISER ======================= -->
+<section class="sec page" id="dj-s3" data-label="Visualiser" data-sub="Step-by-step visualiser">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Step-by-step visualiser</h2></div></div>
+  
+  <p class="sub">Every step below comes from running the real algorithm on the graph from section 2. Nothing is typed by hand.</p>
+  <div class="row"><label>Source <select id="dj-vsrc"></select></label><label>Destination <select id="dj-vdst"></select></label><label><input type="checkbox" id="dj-stop"> stop when the destination is settled</label></div>
+  <div class="a-msg bad" id="dj-verr" role="alert"></div>
+  <div class="grid"><div class="a-box"><svg class="t" id="dj-vsvg" role="img" aria-label="Algorithm state on the weighted graph"></svg>
+    <div class="lg">Thick dark outline = source &middot; orange = current &middot; blue = in the queue &middot; green with &#10003; = settled &middot; pink dashes = edge being examined &middot; teal = shortest-path tree &middot; orange line = route to the destination. The number under each vertex is its distance.</div></div>
+    <div><div class="a-box" style="margin-top:0"><b>Priority queue</b> <span class="lg">(smallest first; struck-through = stale)</span><div id="dj-vpq"></div></div>
+    <div class="a-box"><b>Route to the destination</b><div id="dj-vpath" aria-live="polite"></div></div></div></div>
+  <div class="res" id="dj-vexp" aria-live="polite"></div>
+  <div class="row"><button class="b" id="dj-vb">&larr; Back</button><button class="b dk" id="dj-vn">Next &rarr;</button><button class="b" id="dj-vp">Auto-play</button><button class="b" id="dj-vpa" disabled>Pause</button><button class="b" id="dj-vr">Restart</button><span class="chip" id="dj-vc" role="status"></span></div>
+  <div class="grid"><div class="a-box"><b>Distance table</b><div class="wrap" id="dj-vdist"></div></div><div class="a-box"><b>Predecessor table</b><div class="wrap" id="dj-vpred"></div></div></div>
+  <ul class="n"><li>Back and Next replay the recorded events of the algorithm. Auto-play moves forward one step per second and stops at the end.</li>
+  <li>The queue may contain <b>stale entries</b>. When a better route to a vertex is found, the old entry is not deleted. It is simply ignored when it reaches the front.</li>
+  <li>At the last step the teal edges are the shortest-path tree.</li></ul>
+  <div class="rev"><b>Revision notes</b><ul><li>Each loop: pop the smallest entry, settle the vertex (unless stale), relax its edges.</li><li>An update changes <code>dist</code> and <code>parent</code> and pushes a new queue entry.</li><li>Unreachable vertices keep &infin; and have no parent.</li></ul></div>
+  <div class="t-act" data-act="trace"></div>
+</section>
+
+<!-- ======================= 4. DIRECTED GRAPH VISUALISER ======================= -->
+<section class="sec page" id="dj-s4" data-label="Directed" data-sub="Directed graph visualiser">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Directed graph visualiser</h2></div></div>
+  
+  <p class="sub">Edges are one-way streets: you may travel only in the direction of the arrow.</p>
+  <div class="g3">
+    <div class="card"><b>Edges have a direction</b>An edge <code>u &rarr; v</code> takes you from u to v. You cannot use it to go back from v to u, unless a separate edge <code>v &rarr; u</code> exists.</div>
+    <div class="card t"><b>Only out-edges are relaxed</b>When u is settled, Dijkstra looks only at edges that <i>start</i> at u. Edges that point <i>into</i> u are not used to leave it.</div>
+    <div class="card o"><b>Direction changes the answer</b>The cost from A to B can differ from the cost from B to A, and a vertex can be unreachable even when the picture looks connected.</div>
+  </div>
+  <div class="note"><b>Two-way roads</b> are drawn as two curved arrows, for example <code>A &rarr; B</code> and <code>B &rarr; A</code>. Each arrow has its own weight and is used on its own.</div>
+  <div class="row" id="dj-d-pre" role="group" aria-label="Directed examples"></div>
+  <div class="row"><label>Source <select id="dj-d-src"></select></label><label>Destination <select id="dj-d-dst"></select></label><button class="b" id="dj-d-swap">Swap source and destination</button><button class="b" id="dj-d-rev">Reverse all arrows</button><label><input type="checkbox" id="dj-d-cmp"> also show distances if the edges were undirected</label></div>
+  <div class="a-msg" id="dj-d-msg" role="status" aria-live="polite"></div>
+  <div class="grid"><div class="a-box"><svg class="t" id="dj-d-svg" role="img" aria-label="Directed weighted graph with the algorithm state"></svg>
+    <div class="lg">Arrowheads show the direction. Thick dark outline = source &middot; orange = current &middot; blue = in the queue &middot; green with &#10003; = settled &middot; pink dashes = edge being examined &middot; teal = shortest-path tree &middot; orange line = route to the destination. The number under each vertex is its distance.</div></div>
+    <div><div class="a-box" style="margin-top:0"><b>Priority queue</b> <span class="lg">(smallest first; struck-through = stale)</span><div id="dj-d-pq"></div></div>
+    <div class="a-box"><b>Route to the destination</b><div id="dj-d-path" aria-live="polite"></div></div>
+    <div class="a-box"><b>Edges at the current vertex</b><div id="dj-d-edges" aria-live="polite"></div></div></div></div>
+  <div class="res" id="dj-d-exp" aria-live="polite"></div>
+  <div class="row"><button class="b" id="dj-d-b">&larr; Back</button><button class="b dk" id="dj-d-n">Next &rarr;</button><button class="b" id="dj-d-p">Auto-play</button><button class="b" id="dj-d-pa" disabled>Pause</button><button class="b" id="dj-d-r">Restart</button><span class="chip" id="dj-d-c" role="status"></span></div>
+  <div class="grid"><div class="a-box"><b>Distance table</b><div class="wrap" id="dj-d-dist"></div></div><div class="a-box"><b>Predecessor table</b><div class="wrap" id="dj-d-pred"></div></div></div>
+  <ul class="n"><li>Try &ldquo;Reverse all arrows&rdquo; or &ldquo;Swap source and destination&rdquo;. The shortest distances change, because every edge now points the other way.</li>
+  <li>A vertex with no outgoing edge is a <b>dead end</b>. It can be settled, but it gives no route to anything else.</li>
+  <li>A vertex with no incoming edge from the reachable part of the graph stays at &infin;. It is unreachable.</li></ul>
+  <div class="rev"><b>Revision notes</b><ul><li>Directed graph: relax only edges that start at the settled vertex.</li><li>dist(A to B) and dist(B to A) can be different.</li><li>Opposite edges (<code>A&rarr;B</code> and <code>B&rarr;A</code>) are separate edges with separate weights.</li></ul></div>
+</section>
+
+<!-- ======================= 5. COMPLEXITY AND COMPARISONS ======================= -->
+<section class="sec page" id="dj-s5" data-label="Complexity" data-sub="Complexity and comparisons">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Complexity and comparisons</h2></div></div>
+  
+  <p class="sub">The running time depends on how the graph and the priority queue are stored.</p>
+  <p>Let <b>V</b> = number of vertices and <b>E</b> = number of edges.</p>
+  <div class="wrap"><table><tr><th>Implementation</th><th>Time</th><th>Extra space</th><th>Notes</th></tr>
+  <tr><td>Adjacency list + binary heap with <b>lazy duplicates</b> (the code in section 6)</td><td>O((V + E) log V)</td><td>Heap can hold up to E entries: O(E)</td><td>Each successful relaxation pushes a new entry. Stale entries are skipped. For a simple graph, log E is at most 2 log V.</td></tr>
+  <tr><td>Adjacency list + binary heap with <b>decrease-key</b></td><td>O((V + E) log V)</td><td>Heap holds at most V entries: O(V)</td><td>Needs a heap that can lower an entry&rsquo;s key. A Fibonacci heap improves it to O(E + V log V).</td></tr>
+  <tr><td>Adjacency <b>matrix</b> + linear scan for the minimum</td><td>O(V<sup>2</sup>)</td><td>Graph storage O(V<sup>2</sup>)</td><td>Each of V rounds scans V vertices. Good for very dense graphs.</td></tr></table></div>
+  <p><b>Space in every version:</b> the graph itself takes O(V + E) as a list or O(V<sup>2</sup>) as a matrix. The distance, parent and settled arrays each take O(V).</p>
+  <div class="note"><b>No single bound fits every implementation.</b> Always say which graph storage and which priority queue you assume.</div>
+  <h3>Compared with other algorithms</h3>
+  <div class="wrap"><table><tr><th>Algorithm</th><th>Use it when</th><th>Time (typical)</th><th>Caveat</th></tr>
+  <tr><td>BFS</td><td>Unweighted graph, or every edge costs the same</td><td>O(V + E)</td><td>Counts edges, so it is wrong for different positive weights.</td></tr>
+  <tr><td>Dijkstra</td><td>Non-negative weights</td><td>see the table above</td><td>Invalid with negative weights.</td></tr>
+  <tr><td>Bellman-Ford</td><td>Negative weights are possible</td><td>O(V &times; E)</td><td>Detects a negative cycle. If one is reachable from the source, shortest distances are not defined.</td></tr></table></div>
+  <h3>Operation-count explorer</h3>
+  <p>This shows <b>rough operation counts</b> from the formulas, with constants removed. They are <b>not</b> timings or benchmarks.</p>
+  <div class="a-box"><div class="row"><label>V <input type="number" id="dj-cv" value="1000" min="2" max="1000000"></label><label>E <input type="number" id="dj-ce" value="5000" min="1"></label><label><input type="checkbox" id="dj-cdir"> directed graph</label></div>
+    <div class="wrap" id="dj-cout" aria-live="polite"></div></div>
+  <div class="rev"><b>Revision notes</b><ul><li>List + heap: O((V + E) log V). Matrix + scan: O(V<sup>2</sup>).</li><li>Sparse graph (E small): list + heap. Very dense graph: matrix can be competitive.</li><li>Negative weights: use Bellman-Ford.</li></ul></div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 6. SPECIAL CASES AND COMMON MISTAKES ======================= -->
+<section class="sec page" id="dj-s6" data-label="Special cases" data-sub="Special cases and common mistakes">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Special cases and common mistakes</h2></div></div>
+  
+  <p class="sub">Small graphs, with results computed live by the same algorithm.</p>
+  <div class="note"><b>Cycles are fine.</b> A graph with cycles still works, as long as the weights are not negative. A negative <i>edge</i> is the problem, not a cycle.</div>
+  <div class="grid" id="dj-demos"></div>
+  <h3>Other cases to remember</h3>
+  <ul class="n"><li><b>Zero-weight edges</b> are allowed. They cost nothing but still count as steps in the path.</li>
+  <li><b>Unreachable vertices</b> end with distance &infin; and no parent. Never invent a path for them.</li>
+  <li><b>Equal-length shortest paths</b> can exist. The shortest <i>distance</i> is unique, but the shortest <i>path</i> may not be. The parent you get depends on the strict comparison and the queue order.</li>
+  <li><b>Directed edges</b> can only be used one way, so distances from A to B and from B to A may differ.</li>
+  <li><b>Stale entries</b> must be ignored. Skipping this check can process a vertex twice.</li></ul>
+  <h3>Common mistakes</h3>
+  <ul class="n"><li>Using BFS when edges have different positive weights.</li><li>Writing the relaxation test the wrong way round, or updating on a tie.</li><li>Forgetting to update the parent when the distance changes.</li>
+  <li>Stopping when the destination is first <i>discovered</i>. Stop only when it is <i>settled</i> (removed from the queue).</li><li>Treating a tentative distance as final.</li><li>Printing &infin; as if it were a real distance.</li><li>Mixing up &ldquo;fewest edges&rdquo; with &ldquo;smallest total weight&rdquo;.</li></ul>
+  <h3>Spot the mistake</h3>
+  <p>Click the line that contains the bug.</p>
+  <div class="a-box" id="dj-sm"></div>
+  <div class="rev"><b>Revision notes</b><ul><li>Negative edge &rarr; Dijkstra can give wrong answers (use Bellman-Ford).</li><li>Zero edges and cycles are fine.</li><li>Stop only when the destination is settled.</li></ul></div>
+  <div class="t-act" data-act="case"></div>
+</section>
+
+<!-- ======================= 7. PYTHON IMPLEMENTATION ======================= -->
+<section class="sec page" id="dj-s7" data-label="Python" data-sub="Python implementation">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Python implementation</h2></div></div>
+  
+  <p class="sub">The same algorithm as the visualiser, using the Home to School graph.</p>
+  <div class="row" role="tablist" aria-label="Code views"><button class="b on" data-t="0" role="tab">Pseudocode</button><button class="b" data-t="1" role="tab">Python</button><button class="b" data-t="2" role="tab">Sample input</button><button class="b" data-t="3" role="tab">Expected output</button><button class="b dk" id="dj-cp">Copy</button></div>
+<pre id="dj-c0" tabindex="0">DIJKSTRA(Graph, source):          // all weights must be &gt;= 0
+  for each vertex v:  dist[v] &larr; &infin;;  parent[v] &larr; none
+  dist[source] &larr; 0
+  settled &larr; empty set
+  PQ &larr; min-priority queue containing (0, source)
+
+  while PQ is not empty:
+    (d, u) &larr; remove the entry with the smallest d
+    if u is in settled:  continue        // stale entry
+    add u to settled                      // dist[u] = d is final
+    for each edge (u, v) with weight w:
+      if v is in settled:  continue
+      if d + w &lt; dist[v]:                 // strictly shorter
+        dist[v]   &larr; d + w
+        parent[v] &larr; u
+        insert (dist[v], v) into PQ
+  return dist, parent</pre>
+<pre id="dj-c1" tabindex="0" style="display:none">import heapq
+from math import inf
+
+def build_graph(vertices, edges, directed=False):
+    """Return an adjacency list: {vertex: [(neighbour, weight), ...]}."""
+    graph = {v: [] for v in vertices}          # isolated vertices are kept
+    for u, v, w in edges:
+        if w &lt; 0:
+            raise ValueError("Dijkstra needs non-negative weights")
+        graph[u].append((v, w))
+        if not directed:
+            graph[v].append((u, w))
+    return graph
+
+def dijkstra(graph, source):
+    """Single-source shortest paths. Returns (dist, parent)."""
+    dist = {v: inf for v in graph}
+    parent = {v: None for v in graph}
+    dist[source] = 0
+    heap = [(0, source)]                        # (distance, vertex)
+    settled = set()
+    while heap:
+        d, u = heapq.heappop(heap)              # smallest distance first
+        if u in settled:                        # stale entry: ignore it
+            continue
+        settled.add(u)                          # d is now final
+        for v, w in graph[u]:
+            if v in settled:
+                continue
+            nd = d + w                          # candidate distance
+            if nd &lt; dist[v]:                    # strictly shorter: relax
+                dist[v] = nd
+                parent[v] = u
+                heapq.heappush(heap, (nd, v))
+    return dist, parent
+
+def shortest_path(parent, source, target, dist):
+    """Return the path as a list, or None if target is unreachable."""
+    if dist[target] == inf:
+        return None
+    path = [target]
+    while path[-1] != source:
+        path.append(parent[path[-1]])
+    return path[::-1]</pre>
+<pre id="dj-c2" tabindex="0" style="display:none"># H = Home, T = School; A to F are road junctions
+vertices = ["H", "A", "B", "C", "D", "E", "F", "T"]
+edges = [("H", "C", 5), ("H", "B", 2), ("H", "A", 3),
+         ("A", "D", 3), ("B", "D", 1), ("B", "E", 6),
+         ("C", "E", 2), ("D", "F", 4), ("E", "F", 1),
+         ("E", "T", 4), ("F", "T", 2)]
+
+graph = build_graph(vertices, edges)           # undirected
+dist, parent = dijkstra(graph, "H")
+
+for v in vertices:
+    print(v, dist[v], parent[v])
+path = shortest_path(parent, "H", "T", dist)
+print("Path:", " -> ".join(path), "cost", dist["T"])</pre>
+<pre id="dj-c3" tabindex="0" style="display:none">H 0 None
+A 3 H
+B 2 H
+C 5 H
+D 3 B
+E 7 C
+F 7 D
+T 9 F
+Path: H -> B -> D -> F -> T cost 9</pre>
+  <ul class="n"><li>An unreachable vertex keeps <code>inf</code> and parent <code>None</code>, and <code>shortest_path</code> returns <code>None</code> for it.</li>
+  <li><code>heapq</code> compares tuples, so equal distances are ordered by vertex name. The visualiser uses the same rule, so both give the same parents.</li>
+  <li>The check <code>u in settled</code> is what handles stale heap entries.</li></ul>
+  <div class="rev"><b>Revision notes</b><ul><li>Heap entries are (distance, vertex).</li><li>Ignore stale entries; relax only when strictly shorter.</li><li>Rebuild the path by following <code>parent</code> backwards.</li></ul></div>
+</section>
+
+<!-- ======================= 8. PRACTICE PROBLEMS AND QUIZ ======================= -->
+<section class="sec page" id="dj-s8" data-label="Practice" data-sub="Practice problems and quiz">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Practice problems</h2></div></div>
+  
+  <p class="sub">Every problem is made from a real graph, and its answer is computed by the algorithm. Press &ldquo;New problem&rdquo; for a fresh one.</p>
+  <h3>A. Type your answer</h3>
+  <div class="row" id="dj-atabs" role="group" aria-label="Exercise type"></div>
+  <div class="a-box" id="dj-ex"></div>
+  <h3>B. Step trainer: click the next vertex</h3>
+  <p>Dijkstra settles the unsettled vertex with the <b>smallest tentative distance</b>. Click that vertex each time.</p>
+  <div class="a-box" id="dj-trn"></div>
+  <h3>C. Which situation is this?</h3>
+  <div class="a-box" id="dj-idc"></div>
+  <h3>D. Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="btn acc" type="button" data-go="dj-quiz">Go to the final quiz →</button></p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="dj-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="dj-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: the cheapest bus journey</h2></div></div>
+  <p>A bus-booking app finds the cheapest way from Pune to every other city, using the fare (in rupees) of each direct bus as the edge weight.</p>
+  <pre id="dj-apply-code"><code>import heapq
+fare = {"Pune":     {"Satara": 120, "Solapur": 300},
+        "Satara":   {"Kolhapur": 150, "Solapur": 160},
+        "Solapur":  {"Kolhapur": 90},
+        "Kolhapur": {}}
+dist = {city: float("inf") for city in fare}
+dist["Pune"] = 0
+pq = [(0, "Pune")]
+while pq:
+    d, u = heapq.heappop(pq)
+    if d &gt; dist[u]:
+        continue                         # stale entry
+    for v, w in fare[u].items():
+        if d + w &lt; dist[v]:
+            dist[v] = d + w
+            heapq.heappush(pq, (dist[v], v))
+print(dist)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">{'Pune': 0, 'Satara': 120, 'Solapur': 280, 'Kolhapur': 270}</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>Dijkstra always settles the <strong>closest unsettled</strong> vertex next, then <strong>relaxes</strong> its edges. With weights of 0 or more, a settled distance is final. Cheapest means the smallest <strong>total weight</strong>, not the fewest edges.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Relaxation</h4><p>If dist[u] + w &lt; dist[v], update dist[v] and parent[v]. A tie changes nothing.</p></div>
+    <div class="mini"><h4>Priority queue</h4><p>Pop the smallest distance. Skip stale entries. Stop only when the destination is settled.</p></div>
+    <div class="mini"><h4>Cost</h4><p>List + binary heap: O((V + E) log V). Matrix + scan: O(V²).</p></div>
+    <div class="mini"><h4>Limits</h4><p>No negative weights (use Bellman-Ford). Unreachable vertices stay at ∞.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Find the cheapest route with Dijkstra’s algorithm</div>

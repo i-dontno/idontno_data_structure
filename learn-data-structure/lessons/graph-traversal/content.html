@@ -1,0 +1,284 @@
+<!-- GRAPH TRAVERSAL: lesson content. Built into graph-traversal.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="gt-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module IV</span>
+  <h1>Graph traversal: explore every vertex</h1>
+  <p>How do you visit every vertex of a graph without getting lost or going in circles? Learn Breadth First Search and Depth First Search by watching them run, step by step, and then solve problems yourself.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="gt-s1"><span class="ov-n">1</span><b>What is graph traversal?</b><small>Traversal means visiting every vertex of a graph, one by one, by…</small></button>
+    <button class="ov" data-go="gt-s2"><span class="ov-n">2</span><b>Breadth First Search (BFS)</b><small>BFS visits the start vertex, then all its neighbours, then all of…</small></button>
+    <button class="ov" data-go="gt-s3"><span class="ov-n">3</span><b>Depth First Search (DFS)</b><small>DFS goes as deep as it can along one path.</small></button>
+    <button class="ov" data-go="gt-s4"><span class="ov-n">4</span><b>BFS vs DFS</b><small></small></button>
+    <button class="ov" data-go="gt-s5"><span class="ov-n">5</span><b>Special cases and common mistakes</b><small></small></button>
+    <button class="ov" data-go="gt-s6"><span class="ov-n">6</span><b>Python code</b><small>The graph is stored as an adjacency list: a dictionary from each…</small></button>
+    <button class="ov" data-go="gt-s7"><span class="ov-n">7</span><b>Practice: solve it yourself</b><small>Neighbours are always taken in increasing order (smaller number…</small></button>
+    <button class="ov" data-go="gt-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="gt-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>A lost child at the mela</h2></div></div>
+  <p>At a crowded village mela, a mother has lost her little son near the balloon stall. She has only a few minutes, and children who wander off usually stay close by. The lanes of stalls branch off in every direction.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🎈 Plan A</h4><p>Check every stall right next to the balloon stall, then every stall next to those, and so on, ring by ring.</p></div>
+    <div class="mini"><h4>🛤️ Plan B</h4><p>Pick one lane and follow it to its very end, then come back and try the next lane.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="gt-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS GRAPH TRAVERSAL? ======================= -->
+<section class="sec page" id="gt-s1" data-label="What is it" data-sub="What is graph traversal?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is graph traversal?</h2></div></div>
+  
+  <p class="sub">Traversal means visiting every vertex of a graph, one by one, by following its edges.</p>
+  <p>In an array you can simply go from index 0 to the end. A graph has no first element and no fixed order. Vertices are joined in all kinds of ways, and there may be <b>cycles</b>. So we need a clear method that starts at one vertex, visits every vertex it can reach, and never visits a vertex twice.</p>
+  <div class="note"><b>Why do we traverse a graph?</b> To search (is there a path from A to B?), to find the shortest route, to check if the graph is connected, to detect cycles, and to explore everything reachable, as a web crawler does.</div>
+  <h3>Four ideas behind every traversal</h3>
+  <div class="g3">
+    <div class="card"><b>1. Start vertex</b>We choose the vertex where the traversal begins. Only vertices reachable from it are visited.</div>
+    <div class="card"><b>2. Visited marking</b>We remember which vertices are already visited. Without this, a cycle would send us around forever.</div>
+    <div class="card"><b>3. Neighbour order</b>When a vertex has several neighbours, we need a rule. On this page we always take the <b>smaller number first</b>.</div>
+    <div class="card"><b>4. A to-do list</b>We keep a list of vertices still to explore. A <b>queue</b> gives BFS. A <b>stack</b> gives DFS.</div>
+    <div class="card"><b>Visit vs explore</b>"Visit" means we process the vertex (print it, count it). "Explore" means we look at its neighbours.</div>
+    <div class="card"><b>Two strategies</b>BFS spreads out level by level. DFS goes as deep as possible, then backs up.</div>
+  </div>
+  <h3>Think of it like this</h3>
+  <div class="row" id="antabs"></div>
+  <div class="a-card" id="anbox"></div>
+  <h3>Try it: what happens if we forget "visited"?</h3>
+  <p>Take a triangle 0 &ndash; 1 &ndash; 2. Slide to take more steps while never checking if a vertex was already visited.</p>
+  <div class="a-card"><div class="row"><input type="range" id="nvs" min="1" max="15" value="6"><span class="chip" id="nvn"></span></div><div id="nvo"></div><div class="a-msg" id="nvm"></div></div>
+  <div class="t-act" data-act="ideas"></div>
+</section>
+
+<!-- ======================= 2. BREADTH FIRST SEARCH (BFS) ======================= -->
+<section class="sec page" id="gt-s2" data-label="BFS" data-sub="Breadth First Search (BFS)">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Breadth First Search (BFS)</h2></div></div>
+  
+  <p class="sub">BFS visits the start vertex, then all its neighbours, then all of their neighbours, and so on. It spreads out level by level, like ripples in a pond.</p>
+  <h3>How BFS works</h3>
+  <ol class="n"><li>Mark the start vertex as visited and put it in a <b>queue</b>.</li>
+  <li>While the queue is not empty: take the vertex at the <b>front</b> of the queue and visit it.</li>
+  <li>Look at each neighbour of that vertex (smaller number first). If it is not visited yet, mark it visited and add it to the <b>back</b> of the queue.</li>
+  <li>When the queue becomes empty, BFS is finished.</li></ol>
+  <div class="note"><b>Why a queue?</b> A queue is first in, first out. The vertices found first (the closest ones) are explored first. That is what keeps BFS moving level by level.</div>
+  <h3>Watch BFS run</h3>
+  <p>Choose a graph and a start vertex, then press Next. The highlighted line in the pseudocode shows what the step is doing.</p>
+  <div class="tr" data-k="bfs"></div>
+  <h3>More about BFS</h3>
+  <ul class="n"><li><b>Levels and distance:</b> the small <code>d=</code> label under each vertex is its distance from the start (number of edges). BFS finds the <b>shortest path in an unweighted graph</b>, because it reaches every vertex by the fewest edges possible.</li>
+  <li><b>BFS tree:</b> the thick indigo edges are the edges that first discovered each vertex. Following them back from any vertex gives a shortest path to the start.</li>
+  <li><b>Time:</b> O(V + E) with an adjacency list (each vertex is queued once and each edge is checked once or twice). With an adjacency matrix it is O(V<sup>2</sup>), because finding the neighbours of a vertex scans a whole row.</li>
+  <li><b>Space:</b> O(V) for the queue and the visited marks. In a wide graph the queue can hold a whole level at once.</li>
+  <li><b>Uses:</b> shortest path in an unweighted graph, finding connected components, checking whether a graph is bipartite, "people within 2 friendships", web crawling, GPS and network broadcasting.</li></ul>
+  <div class="t-act" data-act="bfs"></div>
+</section>
+
+<!-- ======================= 3. DEPTH FIRST SEARCH (DFS) ======================= -->
+<section class="sec page" id="gt-s3" data-label="DFS" data-sub="Depth First Search (DFS)">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Depth First Search (DFS)</h2></div></div>
+  
+  <p class="sub">DFS goes as deep as it can along one path. When it hits a dead end, it backtracks and tries the next path. It is like exploring a maze.</p>
+  <h3>How DFS works</h3>
+  <ol class="n"><li>Visit the current vertex and mark it visited.</li>
+  <li>Look at its neighbours (smaller number first). For the first neighbour that is not visited, <b>go deeper</b>: repeat the same steps from that neighbour.</li>
+  <li>When a vertex has no unvisited neighbours left, <b>backtrack</b> to the vertex you came from and continue with its next neighbour.</li>
+  <li>When you backtrack out of the start vertex, DFS is finished.</li></ol>
+  <div class="note"><b>Why a stack?</b> A stack is last in, first out. The newest vertex is explored first, so we keep going deeper. Recursion uses the computer's call stack to do the same job, so a recursive DFS needs no stack written by you.</div>
+  <h3>Watch DFS run</h3>
+  <p>Press Next. The stack shows the path from the start to the current vertex. Popping from the stack is the <b>backtrack</b>.</p>
+  <div class="tr" data-k="dfs"></div>
+  <h3>More about DFS</h3>
+  <ul class="n"><li><b>Back edge:</b> if DFS meets a neighbour that is already visited and still on the stack, that edge points back to an ancestor. This means the graph has a <b>cycle</b>. This is how DFS detects cycles. Try the "Directed with a loop" graph.</li>
+  <li><b>Time:</b> O(V + E) with an adjacency list, and O(V<sup>2</sup>) with an adjacency matrix. <b>Space:</b> O(V) for the stack (the depth of the path can be as long as V).</li>
+  <li><b>Uses:</b> cycle detection, topological sorting of a DAG, finding connected components, solving mazes and puzzles, finding a path (not necessarily the shortest) between two vertices.</li>
+  <li><b>Recursive and iterative:</b> the recursive version is shortest to write. The iterative version uses an explicit stack. To get the same order, push the neighbours in <b>reverse</b> order so that the smallest neighbour is popped first.</li></ul>
+  <div class="t-act" data-act="dfs"></div>
+</section>
+
+<!-- ======================= 4. BFS VS DFS ======================= -->
+<section class="sec page" id="gt-s4" data-label="BFS vs DFS" data-sub="BFS vs DFS">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>BFS vs DFS</h2></div></div>
+  
+  <div class="wrap"><table class="full"><tr><th></th><th>BFS</th><th>DFS</th></tr>
+  <tr><td>Data structure</td><td>Queue (first in, first out)</td><td>Stack or recursion (last in, first out)</td></tr>
+  <tr><td>How it explores</td><td>Level by level, nearest first</td><td>One path as deep as possible, then backtrack</td></tr>
+  <tr><td>Shortest path (unweighted)</td><td><b>Yes</b></td><td>No</td></tr>
+  <tr><td>Time</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+  <tr><td>Memory</td><td>Can be large for wide graphs (a whole level)</td><td>Can be large for deep graphs (a long path)</td></tr>
+  <tr><td>Good for</td><td>Shortest path, levels, nearest neighbour</td><td>Cycle detection, topological sort, mazes, exploring all possibilities</td></tr></table></div>
+  <h3>Race them on the same graph</h3>
+  <p>Pick a graph and a start vertex. Step through both traversals and compare the order in which they visit the vertices.</p>
+  <div class="row" id="cgr"></div>
+  <div class="row"><label>Start vertex <select id="cst"></select></label><label><input type="checkbox" id="cal"> visit all parts</label></div>
+  <div class="a-grid"><div><b>BFS</b><div class="tr" data-k="bfs" id="cb"></div></div><div><b>DFS</b><div class="tr" data-k="dfs" id="cd"></div></div></div>
+  <div class="res" id="cres"></div>
+  <div class="t-act" data-act="cmp"></div>
+</section>
+
+<!-- ======================= 5. SPECIAL CASES AND COMMON MISTAKES ======================= -->
+<section class="sec page" id="gt-s5" data-label="Special cases" data-sub="Special cases and common mistakes">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Special cases and common mistakes</h2></div></div>
+  
+  <div class="a-grid">
+    <div class="card"><b>Disconnected graphs</b>One traversal only reaches the vertices connected to the start. To visit <b>every</b> vertex, loop over all vertices and start a new traversal from each one that is still unvisited. The number of times you start a new traversal is the number of <b>connected components</b>. Try "Two separate parts" with "visit all parts" ticked.</div>
+    <div class="card"><b>Directed graphs</b>You may only travel in the direction of the arrow. Some vertices may be impossible to reach from the start, even when the graph looks connected. Try "Directed with a loop" and "Directed acyclic".</div>
+    <div class="card"><b>Cycles</b>Cycles are the reason we mark vertices as visited. DFS also uses a cycle to find a back edge. BFS simply skips a neighbour that is already visited.</div>
+    <div class="card"><b>The order is not unique</b>The order of visiting depends on the start vertex and on the order of neighbours. A different rule gives a different, still correct, traversal. This page always uses the smaller number first.</div>
+  </div>
+  <h3>Mistakes students often make</h3>
+  <ul class="n"><li>Marking a vertex visited only when it is <b>removed</b> from the BFS queue. Mark it when it is <b>added</b>, otherwise the same vertex can enter the queue many times.</li>
+  <li>Using a stack for BFS or a queue for DFS. The structure decides the traversal.</li>
+  <li>Forgetting that the order changes when the neighbour order changes.</li>
+  <li>Forgetting to start a new traversal for the other parts of a disconnected graph.</li>
+  <li>Calling BFS the "shortest path" method for <b>weighted</b> graphs. BFS counts edges, not weights. Weighted shortest paths need Dijkstra's algorithm.</li></ul>
+  <h3>Which one should I use?</h3>
+  <div class="row" id="wtabs"></div><div class="a-card" id="wbox"></div>
+  <div class="t-act" data-act="mist"></div>
+</section>
+
+<!-- ======================= 6. PYTHON CODE ======================= -->
+<section class="sec page" id="gt-s6" data-label="Python" data-sub="Python code">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Python code</h2></div></div>
+  
+  <p class="sub">The graph is stored as an adjacency list: a dictionary from each vertex to its list of neighbours.</p>
+  <div class="row"><button class="b on" data-t="0">BFS</button><button class="b" data-t="1">DFS (recursive)</button><button class="b" data-t="2">DFS (iterative)</button><button class="b" data-t="3">Distance and components</button><button class="b pri" id="cp">Copy</button></div>
+<pre id="c0">from collections import deque
+
+graph = {0: [1, 2], 1: [0, 3, 4], 2: [0, 5, 6],
+         3: [1], 4: [1], 5: [2], 6: [2]}
+
+def bfs(graph, start):
+    visited = {start}               # mark when we ADD to the queue
+    queue = deque([start])
+    order = []
+    while queue:
+        u = queue.popleft()         # take from the front
+        order.append(u)             # visit u
+        for v in sorted(graph[u]):  # smaller neighbour first
+            if v not in visited:
+                visited.add(v)
+                queue.append(v)     # add to the back
+    return order
+
+print(bfs(graph, 0))   # [0, 1, 2, 3, 4, 5, 6]</pre>
+<pre id="c1" style="display:none">def dfs(graph, u, visited=None, order=None):
+    if visited is None:
+        visited, order = set(), []
+    visited.add(u)                  # mark and visit u
+    order.append(u)
+    for v in sorted(graph[u]):
+        if v not in visited:
+            dfs(graph, v, visited, order)   # go deeper
+    return order                    # returning = backtracking
+
+graph = {0: [1, 2], 1: [0, 3, 4], 2: [0, 5, 6],
+         3: [1], 4: [1], 5: [2], 6: [2]}
+print(dfs(graph, 0))   # [0, 1, 3, 4, 2, 5, 6]</pre>
+<pre id="c2" style="display:none">def dfs_iterative(graph, start):
+    visited, order, stack = set(), [], [start]
+    while stack:
+        u = stack.pop()             # take from the top
+        if u in visited:
+            continue
+        visited.add(u)
+        order.append(u)
+        for v in sorted(graph[u], reverse=True):   # reverse: smallest is popped first
+            if v not in visited:
+                stack.append(v)
+    return order
+
+print(dfs_iterative(graph, 0))   # [0, 1, 3, 4, 2, 5, 6]</pre>
+<pre id="c3" style="display:none">def bfs_distance(graph, start):
+    dist = {start: 0}               # distance in edges
+    queue = deque([start])
+    while queue:
+        u = queue.popleft()
+        for v in sorted(graph[u]):
+            if v not in dist:
+                dist[v] = dist[u] + 1
+                queue.append(v)
+    return dist
+
+def count_components(graph):
+    seen, count = set(), 0
+    for s in sorted(graph):         # start from every unvisited vertex
+        if s not in seen:
+            count += 1
+            seen.update(bfs(graph, s))
+    return count
+
+print(bfs_distance(graph, 0))   # {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2}</pre>
+</section>
+
+<!-- ======================= 7. PRACTICE: SOLVE IT YOURSELF ======================= -->
+<section class="sec page" id="gt-s7" data-label="Practice" data-sub="Practice: solve it yourself">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Practice: solve it yourself</h2></div></div>
+  
+  <p class="sub">Neighbours are always taken in increasing order (smaller number first). Every check comes with a full explanation.</p>
+  <h3>Problem 1: Write the BFS order</h3><div class="a-card oq" data-k="bfs"></div>
+  <h3>Problem 2: Write the DFS order</h3><div class="a-card oq" data-k="dfs"></div>
+  <h3>Problem 3: Shortest distance using BFS</h3><div class="a-card oq" data-k="dist"></div>
+  <h3>Problem 4: Traversal trainer (click the vertices)</h3>
+  <p>Click the vertices in the order the traversal visits them. The page tells you right away if a click is wrong and explains why.</p>
+  <div class="a-card" id="trn"></div>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="gt-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="gt-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: degrees of separation</h2></div></div>
+  <p>A college networking app shows how many “friend steps” away every student is from you: 1 for a friend, 2 for a friend of a friend, and so on. Here is the idea in Python.</p>
+  <pre id="gt-apply-code"><code>from collections import deque
+g = {"You":   ["Asha", "Ravi"],
+     "Asha":  ["You", "Meena"],
+     "Ravi":  ["You", "Meena", "Imran"],
+     "Meena": ["Asha", "Ravi", "Kabir"],
+     "Imran": ["Ravi"],
+     "Kabir": ["Meena"]}
+dist = {"You": 0}
+q = deque(["You"])
+while q:
+    u = q.popleft()
+    for v in g[u]:
+        if v not in dist:
+            dist[v] = dist[u] + 1
+            q.append(v)
+print(dist)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">{'You': 0, 'Asha': 1, 'Ravi': 1, 'Meena': 2, 'Imran': 2, 'Kabir': 3}</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>To visit a whole graph, start somewhere, <strong>mark</strong> what you have visited, and keep a to-do list. A <strong>queue</strong> gives BFS: level by level, shortest paths in edges. A <strong>stack</strong> gives DFS: deep first, then backtrack.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>BFS</h4><p>Queue. Mark when you add. Visits by levels; finds the fewest-edges path. O(V + E).</p></div>
+    <div class="mini"><h4>DFS</h4><p>Stack or recursion. Goes deep, then backtracks. Detects cycles with back edges. O(V + E).</p></div>
+    <div class="mini"><h4>Visited marks</h4><p>Without them, a cycle sends the traversal around forever.</p></div>
+    <div class="mini"><h4>Disconnected graphs</h4><p>Start a new traversal from each unvisited vertex; the number of starts is the number of components.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Graph traversal</div>

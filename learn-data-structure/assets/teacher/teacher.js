@@ -86,7 +86,7 @@
   dock.innerHTML =
     '<div class="t-caption" aria-live="polite"><span class="t-cap-ico" aria-hidden="true">👩‍🏫</span><span class="t-cap-text"></span></div>' +
     '<div class="t-nav"><button class="t-btn ghost t-prev" type="button">← Back</button>' +
-    '<div class="t-mid"><div class="t-count-s"></div><div class="t-hint" aria-live="polite"></div></div>' +
+    '<div class="t-mid"><div class="t-hint" aria-live="polite"></div></div>' +
     '<button class="t-btn t-next" type="button">Next →</button></div>';
   var dockSpace = el('div', 't-dock-space');
   root.appendChild(dockSpace);
@@ -140,17 +140,16 @@
   var stopSpeech = function () {};
   function gate(i) { return defs[i].task || null; }
   function canLeave(i) { return !LOCK_NEXT || !gate(i) || done[gate(i)]; }
-  function slideHasOpenTask(i) { return TASKS.some(function (t) { return taskSlide[t] === i && !done[t]; }); }
   function updateNav() {
     var last = cur === slides.length - 1;
-    $('.t-count-s', dock).textContent = 'Slide ' + (cur + 1) + ' of ' + slides.length;
     btnPrev.disabled = cur === 0;
     btnNext.style.visibility = last ? 'hidden' : 'visible';
     btnNext.disabled = !canLeave(cur);
-    var hint;
+    /* the dock only speaks when it matters: Next is locked, or the lesson is finished
+       (the highlighted step button already shows which slide this is) */
+    var hint = '';
     if (!canLeave(cur)) hint = (L.activities[gate(cur)] && L.activities[gate(cur)].gateMsg) || 'Finish the activity on this slide to continue';
-    else if (last) hint = (TASKS.length && TASKS.every(function (t) { return done[t]; })) ? 'All done! 🎉' : '';
-    else hint = slideHasOpenTask(cur) ? 'Try the activity here, then press Next' : 'Ready! Press Next';
+    else if (last && TASKS.length && TASKS.every(function (t) { return done[t]; })) hint = 'All done! 🎉';
     $('.t-hint', dock).textContent = hint;
     pills.forEach(function (p, i) {
       p.classList.toggle('here', i === cur);

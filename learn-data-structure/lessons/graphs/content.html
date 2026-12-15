@@ -1,0 +1,259 @@
+<!-- GRAPHS: lesson content. Built into graphs.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="gr-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module IV</span>
+  <h1>Graphs: the map of connections</h1>
+  <p>Cities and roads, friends and followers, web pages and links. Learn what a graph is, build your own, and practise writing its adjacency matrix and list.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="gr-s1"><span class="ov-n">1</span><b>What is a graph?</b><small>A graph is a way to show things and the connections between them.</small></button>
+    <button class="ov" data-go="gr-s2"><span class="ov-n">2</span><b>Graph lab: build your own graph</b><small>Choose a tool, then click on the drawing.</small></button>
+    <button class="ov" data-go="gr-s3"><span class="ov-n">3</span><b>Types of graphs</b><small>Graphs are grouped by their weights, edge direction, connectivity…</small></button>
+    <button class="ov" data-go="gr-s4"><span class="ov-n">4</span><b>Adjacency matrix</b><small>An adjacency matrix stores a graph as a table of 0s and 1s.</small></button>
+    <button class="ov" data-go="gr-s5"><span class="ov-n">5</span><b>Adjacency list</b><small>An adjacency list gives every vertex its own list of neighbours.</small></button>
+    <button class="ov" data-go="gr-s6"><span class="ov-n">6</span><b>Matrix or list: which one to use?</b><small></small></button>
+    <button class="ov" data-go="gr-s7"><span class="ov-n">7</span><b>Python code</b><small></small></button>
+    <button class="ov" data-go="gr-s8"><span class="ov-n">8</span><b>Practice quizzes</b><small>Three short drills.</small></button>
+    <button class="ov" data-go="gr-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="gr-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Reading a metro map</h2></div></div>
+  <p>Look at the metro map of any big Indian city. It shows the stations, and the tracks that join one station to the next. The map does not care how far apart the stations really are; it only shows <strong>which station is connected to which</strong>.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🚇 Stations</h4><p>Rajiv Chowk, Kashmere Gate, Central Secretariat, …</p></div>
+    <div class="mini"><h4>🛤️ Tracks</h4><p>A line joining two stations that are next to each other.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="gr-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. WHAT IS A GRAPH? ======================= -->
+<section class="sec page" id="gr-s1" data-label="What is a graph" data-sub="What is a graph?">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>What is a graph?</h2></div></div>
+  
+  <p class="sub">A graph is a way to show <b>things</b> and the <b>connections</b> between them.</p>
+  <p>A graph is a non-linear data structure made of <b>vertices</b> (also called nodes) and <b>edges</b> (the connections). Arrays and linked lists keep data in a line. A graph does not follow any order, so it can show relationships of any shape.</p>
+  <div class="note"><b>Example:</b> On a map, each city is a vertex and each road joining two cities is an edge. Together they show how the cities are linked.</div>
+  <h3>Words you must know</h3>
+  <div class="g3">
+    <div class="card"><b>Vertex (node)</b>A point of the graph, such as a city or a person. It can have a label.</div>
+    <div class="card"><b>Edge (arc)</b>A line that joins two vertices. It can have a label too.</div>
+    <div class="card"><b>Adjacent / neighbour</b>Two vertices joined by an edge are adjacent. They are neighbours.</div>
+    <div class="card"><b>Degree</b>The number of edges at a vertex. In a directed graph we count in-degree (arrows coming in) and out-degree (arrows going out).</div>
+    <div class="card"><b>Path</b>A route from one vertex to another along edges.</div>
+    <div class="card"><b>Cycle</b>A path that starts and ends at the same vertex.</div>
+  </div>
+  <h3>Graphs in real life</h3>
+  <div class="row" id="rltabs"></div>
+  <div class="a-card" id="rlbox"></div>
+  <ul class="n"><li>In this post we use <b>simple graphs</b>: no edge joins a vertex to itself, and no two vertices have more than one edge between them.</li>
+  <li>With V vertices, an undirected simple graph can have at most V(V &minus; 1)/2 edges.</li></ul>
+  <div class="t-act" data-act="words"></div>
+</section>
+
+<!-- ======================= 2. GRAPH LAB: BUILD YOUR OWN GRAPH ======================= -->
+<section class="sec page" id="gr-s2" data-label="Graph lab" data-sub="Graph lab: build your own graph">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Graph lab: build your own graph</h2></div></div>
+  
+  <p class="sub">Choose a tool, then click on the drawing. The adjacency matrix, the adjacency list and the degrees update instantly.</p>
+  <div class="row"><span class="chip">Tool</span><button class="b on" id="lmv">Add vertex</button><button class="b" id="lme">Add edge</button><button class="b" id="lmm">Move</button><button class="b" id="lmd">Delete</button></div>
+  <div class="row"><span class="chip">Direction</span><button class="b on" id="ldu">Undirected</button><button class="b" id="ldd">Directed</button>
+    <span class="chip">Weights</span><button class="b on" id="lwu">Unweighted</button><button class="b" id="lww">Weighted</button><label id="lwl" style="display:none">weight <input type="number" id="lw" value="1" min="1" max="99"></label></div>
+  <div class="row" id="lpre"></div>
+  <div class="a-msg" id="lmsg"></div>
+  <div class="a-card"><svg class="t" id="lsv" style="max-height:380px"></svg><div class="lg" id="lhint"></div></div>
+  <div class="a-grid">
+    <div class="a-card"><b>Adjacency matrix</b> <span class="lg">(point at a cell to see its two vertices)</span><div class="wrap" id="lmat"></div></div>
+    <div class="a-card"><b>Adjacency list</b><div id="llst" style="font:600 14px 'Fira Code',monospace;margin-top:6px"></div></div>
+  </div>
+  <div class="a-grid"><div class="a-card"><b>Degrees</b><div class="wrap" id="ldeg"></div><div class="lg" id="lhs"></div></div><div class="a-card"><b>Facts about your graph</b><div id="lchip"></div></div></div>
+</section>
+
+<!-- ======================= 3. TYPES OF GRAPHS ======================= -->
+<section class="sec page" id="gr-s3" data-label="Types" data-sub="Types of graphs">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Types of graphs</h2></div></div>
+  
+  <p class="sub">Graphs are grouped by their weights, edge direction, connectivity and cycles. Click a type.</p>
+  <div class="row" id="tytabs"></div>
+  <div class="a-grid"><div class="a-card"><svg class="t" id="tysv"></svg></div><div class="a-card" id="tyinfo"></div></div>
+  <div class="wrap"><table class="full"><tr><th>Grouped by</th><th>Types</th><th>Question to ask</th></tr>
+  <tr><td>Weight</td><td>Weighted, unweighted</td><td>Is there a number on each edge?</td></tr>
+  <tr><td>Direction</td><td>Directed, undirected</td><td>Do the edges have arrowheads?</td></tr>
+  <tr><td>Connectivity</td><td>Connected, disconnected</td><td>Can I reach every vertex from any vertex?</td></tr>
+  <tr><td>Cycles</td><td>Cyclic, acyclic (DAG, tree)</td><td>Can I walk and return to where I started?</td></tr></table></div>
+  <div class="note"><b>Remember:</b> a graph has one answer in each row. For example, a graph can be <i>directed, weighted, connected and acyclic</i> at the same time.</div>
+  <div class="t-act" data-act="types"></div>
+</section>
+
+<!-- ======================= 4. ADJACENCY MATRIX ======================= -->
+<section class="sec page" id="gr-s4" data-label="Matrix" data-sub="Adjacency matrix">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Adjacency matrix</h2></div></div>
+  
+  <p class="sub">An adjacency matrix stores a graph as a table of 0s and 1s.</p>
+  <ul class="n"><li>If the graph has n vertices, make an n &times; n table, <code>mat[n][n]</code>, filled with 0.</li>
+  <li>If there is an edge from vertex <b>i</b> to vertex <b>j</b>, set <code>mat[i][j] = 1</code>. If there is no edge, it stays 0.</li>
+  <li><b>Undirected graph:</b> an edge joins both ways, so set <code>mat[i][j]</code> <b>and</b> <code>mat[j][i]</code>. The matrix is symmetric.</li>
+  <li><b>Directed graph:</b> set only <code>mat[from][to]</code>. Row = where the edge starts, column = where it ends.</li>
+  <li><b>Weighted graph:</b> store the weight instead of 1. A 0 still means "no edge".</li></ul>
+  <h3>Build it step by step</h3>
+  <div class="sx" data-m="matrix"></div>
+  <ul class="n"><li>The diagonal (mat[i][i]) is 0, because no vertex is joined to itself.</li>
+  <li>In an undirected matrix, the sum of a row is the degree of that vertex. In a directed matrix, a row sum is the out-degree and a column sum is the in-degree.</li></ul>
+  <div class="t-act" data-act="mat"></div>
+</section>
+
+<!-- ======================= 5. ADJACENCY LIST ======================= -->
+<section class="sec page" id="gr-s5" data-label="List" data-sub="Adjacency list">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Adjacency list</h2></div></div>
+  
+  <p class="sub">An adjacency list gives every vertex its own list of neighbours.</p>
+  <ul class="n"><li>Make an array of n lists, <code>adjList[n]</code>. The size equals the number of vertices.</li>
+  <li><code>adjList[i]</code> holds all vertices that are connected to vertex i.</li>
+  <li><b>Undirected graph:</b> for edge a &ndash; b, put b in the list of a <b>and</b> a in the list of b.</li>
+  <li><b>Directed graph:</b> for edge a &rarr; b, put b only in the list of a. A vertex with no outgoing edge has an empty list.</li>
+  <li><b>Weighted graph:</b> store pairs (neighbour, weight).</li></ul>
+  <h3>Build it step by step</h3>
+  <div class="sx" data-m="list"></div>
+  <div class="t-act" data-act="lst"></div>
+</section>
+
+<!-- ======================= 6. MATRIX OR LIST: WHICH ONE TO USE? ======================= -->
+<section class="sec page" id="gr-s6" data-label="Matrix or list" data-sub="Matrix or list: which one to use?">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Matrix or list: which one to use?</h2></div></div>
+  
+  <div class="wrap"><table class="full"><tr><th></th><th>Adjacency matrix</th><th>Adjacency list</th></tr>
+  <tr><td>Memory</td><td>V &times; V cells, O(V<sup>2</sup>)</td><td>V + E entries, O(V + E)</td></tr>
+  <tr><td>Is there an edge u&ndash;v?</td><td>O(1), look at one cell</td><td>O(degree of u), scan the list</td></tr>
+  <tr><td>Find all neighbours of u</td><td>O(V), scan a row</td><td>O(degree of u), just the list</td></tr>
+  <tr><td>Add an edge</td><td>O(1)</td><td>O(1)</td></tr>
+  <tr><td>Best for</td><td>Dense graphs (many edges)</td><td>Sparse graphs (few edges)</td></tr></table></div>
+  <h3>Memory calculator</h3>
+  <div class="a-card"><div class="row"><label>Vertices V <input type="number" id="cv" value="1000" min="1"></label><label>Edges E <input type="number" id="ce" value="3000" min="0"></label>
+    <button class="b on" id="cu">Undirected</button><button class="b" id="cd">Directed</button></div>
+    <div class="res" id="cout"></div></div>
+  <div class="t-act" data-act="pick"></div>
+</section>
+
+<!-- ======================= 7. PYTHON CODE ======================= -->
+<section class="sec page" id="gr-s7" data-label="Python" data-sub="Python code">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Python code</h2></div></div>
+  
+  <div class="row"><button class="b on" data-t="0">Adjacency matrix</button><button class="b" data-t="1">Adjacency list</button><button class="b" data-t="2">Weighted graph</button><button class="b pri" id="cp">Copy</button></div>
+<pre id="c0">n = 3
+edges = [(0, 1), (0, 2), (1, 2)]          # undirected graph
+
+mat = [[0] * n for _ in range(n)]         # n x n table of zeros
+for u, v in edges:
+    mat[u][v] = 1
+    mat[v][u] = 1                         # delete this line for a directed graph
+
+for row in mat:
+    print(row)
+# [0, 1, 1]
+# [1, 0, 1]
+# [1, 1, 0]</pre>
+<pre id="c1" style="display:none">n = 3
+edges = [(1, 0), (2, 0), (1, 2)]          # directed: (from, to)
+
+adj = [[] for _ in range(n)]              # one empty list per vertex
+for u, v in edges:
+    adj[u].append(v)                      # add adj[v].append(u) for an undirected graph
+
+for i in range(n):
+    print(i, "->", adj[i])
+# 0 -> []
+# 1 -> [0, 2]
+# 2 -> [0]</pre>
+<pre id="c2" style="display:none">n = 4
+edges = [(0, 1, 4), (0, 2, 2), (1, 2, 5), (2, 3, 8)]   # (u, v, weight), undirected
+
+mat = [[0] * n for _ in range(n)]         # 0 means "no edge", so weights must not be 0
+adj = [[] for _ in range(n)]
+for u, v, w in edges:
+    mat[u][v] = mat[v][u] = w
+    adj[u].append((v, w))
+    adj[v].append((u, w))
+
+print(mat[0])    # [0, 4, 2, 0]
+print(adj[2])    # [(0, 2), (1, 5), (3, 8)]</pre>
+</section>
+
+<!-- ======================= 8. PRACTICE QUIZZES ======================= -->
+<section class="sec page" id="gr-s8" data-label="Practice" data-sub="Practice quizzes">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Practice quizzes</h2></div></div>
+  
+  <p class="sub">Three short drills. You get instant feedback and a full explanation.</p>
+
+  <h3>Quiz 1: What type of graph is this?</h3>
+  <div class="a-card"><div class="a-grid"><div><svg class="t" id="tqs"></svg></div>
+    <div id="tqf"></div></div>
+    <div class="row"><button class="b pri" id="tqc">Check answer</button><button class="b" id="tqn">Next graph</button><span class="sc" id="tqsc"></span></div>
+    <div class="fb" id="tqx"></div></div>
+
+  <h3>Quiz 2: Write the adjacency matrix</h3>
+  <div class="a-card"><div class="a-grid"><div><svg class="t" id="mqs"></svg></div><div><div class="wrap" id="mqg"></div><div class="lg" id="mqh"></div></div></div>
+    <div class="row"><button class="b pri" id="mqc">Check</button><button class="b" id="mqa">Show answer</button><button class="b" id="mqn">Next graph</button><span class="sc" id="mqsc"></span></div>
+    <div class="fb" id="mqx"></div></div>
+
+  <h3>Quiz 3: Write the adjacency list</h3>
+  <div class="a-card"><div class="a-grid"><div><svg class="t" id="lqs"></svg></div><div id="lqg"></div></div>
+    <div class="lg">Type the neighbours of each vertex as numbers separated by commas. Write nothing if the list is empty. The order does not matter.</div>
+    <div class="row"><button class="b pri" id="lqc">Check</button><button class="b" id="lqa">Show answer</button><button class="b" id="lqn">Next graph</button><span class="sc" id="lqsc"></span></div>
+    <div class="fb" id="lqx"></div></div>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="gr-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="gr-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: a class friendship network</h2></div></div>
+  <p>A class WhatsApp group wants to suggest new friends. The program stores who is friends with whom as an adjacency list, using a Python dictionary, and prints how many friends each student has.</p>
+  <pre id="gr-apply-code"><code>friends = {
+    "Asha":  ["Ravi", "Meena"],
+    "Ravi":  ["Asha", "Imran", "Meena"],
+    "Meena": ["Asha", "Ravi"],
+    "Imran": ["Ravi"],
+    "Zoya":  [],
+}
+for name, lst in friends.items():
+    print(name, len(lst))</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">Asha 2
+Ravi 3
+Meena 2
+Imran 1
+Zoya 0</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>A graph stores <strong>things</strong> (vertices) and the <strong>connections</strong> between them (edges). Store it as an <strong>adjacency matrix</strong> when it is small or dense, and as an <strong>adjacency list</strong> when it is large and sparse.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Words</h4><p>Vertex, edge, adjacent, degree, path, cycle. In a directed graph: in-degree and out-degree.</p></div>
+    <div class="mini"><h4>Types</h4><p>Weighted or not, directed or not, connected or not, cyclic or acyclic: one answer from each pair.</p></div>
+    <div class="mini"><h4>Adjacency matrix</h4><p>V × V table. O(1) edge check, O(V²) memory. Symmetric for undirected graphs.</p></div>
+    <div class="mini"><h4>Adjacency list</h4><p>One list of neighbours per vertex. O(V + E) memory; best for sparse graphs.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Graphs</div>

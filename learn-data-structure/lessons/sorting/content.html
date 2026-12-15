@@ -1,0 +1,1006 @@
+<!-- SORTING ALGORITHMS: lesson content. Built into sorting.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="so-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module V</span>
+  <h1>Sorting Algorithms: An Interactive Guide</h1>
+  <p>Bubble, Selection, Insertion, Quick and Merge Sort. Each one comes with a worked example, pseudocode, Python code, complexity analysis and a live visualizer. All five run on the same array, so you can compare them fairly.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="so-s1"><span class="ov-n">1</span><b>Introduction to Sorting</b><small>Order, stability, in-place sorting and key terms</small></button>
+    <button class="ov" data-go="so-s2"><span class="ov-n">2</span><b>Sorting Playground</b><small>Run all five algorithms on the same array</small></button>
+    <button class="ov" data-go="so-s3"><span class="ov-n">3</span><b>Bubble Sort</b><small>Swap neighbours until the largest bubbles up</small></button>
+    <button class="ov" data-go="so-s4"><span class="ov-n">4</span><b>Selection Sort</b><small>Pick the minimum, put it in place</small></button>
+    <button class="ov" data-go="so-s5"><span class="ov-n">5</span><b>Insertion Sort</b><small>Insert each card into the sorted hand</small></button>
+    <button class="ov" data-go="so-s6"><span class="ov-n">6</span><b>Quick Sort</b><small>Partition around a pivot, then recurse</small></button>
+    <button class="ov" data-go="so-s7"><span class="ov-n">7</span><b>Merge Sort</b><small>Split in halves, then merge sorted halves</small></button>
+    <button class="ov" data-go="so-s8"><span class="ov-n">8</span><b>Performance Comparison</b><small>Complexity table and the comparison lab</small></button>
+    <button class="ov" data-go="so-s9"><span class="ov-n">9</span><b>Practice and Assessment</b><small>Questions, trainers, trace practice, challenge</small></button>
+    <button class="ov" data-go="so-s10"><span class="ov-n">10</span><b>Learning Outcomes</b><small>What you can do now, and which sort to choose</small></button>
+    <button class="ov" data-go="so-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="so-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Arranging the answer sheets</h2></div></div>
+  <p>Kavya’s mother is a teacher. She has seven answer sheets in a row on the table, with these marks, and wants them from the lowest mark to the highest:</p>
+  <p style="font-family:var(--font-code);font-size:1.15em;text-align:center"><b>38 &nbsp; 27 &nbsp; 43 &nbsp; 3 &nbsp; 9 &nbsp; 82 &nbsp; 10</b></p>
+  <div class="grid2">
+    <div class="mini"><h4>🔁 Kavya’s idea</h4><p>Walk from left to right. Look at two neighbouring sheets at a time, and swap them if the left one has more marks.</p></div>
+    <div class="mini"><h4>🧐 The question</h4><p>After one full walk from left to right, one sheet is sure to be in its final place.</p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="so-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. INTRODUCTION TO SORTING ======================= -->
+<section class="sec page" id="so-s1" data-label="Introduction" data-sub="Introduction to Sorting">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>Introduction to Sorting</h2></div></div>
+  
+
+  <div class="note"><b>One array for the whole blog</b>Every worked example below uses the same array <code>A = [38, 27, 43, 3, 9, 82, 10]</code> (7 elements, indices 0 to 6). Because the input is identical, the comparison and swap counts of different algorithms can be compared directly. Indexing is <b>zero-based</b> everywhere, as in Python.</div>
+
+  <h3>What is sorting?</h3>
+  <p><b>Sorting</b> means arranging the elements of a collection (an array or list) in a defined order, based on a <b>key</b>. The key is the value used to decide the order, such as a number, a name or a date. For example, sorting <code>[38, 27, 43, 3]</code> gives <code>[3, 27, 38, 43]</code>.</p>
+
+  <h3>Why is sorting required?</h3>
+  <ul>
+    <li><b>Faster searching:</b> Binary search runs in O(log n), but it works only on sorted data.</li>
+    <li><b>Easier processing:</b> In sorted data, duplicates sit next to each other. The minimum, maximum and median are also easy to find.</li>
+    <li><b>Readable output:</b> People find sorted reports, rank lists and directories much easier to read.</li>
+    <li><b>Building block:</b> Many algorithms sort their data first, for example Kruskal's MST, which sorts the edges by weight.</li>
+  </ul>
+
+  <h3>Ascending and descending order</h3>
+  <div class="a-grid2">
+    <div class="card"><b>Ascending (non-decreasing)</b><br>Smallest first: <span class="arr"><i>3</i><i>9</i><i>10</i><i>27</i><i>38</i><i>43</i><i>82</i></span><br><small>Each element is ≤ the next one. It is "non-decreasing" because equal values are allowed.</small></div>
+    <div class="card"><b>Descending (non-increasing)</b><br>Largest first: <span class="arr"><i>82</i><i>43</i><i>38</i><i>27</i><i>10</i><i>9</i><i>3</i></span><br><small>Each element is ≥ the next one. Every visualizer on this page can sort in either order.</small></div>
+  </div>
+
+  <h3>Real-world applications</h3>
+  <div class="a-grid3">
+    <div class="card">🛒 <b>E-commerce</b><br>Sort products by price, rating or newest first.</div>
+    <div class="card">🏆 <b>Rank lists</b><br>Merit lists, leaderboards and exam results sorted by score.</div>
+    <div class="card">🗄️ <b>Databases</b><br><code>ORDER BY</code> queries and sorted indexes.</div>
+    <div class="card">📁 <b>File explorers</b><br>Sort files by name, size or date modified.</div>
+    <div class="card">⏱️ <b>Scheduling</b><br>Order tasks by deadline or priority.</div>
+    <div class="card">🔎 <b>Search engines</b><br>Rank results by relevance score.</div>
+  </div>
+
+  <h3>Internal and external sorting</h3>
+  <div class="a-grid2">
+    <div class="card"><b>Internal sorting</b><br>All the data fits in main memory (RAM) during sorting. All five algorithms in this blog are internal sorting algorithms.</div>
+    <div class="card"><b>External sorting</b><br>The data is too large for RAM and stays on disk. Chunks are sorted in memory and then merged. <b>External merge sort</b> is the classic method, and it is based on the merge step you will learn in Section 6.</div>
+  </div>
+
+  <h3>Stable and unstable sorting</h3>
+  <p>A sorting algorithm is <b>stable</b> if records with <b>equal keys</b> keep their original relative order. Stability matters when you sort records by one field after they were already sorted by another.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Original (sorted by name)</th><th>Sort by marks: stable result</th><th>Sort by marks: possible unstable result</th></tr></thead>
+    <tbody><tr><td>(Asha, 80), (Ravi, 80), (Meera, 60)</td><td>(Meera, 60), <b>(Asha, 80), (Ravi, 80)</b></td><td>(Meera, 60), <b>(Ravi, 80), (Asha, 80)</b></td></tr></tbody>
+  </table></div>
+  <p>Asha and Ravi both have 80. A stable sort keeps Asha before Ravi, as in the original list. Selection Sort actually produces the unstable result here. You will check this in an output-prediction question in Section 8.</p>
+  <div class="key"><b>Try it in the Playground</b>Click the <b>Duplicates</b> preset. Equal values get small tags (for example 4<sub style="color:var(--theme-pen)">a</sub>, 4<sub style="color:var(--theme-pen)">b</sub>), and when the run ends the visualizer tells you whether their order was preserved. Bubble, Insertion and Merge Sort are stable. Selection and Quick Sort are unstable.</div>
+
+  <h3>In-place and out-of-place sorting</h3>
+  <div class="a-grid2">
+    <div class="card"><b>In-place</b><br>Sorts inside the original array using only a constant (or very small) amount of extra memory. Bubble, Selection and Insertion use O(1) extra memory. Quick Sort is also called in-place: its partitioning uses O(1) extra memory, although its recursion stack uses some memory (see Section 5).</div>
+    <div class="card"><b>Out-of-place (not in-place)</b><br>Needs extra memory proportional to n. Merge Sort copies elements into temporary arrays while merging, so it needs O(n) auxiliary space.</div>
+  </div>
+
+  <h3>Key terms used throughout this blog</h3>
+  <div class="term">
+    <div><b>Comparison</b>Checking the order of two elements, e.g. <code>arr[j] &gt; arr[j+1]</code>. It reads values but changes nothing.</div>
+    <div><b>Swap</b>Exchanging two elements: <code>a[i], a[j] = a[j], a[i]</code>. Used by Bubble, Selection and Quick Sort.</div>
+    <div><b>Shift</b>Copying one element one place to the right: <code>a[j+1] = a[j]</code>. Used by Insertion Sort.</div>
+    <div><b>Move (write)</b>Writing an element into the array. In Merge Sort we count each write from a temporary array back into <code>arr</code>.</div>
+    <div><b>Auxiliary space</b>Extra memory the algorithm uses, not counting the input array.</div>
+    <div><b>Total space</b>Input array + auxiliary space. All five algorithms need O(n) total space, because the input itself has n elements.</div>
+    <div><b>Adaptive</b>Runs faster when the input is already (nearly) sorted.</div>
+    <div><b>Pass</b>One complete scan of the unsorted part of the array.</div>
+  </div>
+  <div class="a-warn"><b>Counting rule (important for exams and for this blog)</b>A comparison and a swap are <b>different operations</b>, and we never count them together. Exact counts depend on the implementation and on the input. This blog uses one fixed implementation per algorithm, which is the Python code shown in each section. The visualizers run the same logic in JavaScript, so their counts match the Python counts.</div>
+  <div class="t-act" data-act="terms"></div>
+</section>
+
+<!-- ======================= 2. SORTING PLAYGROUND ======================= -->
+<section class="sec page" id="so-s2" data-label="Playground" data-sub="Sorting Playground">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Sorting Playground</h2></div></div>
+  
+  <p>This playground is the centre of the blog. Enter an array (or generate a random one), pick any of the five algorithms, and watch it work step by step. When you switch algorithms, <b>the array stays the same</b>. The table at the bottom shows how all five algorithms perform on the current array.</p>
+  <div class="viz pg">
+    <div class="viz-title"><h4>Common Sorting Playground</h4><span class="badge">All 5 algorithms · same input</span></div>
+    <div id="srt-playground"></div>
+  </div>
+  <div class="note"><b>How to read the visualizer</b>Bar height shows the value, and the number above each bar is the value. Below the bars are the pointer names (<code>i</code>, <code>j</code>, <code>low</code>, <code>high</code>, <code>k</code>…) and the indices. Use <b>◀ Back</b> and <b>Forward ▶</b> to move one operation at a time, or drag the slider. Every frame is produced by actually running the sorting algorithm. Nothing is pre-drawn.</div>
+</section>
+
+<!-- ======================= 3. BUBBLE SORT ======================= -->
+<section class="sec page" id="so-s3" data-label="Bubble" data-sub="Bubble Sort">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>Bubble Sort</h2></div></div>
+  
+  <h3>Concept and working</h3>
+  <p>Bubble Sort repeatedly <b>compares adjacent elements</b> and <b>swaps</b> them if they are in the wrong order. After pass 1, the largest element has "bubbled up" to the last index. After pass 2, the second largest is at the second-last index, and so on. Each pass therefore scans one element fewer than the one before.</p>
+  <p><b>Early termination:</b> If a whole pass makes <b>zero swaps</b>, every adjacent pair is in order, so the array is sorted and the algorithm stops. A boolean flag <code>swapped</code> detects this.</p>
+
+  <h3>Step-by-step example: A = [38, 27, 43, 3, 9, 82, 10]</h3>
+  <h4>Pass 1 in detail</h4>
+  <div class="tbl"><table>
+    <thead><tr><th>j</th><th>Compare a[j], a[j+1]</th><th>Action</th><th>Array after this step</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>38 &gt; 27?  Yes</td><td>Swap</td><td><span class="arr"><i class="c">27</i><i class="c">38</i><i>43</i><i>3</i><i>9</i><i>82</i><i>10</i></span></td></tr>
+      <tr><td>1</td><td>38 &gt; 43?  No</td><td>No swap</td><td><span class="arr"><i>27</i><i class="c">38</i><i class="c">43</i><i>3</i><i>9</i><i>82</i><i>10</i></span></td></tr>
+      <tr><td>2</td><td>43 &gt; 3?  Yes</td><td>Swap</td><td><span class="arr"><i>27</i><i>38</i><i class="c">3</i><i class="c">43</i><i>9</i><i>82</i><i>10</i></span></td></tr>
+      <tr><td>3</td><td>43 &gt; 9?  Yes</td><td>Swap</td><td><span class="arr"><i>27</i><i>38</i><i>3</i><i class="c">9</i><i class="c">43</i><i>82</i><i>10</i></span></td></tr>
+      <tr><td>4</td><td>43 &gt; 82?  No</td><td>No swap</td><td><span class="arr"><i>27</i><i>38</i><i>3</i><i>9</i><i class="c">43</i><i class="c">82</i><i>10</i></span></td></tr>
+      <tr><td>5</td><td>82 &gt; 10?  Yes</td><td>Swap</td><td><span class="arr"><i>27</i><i>38</i><i>3</i><i>9</i><i>43</i><i class="c">10</i><i class="f">82</i></span></td></tr>
+    </tbody>
+  </table></div>
+  <h4>All passes</h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Pass</th><th>Array after the pass</th><th>Comparisons</th><th>Swaps</th><th>Fixed at end</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><span class="arr"><i>27</i><i>38</i><i>3</i><i>9</i><i>43</i><i>10</i><i class="f">82</i></span></td><td>6</td><td>4</td><td>82 → index 6</td></tr>
+      <tr><td>2</td><td><span class="arr"><i>27</i><i>3</i><i>9</i><i>38</i><i>10</i><i class="f">43</i><i class="f">82</i></span></td><td>5</td><td>3</td><td>43 → index 5</td></tr>
+      <tr><td>3</td><td><span class="arr"><i>3</i><i>9</i><i>27</i><i>10</i><i class="f">38</i><i class="f">43</i><i class="f">82</i></span></td><td>4</td><td>3</td><td>38 → index 4</td></tr>
+      <tr><td>4</td><td><span class="arr"><i>3</i><i>9</i><i>10</i><i class="f">27</i><i class="f">38</i><i class="f">43</i><i class="f">82</i></span></td><td>3</td><td>1</td><td>27 → index 3</td></tr>
+      <tr><td>5</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i class="f">27</i><i class="f">38</i><i class="f">43</i><i class="f">82</i></span></td><td>2</td><td>0</td><td>No swaps → <b>stop early</b></td></tr>
+      <tr><td><b>Total</b></td><td>Pass 6 is skipped</td><td><b>20</b></td><td><b>11</b></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>Without early termination, Bubble Sort would run all 6 passes, making 6+5+4+3+2+1 = 21 comparisons. The flag saves one pass here. On an already sorted array it saves all passes except the first.</p>
+
+  <h3>Algorithm / pseudocode</h3>
+<div class="pseudo"><b>BubbleSort</b>(A, n)
+1  <b>for</b> p ← 0 <b>to</b> n − 2                 ▷ pass number
+2      swapped ← FALSE
+3      <b>for</b> j ← 0 <b>to</b> n − 2 − p             ▷ last p elements are final
+4          <b>if</b> A[j] &gt; A[j + 1]                ▷ use &lt; for descending
+5              swap A[j] and A[j + 1]
+6              swapped ← TRUE
+7      <b>if</b> swapped = FALSE
+8          <b>break</b>                             ▷ early termination</div>
+
+  <h3>Interactive visualization: Bubble Sort</h3>
+  <p>Look for: the <b>two highlighted adjacent bars</b> being compared, the swap animation, each <b>pass</b> listed separately in the history panel, the largest value travelling to the right, and the <b>early-termination</b> message after a pass with no swaps. Try the <b>Sorted</b> preset to see Bubble Sort stop after a single pass.</p>
+  <div class="viz"><div class="viz-title"><h4>Bubble Sort Visualizer</h4></div><div data-srt-viz="bubble"></div></div>
+
+  <h3>Python implementation</h3>
+  <div class="code"><div class="code-bar"><button type="button" class="code-tab on">Core algorithm</button><button type="button" class="code-tab">With counters + order (matches visualizer)</button><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">bubble_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr in ascending order (in place) using Bubble Sort."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>              <span class="c1"># p = pass number (0-based)</span>
+        <span class="n">swapped</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">):</span>      <span class="c1"># last p elements are already in place</span>
+            <span class="k">if</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]:</span>     <span class="c1"># adjacent pair in wrong order</span>
+                <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                <span class="n">swapped</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">swapped</span><span class="p">:</span>                 <span class="c1"># no swap in a full pass -&gt; sorted</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">arr</span>
+
+
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Sorted:"</span><span class="p">,</span> <span class="n">bubble_sort</span><span class="p">(</span><span class="n">numbers</span><span class="p">))</span></pre><div class="outp">Sorted: [3, 9, 10, 27, 38, 43, 82]</div></div><div class="pane"><pre><span class="k">def</span><span class="w"> </span><span class="nf">bubble_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr in place. Returns (comparisons, swaps)."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="n">swaps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">swapped</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">):</span>
+            <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">ascending</span><span class="p">:</span>
+                <span class="n">wrong_order</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">wrong_order</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">wrong_order</span><span class="p">:</span>
+                <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                <span class="n">swaps</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">swapped</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">swapped</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">swaps</span>
+
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">bubble_sort</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Ascending :"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"| comparisons ="</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"| swaps ="</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">bubble_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Descending:"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"| comparisons ="</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"| swaps ="</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span></pre><div class="outp">Ascending : [3, 9, 10, 27, 38, 43, 82] | comparisons = 20 | swaps = 11
+Descending: [82, 43, 38, 27, 10, 9, 3] | comparisons = 21 | swaps = 10</div></div></div>
+  <p><b>Code notes:</b> <code>range(n - 1 - p)</code> shrinks the scan in every pass because the last <code>p</code> elements are already final. Python's tuple assignment <code>a, b = b, a</code> swaps without a temporary variable. Note that <code>swapped</code> is reset at the start of every pass.</p>
+
+  <h3>Time and space complexity</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Case</th><th>When it happens</th><th>Comparisons</th><th>Swaps</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Best</td><td>Already sorted</td><td>n − 1 (one pass, then stop)</td><td>0</td><td><b>O(n)</b></td></tr>
+      <tr><td>Average</td><td>Random order</td><td>≈ n²/2</td><td>≈ n²/4 (number of inversions)</td><td><b>O(n²)</b></td></tr>
+      <tr><td>Worst</td><td>Reverse sorted</td><td>n(n − 1)/2</td><td>n(n − 1)/2</td><td><b>O(n²)</b></td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Space:</b> O(1) auxiliary (only <code>p</code>, <code>j</code> and <code>swapped</code>). Total space is O(n) because of the input. Every swap fixes exactly one <b>inversion</b> (a pair i &lt; j with a[i] &gt; a[j]), so the swap count always equals the number of inversions. A has 11 inversions, which is why we counted 11 swaps.</p>
+
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid2">
+    <div class="pros"><h4>✅ Advantages</h4><ul><li>Very simple to understand and code.</li><li>Stable and in-place (O(1) extra memory).</li><li>Adaptive: O(n) on sorted input with the <code>swapped</code> flag.</li><li>Easy to see when an array is already sorted.</li></ul></div>
+    <div class="cons"><h4>❌ Disadvantages</h4><ul><li>O(n²) average and worst case, so it is too slow for large n.</li><li>Makes many swaps (one per inversion).</li><li>Usually slower than Insertion Sort, even on small inputs.</li></ul></div>
+  </div>
+  <div class="a-exam"><b>Exam points</b>Without the <code>swapped</code> flag, the best case becomes O(n²). Using <code>&gt;=</code> instead of <code>&gt;</code> would swap equal elements and make Bubble Sort <b>unstable</b>. After k passes, the k largest elements are in their final positions.</div>
+  <div class="t-act" data-act="bubble"></div>
+</section>
+
+<!-- ======================= 4. SELECTION SORT ======================= -->
+<section class="sec page" id="so-s4" data-label="Selection" data-sub="Selection Sort">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Selection Sort</h2></div></div>
+  
+  <h3>Concept and working</h3>
+  <p>Selection Sort divides the array into a <b>sorted portion</b> (left) and an <b>unsorted portion</b> (right). In each pass, it <b>selects the minimum</b> element of the unsorted portion and <b>swaps</b> it into the first unsorted position. The sorted portion then grows by one. Elements in the sorted portion are already in their <b>final</b> positions.</p>
+  <h3>Selecting the minimum element</h3>
+  <p>To fill index <code>i</code>, first assume <code>min_idx = i</code>. Then scan <code>j = i+1 … n−1</code>. Whenever <code>a[j] &lt; a[min_idx]</code>, update <code>min_idx = j</code>. This scan always takes <b>n − 1 − i comparisons</b>, whatever the data. At the end of the scan, do at most <b>one swap</b>. For descending order, select the <b>maximum</b> instead.</p>
+
+  <h3>Step-by-step example: A = [38, 27, 43, 3, 9, 82, 10]</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Pass</th><th>i</th><th>Minimum of a[i..6]</th><th>Action</th><th>Array after pass (sorted | unsorted)</th><th>Comp.</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>0</td><td>3 at index 3</td><td>swap a[0] ↔ a[3]</td><td><span class="arr"><i class="f">3</i><i>27</i><i>43</i><i>38</i><i>9</i><i>82</i><i>10</i></span></td><td>6</td></tr>
+      <tr><td>2</td><td>1</td><td>9 at index 4</td><td>swap a[1] ↔ a[4]</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i>43</i><i>38</i><i>27</i><i>82</i><i>10</i></span></td><td>5</td></tr>
+      <tr><td>3</td><td>2</td><td>10 at index 6</td><td>swap a[2] ↔ a[6]</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i>38</i><i>27</i><i>82</i><i>43</i></span></td><td>4</td></tr>
+      <tr><td>4</td><td>3</td><td>27 at index 4</td><td>swap a[3] ↔ a[4]</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i class="f">27</i><i>38</i><i>82</i><i>43</i></span></td><td>3</td></tr>
+      <tr><td>5</td><td>4</td><td>38 at index 4</td><td>already in place, no swap</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i class="f">27</i><i class="f">38</i><i>82</i><i>43</i></span></td><td>2</td></tr>
+      <tr><td>6</td><td>5</td><td>43 at index 6</td><td>swap a[5] ↔ a[6]</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i class="f">27</i><i class="f">38</i><i class="f">43</i><i class="f">82</i></span></td><td>1</td></tr>
+      <tr><td colspan="5"><b>Total</b>: 5 swaps (the swap is skipped in pass 5 because <code>min_idx == i</code>)</td><td><b>21</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>The last element needs no pass of its own: once n − 1 elements are in place, the last one must be the largest.</p>
+
+  <h3>Algorithm / pseudocode</h3>
+<div class="pseudo"><b>SelectionSort</b>(A, n)
+1  <b>for</b> i ← 0 <b>to</b> n − 2
+2      min_idx ← i
+3      <b>for</b> j ← i + 1 <b>to</b> n − 1
+4          <b>if</b> A[j] &lt; A[min_idx]            ▷ use &gt; for descending
+5              min_idx ← j
+6      <b>if</b> min_idx ≠ i
+7          swap A[i] and A[min_idx]</div>
+
+  <h3>Interactive visualization: Selection Sort</h3>
+  <p>Look for: the <b>current position i</b> (outlined), the <b>current minimum</b> (pink), the comparisons while searching, the swap that moves the minimum into place, and the dashed line that separates the <b>sorted | unsorted</b> portions. The history panel shows the array after every pass.</p>
+  <div class="viz"><div class="viz-title"><h4>Selection Sort Visualizer</h4></div><div data-srt-viz="selection"></div></div>
+
+  <h3>Python implementation</h3>
+  <div class="code"><div class="code-bar"><button type="button" class="code-tab on">Core algorithm</button><button type="button" class="code-tab">With counters + order (matches visualizer)</button><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">selection_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr in ascending order (in place) using Selection Sort."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>              <span class="c1"># position to be filled</span>
+        <span class="n">min_idx</span> <span class="o">=</span> <span class="n">i</span>                     <span class="c1"># assume arr[i] is the minimum</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>       <span class="c1"># search the unsorted portion</span>
+            <span class="k">if</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">min_idx</span><span class="p">]:</span>
+                <span class="n">min_idx</span> <span class="o">=</span> <span class="n">j</span>
+        <span class="k">if</span> <span class="n">min_idx</span> <span class="o">!=</span> <span class="n">i</span><span class="p">:</span>                <span class="c1"># one swap per pass (at most)</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">min_idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">min_idx</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">arr</span>
+
+
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Sorted:"</span><span class="p">,</span> <span class="n">selection_sort</span><span class="p">(</span><span class="n">numbers</span><span class="p">))</span></pre><div class="outp">Sorted: [3, 9, 10, 27, 38, 43, 82]</div></div><div class="pane"><pre><span class="k">def</span><span class="w"> </span><span class="nf">selection_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr in place. Returns (comparisons, swaps)."""</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="n">swaps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">i</span>          <span class="c1"># index of minimum (ascending) or maximum (descending)</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+            <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">ascending</span><span class="p">:</span>
+                <span class="n">better</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">best</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">better</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">best</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">better</span><span class="p">:</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">j</span>
+        <span class="k">if</span> <span class="n">best</span> <span class="o">!=</span> <span class="n">i</span><span class="p">:</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">best</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">best</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">swaps</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">swaps</span>
+
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">selection_sort</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Ascending :"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"| comparisons ="</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"| swaps ="</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">selection_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Descending:"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"| comparisons ="</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"| swaps ="</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span></pre><div class="outp">Ascending : [3, 9, 10, 27, 38, 43, 82] | comparisons = 21 | swaps = 5
+Descending: [82, 43, 38, 27, 10, 9, 3] | comparisons = 21 | swaps = 6</div></div></div>
+  <p><b>Code notes:</b> The inner loop only <i>remembers an index</i>. It does not swap anything. The single swap happens after the inner loop. The check <code>if min_idx != i</code> avoids swapping an element with itself.</p>
+
+  <h3>Time and space complexity</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Case</th><th>Comparisons</th><th>Swaps</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Best (sorted)</td><td>n(n − 1)/2</td><td>0</td><td><b>O(n²)</b></td></tr>
+      <tr><td>Average</td><td>n(n − 1)/2</td><td>≤ n − 1</td><td><b>O(n²)</b></td></tr>
+      <tr><td>Worst</td><td>n(n − 1)/2</td><td>≤ n − 1</td><td><b>O(n²)</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>The comparison count is the <b>same for every input</b>: (n−1) + (n−2) + … + 1 = n(n−1)/2. That is why Selection Sort is <b>not adaptive</b>. <b>Space:</b> O(1) auxiliary.</p>
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid2">
+    <div class="pros"><h4>✅ Advantages</h4><ul><li>At most n − 1 swaps, the fewest writes of the five algorithms. Useful when writing to memory is expensive.</li><li>In-place, O(1) extra memory.</li><li>Simple and predictable: the same comparison count every time.</li></ul></div>
+    <div class="cons"><h4>❌ Disadvantages</h4><ul><li>O(n²) even when the input is already sorted.</li><li><b>Unstable</b>: the long-distance swap can jump an element over an equal one. Example: [4ₐ, 4ᵦ, 2] → [2, 4ᵦ, 4ₐ].</li><li>Not adaptive.</li></ul></div>
+  </div>
+  <div class="a-exam"><b>Exam points</b>"Number of comparisons in Selection Sort for n elements" = n(n−1)/2. For n = 10, that is 45. After k passes, the first k positions hold the k smallest elements in their final order.</div>
+  <div class="t-act" data-act="select"></div>
+</section>
+
+<!-- ======================= 5. INSERTION SORT ======================= -->
+<section class="sec page" id="so-s5" data-label="Insertion" data-sub="Insertion Sort">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Insertion Sort</h2></div></div>
+  
+  <h3>Concept and working</h3>
+  <p>Insertion Sort works the way most people sort playing cards in their hand. Take the next card (the <b>key</b>), slide the larger cards in the hand one place to the right, and drop the key into the gap.</p>
+  <h3>Sorted and unsorted portions</h3>
+  <p>Before iteration <code>i</code>, the portion <code>a[0..i−1]</code> is sorted among itself, and <code>a[i..n−1]</code> is unsorted. Unlike Selection Sort, the sorted portion is <b>not final</b>: a later key may still be inserted into the middle of it. Each iteration grows the sorted portion by one element.</p>
+
+  <h3>Step-by-step example: A = [38, 27, 43, 3, 9, 82, 10]</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>i</th><th>Key</th><th>What happens</th><th>Array after iteration (sorted portion tinted)</th><th>Comp.</th><th>Shifts</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>27</td><td>38 &gt; 27 → shift 38; reached index 0 → insert at 0</td><td><span class="arr"><i class="k">27</i><i class="s">38</i><i>43</i><i>3</i><i>9</i><i>82</i><i>10</i></span></td><td>1</td><td>1</td></tr>
+      <tr><td>2</td><td>43</td><td>38 &gt; 43? No → stays at 2</td><td><span class="arr"><i class="s">27</i><i class="s">38</i><i class="k">43</i><i>3</i><i>9</i><i>82</i><i>10</i></span></td><td>1</td><td>0</td></tr>
+      <tr><td>3</td><td>3</td><td>shift 43, 38, 27 → insert at 0</td><td><span class="arr"><i class="k">3</i><i class="s">27</i><i class="s">38</i><i class="s">43</i><i>9</i><i>82</i><i>10</i></span></td><td>3</td><td>3</td></tr>
+      <tr><td>4</td><td>9</td><td>shift 43, 38, 27; 3 &gt; 9? No → insert at 1</td><td><span class="arr"><i class="s">3</i><i class="k">9</i><i class="s">27</i><i class="s">38</i><i class="s">43</i><i>82</i><i>10</i></span></td><td>4</td><td>3</td></tr>
+      <tr><td>5</td><td>82</td><td>43 &gt; 82? No → stays at 5</td><td><span class="arr"><i class="s">3</i><i class="s">9</i><i class="s">27</i><i class="s">38</i><i class="s">43</i><i class="k">82</i><i>10</i></span></td><td>1</td><td>0</td></tr>
+      <tr><td>6</td><td>10</td><td>shift 82, 43, 38, 27; 9 &gt; 10? No → insert at 2</td><td><span class="arr"><i class="s">3</i><i class="s">9</i><i class="k">10</i><i class="s">27</i><i class="s">38</i><i class="s">43</i><i class="s">82</i></span></td><td>5</td><td>4</td></tr>
+      <tr><td colspan="4"><b>Total</b></td><td><b>15</b></td><td><b>11</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>Notice that shifts = 11 = number of inversions, which is the same as Bubble Sort's swap count. But Insertion Sort needed only 15 comparisons against Bubble Sort's 20. Also, a shift is a single copy, while a swap needs three assignments.</p>
+
+  <h3>Algorithm / pseudocode</h3>
+<div class="pseudo"><b>InsertionSort</b>(A, n)
+1  <b>for</b> i ← 1 <b>to</b> n − 1
+2      key ← A[i]
+3      j ← i − 1
+4      <b>while</b> j ≥ 0 <b>and</b> A[j] &gt; key          ▷ use &lt; for descending
+5          A[j + 1] ← A[j]                  ▷ shift right
+6          j ← j − 1
+7      A[j + 1] ← key                       ▷ insert into the gap</div>
+
+  <h3>Interactive visualization: Insertion Sort</h3>
+  <p>Look for: the <b>key</b> (blue) lifted above the row, the larger elements <b>shifting right</b> one at a time, the key dropping into its <b>insertion position</b>, and the dashed <b>sorted | unsorted</b> boundary moving right after each iteration.</p>
+  <div class="viz"><div class="viz-title"><h4>Insertion Sort Visualizer</h4></div><div data-srt-viz="insertion"></div></div>
+  <div class="note"><b>About the animation</b>In the code, <code>key</code> is held in a variable and <code>a[j+1] = a[j]</code> copies an element right, so for a moment the array holds a duplicate. The visualizer draws the key "floating" in the gap instead, so you always see a clean arrangement of the same values. The counts are exactly those of the Python code.</div>
+
+  <h3>Python implementation</h3>
+  <div class="code"><div class="code-bar"><button type="button" class="code-tab on">Core algorithm</button><button type="button" class="code-tab">With counters + order (matches visualizer)</button><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">insertion_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr in ascending order (in place) using Insertion Sort."""</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)):</span>        <span class="c1"># arr[0..i-1] is the sorted portion</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>                    <span class="c1"># element to be inserted</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">j</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">key</span><span class="p">:</span>  <span class="c1"># shift larger elements right</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">j</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">key</span>                <span class="c1"># insert key into the gap</span>
+    <span class="k">return</span> <span class="n">arr</span>
+
+
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Sorted:"</span><span class="p">,</span> <span class="n">insertion_sort</span><span class="p">(</span><span class="n">numbers</span><span class="p">))</span></pre><div class="outp">Sorted: [3, 9, 10, 27, 38, 43, 82]</div></div><div class="pane"><pre><span class="k">def</span><span class="w"> </span><span class="nf">insertion_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr in place. Returns (comparisons, shifts)."""</span>
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="n">shifts</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)):</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">j</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">ascending</span><span class="p">:</span>
+                <span class="n">should_shift</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">key</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">should_shift</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">key</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">should_shift</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>     <span class="c1"># shift one place right</span>
+            <span class="n">shifts</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">j</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">key</span>            <span class="c1"># place the key in the gap</span>
+    <span class="k">return</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">shifts</span>
+
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">insertion_sort</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Ascending :"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"| comparisons ="</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"| shifts ="</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">c</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">insertion_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Descending:"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"| comparisons ="</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="s2">"| shifts ="</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span></pre><div class="outp">Ascending : [3, 9, 10, 27, 38, 43, 82] | comparisons = 15 | shifts = 11
+Descending: [82, 43, 38, 27, 10, 9, 3] | comparisons = 14 | shifts = 10</div></div></div>
+  <p><b>Code notes:</b> The order of the conditions in <code>while j &gt;= 0 and arr[j] &gt; key</code> matters. If <code>j</code> becomes −1, <code>arr[-1]</code> would silently read the <i>last</i> element in Python, so the <code>j &gt;= 0</code> check must come first. Short-circuit evaluation then skips the second condition.</p>
+
+  <h3>Time and space complexity</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Case</th><th>When</th><th>Comparisons</th><th>Shifts</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Best</td><td>Already sorted</td><td>n − 1</td><td>0</td><td><b>O(n)</b></td></tr>
+      <tr><td>Average</td><td>Random</td><td>≈ n²/4</td><td>≈ n²/4</td><td><b>O(n²)</b></td></tr>
+      <tr><td>Worst</td><td>Reverse sorted</td><td>n(n − 1)/2</td><td>n(n − 1)/2</td><td><b>O(n²)</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>More precisely, the running time is O(n + I), where I is the number of inversions. That is why Insertion Sort is excellent for <b>nearly sorted</b> data. <b>Space:</b> O(1) auxiliary (only <code>key</code>, <code>i</code> and <code>j</code>).</p>
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid2">
+    <div class="pros"><h4>✅ Advantages</h4><ul><li>Adaptive: O(n) on sorted or nearly sorted input.</li><li>Stable and in-place.</li><li><b>Online</b>: it can sort data as it arrives, one element at a time.</li><li>Very fast for small n. Hybrid algorithms (e.g. Python's built-in Timsort) use it for small runs.</li></ul></div>
+    <div class="cons"><h4>❌ Disadvantages</h4><ul><li>O(n²) average and worst case.</li><li>Many shifts when the data is in reverse order.</li></ul></div>
+  </div>
+  <div class="a-exam"><b>Exam points</b>Bubble and Insertion Sort make the same number of swaps/shifts (both equal the inversion count), but Insertion Sort usually makes fewer comparisons. After iteration i, the first i + 1 elements are sorted among themselves but are <b>not</b> necessarily in their final positions.</div>
+</section>
+
+<!-- ======================= 6. QUICK SORT ======================= -->
+<section class="sec page" id="so-s6" data-label="Quick" data-sub="Quick Sort">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Quick Sort</h2></div></div>
+  
+  <h3>Concept and working</h3>
+  <p>Quick Sort is a <b>Divide and Conquer</b> algorithm. It picks one element as the <b>pivot</b> and <b>partitions</b> the subarray so that every element ≤ pivot is on its left and every element &gt; pivot is on its right. The pivot is then in its <b>final position</b>. Quick Sort recursively sorts the left and right parts, and no merge step is needed.</p>
+
+  <h3>Pivot selection</h3>
+  <p>This blog's implementation uses the <b>last element</b> as the pivot (the Lomuto scheme), because it is the simplest to trace in exams. Other common choices are the first element, the middle element, a random element, or the <b>median of three</b> (the median of the first, middle and last elements).</p>
+  <div class="a-warn"><b>Pivot selection affects performance</b>A good pivot splits the subarray into two nearly equal halves, which gives O(n log n). A bad pivot (always the smallest or largest value) leaves one side empty, which gives O(n²). With a last-element pivot, an <b>already sorted</b> or <b>reverse sorted</b> array is the worst case. Choose a pivot rule in the visualizer and the Comparison Lab to see the difference: on sorted input of size 1000, last-element pivot needs 499,500 comparisons, while median-of-three needs only about 9,000.</div>
+
+  <h3>Partitioning process (Lomuto)</h3>
+  <ol>
+    <li>Let <code>pivot = a[high]</code> and <code>i = low − 1</code>. The index <code>i</code> marks the end of the "≤ pivot" region.</li>
+    <li>For <code>j = low … high−1</code>: if <code>a[j] ≤ pivot</code>, increase <code>i</code> and swap <code>a[i] ↔ a[j]</code>. This implementation skips the swap when i = j.</li>
+    <li>Finally, swap <code>a[i+1] ↔ a[high]</code>. The pivot now sits at index <code>i+1</code>, which is its final index.</li>
+  </ol>
+  <h3>Recursive calls</h3>
+  <p>After partitioning returns <code>p</code>, call <code>quick_sort(low, p−1)</code> and <code>quick_sort(p+1, high)</code>. The recursion stops when <code>low ≥ high</code>, that is, when the subarray has 0 or 1 elements.</p>
+
+  <h3>Step-by-step example: A = [38, 27, 43, 3, 9, 82, 10]</h3>
+  <h4>First partition: quick_sort(0, 6), pivot = a[6] = 10</h4>
+  <div class="tbl"><table>
+    <thead><tr><th>j</th><th>a[j] ≤ 10?</th><th>Action</th><th>i</th><th>Array</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>38: No</td><td>—</td><td>−1</td><td><span class="arr"><i class="c">38</i><i>27</i><i>43</i><i>3</i><i>9</i><i>82</i><i class="p">10</i></span></td></tr>
+      <tr><td>1</td><td>27: No</td><td>—</td><td>−1</td><td><span class="arr"><i>38</i><i class="c">27</i><i>43</i><i>3</i><i>9</i><i>82</i><i class="p">10</i></span></td></tr>
+      <tr><td>2</td><td>43: No</td><td>—</td><td>−1</td><td><span class="arr"><i>38</i><i>27</i><i class="c">43</i><i>3</i><i>9</i><i>82</i><i class="p">10</i></span></td></tr>
+      <tr><td>3</td><td>3: Yes</td><td>i = 0, swap a[0] ↔ a[3]</td><td>0</td><td><span class="arr"><i class="c">3</i><i>27</i><i>43</i><i class="c">38</i><i>9</i><i>82</i><i class="p">10</i></span></td></tr>
+      <tr><td>4</td><td>9: Yes</td><td>i = 1, swap a[1] ↔ a[4]</td><td>1</td><td><span class="arr"><i>3</i><i class="c">9</i><i>43</i><i>38</i><i class="c">27</i><i>82</i><i class="p">10</i></span></td></tr>
+      <tr><td>5</td><td>82: No</td><td>—</td><td>1</td><td><span class="arr"><i>3</i><i>9</i><i>43</i><i>38</i><i>27</i><i class="c">82</i><i class="p">10</i></span></td></tr>
+      <tr><td>end</td><td></td><td>swap a[2] ↔ a[6] (pivot)</td><td>1</td><td><span class="arr"><i>3</i><i>9</i><i class="f">10</i><i>38</i><i>27</i><i>82</i><i>43</i></span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The pivot 10 is now at its final index 2. The left part [3, 9] is ≤ 10 and the right part [38, 27, 82, 43] is &gt; 10. This partition made 6 comparisons and 3 swaps.</p>
+  <h4>All recursive calls</h4>
+  <div class="tbl"><table>
+    <thead><tr><th>Call</th><th>Subarray</th><th>Pivot</th><th>Final index</th><th>Array after partition</th><th>Comp.</th><th>Swaps</th></tr></thead>
+    <tbody>
+      <tr><td>quick_sort(0, 6)</td><td>[38, 27, 43, 3, 9, 82, 10]</td><td>10</td><td>2</td><td><span class="arr"><i>3</i><i>9</i><i class="f">10</i><i>38</i><i>27</i><i>82</i><i>43</i></span></td><td>6</td><td>3</td></tr>
+      <tr><td>&nbsp;&nbsp;quick_sort(0, 1)</td><td>[3, 9]</td><td>9</td><td>1</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i>38</i><i>27</i><i>82</i><i>43</i></span></td><td>1</td><td>0</td></tr>
+      <tr><td>&nbsp;&nbsp;quick_sort(3, 6)</td><td>[38, 27, 82, 43]</td><td>43</td><td>5</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i>38</i><i>27</i><i class="f">43</i><i class="f">82</i></span></td><td>3</td><td>1</td></tr>
+      <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;quick_sort(3, 4)</td><td>[38, 27]</td><td>27</td><td>3</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i class="f">27</i><i class="f">38</i><i class="f">43</i><i class="f">82</i></span></td><td>1</td><td>1</td></tr>
+      <tr><td colspan="5">Calls with one element (e.g. quick_sort(0, 0), quick_sort(6, 6)) or none return immediately.</td><td><b>11</b></td><td><b>5</b></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Algorithm / pseudocode</h3>
+<div class="pseudo"><b>QuickSort</b>(A, low, high)
+1  <b>if</b> low &lt; high
+2      p ← <b>Partition</b>(A, low, high)
+3      QuickSort(A, low, p − 1)
+4      QuickSort(A, p + 1, high)
+
+<b>Partition</b>(A, low, high)              ▷ Lomuto, last element pivot
+1  pivot ← A[high];  i ← low − 1
+2  <b>for</b> j ← low <b>to</b> high − 1
+3      <b>if</b> A[j] ≤ pivot                    ▷ use ≥ for descending
+4          i ← i + 1
+5          <b>if</b> i ≠ j <b>then</b> swap A[i] and A[j]
+6  <b>if</b> i + 1 ≠ high <b>then</b> swap A[i + 1] and A[high]
+7  <b>return</b> i + 1</div>
+
+  <h3>Interactive visualization: Quick Sort</h3>
+  <p>Look for: the <b>pivot</b> (purple), the <b>low/high</b> boundaries, each element being compared with the pivot, the growing <b>left part</b> (light blue) and <b>right part</b> (light orange), the pivot landing in its final position (green), and the <b>recursive calls</b> panel listing every subarray. Bars outside the current subarray are faded. Change the <b>pivot rule</b> and use the <b>Sorted</b> preset to see how much pivot choice matters.</p>
+  <div class="viz"><div class="viz-title"><h4>Quick Sort Visualizer</h4></div><div data-srt-viz="quick"></div></div>
+
+  <h3>Python implementation</h3>
+  <div class="code"><div class="code-bar"><button type="button" class="code-tab on">Core algorithm</button><button type="button" class="code-tab">With counters + order (matches visualizer)</button><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Lomuto partition: last element is the pivot."""</span>
+    <span class="n">pivot</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">low</span> <span class="o">-</span> <span class="mi">1</span>                         <span class="c1"># end of the "&lt;= pivot" region</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">pivot</span><span class="p">:</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">j</span><span class="p">:</span>
+                <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">!=</span> <span class="n">high</span><span class="p">:</span>                   <span class="c1"># put pivot in its final place</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">quick_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>                      <span class="c1"># 2 or more elements</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">partition</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>
+        <span class="n">quick_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>     <span class="c1"># left of pivot</span>
+        <span class="n">quick_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>    <span class="c1"># right of pivot</span>
+    <span class="k">return</span> <span class="n">arr</span>
+
+
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Sorted:"</span><span class="p">,</span> <span class="n">quick_sort</span><span class="p">(</span><span class="n">numbers</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span></pre><div class="outp">Sorted: [3, 9, 10, 27, 38, 43, 82]</div></div><div class="pane"><pre><span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">):</span>
+    <span class="n">pivot</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">low</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">"comparisons"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">ascending</span><span class="p">:</span>
+            <span class="n">goes_left</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">pivot</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">goes_left</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">pivot</span>
+        <span class="k">if</span> <span class="n">goes_left</span><span class="p">:</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">j</span><span class="p">:</span>
+                <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+                <span class="n">stats</span><span class="p">[</span><span class="s2">"swaps"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">!=</span> <span class="n">high</span><span class="p">:</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">"swaps"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">quick_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stats</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr[low..high] in place. Returns {'comparisons', 'swaps'}."""</span>
+    <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"comparisons"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"swaps"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">partition</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">)</span>
+        <span class="n">quick_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">)</span>
+        <span class="n">quick_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">stats</span>
+
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">quick_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Ascending :"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">quick_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Descending:"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span></pre><div class="outp">Ascending : [3, 9, 10, 27, 38, 43, 82] | {&#x27;comparisons&#x27;: 11, &#x27;swaps&#x27;: 5}
+Descending: [82, 43, 38, 27, 10, 9, 3] | {&#x27;comparisons&#x27;: 12, &#x27;swaps&#x27;: 6}</div></div></div>
+  <div class="a-warn"><b>Recursion limit in Python</b>Python's default recursion limit is about 1000. With a last-element pivot, an already sorted list makes the recursion n levels deep. So this program raises <code>RecursionError</code> for a sorted list of around 1000 or more elements (we tested 1500). Using a random or median-of-three pivot, or recursing on the smaller part first, avoids the problem.</div>
+
+  <h3>Time and space complexity</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Case</th><th>When</th><th>Partitions</th><th>Time</th><th>Recursion stack</th></tr></thead>
+    <tbody>
+      <tr><td>Best</td><td>Pivot always splits evenly</td><td>log₂ n levels, n work per level</td><td><b>O(n log n)</b></td><td>O(log n)</td></tr>
+      <tr><td>Average</td><td>Random input</td><td>≈ 1.39 n log₂ n comparisons</td><td><b>O(n log n)</b></td><td>O(log n)</td></tr>
+      <tr><td>Worst</td><td>Pivot always min/max (e.g. sorted input with last pivot)</td><td>n − 1 levels; n(n−1)/2 comparisons</td><td><b>O(n²)</b></td><td>O(n)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="key"><b>Space: recursion stack, explained separately</b>Partitioning itself uses O(1) extra memory (the variables <code>pivot</code>, <code>i</code> and <code>j</code>). However, each pending recursive call occupies a <b>stack frame</b>. Auxiliary space is therefore O(log n) on average and O(n) in the worst case for this implementation. Quick Sort is still called "in-place" because it never copies the array.</div>
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid2">
+    <div class="pros"><h4>✅ Advantages</h4><ul><li>O(n log n) on average and very fast in practice (good cache behaviour, few swaps).</li><li>In-place partitioning, so no extra arrays.</li><li>Widely used in standard libraries (often as part of hybrid algorithms).</li></ul></div>
+    <div class="cons"><h4>❌ Disadvantages</h4><ul><li>O(n²) worst case with poor pivots.</li><li><b>Unstable</b>: long-distance swaps reorder equal keys.</li><li>Lomuto partition slows down badly when there are many duplicate keys.</li><li>Deep recursion on bad inputs.</li></ul></div>
+  </div>
+  <div class="a-exam"><b>Exam points</b>After one partition, only the pivot is guaranteed to be in its final position. Quick Sort does its work <i>before</i> the recursion (partitioning), while Merge Sort does its work <i>after</i> the recursion (merging).</div>
+  <div class="t-act" data-act="part"></div>
+</section>
+
+<!-- ======================= 7. MERGE SORT ======================= -->
+<section class="sec page" id="so-s7" data-label="Merge" data-sub="Merge Sort">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Merge Sort</h2></div></div>
+  
+  <h3>Concept and working</h3>
+  <p>Merge Sort splits the array into two halves, sorts each half recursively, and then <b>merges</b> the two sorted halves into one sorted array. An array with one element is already sorted, which is the base case.</p>
+  <h3>Divide and Conquer approach</h3>
+  <div class="a-grid3">
+    <div class="card"><b>1. Divide</b><br>Find <code>mid = (low + high) // 2</code> and split into <code>a[low..mid]</code> and <code>a[mid+1..high]</code>.</div>
+    <div class="card"><b>2. Conquer</b><br>Recursively sort both halves until each part has one element.</div>
+    <div class="card"><b>3. Combine</b><br>Merge the two sorted halves into one sorted subarray.</div>
+  </div>
+
+  <h3>Splitting the array: A = [38, 27, 43, 3, 9, 82, 10]</h3>
+  <div class="card" style="text-align:center">
+    <div style="margin:4px 0"><span class="arr"><i>38</i><i>27</i><i>43</i><i>3</i><i>9</i><i>82</i><i>10</i></span></div>
+    <div>↙ ↘</div>
+    <div style="margin:4px 0"><span class="arr"><i>38</i><i>27</i><i>43</i><i>3</i></span> &nbsp;&nbsp;&nbsp; <span class="arr"><i>9</i><i>82</i><i>10</i></span></div>
+    <div>↙ ↘ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↙ ↘</div>
+    <div style="margin:4px 0"><span class="arr"><i>38</i><i>27</i></span> &nbsp; <span class="arr"><i>43</i><i>3</i></span> &nbsp;&nbsp;&nbsp; <span class="arr"><i>9</i><i>82</i></span> &nbsp; <span class="arr"><i>10</i></span></div>
+    <div style="margin:4px 0"><span class="arr"><i>38</i></span> <span class="arr"><i>27</i></span> &nbsp; <span class="arr"><i>43</i></span> <span class="arr"><i>3</i></span> &nbsp;&nbsp;&nbsp; <span class="arr"><i>9</i></span> <span class="arr"><i>82</i></span></div>
+    <small>mid = (0+6)//2 = 3, so the left half has 4 elements and the right half has 3.</small>
+  </div>
+
+  <h3>Merging sorted subarrays</h3>
+  <p>Keep one pointer <code>i</code> in the left half and one pointer <code>j</code> in the right half. Compare <code>left[i]</code> with <code>right[j]</code>, write the smaller one into <code>arr[k]</code>, and advance that pointer. When one half runs out, copy the rest of the other half. These leftover copies need no comparisons. Using <code>&lt;=</code> takes the <b>left</b> element when values are equal, and this is what keeps Merge Sort <b>stable</b>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Merge #</th><th>Left</th><th>Right</th><th>Result</th><th>Comparisons</th><th>Moves</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>[38]</td><td>[27]</td><td><span class="arr"><i class="r">27</i><i class="r">38</i></span></td><td>1</td><td>2</td></tr>
+      <tr><td>2</td><td>[43]</td><td>[3]</td><td><span class="arr"><i class="r">3</i><i class="r">43</i></span></td><td>1</td><td>2</td></tr>
+      <tr><td>3</td><td>[27, 38]</td><td>[3, 43]</td><td><span class="arr"><i class="r">3</i><i class="r">27</i><i class="r">38</i><i class="r">43</i></span></td><td>3</td><td>4</td></tr>
+      <tr><td>4</td><td>[9]</td><td>[82]</td><td><span class="arr"><i class="r">9</i><i class="r">82</i></span></td><td>1</td><td>2</td></tr>
+      <tr><td>5</td><td>[9, 82]</td><td>[10]</td><td><span class="arr"><i class="r">9</i><i class="r">10</i><i class="r">82</i></span></td><td>2</td><td>3</td></tr>
+      <tr><td>6</td><td>[3, 27, 38, 43]</td><td>[9, 10, 82]</td><td><span class="arr"><i class="f">3</i><i class="f">9</i><i class="f">10</i><i class="f">27</i><i class="f">38</i><i class="f">43</i><i class="f">82</i></span></td><td>6</td><td>7</td></tr>
+      <tr><td colspan="4"><b>Total</b></td><td><b>14</b></td><td><b>20</b></td></tr>
+    </tbody>
+  </table></div>
+  <h4>Final merge in detail</h4>
+  <p>3 vs 9 → take 3 · 27 vs 9 → take 9 · 27 vs 10 → take 10 · 27 vs 82 → take 27 · 38 vs 82 → take 38 · 43 vs 82 → take 43 · the left half is exhausted → copy 82 (no comparison). That is 6 comparisons and 7 moves.</p>
+
+  <h3>Algorithm / pseudocode</h3>
+<div class="pseudo"><b>MergeSort</b>(A, low, high)
+1  <b>if</b> low &lt; high
+2      mid ← ⌊(low + high) / 2⌋
+3      MergeSort(A, low, mid)
+4      MergeSort(A, mid + 1, high)
+5      <b>Merge</b>(A, low, mid, high)
+
+<b>Merge</b>(A, low, mid, high)
+1  L ← A[low..mid];  R ← A[mid+1..high]   ▷ temporary copies
+2  i ← 0;  j ← 0;  k ← low
+3  <b>while</b> i &lt; |L| <b>and</b> j &lt; |R|
+4      <b>if</b> L[i] ≤ R[j] <b>then</b> A[k] ← L[i]; i ← i + 1
+5      <b>else</b> A[k] ← R[j]; j ← j + 1
+6      k ← k + 1
+7  copy remaining L[i..] then remaining R[j..] into A[k..]</div>
+
+  <h3>Interactive visualization: Merge Sort</h3>
+  <p>Look for: the <b>divide-and-conquer tree</b> (grey = being split, amber = merging now, green = merged), the <b>left/right temporary arrays</b> with their pointers, the elements compared during each merge, every write into <code>a[k]</code>, and the intermediate merged arrays in the history panel.</p>
+  <div class="viz"><div class="viz-title"><h4>Merge Sort Visualizer</h4></div><div data-srt-viz="merge"></div></div>
+
+  <h3>Python implementation</h3>
+  <div class="code"><div class="code-bar"><button type="button" class="code-tab on">Core algorithm</button><button type="button" class="code-tab">With counters + order (matches visualizer)</button><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">low</span><span class="p">:</span><span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>             <span class="c1"># copy of sorted left half</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span><span class="n">high</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>       <span class="c1"># copy of sorted right half</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">low</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">)</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>         <span class="c1"># '&lt;=' keeps Merge Sort stable</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">j</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">):</span>                <span class="c1"># copy leftovers</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="n">j</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">merge_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="n">merge_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">mid</span><span class="p">)</span>       <span class="c1"># sort left half</span>
+        <span class="n">merge_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>  <span class="c1"># sort right half</span>
+        <span class="n">merge</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">high</span><span class="p">)</span>      <span class="c1"># merge the two halves</span>
+    <span class="k">return</span> <span class="n">arr</span>
+
+
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Sorted:"</span><span class="p">,</span> <span class="n">merge_sort</span><span class="p">(</span><span class="n">numbers</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span></pre><div class="outp">Sorted: [3, 9, 10, 27, 38, 43, 82]</div></div><div class="pane"><pre><span class="k">def</span><span class="w"> </span><span class="nf">merge</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">):</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">low</span><span class="p">:</span><span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span><span class="n">high</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">low</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">)</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">"comparisons"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">ascending</span><span class="p">:</span>
+            <span class="n">take_left</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">take_left</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">take_left</span><span class="p">:</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">j</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">"moves"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># one write into arr</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">):</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">"moves"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="n">j</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">stats</span><span class="p">[</span><span class="s2">"moves"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">merge_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stats</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sort arr[low..high] in place. Returns {'comparisons', 'moves'}."""</span>
+    <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"comparisons"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"moves"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">low</span> <span class="o">+</span> <span class="n">high</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="n">merge_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">)</span>
+        <span class="n">merge_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">)</span>
+        <span class="n">merge</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">mid</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">ascending</span><span class="p">,</span> <span class="n">stats</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">stats</span>
+
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">merge_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Ascending :"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">st</span> <span class="o">=</span> <span class="n">merge_sort</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Descending:"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">st</span><span class="p">)</span></pre><div class="outp">Ascending : [3, 9, 10, 27, 38, 43, 82] | {&#x27;comparisons&#x27;: 14, &#x27;moves&#x27;: 20}
+Descending: [82, 43, 38, 27, 10, 9, 3] | {&#x27;comparisons&#x27;: 14, &#x27;moves&#x27;: 20}</div></div></div>
+
+  <h3>Time and space complexity</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Case</th><th>Comparisons</th><th>Moves (writes into arr)</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Best</td><td>≈ (n/2) log₂ n (each merge stops when one side runs out early)</td><td>≈ n log₂ n</td><td><b>O(n log n)</b></td></tr>
+      <tr><td>Average</td><td>≈ n log₂ n</td><td>≈ n log₂ n</td><td><b>O(n log n)</b></td></tr>
+      <tr><td>Worst</td><td>≤ n⌈log₂ n⌉ − 2<sup>⌈log₂ n⌉</sup> + 1</td><td>≈ n log₂ n</td><td><b>O(n log n)</b></td></tr>
+    </tbody>
+  </table></div>
+  <p>The recursion has about log₂ n levels, and each level merges all n elements, which gives n log n. The recurrence is <b>T(n) = 2T(n/2) + O(n)</b>, which solves to <b>T(n) = O(n log n)</b> for every input.</p>
+  <div class="key"><b>Additional memory requirement</b>The temporary <code>left</code> and <code>right</code> lists together hold up to n elements during the final merge, so auxiliary space is <b>O(n)</b>. The recursion stack adds O(log n), which does not change the overall O(n). That is why Merge Sort is <b>out-of-place</b>. (The moves column counts only writes back into <code>arr</code>. Copying into the temporary lists is extra work that we do not count.)</div>
+  <h3>Advantages and disadvantages</h3>
+  <div class="a-grid2">
+    <div class="pros"><h4>✅ Advantages</h4><ul><li>Guaranteed O(n log n) in every case.</li><li><b>Stable</b>.</li><li>Ideal for linked lists and for <b>external sorting</b> of huge files.</li><li>Predictable performance.</li></ul></div>
+    <div class="cons"><h4>❌ Disadvantages</h4><ul><li>Needs O(n) extra memory.</li><li>Not adaptive in this standard form: sorted input still takes O(n log n).</li><li>Copying overhead makes it slower than Insertion Sort for very small arrays.</li></ul></div>
+  </div>
+  <div class="t-act" data-act="merge"></div>
+</section>
+
+<!-- ======================= 8. PERFORMANCE COMPARISON ======================= -->
+<section class="sec page" id="so-s8" data-label="Comparison" data-sub="Performance Comparison">
+  <div class="sec-head"><div class="sec-num">8</div><div><h2>Performance Comparison</h2></div></div>
+  
+  <h3>Theoretical comparison table</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Property</th><th>Bubble</th><th>Selection</th><th>Insertion</th><th>Quick (last pivot)</th><th>Merge</th></tr></thead>
+    <tbody>
+      <tr><td><b>Best time</b></td><td>O(n)</td><td>O(n²)</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+      <tr><td><b>Average time</b></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+      <tr><td><b>Worst time</b></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(n log n)</td></tr>
+      <tr><td><b>Auxiliary space</b></td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(log n) avg, O(n) worst (stack)</td><td>O(n)</td></tr>
+      <tr><td><b>Stable?</b></td><td>✅ Yes</td><td>❌ No</td><td>✅ Yes</td><td>❌ No</td><td>✅ Yes</td></tr>
+      <tr><td><b>In-place?</b></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes (plus recursion stack)</td><td>No (out-of-place)</td></tr>
+      <tr><td><b>Adaptive?</b></td><td>Yes (with flag)</td><td>No</td><td>Yes</td><td>No (sorted input is worst!)</td><td>No</td></tr>
+      <tr><td><b>Comparisons</b></td><td>n−1 to n(n−1)/2</td><td>always n(n−1)/2</td><td>n−1 to n(n−1)/2</td><td>≈ 1.39 n log₂ n avg; n(n−1)/2 worst</td><td>≈ (n/2) log₂ n to n log₂ n</td></tr>
+      <tr><td><b>Swaps / movements</b></td><td>swaps = inversions (0 to n(n−1)/2)</td><td>swaps ≤ n − 1</td><td>shifts = inversions</td><td>swaps: O(n log n) avg</td><td>moves ≈ n log₂ n (always)</td></tr>
+      <tr><td><b>Suitable use</b></td><td>Teaching; tiny or nearly sorted data</td><td>When writes are costly; tiny arrays</td><td>Small or nearly sorted data; online input; inside hybrid sorts</td><td>General-purpose in-memory sorting of large arrays</td><td>Large data, linked lists, external sorting, when stability is needed</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Operation counts on the same input</h3>
+  <p>These are exact counts from this blog's implementations, with n = 7, so n(n−1)/2 = 21. Each cell shows <b>comparisons / swaps</b>, except Insertion, which shows <b>shifts</b>, and Merge, which shows <b>moves</b>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Input</th><th>Bubble</th><th>Selection</th><th>Insertion</th><th>Quick</th><th>Merge</th></tr></thead>
+    <tbody>
+      <tr><td>A = [38, 27, 43, 3, 9, 82, 10]</td><td>20 / 11</td><td>21 / 5</td><td>15 / 11</td><td><b>11</b> / 5</td><td>14 / 20</td></tr>
+      <tr><td>Sorted [3, 9, 10, 27, 38, 43, 82]</td><td><b>6</b> / 0</td><td>21 / 0</td><td><b>6</b> / 0</td><td>21 / 0 ⚠️</td><td>11 / 20</td></tr>
+      <tr><td>Reverse [82, 43, 38, 27, 10, 9, 3]</td><td>21 / 21</td><td>21 / 3</td><td>21 / 21</td><td>21 / 3 ⚠️</td><td><b>9</b> / 20</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>What the numbers show</b>No single algorithm wins on every input. On sorted input, the "simple" Bubble and Insertion Sort beat Quick Sort, which hits its worst case. Selection Sort makes the same 21 comparisons on all three inputs. Merge Sort always makes 20 moves, whatever the order.</div>
+
+  <h3>Interactive Performance Comparison Lab</h3>
+  <div class="viz pg">
+    <div class="viz-title"><h4>Comparison Laboratory</h4><span class="badge">identical input for all 5</span></div>
+    <div class="ctl">
+      <div><label class="lb">Input type</label><select id="srt-lab-type"><option value="random">Random</option><option value="sorted">Already sorted</option><option value="reverse">Reverse sorted</option><option value="nearly">Nearly sorted</option><option value="dup">Many duplicates</option><option value="custom">My own array</option></select></div>
+      <div><label class="lb">Size n</label><select id="srt-lab-size"><option>10</option><option selected>100</option><option>500</option><option>1000</option><option>2000</option></select></div>
+      <div><label class="lb">Order</label><select id="srt-lab-order"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
+      <div><label class="lb">Quick Sort pivot</label><select id="srt-lab-pivot"><option value="last">Last element</option><option value="first">First element</option><option value="middle">Middle element</option><option value="median3">Median of three</option></select></div>
+      <div><label class="lb">Timing runs</label><select id="srt-lab-reps"><option>3</option><option selected>5</option><option>9</option></select></div>
+    </div>
+    <div class="ctl" id="srt-lab-customrow" style="display:none"><div style="flex:1;min-width:220px"><label class="lb">My array (up to 3000 numbers)</label><input type="text" class="mono" id="srt-lab-custom" value="38, 27, 43, 3, 9, 82, 10"></div></div>
+    <div class="ctl"><button type="button" class="a-btn pri" id="srt-lab-run">▶ Run all five algorithms</button><button type="button" class="a-btn" id="srt-lab-usepg">Use the Playground's array</button>
+      <div><label class="lb">Chart scale</label><select id="srt-lab-scale"><option value="lin">Linear</option><option value="log">Logarithmic</option></select></div></div>
+    <div class="err" id="srt-lab-err"></div>
+    <div id="srt-lab-info" class="panel" style="margin:8px 0">Choose the options and press <b>Run</b>.</div>
+    <div class="tbl"><table><thead><tr><th>Algorithm</th><th>Expected behaviour (theory)</th><th>Comparisons</th><th>Swaps / shifts / moves</th><th>Measured time*</th></tr></thead><tbody id="srt-lab-tbody"><tr><td colspan="5">No results yet.</td></tr></tbody></table></div>
+    <div class="a-grid2">
+      <div class="panel"><h5>Comparisons (exact count)</h5><div class="hbar" id="srt-lab-ch1"></div></div>
+      <div class="panel"><h5>Swaps / shifts / moves (exact count)</h5><div class="hbar" id="srt-lab-ch2"></div></div>
+    </div>
+    <div class="a-warn" style="margin-bottom:0"><b>*Theory vs measurement</b><b>Time complexity</b> (O(n²), O(n log n)) describes how the work <i>grows</i> as n grows. It is a property of the algorithm. <b>Measured time</b> is one run of a JavaScript implementation in <i>your</i> browser. It depends on your hardware, browser, JIT compiler warm-up, background tabs, input size and implementation details, and browsers deliberately round their timers. Treat it as a rough illustration, not a universal benchmark. The comparison and movement counts are exact and reproducible, so trust them more.</div>
+  </div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 9. PRACTICE AND ASSESSMENT ======================= -->
+<section class="sec page" id="so-s9" data-label="Practice" data-sub="Practice and Assessment">
+  <div class="sec-head"><div class="sec-num">9</div><div><h2>Practice and Assessment</h2></div></div>
+  
+
+  <h3>A. Conceptual questions</h3>
+  <details class="qa"><summary>1. Why is Insertion Sort preferred over Bubble Sort for nearly sorted data, even though both are O(n²)?</summary>Both make one swap or shift per inversion, but Insertion Sort stops scanning as soon as it finds the key's place, so it makes fewer comparisons. A shift is also one assignment, while a swap is three. On nearly sorted data, Insertion Sort runs in close to O(n).</details>
+  <details class="qa"><summary>2. Explain why Selection Sort is not stable, with an example.</summary>The swap in each pass can carry an element far to the right, past an equal element. For [4ₐ, 4ᵦ, 2]: pass 1 swaps 4ₐ with 2, giving [2, 4ᵦ, 4ₐ]. Pass 2 makes no swap. The final order 4ᵦ, 4ₐ reverses the original order of the two 4s.</details>
+  <details class="qa"><summary>3. What is the difference between auxiliary space and total space? Give both for Merge Sort.</summary>Auxiliary space is the extra memory beyond the input. Total space = input + auxiliary. For Merge Sort, auxiliary space is O(n) (temporary lists, plus an O(log n) stack), and total space is O(n) + O(n) = O(n).</details>
+  <details class="qa"><summary>4. Why does Quick Sort with a last-element pivot perform worst on an already sorted array?</summary>The last element is the largest, so every partition puts all other elements on the left and none on the right. Subarray sizes shrink by only one per call: n−1, n−2, …, 1. That gives n(n−1)/2 comparisons, which is O(n²), and a recursion depth of n.</details>
+  <details class="qa"><summary>5. Quick Sort and Merge Sort are both Divide and Conquer. How do they differ?</summary>Quick Sort does the hard work <i>before</i> recursing (partitioning) and needs no combine step. Its split can be unbalanced, so it can degrade to O(n²). Merge Sort always splits in the middle and does the work <i>after</i> recursing (merging). It always runs in O(n log n), but it needs O(n) extra memory.</details>
+  <details class="qa"><summary>6. Which algorithm would you use to sort 1 million records that do not fit in RAM? Why?</summary>External merge sort. Sort chunks that fit in memory, write them to disk as sorted "runs", then merge the runs. Merging reads each run sequentially, which suits disk access.</details>
+
+  <h3>B. Algorithm Identification Trainer</h3>
+  <p>You will see either an intermediate array state or a description of how an algorithm works. Identify the algorithm. The array-state questions are generated by actually running all five algorithms, and a question is only asked if its state can come from <b>exactly one</b> algorithm.</p>
+  <div class="viz">
+    <div class="ctl"><div><label class="lb">Question type</label><select id="srt-id-mode"><option value="mixed">Mixed</option><option value="state">Intermediate array states</option><option value="char">Working characteristics</option></select></div><button type="button" class="a-btn pri" id="srt-id-next">New question</button><div class="score" id="srt-id-score" style="margin:0 0 4px">Score: 0 / 0</div></div>
+    <div id="srt-id-box"></div>
+  </div>
+
+  <h3>C. Sorting Trace Practice</h3>
+  <p>Randomized problems with step-by-step solutions. All problems use <b>ascending</b> order and this blog's implementations (last-element pivot; no self-swaps).</p>
+  <div class="viz">
+    <div class="ctl"><div><label class="lb">Problem type</label><select id="srt-tr-type"><option value="any">Any (random)</option><option value="pass">Array after a pass</option><option value="comps">Number of comparisons</option><option value="moves">Number of swaps / shifts</option><option value="pivot">Pivot's final position</option><option value="merge">Result of a merge</option><option value="portion">Sorted and unsorted portions</option></select></div><button type="button" class="a-btn pri" id="srt-tr-new">New problem</button><div class="score" id="srt-tr-score" style="margin:0 0 4px">Solved: 0 / 0</div></div>
+    <div id="srt-tr-box"></div>
+  </div>
+
+  <h3>D. Output-prediction questions</h3>
+  <p>Predict the output first, then reveal it. Every output shown was produced by running the program.</p>
+  <h4>Q1. Bubble Sort counts</h4><div class="code"><div class="code-bar"><span style="color:var(--theme-muted);font-size:13px;padding:0 8px">Python</span><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">bubble_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="n">swaps</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">swapped</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">):</span>
+            <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]:</span>
+                <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                <span class="n">swaps</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">swapped</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">swapped</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">swaps</span>
+
+<span class="n">nums</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">bubble_sort</span><span class="p">(</span><span class="n">nums</span><span class="p">),</span> <span class="n">nums</span><span class="p">)</span></pre></div></div><details class="qa"><summary>Show output</summary><pre class="mono">(9, 4) [1, 2, 4, 5, 8]</pre>Pass 1: 4 comparisons, 3 swaps → [1, 4, 2, 5, 8]. Pass 2: 3 comparisons, 1 swap → [1, 2, 4, 5, 8]. Pass 3: 2 comparisons, 0 swaps, so the loop stops early. Total = 9 comparisons, 4 swaps.</details>
+  <h4>Q2. Insertion Sort on sorted and reverse input</h4><div class="code"><div class="code-bar"><span style="color:var(--theme-muted);font-size:13px;padding:0 8px">Python</span><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">insertion_sort</span><span class="p">(</span><span class="n">arr</span><span class="p">):</span>
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="n">shifts</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">arr</span><span class="p">)):</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span>
+        <span class="k">while</span> <span class="n">j</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">key</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+            <span class="n">shifts</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">j</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">key</span>
+    <span class="k">return</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">shifts</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">insertion_sort</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">insertion_sort</span><span class="p">([</span><span class="mi">50</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">]))</span></pre></div></div><details class="qa"><summary>Show output</summary><pre class="mono">(4, 0)
+(10, 10)</pre>Sorted input: one comparison per key and no shifts, so n − 1 = 4 comparisons. Reverse input: every key moves to the front: 1+2+3+4 = 10 comparisons and 10 shifts = n(n−1)/2.</details>
+  <h4>Q3. Is Selection Sort stable?</h4><div class="code"><div class="code-bar"><span style="color:var(--theme-muted);font-size:13px;padding:0 8px">Python</span><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">selection_sort_by_marks</span><span class="p">(</span><span class="n">rec</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rec</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">i</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">rec</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">rec</span><span class="p">[</span><span class="n">m</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">m</span> <span class="o">=</span> <span class="n">j</span>
+        <span class="k">if</span> <span class="n">m</span> <span class="o">!=</span> <span class="n">i</span><span class="p">:</span>
+            <span class="n">rec</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">rec</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="o">=</span> <span class="n">rec</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">rec</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">rec</span>
+
+<span class="n">students</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Asha"</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Ravi"</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Meera"</span><span class="p">,</span> <span class="mi">60</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">selection_sort_by_marks</span><span class="p">(</span><span class="n">students</span><span class="p">))</span></pre></div></div><details class="qa"><summary>Show output</summary><pre class="mono">[(&#x27;Meera&#x27;, 60), (&#x27;Ravi&#x27;, 80), (&#x27;Asha&#x27;, 80)]</pre>Pass 1 swaps Asha (index 0) with Meera (index 2), which moves Asha behind Ravi. Both have 80, so their original order is lost. This shows that Selection Sort is unstable.</details>
+  <h4>Q4. Lomuto partition</h4><div class="code"><div class="code-bar"><span style="color:var(--theme-muted);font-size:13px;padding:0 8px">Python</span><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">partition</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+    <span class="n">pivot</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">low</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">pivot</span><span class="p">:</span>
+            <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">j</span><span class="p">:</span>
+                <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">!=</span> <span class="n">high</span><span class="p">:</span>
+        <span class="n">arr</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span><span class="p">[</span><span class="n">high</span><span class="p">],</span> <span class="n">arr</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">partition</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span></pre></div></div><details class="qa"><summary>Show output</summary><pre class="mono">2 [2, 4, 5, 7, 9]</pre>Pivot = 5. 7 stays; 2 → i=0, swap with 7; 9 stays; 4 → i=1, swap with 7. Finally the pivot is swapped into index 2. Here one partition happens to sort the whole list. That is just a coincidence of this input.</details>
+  <h4>Q5. Merging two sorted lists</h4><div class="code"><div class="code-bar"><span style="color:var(--theme-muted);font-size:13px;padding:0 8px">Python</span><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="k">def</span><span class="w"> </span><span class="nf">merge_lists</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="n">comparisons</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">)</span> <span class="ow">and</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+        <span class="n">comparisons</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">]);</span> <span class="n">j</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">:])</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">right</span><span class="p">[</span><span class="n">j</span><span class="p">:])</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">comparisons</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">merge_lists</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">]))</span></pre></div></div><details class="qa"><summary>Show output</summary><pre class="mono">([1, 2, 3, 4, 9, 10], 5)</pre>The comparisons are 1-2, 4-2, 4-3, 4-10 and 9-10. After that, the left list is empty, and 10 is copied without a comparison.</details>
+  <h4>Q6. Partial Bubble Sort</h4><div class="code"><div class="code-bar"><span style="color:var(--theme-muted);font-size:13px;padding:0 8px">Python</span><button type="button" class="copy">Copy code</button></div><div class="pane on"><pre><span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">38</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">43</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">82</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">data</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]:</span>
+            <span class="n">data</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"After pass"</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">":"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span></pre></div></div><details class="qa"><summary>Show output</summary><pre class="mono">After pass 1 : [27, 38, 3, 9, 43, 10, 82]
+After pass 2 : [27, 3, 9, 38, 10, 43, 82]</pre>These are the same states as the first two rows of the Bubble Sort pass table in Section 2.</details>
+
+  <h3>E. Complexity identification</h3>
+  <p>Choose the correct complexity for each cell, then press <b>Check</b>.</p>
+  <div class="tbl cx"><table><thead><tr><th>Algorithm</th><th>Best time</th><th>Average time</th><th>Worst time</th><th>Auxiliary space (typical)</th></tr></thead><tbody id="srt-cx-body"></tbody></table></div>
+  <div class="ctl"><button type="button" class="a-btn pri" id="srt-cx-check">Check</button><button type="button" class="a-btn" id="srt-cx-show">Show answers</button><button type="button" class="a-btn" id="srt-cx-reset">Reset</button><div class="score" id="srt-cx-score" style="margin:0"></div></div>
+  <div id="srt-cx-note"></div>
+
+  <h3>F. Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button type="button" class="a-btn pri" data-go="so-quiz">Go to the final quiz →</button></p>
+
+  <h3>G. Interactive sorting challenge: be the algorithm</h3>
+  <p>The algorithm pauses at every comparison, and you decide what happens next: swap or not, new minimum or not, shift or insert, left or right part, take left or right. After you answer, the algorithm carries out the real step and moves on.</p>
+  <div class="viz"><div class="viz-title"><h4>Predict-the-Next-Move Challenge</h4><span class="badge">Challenge</span></div><div id="srt-challenge"></div></div>
+</section>
+
+<!-- ======================= 10. LEARNING OUTCOMES ======================= -->
+<section class="sec page" id="so-s10" data-label="Outcomes" data-sub="Learning Outcomes">
+  <div class="sec-head"><div class="sec-num">10</div><div><h2>Learning Outcomes</h2></div></div>
+  
+  <p>After working through this blog, you should be able to:</p>
+  <ol class="outcomes">
+    <li>Explain how Bubble, Selection, Insertion, Quick and Merge Sort work.</li>
+    <li>Trace each algorithm by hand. You can check your trace with the visualizers and the Trace Practice.</li>
+    <li>Write a Python program for each algorithm.</li>
+    <li>Analyse best, average and worst-case time complexity.</li>
+    <li>Understand space complexity, including auxiliary versus total space, Quick Sort's recursion stack and Merge Sort's extra arrays.</li>
+    <li>Tell stable and unstable sorting algorithms apart.</li>
+    <li>Compare algorithms using exact operation counts on the same input.</li>
+    <li>Choose an appropriate sorting algorithm for a given situation.</li>
+  </ol>
+  <div class="key"><b>Quick selection guide</b>Small or nearly sorted data → <b>Insertion Sort</b>. Need guaranteed O(n log n) or stability, or data that does not fit in RAM → <b>Merge Sort</b>. Large in-memory arrays and average speed matters most → <b>Quick Sort</b> with a good pivot. Writes are very expensive → <b>Selection Sort</b>. Teaching the basic idea → <b>Bubble Sort</b>.</div>
+  <p class="foot">Interactive Data Structures series for MCA students · Every animation is generated by running the algorithms themselves.</p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="so-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="so-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: the cricket points table</h2></div></div>
+  <p>A sports website builds a league points table. Each team has its points and its net run rate (NRR). Python’s built-in <code>sorted()</code> is a <strong>stable</strong> sort that runs in O(n log n).</p>
+  <pre id="so-apply-code"><code>teams = [("Chennai", 16, 0.52), ("Mumbai", 14, 0.31), ("Bengaluru", 16, 0.47),
+         ("Kolkata", 18, 0.20), ("Gujarat", 14, 0.65)]
+by_points = sorted(teams, key=lambda t: t[1], reverse=True)
+print([t[0] for t in by_points])
+table = sorted(teams, key=lambda t: (t[1], t[2]), reverse=True)
+print([t[0] for t in table])</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">['Kolkata', 'Chennai', 'Bengaluru', 'Mumbai', 'Gujarat']
+['Kolkata', 'Chennai', 'Bengaluru', 'Gujarat', 'Mumbai']</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>Simple sorts (bubble, selection, insertion) are O(n²) but easy and in-place. <strong>Quick sort</strong> and <strong>merge sort</strong> divide and conquer for O(n log n). Choose by the data: nearly sorted, memory-limited, or needing <strong>stability</strong>.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Bubble · Selection · Insertion</h4><p>O(n²) on average. Bubble and insertion are stable and O(n) on sorted input; selection makes the fewest swaps.</p></div>
+    <div class="mini"><h4>Quick sort</h4><p>Partition around a pivot. O(n log n) on average, O(n²) with a bad pivot. In-place, not stable.</p></div>
+    <div class="mini"><h4>Merge sort</h4><p>Split, sort the halves, merge. O(n log n) always and stable, but needs O(n) extra space.</p></div>
+    <div class="mini"><h4>Stable sorting</h4><p>Equal keys keep their order: essential when you sort by one key after another.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Sorting Algorithms: An Interactive Guide</div>

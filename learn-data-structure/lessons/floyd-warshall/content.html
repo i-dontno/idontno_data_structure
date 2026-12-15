@@ -1,0 +1,774 @@
+<!-- FLOYD–WARSHALL: lesson content. Built into floyd-warshall.html by tools/build.py using templates/lesson.html.
+     Edit this file, then run: python tools/build.py -->
+<!-- ======================= HOME ======================= -->
+<section class="page" id="fw-home" data-label="Home" data-sub="Overview">
+<header class="hero">
+  <span class="tag">Data Structures · Module IV</span>
+  <h1>Shortest Path Problems &amp; the Floyd&#8211;Warshall Algorithm</h1>
+  <p>One algorithm, three nested loops, and the shortest distance between <b>every pair</b> of vertices &#8212; even when some edge weights are negative. Learn it by watching it run, step by step.</p>
+</header>
+
+<div class="overview">
+  <h4>Start learning: pick a section</h4>
+  <div class="ov-grid">
+    <button class="ov" data-go="fw-s1"><span class="ov-n">1</span><b>Introduction to Shortest Path Problems</b><small>Imagine a map of cities joined by roads, where each road has a…</small></button>
+    <button class="ov" data-go="fw-s2"><span class="ov-n">2</span><b>Core Concepts</b><small>Number the vertices 1, 2, …, n.</small></button>
+    <button class="ov" data-go="fw-s3"><span class="ov-n">3</span><b>The Floyd–Warshall Algorithm</b><small>The Floyd–Warshall algorithm (published by Robert Floyd in 1962,…</small></button>
+    <button class="ov" data-go="fw-s4"><span class="ov-n">4</span><b>Comparison &amp; Complexity Analysis</b><small>The algorithm has three nested loops, each running n = |V| times,…</small></button>
+    <button class="ov" data-go="fw-s5"><span class="ov-n">5</span><b>Special Cases &amp; Common Mistakes</b><small>The k loop must be outermost.</small></button>
+    <button class="ov" data-go="fw-s6"><span class="ov-n">6</span><b>Python Implementation</b><small>All four programs below are complete and runnable (Python 3.6+).</small></button>
+    <button class="ov" data-go="fw-s7"><span class="ov-n">7</span><b>Practice &amp; Assessment</b><small>Try each question yourself first, then open the answer.</small></button>
+    <button class="ov" data-go="fw-quiz"><span class="ov-n">✓</span><b>Final quiz</b><small>10 questions · pass mark 7 / 10</small></button>
+  </div>
+  <p class="ov-hint">Use the step buttons at the top, the Back / Next buttons at the bottom, or your keyboard's ← → keys to move between slides. Press <strong>Listen</strong> on any slide to hear the teacher explain it.</p>
+</div>
+</section>
+
+<!-- ======================= WARM-UP ======================= -->
+<section class="sec page" id="fw-warm" data-label="Warm-up" data-sub="Think first">
+  <div class="sec-head"><div class="sec-num">★</div><div><p class="t-eyebrow">Warm-up · not scored · 1 minute</p><h2>Filling a distance chart</h2></div></div>
+  <p>The district office is printing a chart of road distances between every pair of towns, like the one at the back of a road atlas. For towns A and B, the direct road is <strong>7 km</strong>. But there is also a route through two other towns: A → D is 1 km, D → C is 1 km, and C → B is 1 km.</p>
+  <div class="grid2">
+    <div class="mini"><h4>🛣️ Direct road</h4><p>A → B: <strong>7 km</strong></p></div>
+    <div class="mini"><h4>🏘️ Through D and C</h4><p>A → D → C → B: 1 + 1 + 1 = <strong>3 km</strong></p></div>
+  </div>
+  <div class="t-act" data-act="warm"></div>
+</section>
+
+<!-- ======================= GOALS ======================= -->
+<section class="sec page" id="fw-goals" data-label="Goals" data-sub="What you will learn">
+  <div class="sec-head"><div class="sec-num">🎯</div><div><p class="t-eyebrow">What you'll learn</p><h2>By the end, you will be able to…</h2></div></div>
+  <div data-act="goals"></div>
+  <p class="cap">Each goal ticks itself when you finish the activity that goes with it.</p>
+</section>
+
+<!-- ======================= 1. INTRODUCTION TO SHORTEST PATH PROBLEMS ======================= -->
+<section class="sec page" id="fw-s1" data-label="What is it" data-sub="Introduction to Shortest Path Problems">
+  <div class="sec-head"><div class="sec-num">1</div><div><h2>Introduction to Shortest Path Problems</h2></div></div>
+  
+
+  <p>Imagine a map of cities joined by roads, where each road has a travel time. A natural question is: <i>what is the quickest way to get from one city to another?</i> This is the <b>shortest path problem</b>, one of the most important problems in graph theory.</p>
+
+  <div class="fw-box fw-def">
+    <b class="t">Definitions</b>
+    <ul>
+      <li>A <b>weighted graph</b> G = (V, E) is a graph where every edge (u, v) has a number <code>w(u, v)</code> called its <b>weight</b> (cost, distance or time).</li>
+      <li>A <b>path</b> is a sequence of vertices v<sub>0</sub> &#8594; v<sub>1</sub> &#8594; &#8230; &#8594; v<sub>k</sub> where each consecutive pair is joined by an edge.</li>
+      <li>The <b>weight of a path</b> is the sum of its edge weights.</li>
+      <li>The <b>shortest-path distance</b> &#948;(u, v) is the minimum weight over all paths from u to v. If no path exists, &#948;(u, v) = &#8734; (infinity).</li>
+    </ul>
+  </div>
+
+  <p>Note that &#8220;shortest&#8221; means <b>least total weight</b>, not fewest edges. A path with four cheap edges can beat a single expensive edge.</p>
+
+  <h3>Four versions of the problem</h3>
+  <div class="fw-grid">
+    <div class="fw-card"><span class="fw-pill">SSSP</span><h4>Single-source</h4><p>Distances from one source vertex to <b>all</b> other vertices. Solved by Dijkstra's algorithm (non-negative weights) or Bellman&#8211;Ford.</p></div>
+    <div class="fw-card"><span class="fw-pill">SDSP</span><h4>Single-destination</h4><p>Distances from every vertex to one target. Reverse all edges and it becomes single-source.</p></div>
+    <div class="fw-card"><span class="fw-pill">SPSP</span><h4>Single-pair</h4><p>Shortest path from u to v only. Usually solved by running a single-source algorithm and stopping early.</p></div>
+    <div class="fw-card hl"><span class="fw-pill">APSP</span><h4>All-pairs</h4><p>Shortest distance between <b>every</b> pair (u, v). This is what <b>Floyd&#8211;Warshall</b> solves.</p></div>
+  </div>
+
+  <p>In our previous post we studied <b>Dijkstra's algorithm</b>, which solves the single-source problem very efficiently. In this post we focus on the <b>all-pairs</b> problem and the classic algorithm for it: <b>Floyd&#8211;Warshall</b>.</p>
+
+  <h3>Why do we need an all-pairs algorithm?</h3>
+  <p>Many applications need a complete &#8220;distance table&#8221; rather than distances from just one place:</p>
+  <div class="fw-grid">
+    <div class="fw-card"><h4>&#128506;&#65039; Road atlases &amp; maps</h4><p>The city-to-city distance chart printed in road atlases is exactly an all-pairs shortest path table.</p></div>
+    <div class="fw-card"><h4>&#127760; Network routing</h4><p>Routers need the cheapest route between every pair of nodes in a (small) network.</p></div>
+    <div class="fw-card"><h4>&#127973; Facility location</h4><p>To place a hospital so the farthest town is as close as possible, you need all pairwise distances (the <i>graph centre</i>).</p></div>
+    <div class="fw-card"><h4>&#128177; Currency arbitrage</h4><p>With weights &#8722;log(rate), a negative cycle means a profitable exchange loop. Floyd&#8211;Warshall can detect it.</p></div>
+    <div class="fw-card"><h4>&#128279; Reachability</h4><p>A small change gives Warshall's algorithm, which finds whether any path exists between each pair (transitive closure).</p></div>
+    <div class="fw-card"><h4>&#127918; Games &amp; AI</h4><p>Small game maps often pre-compute all distances so characters can look up routes instantly.</p></div>
+  </div>
+
+  <h3>A simple example</h3>
+  <p>Look at the graph below. The direct road from <b>A</b> to <b>B</b> costs <b>7</b>. But the route <b>A &#8594; D &#8594; C &#8594; B</b> costs 1 + 1 + 1 = <b>3</b>. The direct edge is <i>not</i> the shortest path! Also notice the edge B &#8594; A has a <b>negative</b> weight (&#8722;1), which Dijkstra's algorithm cannot handle correctly. Floyd&#8211;Warshall can.</p>
+  <svg class="fw-graph" id="fw-intro-graph" viewBox="0 0 420 300" style="max-width:420px;margin:10px auto"></svg>
+  <p style="text-align:center;font-size:14px;color:var(--a-muted)">Figure 1 &#8212; The example graph used throughout this post (negative edge shown in red).</p>
+  <div class="t-act" data-act="kinds"></div>
+</section>
+
+<!-- ======================= 2. CORE CONCEPTS ======================= -->
+<section class="sec page" id="fw-s2" data-label="Concepts & lab" data-sub="Core Concepts">
+  <div class="sec-head"><div class="sec-num">2</div><div><h2>Core Concepts</h2></div></div>
+  
+
+  <h3>2.1 Key terminology</h3>
+  <div class="fw-tbl-wrap"><table class="fw-tbl">
+    <tr><th style="width:28%">Term</th><th>Meaning</th></tr>
+    <tr><td><b>Intermediate vertex</b></td><td>Any vertex on a path other than the first and last. In A &#8594; D &#8594; C &#8594; B, the intermediate vertices are D and C.</td></tr>
+    <tr><td><b>Distance matrix D</b></td><td>An n &#215; n table where <code>D[i][j]</code> stores the best known distance from vertex i to vertex j.</td></tr>
+    <tr><td><b>Weight (cost) matrix W</b></td><td>The adjacency matrix with weights: <code>W[i][j]</code> = weight of edge i&#8594;j, 0 if i = j, and &#8734; if there is no edge. This is the starting matrix D<sup>(0)</sup>.</td></tr>
+    <tr><td><b>Relaxation</b></td><td>Trying to improve a distance through another vertex: if going through k is shorter, update the distance.</td></tr>
+    <tr><td><b>Negative edge</b></td><td>An edge with weight &lt; 0 (e.g. a refund, a discount, or a downhill energy gain). Allowed in Floyd&#8211;Warshall.</td></tr>
+    <tr><td><b>Negative cycle</b></td><td>A cycle whose total weight is &lt; 0. Going around it repeatedly makes a path cheaper without limit, so shortest paths are <b>undefined</b>. Floyd&#8211;Warshall can <i>detect</i> it but cannot give meaningful distances.</td></tr>
+    <tr><td><b>Optimal substructure</b></td><td>Every part of a shortest path is itself a shortest path. This property allows dynamic programming.</td></tr>
+    <tr><td><b>Dynamic programming (DP)</b></td><td>Solving a big problem by combining answers to smaller, overlapping subproblems that are stored in a table.</td></tr>
+  </table></div>
+
+  <h3>2.2 The key idea: &#8220;allow one more vertex at a time&#8221;</h3>
+  <p>Number the vertices 1, 2, &#8230;, n. Floyd&#8211;Warshall builds a sequence of matrices D<sup>(0)</sup>, D<sup>(1)</sup>, &#8230;, D<sup>(n)</sup>, where:</p>
+  <div class="fw-box fw-def"><b class="t">Meaning of D<sup>(k)</sup></b>
+  <p><code>D<sup>(k)</sup>[i][j]</code> = length of the shortest path from i to j that uses <b>only vertices 1, 2, &#8230;, k as intermediate vertices</b>.</p></div>
+  <ul>
+    <li><b>D<sup>(0)</sup></b>: no intermediate vertices allowed &#8594; only direct edges. So D<sup>(0)</sup> = W.</li>
+    <li><b>D<sup>(1)</sup></b>: paths may pass through vertex 1.</li>
+    <li><b>D<sup>(2)</sup></b>: paths may pass through vertices 1 and 2. And so on &#8230;</li>
+    <li><b>D<sup>(n)</sup></b>: paths may pass through any vertex &#8594; these are the true shortest distances.</li>
+  </ul>
+
+  <p>When we move from D<sup>(k&#8722;1)</sup> to D<sup>(k)</sup>, the best path from i to j that may use vertex k has only <b>two possibilities</b>:</p>
+  <div class="fw-two">
+    <div>
+      <ol>
+        <li><b>It does not use k.</b> Then its length is the old value <code>D<sup>(k&#8722;1)</sup>[i][j]</code>.</li>
+        <li><b>It does use k</b> (exactly once, since there are no negative cycles). Then it splits into <b>i &#8669; k</b> and <b>k &#8669; j</b>, and both parts use only vertices 1&#8230;k&#8722;1. Its length is <code>D<sup>(k&#8722;1)</sup>[i][k] + D<sup>(k&#8722;1)</sup>[k][j]</code>.</li>
+      </ol>
+      <p>We take the smaller of the two.</p>
+    </div>
+    <svg viewBox="0 0 360 210" class="fw-graph" aria-label="Path from i to j directly or through k">
+      <defs><marker id="fw-ar-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path style="fill:var(--theme-muted)" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fw-ar-kb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path style="fill:var(--chart-1)" d="M0 0L10 5L0 10z"/></marker></defs>
+      <path style="stroke:var(--theme-muted)" d="M78 168 L282 168" stroke-width="2.5" fill="none" stroke-dasharray="7 5" marker-end="url(#fw-ar-k)"/>
+      <path style="stroke:var(--chart-1)" d="M68 150 Q110 70 160 52" stroke-width="2.5" fill="none" marker-end="url(#fw-ar-kb)"/>
+      <path style="stroke:var(--chart-1)" d="M200 52 Q250 70 292 150" stroke-width="2.5" fill="none" marker-end="url(#fw-ar-kb)"/>
+      <g class="v src"><circle cx="58" cy="168" r="20"/><text x="58" y="168">i</text></g>
+      <g class="v pivot"><circle cx="180" cy="44" r="20"/><text x="180" y="44">k</text></g>
+      <g class="v dst"><circle cx="302" cy="168" r="20"/><text x="302" y="168">j</text></g>
+      <text style="fill:var(--theme-muted)" x="180" y="190" text-anchor="middle" font-family="Fira Code" font-size="13">D[i][j]  (path avoiding k)</text>
+      <text style="fill:var(--chart-1)" x="82" y="88" text-anchor="middle" font-family="Fira Code" font-size="13">D[i][k]</text>
+      <text style="fill:var(--chart-1)" x="280" y="88" text-anchor="middle" font-family="Fira Code" font-size="13">D[k][j]</text>
+    </svg>
+  </div>
+
+  <h3>2.3 The recurrence relation</h3>
+  <p>This gives the famous DP recurrence &#8212; learn it by heart for exams:</p>
+  <div class="fw-formula">
+    D<sup>(0)</sup>[i][j] = w(i, j)  <span class="c">// 0 if i = j, &#8734; if no edge</span><br>
+    D<sup>(<span class="k">k</span>)</sup>[<span class="i">i</span>][<span class="i">j</span>] = min( D<sup>(k&#8722;1)</sup>[<span class="i">i</span>][<span class="i">j</span>] ,  D<sup>(k&#8722;1)</sup>[<span class="i">i</span>][<span class="k">k</span>] + D<sup>(k&#8722;1)</sup>[<span class="k">k</span>][<span class="i">j</span>] )   <span class="c">for k &#8805; 1</span>
+  </div>
+
+  <h3>2.4 Internal representation</h3>
+  <p>Floyd&#8211;Warshall works on the <b>adjacency matrix</b> representation of a graph (see our Graph Representations post). An adjacency list is not convenient here, because the algorithm looks at <i>every</i> pair (i, j), including pairs with no direct edge. For our example graph (vertices A, B, C, D):</p>
+  <div class="fw-two">
+    <ul>
+      <li>Row = &#8220;from&#8221; vertex, column = &#8220;to&#8221; vertex.</li>
+      <li>Diagonal entries are 0 (distance from a vertex to itself).</li>
+      <li>&#8734; means &#8220;no direct edge&#8221;.</li>
+      <li>The matrix need not be symmetric because the graph is <b>directed</b>. For an undirected graph, store each edge in both directions.</li>
+    </ul>
+    <div class="fw-mat-card" style="max-width:300px"><h4>W = D<sup>(0)</sup></h4>
+      <table class="fw-mat"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+      <tr><th>A</th><td>0</td><td>7</td><td>&#8734;</td><td>1</td></tr>
+      <tr><th>B</th><td>&#8722;1</td><td>0</td><td>&#8734;</td><td>&#8734;</td></tr>
+      <tr><th>C</th><td>3</td><td>1</td><td>0</td><td>&#8734;</td></tr>
+      <tr><th>D</th><td>&#8734;</td><td>&#8734;</td><td>1</td><td>0</td></tr></table></div>
+  </div>
+
+  
+  <div class="fw-lab" id="fw-lab">
+    <div class="fw-lab-title"><span>Interactive Lab</span><h3>Graph &#8644; Matrix Builder</h3></div>
+    <p style="font-size:15px;color:var(--a-ink2);margin-bottom:6px">Type weights into the matrix (leave a cell blank or type <code>&#8734;</code> or <code>inf</code> for &#8220;no edge&#8221;). The graph redraws instantly. Hover over a cell to highlight its edge. When you are happy, send the graph to the visualizer in Section 3.</p>
+    <div class="fw-row">
+      <label>Vertices</label>
+      <select id="fw-lab-n"><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+      <label>Preset</label>
+      <select id="fw-lab-preset">
+        <option value="ex">Worked example</option>
+        <option value="five">5-vertex road network</option>
+        <option value="neg">Negative cycle</option>
+        <option value="disc">Disconnected graph</option>
+      </select>
+      <button class="fw-btn ghost" id="fw-lab-load">Load preset</button>
+      <button class="fw-btn ghost" id="fw-lab-rand">Random</button>
+      <button class="fw-btn ghost" id="fw-lab-clear">Clear</button>
+    </div>
+    <div class="fw-two">
+      <div>
+        <div class="fw-tbl-wrap" style="margin:0"><table class="fw-in" id="fw-lab-mat"></table></div>
+        <div class="fw-stat" id="fw-lab-stat"></div>
+      </div>
+      <svg class="fw-graph" id="fw-lab-graph" viewBox="0 0 420 320"></svg>
+    </div>
+    <div class="fw-row"><button class="fw-btn acc" id="fw-lab-send">Send this graph to the Visualizer &#8595;</button></div>
+  </div>
+  <div class="t-act" data-act="rec"></div>
+</section>
+
+<!-- ======================= 3. THE FLOYD–WARSHALL ALGORITHM ======================= -->
+<section class="sec page" id="fw-s3" data-label="Visualiser" data-sub="The Floyd–Warshall Algorithm">
+  <div class="sec-head"><div class="sec-num">3</div><div><h2>The Floyd–Warshall Algorithm</h2></div></div>
+  
+
+  <p>The <b>Floyd&#8211;Warshall algorithm</b> (published by Robert Floyd in 1962, building on Stephen Warshall's transitive-closure algorithm of the same year; Bernard Roy described a similar method in 1959) is a <b>dynamic programming</b> algorithm that computes the shortest distances between <b>all pairs</b> of vertices in a weighted, directed graph. It works with negative edge weights, as long as there is no negative cycle.</p>
+
+  <h3>3.1 Step-by-step working</h3>
+  <ol>
+    <li><b>Initialise:</b> create D = W. Put 0 on the diagonal, the edge weight where an edge exists, and &#8734; elsewhere.</li>
+    <li><b>Pick a pivot k</b> (also called the <i>intermediate</i> vertex), starting from the first vertex.</li>
+    <li><b>For every pair (i, j)</b>, check whether going through k is shorter: if <code>D[i][k] + D[k][j] &lt; D[i][j]</code>, replace D[i][j] with the smaller value.</li>
+    <li><b>Repeat</b> steps 2&#8211;3 for every vertex k = 1, 2, &#8230;, n.</li>
+    <li><b>Finish:</b> D now holds all shortest distances. If any diagonal entry <code>D[v][v] &lt; 0</code>, the graph has a negative cycle.</li>
+  </ol>
+
+  <h3>3.2 Algorithm (pseudocode)</h3>
+  <div class="fw-pseudo">
+<div><span class="ln">1</span><span class="kw">FLOYD-WARSHALL</span>(W, n)</div>
+<div><span class="ln">2</span>   D &#8592; W                          <span class="cm">// D(0): direct edges only</span></div>
+<div><span class="ln">3</span>   <span class="kw">for</span> k &#8592; 1 <span class="kw">to</span> n <span class="kw">do</span>              <span class="cm">// intermediate vertex (OUTERMOST)</span></div>
+<div><span class="ln">4</span>      <span class="kw">for</span> i &#8592; 1 <span class="kw">to</span> n <span class="kw">do</span>           <span class="cm">// source</span></div>
+<div><span class="ln">5</span>         <span class="kw">for</span> j &#8592; 1 <span class="kw">to</span> n <span class="kw">do</span>        <span class="cm">// destination</span></div>
+<div><span class="ln">6</span>            <span class="kw">if</span> D[i][k] + D[k][j] &lt; D[i][j] <span class="kw">then</span></div>
+<div><span class="ln">7</span>               D[i][j] &#8592; D[i][k] + D[k][j]</div>
+<div><span class="ln">8</span>   <span class="kw">return</span> D</div>
+  </div>
+
+  <div class="fw-box fw-exam"><b class="t">Why can we use just one matrix?</b>
+  <p>The recurrence uses D<sup>(k&#8722;1)</sup>, so it looks like we need n + 1 matrices. But during phase k, <b>row k and column k never change</b> (when there is no negative cycle): for example <code>D[i][k] = min(D[i][k], D[i][k] + D[k][k]) = D[i][k]</code> because <code>D[k][k] = 0</code>. Since every update in phase k only <i>reads</i> row k and column k, updating the matrix in place gives exactly the same result. This reduces space from &#920;(n&#179;) to <b>&#920;(n&#178;)</b>.</p></div>
+
+  <h3>3.3 Path reconstruction</h3>
+  <p>The distance matrix tells us <i>how far</i>, but not <i>which route</i>. To recover the actual path, keep a second n &#215; n matrix called <code>next</code> (also called the <b>successor</b> matrix):</p>
+  <ul>
+    <li>Initially <code>next[i][j] = j</code> if there is an edge i &#8594; j, otherwise <i>None</i>.</li>
+    <li>Whenever D[i][j] is improved through k, set <code>next[i][j] = next[i][k]</code> (&#8220;to go from i to j, first head towards k&#8221;).</li>
+    <li>To print the path u &#8669; v: start at u and repeatedly jump <code>u = next[u][v]</code> until u = v.</li>
+  </ul>
+  <div class="fw-box fw-tip"><b class="t">Another convention you may see</b><p>Some textbooks store the intermediate vertex instead: <code>P[i][j] = k</code>. The path is then printed recursively as path(i, k) + path(k, j). Both methods are correct; just do not mix them.</p></div>
+
+  <h3>3.4 Worked example</h3>
+  <p>Let us run the algorithm by hand on the graph from Figure 1. In each matrix, the <span style="background:var(--a-pivot-soft);padding:0 4px;border-radius:3px">orange row and column</span> belong to the pivot k (they never change in that phase), and <span style="background:var(--a-upd-soft);padding:0 4px;border-radius:3px;font-weight:700">yellow cells</span> are the values that were just improved.</p>
+  <div class='fw-mats'>
+<div class='fw-mat-card'><h4>D<sup>(0)</sup></h4><div class='sub'>Direct edges only (= W)</div><table class='fw-mat'><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>A</th><td class=''>0</td><td class=''>7</td><td class=''>&#8734;</td><td class=''>1</td></tr><tr><th>B</th><td class=''>&#8722;1</td><td class=''>0</td><td class=''>&#8734;</td><td class=''>&#8734;</td></tr><tr><th>C</th><td class=''>3</td><td class=''>1</td><td class=''>0</td><td class=''>&#8734;</td></tr><tr><th>D</th><td class=''>&#8734;</td><td class=''>&#8734;</td><td class=''>1</td><td class=''>0</td></tr></table><div class='chgs'>No intermediate vertex allowed.</div></div>
+<div class='fw-mat-card'><h4>D<sup>(1)</sup> &#8212; via A</h4><div class='sub'>Intermediate vertices allowed: {A}</div><table class='fw-mat'><tr><th></th><th class="kh">A</th><th>B</th><th>C</th><th>D</th></tr><tr><th class="kh">A</th><td class='krow kcol'>0</td><td class='krow'>7</td><td class='krow'>&#8734;</td><td class='krow'>1</td></tr><tr><th>B</th><td class='kcol'>&#8722;1</td><td class=''>0</td><td class=''>&#8734;</td><td class='chg'>0</td></tr><tr><th>C</th><td class='kcol'>3</td><td class=''>1</td><td class=''>0</td><td class='chg'>4</td></tr><tr><th>D</th><td class='kcol'>&#8734;</td><td class=''>&#8734;</td><td class=''>1</td><td class=''>0</td></tr></table><div class='chgs'>B&#8594;D: B&#8594;A&#8594;D = &#8722;1 + 1 = 0 &lt; &#8734;<br>C&#8594;D: C&#8594;A&#8594;D = 3 + 1 = 4 &lt; &#8734;</div></div>
+<div class='fw-mat-card'><h4>D<sup>(2)</sup> &#8212; via B</h4><div class='sub'>Intermediate vertices allowed: {A, B}</div><table class='fw-mat'><tr><th></th><th>A</th><th class="kh">B</th><th>C</th><th>D</th></tr><tr><th>A</th><td class=''>0</td><td class='kcol'>7</td><td class=''>&#8734;</td><td class=''>1</td></tr><tr><th class="kh">B</th><td class='krow'>&#8722;1</td><td class='krow kcol'>0</td><td class='krow'>&#8734;</td><td class='krow'>0</td></tr><tr><th>C</th><td class='chg'>0</td><td class='kcol'>1</td><td class=''>0</td><td class='chg'>1</td></tr><tr><th>D</th><td class=''>&#8734;</td><td class='kcol'>&#8734;</td><td class=''>1</td><td class=''>0</td></tr></table><div class='chgs'>C&#8594;A: C&#8594;B&#8594;A = 1 + &#8722;1 = 0 &lt; 3<br>C&#8594;D: C&#8594;B&#8594;D = 1 + 0 = 1 &lt; 4</div></div>
+<div class='fw-mat-card'><h4>D<sup>(3)</sup> &#8212; via C</h4><div class='sub'>Intermediate vertices allowed: {A, B, C}</div><table class='fw-mat'><tr><th></th><th>A</th><th>B</th><th class="kh">C</th><th>D</th></tr><tr><th>A</th><td class=''>0</td><td class=''>7</td><td class='kcol'>&#8734;</td><td class=''>1</td></tr><tr><th>B</th><td class=''>&#8722;1</td><td class=''>0</td><td class='kcol'>&#8734;</td><td class=''>0</td></tr><tr><th class="kh">C</th><td class='krow'>0</td><td class='krow'>1</td><td class='krow kcol'>0</td><td class='krow'>1</td></tr><tr><th>D</th><td class='chg'>1</td><td class='chg'>2</td><td class='kcol'>1</td><td class=''>0</td></tr></table><div class='chgs'>D&#8594;A: D&#8594;C&#8594;A = 1 + 0 = 1 &lt; &#8734;<br>D&#8594;B: D&#8594;C&#8594;B = 1 + 1 = 2 &lt; &#8734;</div></div>
+<div class='fw-mat-card'><h4>D<sup>(4)</sup> &#8212; via D</h4><div class='sub'>Intermediate vertices allowed: {A, B, C, D}</div><table class='fw-mat'><tr><th></th><th>A</th><th>B</th><th>C</th><th class="kh">D</th></tr><tr><th>A</th><td class=''>0</td><td class='chg'>3</td><td class='chg'>2</td><td class='kcol'>1</td></tr><tr><th>B</th><td class=''>&#8722;1</td><td class=''>0</td><td class='chg'>1</td><td class='kcol'>0</td></tr><tr><th>C</th><td class=''>0</td><td class=''>1</td><td class=''>0</td><td class='kcol'>1</td></tr><tr><th class="kh">D</th><td class='krow'>1</td><td class='krow'>2</td><td class='krow'>1</td><td class='krow kcol'>0</td></tr></table><div class='chgs'>A&#8594;B: A&#8594;D&#8594;B = 1 + 2 = 3 &lt; 7<br>A&#8594;C: A&#8594;D&#8594;C = 1 + 1 = 2 &lt; &#8734;<br>B&#8594;C: B&#8594;D&#8594;C = 0 + 1 = 1 &lt; &#8734;</div></div>
+</div>
+  <p>Reading the final matrix D<sup>(4)</sup>: the shortest distance from A to B is <b>3</b> (via D and C), from C to A is <b>0</b> (via B, using the negative edge), and from B to D is <b>0</b>. All diagonal entries are 0, so there is <b>no negative cycle</b>.</p>
+  <div class="fw-box fw-exam"><b class="t">Exam shortcut</b>
+  <p>To fill D<sup>(k)</sup> quickly by hand: copy row k and column k unchanged, then for every other cell compute <i>(value in row i of column k) + (value in column j of row k)</i>, and keep it only if it is smaller than the current cell. If either term is &#8734;, skip the cell.</p></div>
+
+  
+  <div class="fw-lab" id="fw-viz">
+    <div class="fw-lab-title"><span>Visualizer</span><h3>Floyd&#8211;Warshall Step by Step</h3></div>
+    <div class="fw-row">
+      <label>Graph</label>
+      <select id="fw-viz-preset">
+        <option value="ex">Worked example (A&#8211;D)</option>
+        <option value="five">5-vertex road network</option>
+        <option value="neg">Negative cycle</option>
+        <option value="disc">Disconnected graph</option>
+        <option value="lab">My graph from the Lab</option>
+      </select>
+      <label><input type="checkbox" id="fw-viz-predict"> Predict mode</label>
+      <label>Speed <input type="range" id="fw-viz-speed" min="1" max="10" value="5" style="vertical-align:middle"></label>
+    </div>
+    <div class="fw-row">
+      <button class="fw-btn ghost" id="fw-viz-reset">&#10226; Reset</button>
+      <button class="fw-btn ghost" id="fw-viz-back">&#9664; Back</button>
+      <button class="fw-btn" id="fw-viz-step">Step &#9654;</button>
+      <button class="fw-btn acc" id="fw-viz-play">&#9654; Play</button>
+      <button class="fw-btn ghost" id="fw-viz-nextupd">Next update &#9197;</button>
+      <button class="fw-btn ghost" id="fw-viz-phase">Finish phase &#9193;</button>
+      <button class="fw-btn ghost" id="fw-viz-end">Run to end &#9197;&#9197;</button>
+    </div>
+    <div class="fw-viz-top"><div class="fw-phase" id="fw-viz-phase-lbl"></div><div class="mono" style="font-size:13px;color:var(--a-muted)" id="fw-viz-count"></div></div>
+    <div class="fw-prog"><div id="fw-viz-bar"></div></div>
+    <div class="fw-predict" id="fw-viz-pq"><b id="fw-viz-pq-txt"></b><button class="fw-btn" id="fw-viz-pq-yes">Yes, update</button><button class="fw-btn ghost" id="fw-viz-pq-no">No, keep</button><span id="fw-viz-pq-fb" style="font-weight:700"></span></div>
+    <div class="fw-msg" id="fw-viz-msg"></div>
+    <div class="fw-two">
+      <div>
+        <svg class="fw-graph" id="fw-viz-graph" viewBox="0 0 420 320"></svg>
+        <div class="fw-legend"><span><i style="background:var(--a-pivot)"></i>pivot k</span><span><i style="background:var(--a-src)"></i>source i</span><span><i style="background:var(--a-dst)"></i>destination j</span><span><i style="background:var(--a-upd)"></i>updated</span></div>
+      </div>
+      <div>
+        <div class="fw-mat-card"><h4>Distance matrix D</h4><div class="sub">Blue = D[i][k] and D[k][j], green = D[i][j]</div><div id="fw-viz-mat"></div></div>
+        <div class="fw-pseudo" id="fw-viz-code" style="font-size:12.5px"></div>
+      </div>
+    </div>
+    <h4>Update log</h4>
+    <div class="fw-log" id="fw-viz-log"></div>
+    <h4>Find a path (uses the current matrices)</h4>
+    <div class="fw-row"><label>From</label><select id="fw-viz-from"></select><label>To</label><select id="fw-viz-to"></select><button class="fw-btn acc" id="fw-viz-path">Show path</button></div>
+    <div class="fw-pathres" id="fw-viz-pathres"></div>
+  </div>
+  <div class="t-act" data-act="phase"></div>
+</section>
+
+<!-- ======================= 4. COMPARISON & COMPLEXITY ANALYSIS ======================= -->
+<section class="sec page" id="fw-s4" data-label="Complexity" data-sub="Comparison &amp; Complexity Analysis">
+  <div class="sec-head"><div class="sec-num">4</div><div><h2>Comparison &amp; Complexity Analysis</h2></div></div>
+  
+
+  <h3>4.1 Time complexity</h3>
+  <p>The algorithm has three nested loops, each running n = |V| times, and the body does constant work (one addition, one comparison, maybe one assignment):</p>
+  <div class="fw-formula">T(n) = &#931;<sub>k=1..n</sub> &#931;<sub>i=1..n</sub> &#931;<sub>j=1..n</sub> O(1) = n &#183; n &#183; n = <span class="k">&#920;(n&#179;)</span></div>
+  <ul>
+    <li><b>Best case:</b> &#920;(V&#179;) &#8212; the loops always run fully, even if no update ever happens.</li>
+    <li><b>Average case:</b> &#920;(V&#179;).</li>
+    <li><b>Worst case:</b> &#920;(V&#179;).</li>
+  </ul>
+  <p>The running time does <b>not</b> depend on the number of edges E. That is why Floyd&#8211;Warshall is a good choice for <b>dense</b> graphs (E close to V&#178;) and a poor choice for large sparse graphs.</p>
+
+  <h3>4.2 Space complexity</h3>
+  <ul>
+    <li><b>&#920;(V&#178;)</b> for the in-place distance matrix (plus another &#920;(V&#178;) for the <code>next</code> matrix if paths are needed).</li>
+    <li>A naive version that stores every D<sup>(k)</sup> separately would need &#920;(V&#179;) space &#8212; unnecessary, as explained in Section 3.</li>
+  </ul>
+
+  <h3>4.3 Comparison with other shortest-path algorithms</h3>
+  <div class="fw-tbl-wrap"><table class="fw-tbl">
+    <tr><th>Algorithm</th><th>Problem</th><th>Negative edges?</th><th>Time (for all pairs)</th><th>Technique</th></tr>
+    <tr class="hl"><td><b>Floyd&#8211;Warshall</b></td><td>All-pairs</td><td>&#9989; Yes (detects negative cycles)</td><td>&#920;(V&#179;)</td><td>Dynamic programming</td></tr>
+    <tr><td>Dijkstra (run from every vertex)</td><td>Single-source &#215; V</td><td>&#10060; No</td><td>O(V &#183; (V + E) log V) with binary heap; O(V&#179;) with array</td><td>Greedy</td></tr>
+    <tr><td>Bellman&#8211;Ford (run from every vertex)</td><td>Single-source &#215; V</td><td>&#9989; Yes</td><td>O(V&#178; &#183; E) &#8212; up to O(V&#8308;) on dense graphs</td><td>Dynamic programming</td></tr>
+    <tr><td>BFS (run from every vertex)</td><td>Unweighted graphs only</td><td>&#8212; (no weights)</td><td>O(V &#183; (V + E))</td><td>Level-by-level search</td></tr>
+  </table></div>
+  <p style="font-size:14.5px;color:var(--a-muted)">For reference (beyond the usual syllabus): Johnson's algorithm re-weights edges with one Bellman&#8211;Ford run and then uses Dijkstra from every vertex, giving O(V&#178; log V + VE) for sparse graphs with negative edges.</p>
+
+  <h3>4.4 Floyd&#8211;Warshall vs Dijkstra at a glance</h3>
+  <div class="fw-tbl-wrap"><table class="fw-tbl">
+    <tr><th>Feature</th><th>Dijkstra</th><th>Floyd&#8211;Warshall</th></tr>
+    <tr><td>Output</td><td>Distances from one source</td><td>Distances between all pairs</td></tr>
+    <tr><td>Approach</td><td>Greedy: always finalise the nearest unvisited vertex</td><td>DP: allow intermediate vertices one at a time</td></tr>
+    <tr><td>Negative weights</td><td>Not allowed (may give wrong answers)</td><td>Allowed; negative cycles are detected</td></tr>
+    <tr><td>Data structure</td><td>Adjacency list + priority queue (min-heap)</td><td>Adjacency matrix (2-D array)</td></tr>
+    <tr><td>Best for</td><td>Large sparse graphs, one source</td><td>Small/dense graphs, all pairs</td></tr>
+    <tr><td>Code length</td><td>Moderate</td><td>Very short (3 loops)</td></tr>
+  </table></div>
+
+  <h3>4.5 Why not just use Dijkstra with a negative edge?</h3>
+  <div class="fw-two">
+    <div>
+      <p>Take edges S &#8594; A (2), S &#8594; B (5) and B &#8594; A (&#8722;4). Dijkstra starts at S, then picks the nearest vertex A (distance 2) and <b>finalises</b> it. Later it reaches B (distance 5) and discovers A could be reached for 5 &#8722; 4 = <b>1</b>, but A is already final. Dijkstra reports &#948;(S, A) = 2, which is <b>wrong</b>.</p>
+      <p>Floyd&#8211;Warshall never &#8220;finalises&#8221; a value early; it keeps improving every cell, so it correctly finds &#948;(S, A) = 1.</p>
+    </div>
+    <svg class="fw-graph" id="fw-dij-graph" viewBox="0 0 360 230"></svg>
+  </div>
+  <div class="t-act" data-act="cx"></div>
+</section>
+
+<!-- ======================= 5. SPECIAL CASES & COMMON MISTAKES ======================= -->
+<section class="sec page" id="fw-s5" data-label="Special cases" data-sub="Special Cases &amp; Common Mistakes">
+  <div class="sec-head"><div class="sec-num">5</div><div><h2>Special Cases &amp; Common Mistakes</h2></div></div>
+  
+
+  <h3>5.1 Special cases and edge cases</h3>
+  <div class="fw-tbl-wrap"><table class="fw-tbl">
+    <tr><th style="width:26%">Situation</th><th>What happens / what to do</th></tr>
+    <tr><td><b>Negative cycle</b></td><td>Some diagonal entry becomes negative (<code>D[v][v] &lt; 0</code>). Distances involving that cycle are meaningless. Report &#8220;negative cycle&#8221; instead of distances. Try the &#8220;Negative cycle&#8221; preset in the visualizer.</td></tr>
+    <tr><td><b>Disconnected graph</b></td><td>If j cannot be reached from i, <code>D[i][j]</code> stays &#8734;. This is correct output, not an error.</td></tr>
+    <tr><td><b>Undirected graph</b></td><td>Put every edge in both directions: <code>W[u][v] = W[v][u] = w</code>. The result is symmetric. <b>Warning:</b> one negative undirected edge u&#8212;v is already a negative cycle u &#8594; v &#8594; u.</td></tr>
+    <tr><td><b>Parallel (multiple) edges</b></td><td>Keep only the smallest weight: <code>W[u][v] = min(W[u][v], w)</code>.</td></tr>
+    <tr><td><b>Self-loops</b></td><td>A positive self-loop is useless (diagonal stays 0). A negative self-loop is a negative cycle by itself.</td></tr>
+    <tr><td><b>Ties</b></td><td>Update only when strictly smaller (<code>&lt;</code>). Equal values are not an improvement; this keeps the first path found.</td></tr>
+    <tr><td><b>Single vertex / no edges</b></td><td>D is just the identity-like matrix of 0s and &#8734;s. The loops still run in &#920;(V&#179;).</td></tr>
+  </table></div>
+
+  <h3>5.2 Advantages and disadvantages</h3>
+  <div class="fw-two">
+    <div class="fw-card" style="border-color:var(--theme-ok-edge);background:var(--a-dst-soft)"><h4>&#9989; Advantages</h4>
+      <ul style="margin:0;font-size:15.5px">
+        <li>Solves the all-pairs problem in one run.</li>
+        <li>Handles negative edge weights.</li>
+        <li>Detects negative cycles for free (check the diagonal).</li>
+        <li>Very short and easy to code; no heap or queue needed.</li>
+        <li>Fast in practice on small dense graphs (simple loops, cache-friendly array).</li>
+        <li>Easily adapted: transitive closure, widest path, graph centre, etc.</li>
+      </ul></div>
+    <div class="fw-card" style="border-color:var(--theme-bad-edge);background:var(--a-bad-soft)"><h4>&#10060; Disadvantages</h4>
+      <ul style="margin:0;font-size:15.5px">
+        <li>&#920;(V&#179;) time is too slow for large graphs (V in the tens of thousands).</li>
+        <li>&#920;(V&#178;) memory, even if the graph has few edges.</li>
+        <li>Wasteful when you only need distances from one source.</li>
+        <li>Cannot give meaningful distances when a negative cycle exists.</li>
+        <li>Needs an adjacency matrix; sparse graphs must be converted.</li>
+      </ul></div>
+  </div>
+
+  <h3>5.3 Common implementation mistakes</h3>
+  <div class="fw-box fw-warn"><b class="t">Mistake 1 &#8212; Wrong loop order</b>
+  <p>The <b>k loop must be outermost</b>. If you write <code>for i &#8230; for j &#8230; for k &#8230;</code>, the value D[i][j] is finalised before the paths it depends on are ready. On our example graph, this wrong order gives D[A][B] = <b>7</b> instead of the correct <b>3</b>. (We verified this by running both versions.)</p></div>
+  <div class="fw-box fw-warn"><b class="t">Mistake 2 &#8212; Using 9999 (or similar) as &#8220;infinity&#8221;</b>
+  <p>With a fake infinity like 9999 and a negative edge, <code>9999 + (&#8722;2) = 9997 &lt; 9999</code>, so the algorithm invents paths that do not exist. In Python use <code>float('inf')</code> (&#8734; + any finite number is still &#8734;). In C/Java, add a guard: only relax if <code>D[i][k] != INF and D[k][j] != INF</code> &#8212; this also prevents integer overflow.</p></div>
+  <div class="fw-box fw-warn"><b class="t">Mistake 3 &#8212; Diagonal not set to 0</b>
+  <p>If D[i][i] starts as &#8734;, many updates through k = i break, and negative-cycle detection no longer works.</p></div>
+  <div class="fw-box fw-warn"><b class="t">Mistake 4 &#8212; Wrong path update</b>
+  <p>With the <code>next</code> (successor) matrix, the update is <code>next[i][j] = next[i][k]</code>, <b>not</b> <code>next[i][j] = k</code>. Using k would skip the vertices between i and k.</p></div>
+  <div class="fw-box fw-warn"><b class="t">Mistake 5 &#8212; Trusting distances after a negative cycle</b>
+  <p>Always check the diagonal before using the result. Path reconstruction can even loop forever if a negative cycle exists.</p></div>
+
+  <h3>5.4 Related algorithm: Warshall's transitive closure</h3>
+  <p>If we only care <b>whether</b> a path exists (not its length), replace numbers with 1/0 (true/false), <code>min</code> with OR, and <code>+</code> with AND:</p>
+  <div class="fw-formula">R[i][j] = R[i][j] <span class="k">OR</span> ( R[i][k] <span class="k">AND</span> R[k][j] )</div>
+  <p>The result R is the <b>reachability matrix</b> (transitive closure). Same &#920;(V&#179;) time. See Tab 4 in Section 6.</p>
+
+  <h3>5.5 Important examination points</h3>
+  <div class="fw-box fw-exam"><b class="t">Remember for exams</b>
+  <ul>
+    <li>Floyd&#8211;Warshall solves the <b>All-Pairs Shortest Path (APSP)</b> problem using <b>dynamic programming</b>.</li>
+    <li>Recurrence: <code>D<sup>k</sup>[i][j] = min(D<sup>k&#8722;1</sup>[i][j], D<sup>k&#8722;1</sup>[i][k] + D<sup>k&#8722;1</sup>[k][j])</code>.</li>
+    <li>Time <b>&#920;(V&#179;)</b> in all cases; space <b>&#920;(V&#178;)</b>.</li>
+    <li>Works with negative edges, <b>not</b> with negative cycles. Negative cycle &#8660; negative diagonal entry.</li>
+    <li>The <b>k loop must be outermost</b>. In phase k, row k and column k do not change (no negative cycle &#8658; D[k][k] = 0).</li>
+    <li>For n vertices you draw n + 1 matrices: D<sup>(0)</sup> &#8230; D<sup>(n)</sup>.</li>
+    <li>Warshall's algorithm (transitive closure) is the Boolean version.</li>
+  </ul></div>
+  <div class="t-act" data-act="mist"></div>
+</section>
+
+<!-- ======================= 6. PYTHON IMPLEMENTATION ======================= -->
+<section class="sec page" id="fw-s6" data-label="Python" data-sub="Python Implementation">
+  <div class="sec-head"><div class="sec-num">6</div><div><h2>Python Implementation</h2></div></div>
+  
+  <p>All four programs below are complete and runnable (Python 3.6+). The outputs shown are the actual outputs of the programs. Use the tabs to switch between them and the <b>Copy</b> button to copy the code.</p>
+
+  <div class="fw-tabs" data-group="code">
+    <button class="fw-tab on" data-pane="fw-p1">1 &#183; Basic (with D<sup>(k)</sup> trace)</button>
+    <button class="fw-tab" data-pane="fw-p2">2 &#183; Path reconstruction</button>
+    <button class="fw-tab" data-pane="fw-p3">3 &#183; Negative cycle check</button>
+    <button class="fw-tab" data-pane="fw-p4">4 &#183; Warshall (reachability)</button>
+  </div>
+
+  <div class="fw-pane on" id="fw-p1">
+    <div class="fw-code"><div class="fw-code-bar"><span>floyd_warshall.py</span><button class="fw-copy">Copy</button></div><pre><code class="py"># Floyd&#8211;Warshall Algorithm: All-Pairs Shortest Paths
+# Prints the distance matrix after every phase k (D0, D1, ... Dn).
+
+INF = float('inf')          # "no edge" / "no path known yet"
+
+
+def print_matrix(D, names, title):
+    print(title)
+    print("     " + "".join(f"{v:&gt;5}" for v in names))
+    for i, row in enumerate(D):
+        cells = "".join(f"{('&#8734;' if x == INF else x):&gt;5}" for x in row)
+        print(f"{names[i]:&gt;5}" + cells)
+    print()
+
+
+def floyd_warshall(n, edges, names):
+    # Step 1: build the initial distance matrix D0
+    D = [[0 if i == j else INF for j in range(n)] for i in range(n)]
+    for u, v, w in edges:
+        D[u][v] = min(D[u][v], w)        # keep the lightest parallel edge
+    print_matrix(D, names, "D0 (direct edges only)")
+
+    # Step 2: allow vertex k as an intermediate vertex, one k at a time
+    for k in range(n):                   # k MUST be the outermost loop
+        for i in range(n):
+            for j in range(n):
+                if D[i][k] + D[k][j] &lt; D[i][j]:
+                    D[i][j] = D[i][k] + D[k][j]
+        print_matrix(D, names, f"D{k + 1} (intermediate vertices allowed: "
+                               f"{', '.join(names[:k + 1])})")
+    return D
+
+
+if __name__ == "__main__":
+    names = ["A", "B", "C", "D"]
+    # (from, to, weight)  &#8212; directed graph with one negative edge
+    edges = [(0, 1, 7), (0, 3, 1), (1, 0, -1),
+             (2, 0, 3), (2, 1, 1), (3, 2, 1)]
+    floyd_warshall(len(names), edges, names)</code></pre></div>
+    <div class="fw-code fw-out"><div class="fw-code-bar"><span>Output</span></div><pre>D0 (direct edges only)
+         A    B    C    D
+    A    0    7    &#8734;    1
+    B   -1    0    &#8734;    &#8734;
+    C    3    1    0    &#8734;
+    D    &#8734;    &#8734;    1    0
+
+D1 (intermediate vertices allowed: A)
+         A    B    C    D
+    A    0    7    &#8734;    1
+    B   -1    0    &#8734;    0
+    C    3    1    0    4
+    D    &#8734;    &#8734;    1    0
+
+D2 (intermediate vertices allowed: A, B)
+         A    B    C    D
+    A    0    7    &#8734;    1
+    B   -1    0    &#8734;    0
+    C    0    1    0    1
+    D    &#8734;    &#8734;    1    0
+
+D3 (intermediate vertices allowed: A, B, C)
+         A    B    C    D
+    A    0    7    &#8734;    1
+    B   -1    0    &#8734;    0
+    C    0    1    0    1
+    D    1    2    1    0
+
+D4 (intermediate vertices allowed: A, B, C, D)
+         A    B    C    D
+    A    0    3    2    1
+    B   -1    0    1    0
+    C    0    1    0    1
+    D    1    2    1    0</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li><code>INF = float('inf')</code> represents &#8220;no edge&#8221;. Python handles <code>inf + x = inf</code> correctly, even for negative x.</li>
+      <li><b>Initialisation</b> builds D<sup>(0)</sup>: 0 on the diagonal, &#8734; elsewhere, then fills in the edge weights. <code>min()</code> keeps the lightest of any parallel edges.</li>
+      <li>The <b>triple loop</b> is the algorithm. The <code>k</code> loop is outermost, as required.</li>
+      <li>The matrix is printed after each phase so you can compare it with the worked example in Section 3.4 &#8212; they match exactly.</li>
+    </ul>
+  </div>
+
+  <div class="fw-pane" id="fw-p2">
+    <div class="fw-code"><div class="fw-code-bar"><span>fw_path.py</span><button class="fw-copy">Copy</button></div><pre><code class="py"># Floyd&#8211;Warshall with Path Reconstruction
+# nxt[i][j] stores the NEXT vertex to visit after i on the shortest path i -&gt; j.
+
+INF = float('inf')
+
+
+def floyd_warshall_with_path(n, edges):
+    D = [[0 if i == j else INF for j in range(n)] for i in range(n)]
+    nxt = [[j if i == j else None for j in range(n)] for i in range(n)]
+
+    for u, v, w in edges:
+        if w &lt; D[u][v]:
+            D[u][v] = w
+            nxt[u][v] = v            # direct edge: next hop is v itself
+
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if D[i][k] + D[k][j] &lt; D[i][j]:
+                    D[i][j] = D[i][k] + D[k][j]
+                    nxt[i][j] = nxt[i][k]   # first go towards k
+    return D, nxt
+
+
+def get_path(nxt, u, v):
+    """Return the list of vertices on the shortest path u -&gt; v."""
+    if nxt[u][v] is None:
+        return []                     # v is unreachable from u
+    path = [u]
+    while u != v:
+        u = nxt[u][v]
+        path.append(u)
+    return path
+
+
+if __name__ == "__main__":
+    names = ["A", "B", "C", "D"]
+    edges = [(0, 1, 7), (0, 3, 1), (1, 0, -1),
+             (2, 0, 3), (2, 1, 1), (3, 2, 1)]
+    n = len(names)
+    D, nxt = floyd_warshall_with_path(n, edges)
+
+    for s in range(n):
+        for t in range(n):
+            if s != t:
+                p = get_path(nxt, s, t)
+                route = " -&gt; ".join(names[x] for x in p) if p else "no path"
+                print(f"{names[s]} to {names[t]}: cost = {D[s][t]:&gt;2}   path: {route}")</code></pre></div>
+    <div class="fw-code fw-out"><div class="fw-code-bar"><span>Output</span></div><pre>A to B: cost =  3   path: A -&gt; D -&gt; C -&gt; B
+A to C: cost =  2   path: A -&gt; D -&gt; C
+A to D: cost =  1   path: A -&gt; D
+B to A: cost = -1   path: B -&gt; A
+B to C: cost =  1   path: B -&gt; A -&gt; D -&gt; C
+B to D: cost =  0   path: B -&gt; A -&gt; D
+C to A: cost =  0   path: C -&gt; B -&gt; A
+C to B: cost =  1   path: C -&gt; B
+C to D: cost =  1   path: C -&gt; B -&gt; A -&gt; D
+D to A: cost =  1   path: D -&gt; C -&gt; B -&gt; A
+D to B: cost =  2   path: D -&gt; C -&gt; B
+D to C: cost =  1   path: D -&gt; C</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li><code>nxt[i][j]</code> is the first step on the best known path from i to j. For a direct edge, it is simply j.</li>
+      <li>When the path through k is better, the first step from i towards j becomes the first step from i towards k: <code>nxt[i][j] = nxt[i][k]</code>.</li>
+      <li><code>get_path</code> follows the <code>nxt</code> pointers from u until it reaches v. It returns an empty list when v is unreachable.</li>
+      <li>Notice <b>A &#8594; B</b> costs 3 using the route A &#8594; D &#8594; C &#8594; B, not the direct edge of weight 7.</li>
+    </ul>
+  </div>
+
+  <div class="fw-pane" id="fw-p3">
+    <div class="fw-code"><div class="fw-code-bar"><span>fw_negative_cycle.py</span><button class="fw-copy">Copy</button></div><pre><code class="py"># Detecting a Negative-Weight Cycle with Floyd&#8211;Warshall
+# After the algorithm, if D[v][v] &lt; 0 for any v, then v lies on
+# (or can reach and return through) a negative cycle.
+
+INF = float('inf')
+
+
+def floyd_warshall(n, edges):
+    D = [[0 if i == j else INF for j in range(n)] for i in range(n)]
+    for u, v, w in edges:
+        D[u][v] = min(D[u][v], w)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if D[i][k] + D[k][j] &lt; D[i][j]:
+                    D[i][j] = D[i][k] + D[k][j]
+    return D
+
+
+def has_negative_cycle(D):
+    return any(D[v][v] &lt; 0 for v in range(len(D)))
+
+
+if __name__ == "__main__":
+    names = ["P", "Q", "R"]
+    # Cycle P -&gt; Q -&gt; R -&gt; P has total weight 2 + 3 + (-6) = -1
+    edges = [(0, 1, 2), (1, 2, 3), (2, 0, -6)]
+    D = floyd_warshall(3, edges)
+
+    print("Diagonal entries:", {names[v]: D[v][v] for v in range(3)})
+    if has_negative_cycle(D):
+        bad = [names[v] for v in range(3) if D[v][v] &lt; 0]
+        print("Negative cycle detected! Vertices affected:", ", ".join(bad))
+        print("Shortest distances are NOT defined for this graph.")
+    else:
+        print("No negative cycle. Distances are valid.")</code></pre></div>
+    <div class="fw-code fw-out"><div class="fw-code-bar"><span>Output</span></div><pre>Diagonal entries: {'P': -1, 'Q': -1, 'R': -2}
+Negative cycle detected! Vertices affected: P, Q, R
+Shortest distances are NOT defined for this graph.</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li>The cycle P &#8594; Q &#8594; R &#8594; P has total weight 2 + 3 &#8722; 6 = &#8722;1.</li>
+      <li>After the algorithm, a vertex on a negative cycle can &#8220;reach itself&#8221; with negative cost, so its diagonal entry becomes negative.</li>
+      <li>R shows &#8722;2 because the algorithm keeps updating with already-improved values; the exact negative numbers are meaningless &#8212; only the <b>sign</b> matters.</li>
+    </ul>
+  </div>
+
+  <div class="fw-pane" id="fw-p4">
+    <div class="fw-code"><div class="fw-code-bar"><span>warshall_closure.py</span><button class="fw-copy">Copy</button></div><pre><code class="py"># Warshall's Algorithm: Transitive Closure (Reachability Matrix)
+# R[i][j] = 1 if there is ANY path from i to j, otherwise 0.
+# Same triple loop as Floyd&#8211;Warshall, but uses OR / AND instead of min / +.
+
+
+def warshall(adj):
+    n = len(adj)
+    R = [row[:] for row in adj]           # copy the adjacency matrix
+    for i in range(n):
+        R[i][i] = 1                       # every vertex reaches itself
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                R[i][j] = R[i][j] or (R[i][k] and R[k][j])
+    return R
+
+
+if __name__ == "__main__":
+    names = ["1", "2", "3", "4"]
+    #        1  2  3  4
+    adj = [[0, 1, 0, 0],    # 1 -&gt; 2
+           [0, 0, 1, 0],    # 2 -&gt; 3
+           [0, 0, 0, 0],    # 3 has no outgoing edge
+           [1, 0, 0, 0]]    # 4 -&gt; 1
+    R = warshall(adj)
+    print("Reachability matrix:")
+    print("   " + " ".join(names))
+    for i in range(4):
+        print(names[i] + "  " + " ".join(str(int(x)) for x in R[i]))</code></pre></div>
+    <div class="fw-code fw-out"><div class="fw-code-bar"><span>Output</span></div><pre>Reachability matrix:
+   1 2 3 4
+1  1 1 1 0
+2  0 1 1 0
+3  0 0 1 0
+4  1 1 1 1</pre></div>
+    <h4>How the code works</h4>
+    <ul>
+      <li>Same three loops, but with Boolean operations: &#8220;i reaches j&#8221; if it already did, <b>or</b> if i reaches k <b>and</b> k reaches j.</li>
+      <li>Vertex 4 reaches everything (4 &#8594; 1 &#8594; 2 &#8594; 3), while vertex 3 reaches only itself.</li>
+      <li>Here we set R[i][i] = 1 (reflexive closure). Some textbooks leave the diagonal as computed; check your syllabus convention.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 7. PRACTICE & ASSESSMENT ======================= -->
+<section class="sec page" id="fw-s7" data-label="Practice" data-sub="Practice &amp; Assessment">
+  <div class="sec-head"><div class="sec-num">7</div><div><h2>Practice &amp; Assessment</h2></div></div>
+  
+  <p>Try each question yourself first, then open the answer.</p>
+
+  <h3>7.1 Conceptual questions</h3>
+  <details><summary>Q1. What is the all-pairs shortest path problem? Name an algorithm that solves it.</summary><div class="ans">Find the shortest distance &#948;(u, v) for <b>every</b> ordered pair of vertices (u, v) in a weighted graph. Floyd&#8211;Warshall solves it in &#920;(V&#179;) time.</div></details>
+  <details><summary>Q2. Why is Floyd&#8211;Warshall called a dynamic programming algorithm?</summary><div class="ans">It solves the problem using smaller overlapping subproblems &#8212; &#8220;shortest path from i to j using only vertices 1&#8230;k&#8221; &#8212; and builds the answer for k from the stored answers for k &#8722; 1. Shortest paths have <b>optimal substructure</b>, which makes this valid.</div></details>
+  <details><summary>Q3. Why must the k loop be the outermost loop?</summary><div class="ans">D<sup>(k)</sup> must be built entirely from D<sup>(k&#8722;1)</sup>. With k outermost, every D[i][k] and D[k][j] is already final for &#8220;intermediate vertices 1&#8230;k&#8722;1&#8221; before any cell is updated through k. If k is innermost, D[i][j] is fixed before the paths it depends on are computed, giving wrong answers.</div></details>
+  <details><summary>Q4. Can Floyd&#8211;Warshall handle negative edges? Negative cycles?</summary><div class="ans">Negative edges: <b>yes</b>. Negative cycles: <b>no</b> &#8212; shortest paths are undefined, but the algorithm can <b>detect</b> them (some D[v][v] &lt; 0 at the end).</div></details>
+  <details><summary>Q5. When would you choose Dijkstra over Floyd&#8211;Warshall?</summary><div class="ans">When all weights are non-negative and you need distances from one (or a few) sources, especially in a large sparse graph. Dijkstra with a heap takes O((V + E) log V) per source, much less than &#920;(V&#179;).</div></details>
+
+  <h3>7.2 Trace-based question</h3>
+  <p>Trace Floyd&#8211;Warshall on the directed graph with vertices P, Q, R and edges P&#8594;Q (5), P&#8594;R (9), Q&#8594;R (2), R&#8594;P (&#8722;1), R&#8594;Q (4). Write D<sup>(0)</sup> to D<sup>(3)</sup>.</p>
+  <svg class="fw-graph" id="fw-trace-graph" viewBox="0 0 420 300" style="max-width:380px;margin:8px auto"></svg>
+  <details><summary>Show answer</summary><div class="ans">
+    <div class="fw-mats" id="fw-trace-ans"></div>
+    <p><b>Note:</b> D<sup>(1)</sup> is unchanged. Through P, R &#8594; P &#8594; Q costs &#8722;1 + 5 = 4, which <i>equals</i> the existing 4 &#8212; not strictly smaller, so no update. In phase Q, P &#8594; Q &#8594; R = 5 + 2 = 7 &lt; 9. In phase R, Q &#8594; R &#8594; P = 2 &#8722; 1 = 1 &lt; &#8734;.</p>
+  </div></details>
+
+  <h3>7.3 Output-prediction question</h3>
+  <div class="fw-code"><div class="fw-code-bar"><span>predict.py</span></div><pre><code class="py">INF = float('inf')
+D = [[0,   3,   INF],
+     [INF, 0,   -2 ],
+     [4,   INF, 0  ]]
+n = 3
+for k in range(n):
+    for i in range(n):
+        for j in range(n):
+            D[i][j] = min(D[i][j], D[i][k] + D[k][j])
+print(D[0][2], D[2][1])</code></pre></div>
+  <details><summary>Show answer</summary><div class="ans"><p>Output: <code>1 7</code></p><p>D[0][2]: 0 &#8594; 1 &#8594; 2 costs 3 + (&#8722;2) = 1. D[2][1]: 2 &#8594; 0 &#8594; 1 costs 4 + 3 = 7. (Final matrix: [[0, 3, 1], [2, 0, &#8722;2], [4, 7, 0]].)</p></div></details>
+
+  <h3>7.4 Diagram-identification question</h3>
+  <p>Which of these two graphs will produce a <b>negative value on the diagonal</b> after running Floyd&#8211;Warshall? Explain why.</p>
+  <div class="fw-two">
+    <div><svg class="fw-graph" id="fw-g1" viewBox="0 0 420 300"></svg><p style="text-align:center;font-weight:700;margin-top:6px">Graph G1</p></div>
+    <div><svg class="fw-graph" id="fw-g2" viewBox="0 0 420 300"></svg><p style="text-align:center;font-weight:700;margin-top:6px">Graph G2</p></div>
+  </div>
+  <details><summary>Show answer</summary><div class="ans"><p><b>G2.</b> Its cycle 1 &#8594; 2 &#8594; 3 &#8594; 1 has weight 4 + (&#8722;3) + (&#8722;2) = <b>&#8722;1</b> &lt; 0, a negative cycle, so every diagonal entry becomes negative (we got &#8722;1, &#8722;1, &#8722;2).</p><p>G1's cycle weighs 4 &#8722; 3 + 1 = 2 &gt; 0. Even though it has a negative edge, there is no negative cycle, so its diagonal stays 0.</p></div></details>
+
+  <h3>7.5 Programming exercises</h3>
+  <ol>
+    <li>Modify Program 2 to print the full route for every pair in the <b>5-vertex road network</b> preset.</li>
+    <li><b>Graph centre:</b> after running Floyd&#8211;Warshall on an undirected road network, find the vertex whose largest distance to any other vertex is the smallest (best place for a hospital).</li>
+    <li>Extend Program 3 so that every pair (i, j) whose path can pass through a negative cycle is marked as <code>-inf</code>. <i>Hint: (i, j) is affected if some k has D[i][k] &lt; &#8734;, D[k][k] &lt; 0 and D[k][j] &lt; &#8734;.</i></li>
+    <li>Write a function that returns the <b>diameter</b> of a graph (the largest finite shortest-path distance).</li>
+    <li>Implement Floyd&#8211;Warshall that also counts how many cells were updated in each phase. Run it on the worked example and check you get 2, 2, 2, 3.</li>
+    <li>Use Python's <code>time</code> module to compare Floyd&#8211;Warshall with running Dijkstra from every vertex on random graphs of 50, 100 and 200 vertices (non-negative weights). Which is faster for dense graphs? For sparse graphs?</li>
+  </ol>
+
+  <h3>Final quiz</h3><p>The scored quiz has its own slide: 10 questions, with a pass mark of 7. You get an explanation for every answer and links back to the slides worth reviewing.</p><p><button class="btn acc" type="button" data-go="fw-quiz">Go to the final quiz →</button></p>
+</section>
+
+<!-- ======================= FINAL QUIZ ======================= -->
+<section class="sec page" id="fw-quiz" data-label="Quiz" data-sub="Final quiz">
+  <div class="sec-head"><div class="sec-num">✓</div><div><p class="t-eyebrow">Final quiz · scored · pass 7 / 10</p><h2>Check what you have learned</h2></div></div>
+  <div data-act="quiz"></div>
+</section>
+
+<!-- ======================= USE IT ======================= -->
+<section class="sec page" id="fw-apply" data-label="Use it" data-sub="Real life">
+  <div class="sec-head"><div class="sec-num">→</div><div><p class="t-eyebrow">Use it · real life</p><h2>Real life: a district distance chart</h2></div></div>
+  <p>Three towns are joined by one-way roads (distances in km). The office runs Floyd–Warshall to fill the whole chart. Rows are “from”, columns are “to”, in the order Akola, Basim, Chikhli.</p>
+  <pre id="fw-apply-code"><code>INF = float("inf")
+D = [[0,   4,  11],                  # from Akola
+     [6,   0,   2],                  # from Basim
+     [3, INF,   0]]                  # from Chikhli
+n = len(D)
+for k in range(n):
+    for i in range(n):
+        for j in range(n):
+            if D[i][k] + D[k][j] &lt; D[i][j]:
+                D[i][j] = D[i][k] + D[k][j]
+for row in D:
+    print(row)</code></pre>
+  <div class="out-label">▸ Output</div><pre class="out">[0, 4, 6]
+[5, 0, 2]
+[3, 7, 0]</pre>
+
+  <div class="t-act" data-act="apply"></div>
+
+  <div class="box exam"><span class="box-title">Big idea</span><p>Floyd–Warshall lets one more vertex at a time act as a <strong>stop on the way</strong>. After every vertex has had its turn, the matrix holds the shortest distance between <strong>every pair</strong>, even with negative edges, as long as there is no negative cycle.</p></div>
+
+  <h3>Key takeaways</h3>
+  <div class="grid2">
+    <div class="mini"><h4>Recurrence</h4><p>D<sub>k</sub>[i][j] = min(D<sub>k−1</sub>[i][j], D<sub>k−1</sub>[i][k] + D<sub>k−1</sub>[k][j]).</p></div>
+    <div class="mini"><h4>Loop order</h4><p>k must be the outermost loop. Row k and column k do not change in phase k.</p></div>
+    <div class="mini"><h4>Cost</h4><p>Θ(V³) time in every case, Θ(V²) space. Good for small, dense graphs.</p></div>
+    <div class="mini"><h4>Negative cycles</h4><p>Negative edges are fine. A negative number on the diagonal means a negative cycle.</p></div>
+  </div>
+</section>
+
+<div class="footer">Data Structures Series · Shortest Path Problems & the Floyd–Warshall Algorithm</div>
